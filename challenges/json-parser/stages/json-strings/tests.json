@@ -1,0 +1,42 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "case-01",
+      "name": "case-01",
+      "stdin": "\"línea\\nsegunda\"",
+      "expect": {
+        "stdout_equals": "\"línea\\nsegunda\"\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "case-02",
+      "stdin": "\"\\u0048ola\"",
+      "expect": {
+        "stdout_equals": "\"Hola\"\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "case-03",
+      "stdin": "\"\\x20\"",
+      "expect": {
+        "exit_code": 1,
+        "stderr_contains": "error"
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "case-04",
+      "stdin": "\"sin cierre",
+      "expect": {
+        "exit_code": 1,
+        "stderr_contains": "error"
+      }
+    }
+  ]
+}

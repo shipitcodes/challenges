@@ -1,0 +1,10 @@
+{
+  "title": "Números sin atajos",
+  "summary": "Implementa la gramática de enteros, fracciones y exponentes de JSON.",
+  "testLabels": {
+    "case-01": "entero negativo",
+    "case-02": "fracción y exponente",
+    "case-03": "rechaza cero inicial",
+    "case-04": "rechaza fracción incompleta"
+  }
+}

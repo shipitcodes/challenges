@@ -1,0 +1,4 @@
+{
+  "title": "From text to tokens",
+  "description": "Walk the input character by character and emit tokens: braces, commas, literals."
+}

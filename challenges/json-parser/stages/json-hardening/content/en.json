@@ -1,0 +1,10 @@
+{
+  "title": "Useful errors and hardening",
+  "summary": "Turn the working parser into a reliable tool.",
+  "testLabels": {
+    "case-01": "Real-world document",
+    "case-02": "Rejects two root values",
+    "case-03": "Rejects a control character in a string",
+    "case-04": "Rejects an empty document"
+  }
+}

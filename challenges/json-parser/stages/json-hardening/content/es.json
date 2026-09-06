@@ -1,0 +1,10 @@
+{
+  "title": "Errores útiles y endurecimiento",
+  "summary": "Convierte el parser funcional en una herramienta confiable.",
+  "testLabels": {
+    "case-01": "documento de escenario real",
+    "case-02": "rechaza dos raíces",
+    "case-03": "rechaza control en cadena",
+    "case-04": "rechaza documento vacío"
+  }
+}

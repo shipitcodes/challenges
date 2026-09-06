@@ -1,0 +1,4 @@
+{
+  "title": "Del texto a los tokens",
+  "description": "Recorre la entrada carácter a carácter y emite tokens: llaves, comas, literales."
+}

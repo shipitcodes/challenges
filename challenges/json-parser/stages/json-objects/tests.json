@@ -1,0 +1,42 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "case-01",
+      "name": "case-01",
+      "stdin": "{ \"ok\": true, \"items\": [1, 2] }",
+      "expect": {
+        "stdout_equals": "{\"ok\":true,\"items\":[1,2]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "case-02",
+      "stdin": "{\"a\":{\"b\":null}}",
+      "expect": {
+        "stdout_equals": "{\"a\":{\"b\":null}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "case-03",
+      "stdin": "{a:1}",
+      "expect": {
+        "exit_code": 1,
+        "stderr_contains": "error"
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "case-04",
+      "stdin": "{\"a\" 1}",
+      "expect": {
+        "exit_code": 1,
+        "stderr_contains": "error"
+      }
+    }
+  ]
+}

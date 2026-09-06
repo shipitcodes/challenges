@@ -1,0 +1,21 @@
+{
+  "title": "Un parser de JSON",
+  "summary": "El primer contacto con lexers y gramáticas. Tokeniza, construye el árbol y falla con errores útiles.",
+  "overview": [
+    "JSON es el formato más aburrido del mundo, y por eso es el mejor sitio para aprender a escribir parsers: su gramática cabe en una servilleta, pero contiene todas las ideas que luego reutilizarás en lenguajes de verdad.",
+    "Vas a construir el parser en dos pasos clásicos —tokenizar y luego montar el árbol— y a rematarlo con lo que separa un ejercicio de una herramienta usable: mensajes de error que dicen qué falla y en qué línea."
+  ],
+  "whatYouBuild": "Una librería que convierte texto JSON en estructuras de datos de tu lenguaje: tokenizador, parser recursivo descendente, soporte completo de la especificación (números, strings con escapes y \\uXXXX, anidamiento) y errores con línea, columna y contexto.",
+  "whatYouLearn": [
+    "La separación entre análisis léxico y análisis sintáctico, y por qué casi todos los parsers la usan.",
+    "A escribir un parser recursivo descendente siguiendo una gramática formal.",
+    "Cómo se representa un árbol de sintaxis y cómo se recorre sin desbordar la pila.",
+    "A diseñar errores que ayudan: posición exacta, qué se esperaba y qué se encontró."
+  ],
+  "whyItMatters": "Es la mejor primera incursión en el mundo de los lenguajes: en cinco horas pasas de «los parsers son magia» a tener uno funcionando. Y la técnica se traslada tal cual a ficheros de configuración, DSLs, protocolos de texto y, más adelante, a un compilador entero.",
+  "prerequisites": [
+    "Saber definir funciones recursivas y estructuras de datos anidadas.",
+    "Nada de teoría de compiladores: la gramática se explica desde cero.",
+    "Ideal como primer reto si vienes de desarrollo web o de scripting."
+  ]
+}

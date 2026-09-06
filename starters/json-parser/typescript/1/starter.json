@@ -1,0 +1,27 @@
+{
+  "slug": "json-parser-typescript",
+  "challengeSlug": "json-parser",
+  "trackSlug": "typescript",
+  "version": 1,
+  "formatVersion": 1,
+  "minCliVersion": "0.1.0",
+  "platforms": [
+    {
+      "os": "linux",
+      "architectures": ["x64", "arm64"]
+    },
+    {
+      "os": "macos",
+      "architectures": ["x64", "arm64"]
+    }
+  ],
+  "requirements": [
+    {
+      "kind": "executable",
+      "name": "node",
+      "versionRange": ">=22"
+    }
+  ],
+  "variables": [],
+  "renderPaths": []
+}

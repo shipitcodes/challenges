@@ -1,0 +1,10 @@
+{
+  "title": "Objetos y documentos completos",
+  "summary": "Añade pares clave-valor y completa la gramática recursiva.",
+  "testLabels": {
+    "case-01": "objeto completo",
+    "case-02": "objeto anidado",
+    "case-03": "rechaza clave sin comillas",
+    "case-04": "rechaza dos puntos ausentes"
+  }
+}

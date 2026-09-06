@@ -1,0 +1,10 @@
+{
+  "title": "The three literal values",
+  "summary": "Recognize null, true and false without accepting prefixes or trailing junk.",
+  "testLabels": {
+    "case-01": "Accepts null",
+    "case-02": "Normalizes whitespace",
+    "case-03": "Rejects an incomplete literal",
+    "case-04": "Rejects trailing content"
+  }
+}

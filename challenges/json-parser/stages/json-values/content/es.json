@@ -1,0 +1,10 @@
+{
+  "title": "Los tres valores literales",
+  "summary": "Reconoce null, true y false sin aceptar prefijos ni basura al final.",
+  "testLabels": {
+    "case-01": "acepta null",
+    "case-02": "normaliza espacios",
+    "case-03": "rechaza un literal incompleto",
+    "case-04": "rechaza contenido sobrante"
+  }
+}

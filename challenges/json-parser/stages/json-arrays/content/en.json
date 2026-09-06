@@ -1,0 +1,10 @@
+{
+  "title": "The first recursive structure",
+  "summary": "Parse empty, nested and heterogeneous arrays.",
+  "testLabels": {
+    "case-01": "Heterogeneous array",
+    "case-02": "Nested arrays",
+    "case-03": "Rejects a trailing comma",
+    "case-04": "Rejects a missing separator"
+  }
+}

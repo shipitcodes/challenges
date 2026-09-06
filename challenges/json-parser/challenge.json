@@ -1,0 +1,11 @@
+{
+  "slug": "json-parser",
+  "category": "languages",
+  "difficulty": "beginner",
+  "tags": ["tokenizer", "parsing", "recursion"],
+  "languages": ["typescript"],
+  "estimatedHours": 5,
+  "status": "beta",
+  "publishedAt": "2026-06-15",
+  "defaultLocale": "es"
+}

@@ -1,0 +1,10 @@
+{
+  "title": "Numbers without shortcuts",
+  "summary": "Implement JSON's grammar for integers, fractions and exponents.",
+  "testLabels": {
+    "case-01": "Negative integer",
+    "case-02": "Fraction and exponent",
+    "case-03": "Rejects a leading zero",
+    "case-04": "Rejects an incomplete fraction"
+  }
+}
