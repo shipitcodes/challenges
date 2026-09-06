@@ -32,6 +32,6 @@ Consulta [CONTRIBUTING.md](CONTRIBUTING.md) y el
 
 El environment de GitHub `production-content` necesita este secret:
 
-- `SHIPCODE_CONTENT_SYNC_SECRET`: secreto compartido para firmar el cuerpo.
+- `CONTENT_SYNC_SECRET`: el mismo secreto HMAC configurado en Vercel.
 
 Los secrets nunca están disponibles en workflows de pull requests.
