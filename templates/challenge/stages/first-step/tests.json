@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "prints-ready",
+      "name": "prints ready",
+      "stdin": "",
+      "expect": {
+        "stdout_equals": "ready\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

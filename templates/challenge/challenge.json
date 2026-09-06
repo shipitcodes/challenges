@@ -1,0 +1,11 @@
+{
+  "slug": "example-project",
+  "category": "systems",
+  "difficulty": "beginner",
+  "tags": ["example"],
+  "languages": ["typescript"],
+  "estimatedHours": 8,
+  "status": "available",
+  "publishedAt": "2026-09-06",
+  "defaultLocale": "es"
+}

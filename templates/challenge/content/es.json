@@ -1,0 +1,9 @@
+{
+  "title": "Construye un proyecto de ejemplo",
+  "summary": "Una plantilla mínima para crear un proyecto nuevo.",
+  "overview": ["Describe aquí el problema que resolverá la persona."],
+  "whatYouBuild": "Un programa pequeño y verificable.",
+  "whatYouLearn": ["El concepto principal del proyecto."],
+  "whyItMatters": "Explica por qué vale la pena aprenderlo.",
+  "prerequisites": ["Conocimientos básicos de programación."]
+}

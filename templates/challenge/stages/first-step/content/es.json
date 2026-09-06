@@ -1,0 +1,7 @@
+{
+  "title": "Primer paso",
+  "summary": "Implementa el contrato mínimo.",
+  "testLabels": {
+    "prints-ready": "Imprime ready"
+  }
+}

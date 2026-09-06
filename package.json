@@ -1,0 +1,18 @@
+{
+  "name": "@shipitcodes/challenges",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "export": "node scripts/export.mjs",
+    "publish": "node scripts/publish.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "^3.8.3",
+    "zod": "^4.4.3"
+  },
+  "packageManager": "pnpm@11.4.0"
+}
