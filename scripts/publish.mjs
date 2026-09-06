@@ -18,7 +18,7 @@ if (catalog.challenges.length === 0) {
   throw new Error("No se puede publicar un catálogo vacío.");
 }
 const body = JSON.stringify({
-  repository: "shipitcodes/shipcode-challenges",
+  repository: "shipitcodes/challenges",
   revision,
   catalog,
 });
@@ -71,7 +71,7 @@ for (const starterPath of starterPaths) {
   };
   const prepared = await signedRequest({
     action: "prepare",
-    repository: "shipitcodes/shipcode-challenges",
+    repository: "shipitcodes/challenges",
     revision,
     artifact,
   });
@@ -93,7 +93,7 @@ for (const starterPath of starterPaths) {
   }
   await signedRequest({
     action: "finalize",
-    repository: "shipitcodes/shipcode-challenges",
+    repository: "shipitcodes/challenges",
     revision,
     artifact,
   });
