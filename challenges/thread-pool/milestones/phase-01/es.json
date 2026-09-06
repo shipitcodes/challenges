@@ -1,0 +1,4 @@
+{
+  "title": "Trabajo en paralelo",
+  "description": "Lanza hilos, reparte tareas con una cola y observa la primera carrera."
+}

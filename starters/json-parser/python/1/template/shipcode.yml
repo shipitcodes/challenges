@@ -1,0 +1,2 @@
+challenge: { { challenge_slug } }
+run: python3 main.py

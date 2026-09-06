@@ -1,0 +1,21 @@
+{
+  "title": "Mini-compilador a bytecode",
+  "summary": "De código fuente a bytecode ejecutable. Lexing, AST, análisis semántico, generación de código y una VM que lo corre.",
+  "overview": [
+    "Es el reto más largo del catálogo y el que más cosas junta: un lenguaje propio, con su compilador y su máquina virtual, construidos de principio a fin.",
+    "Pasarás del texto a los tokens, de los tokens a un árbol, del árbol a una representación con tipos comprobados, de ahí a bytecode y, finalmente, a una máquina de pila que lo ejecuta. Terminarás corriendo programas escritos en un lenguaje que has diseñado tú."
+  ],
+  "whatYouBuild": "Un compilador completo y su runtime: lexer, parser con precedencia de operadores, árbol de sintaxis, resolución de nombres y comprobación de tipos, generación de bytecode, una máquina virtual de pila con marcos de llamada, funciones de primera clase y un par de optimizaciones medibles.",
+  "whatYouLearn": [
+    "Las fases de un compilador de verdad y por qué están separadas.",
+    "Cómo se resuelven ámbitos y tipos antes de generar una sola instrucción.",
+    "Diseño de un conjunto de instrucciones y de una máquina de pila que lo ejecuta.",
+    "A dar errores de compilación útiles, que es la mitad del trabajo de un lenguaje."
+  ],
+  "whyItMatters": "Es el proyecto que cierra el círculo: después de construir un compilador y su VM, ningún lenguaje vuelve a ser una caja negra. Entiendes qué cuesta cada construcción, por qué existen ciertas restricciones y cómo se comporta tu código antes de ejecutarlo.",
+  "prerequisites": [
+    "Haber hecho antes el intérprete de Lisp o un parser no trivial.",
+    "Comodidad con estructuras de árbol, recursión y máquinas de estados.",
+    "Reserva tiempo: son unas 30 horas repartidas en 16 etapas."
+  ]
+}

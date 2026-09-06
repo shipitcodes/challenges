@@ -1,0 +1,11 @@
+{
+  "slug": "container-runtime",
+  "category": "systems",
+  "difficulty": "expert",
+  "tags": ["namespaces", "cgroups", "procesos"],
+  "languages": ["go", "c", "rust"],
+  "estimatedHours": 16,
+  "status": "soon",
+  "publishedAt": "2026-08-28",
+  "defaultLocale": "es"
+}

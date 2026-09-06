@@ -1,0 +1,21 @@
+{
+  "title": "Base de datos clave-valor",
+  "summary": "Un motor de almacenamiento con WAL, índices y compactación. Entiende cómo y cuándo persisten tus datos.",
+  "overview": [
+    "«La base de datos lo guarda» es una de esas frases que damos por hechas. Este reto la desmonta: verás exactamente en qué momento un dato deja de estar solo en memoria y sobrevive a un corte de luz.",
+    "Construirás un motor de almacenamiento estilo LSM: escrituras al log, memtable en memoria, volcado a ficheros ordenados, índices para leer rápido y compactación para que el disco no crezca sin control. Y lo someterás a cortes brutales para comprobar que recupera."
+  ],
+  "whatYouBuild": "Un motor de almacenamiento clave-valor embebido con API get/put/delete/scan: write-ahead log para durabilidad, memtable ordenada, ficheros inmutables en disco con índice disperso, filtros de Bloom para descartar lecturas y compactación en segundo plano.",
+  "whatYouLearn": [
+    "Qué garantiza de verdad un fsync y por qué el orden de escritura lo es todo.",
+    "La arquitectura LSM: por qué escribir rápido implica pagar después en compactación.",
+    "Cómo un índice disperso y un filtro de Bloom convierten un escaneo en una lectura.",
+    "A recuperar un estado consistente tras un fallo, reproduciendo el log."
+  ],
+  "whyItMatters": "Es el reto que te hace útil delante de una base de datos real. Entenderás por qué RocksDB, LevelDB o Cassandra se comportan como lo hacen, qué significa una amplificación de escritura en tu factura de disco y cuándo un «lo hemos guardado» todavía no es cierto.",
+  "prerequisites": [
+    "Experiencia previa con ficheros binarios y estructuras de datos ordenadas.",
+    "Comodidad con concurrencia básica: la compactación corre en segundo plano.",
+    "Recomendado después de «Tu propio Git» o «Lee un fichero SQLite»."
+  ]
+}

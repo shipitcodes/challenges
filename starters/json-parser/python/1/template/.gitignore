@@ -1,0 +1,3 @@
+.shipcode/
+__pycache__/
+*.pyc

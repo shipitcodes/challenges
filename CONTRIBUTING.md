@@ -8,19 +8,23 @@ slugs, stable keys, and test keys use lowercase words separated by hyphens.
 
 - `challenge.json`: language-independent project metadata.
 - `content/<locale>.json`: localized project landing-page content.
-- `milestones/<stable-key>/milestone.json`: milestone identity and order.
+- `milestones/<stable-key>/milestone.json`: milestone identity, order, and
+  planned stage count.
 - `milestones/<stable-key>/<locale>.json`: localized milestone content.
 - `stages/<stable-key>/stage.json`: stage identity, slug, order, and milestone.
 - `stages/<stable-key>/content/<locale>.json`: localized title, summary, and test labels.
 - `stages/<stable-key>/guide.<locale>.md`: localized stage guide.
 - `stages/<stable-key>/tests.json`: language-independent executable contract.
-- `starters/<track>/<version>/starter.json` and `template/`: versioned starter.
+- `starters/<challenge>/<track>/<version>/starter.json` and `template/`:
+  immutable starter version and source files.
 
 ## Compatibility rules
 
 - Changing test inputs or expectations creates a new platform revision.
 - Retiring or reordering stages requires reviewing the effect on active attempts.
 - Changing any starter file requires incrementing its version.
+- Each startable language track requires exactly one active starter version.
+- Retired starter versions stay in the repository and must not be edited.
 - Renaming a `stableKey` retires the old entity and creates a different one.
 
 Run `pnpm check` before opening a pull request. Do not include solutions,

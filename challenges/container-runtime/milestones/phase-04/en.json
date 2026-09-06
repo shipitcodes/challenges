@@ -1,0 +1,4 @@
+{
+  "title": "Networking and privileges",
+  "description": "Network namespace, user namespaces, and capability dropping."
+}

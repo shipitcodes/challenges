@@ -1,0 +1,4 @@
+{
+  "title": "Guardar y recuperar",
+  "description": "API en memoria, write-ahead log y recuperación reproduciendo el log al arrancar."
+}

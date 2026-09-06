@@ -1,0 +1,21 @@
+{
+  "title": "Tu propio grep",
+  "summary": "Lee de stdin, filtra por patrón y respeta los códigos de salida. La puerta de entrada a las herramientas Unix.",
+  "overview": [
+    "grep es la herramienta Unix perfecta: hace una cosa, la hace rápido y se combina con todo lo demás. Reconstruirla enseña tanto sobre filosofía de diseño como sobre código.",
+    "Construirás un clon capaz de buscar por patrón en stdin y en ficheros, con las banderas que de verdad usas (-i, -v, -n, -c, -r) y con el comportamiento correcto en lo que nadie mira pero todo el mundo depende: los códigos de salida."
+  ],
+  "whatYouBuild": "Una herramienta de línea de comandos que filtra líneas por patrón: lectura de stdin y de ficheros, búsqueda literal y con expresiones regulares básicas, banderas de uso común, recursión por directorios, salida coloreada y códigos de salida compatibles con grep.",
+  "whatYouLearn": [
+    "Cómo se comporta un programa Unix bien educado: stdin, stdout, stderr y códigos de salida.",
+    "A parsear argumentos de línea de comandos a mano, incluidas banderas combinadas.",
+    "Coincidencia de patrones: primero literal, luego un subconjunto de regex implementado por ti.",
+    "A leer ficheros grandes por bloques sin cargarlos enteros en memoria."
+  ],
+  "whyItMatters": "Es el reto que enseña a escribir herramientas que se integran con las demás en lugar de vivir aisladas. Después de esto, tus scripts y tus CLIs se comportan como los del sistema: encadenables, silenciosos cuando toca y con el código de salida correcto para un `if` en bash.",
+  "prerequisites": [
+    "Saber leer ficheros y argumentos en tu lenguaje.",
+    "Haber usado grep alguna vez como usuario; no hace falta dominar las regex.",
+    "Buen segundo reto si vienes del parser de JSON."
+  ]
+}

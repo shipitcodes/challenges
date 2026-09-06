@@ -1,0 +1,4 @@
+{
+  "title": "Poner límites",
+  "description": "cgroups v2 para CPU y memoria, y comportamiento al alcanzarlos."
+}

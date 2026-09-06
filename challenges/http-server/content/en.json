@@ -1,0 +1,21 @@
+{
+  "title": "An HTTP server from the socket up",
+  "summary": "From raw bytes to a 200 response. Parse requests, manage connections and serve concurrent traffic.",
+  "overview": [
+    "You use web frameworks every day, but underneath all of them sits the same thing: a TCP socket listening, and a text protocol that fits on one page. This challenge takes the framework out of the way.",
+    "You start by opening a socket by hand and finish with a server that parses real requests, serves files, understands headers and handles several clients at once without blocking. You'll test it with curl and with your browser."
+  ],
+  "whatYouBuild": "An HTTP/1.1 server written on top of TCP sockets: it accepts connections, parses the request line and headers, routes by path, serves static files with the right Content-Type, handles POST bodies, keeps connections alive and serves concurrent requests.",
+  "whatYouLearn": [
+    "What a socket actually does: bind, listen, accept, and why TCP is a stream with no message boundaries.",
+    "How to parse a text protocol incrementally, without assuming it all arrives in one read.",
+    "The HTTP details that matter: Content-Length, status codes, keep-alive and chunked encoding.",
+    "Three concurrency models (thread per connection, thread pool, non-blocking I/O) and when to reach for each."
+  ],
+  "whyItMatters": "Once you've written the header parser by hand, debugging production changes: you understand why a response hangs, what a timeout really means, and why that proxy chops up your payload. It's the challenge that pays off fastest in day-to-day work.",
+  "prerequisites": [
+    "Reading and writing bytes in your language (buffers, not just strings).",
+    "Basic HTTP as a user: methods, paths and status codes.",
+    "The networking concepts (TCP, ports, sockets) are explained along the way."
+  ]
+}

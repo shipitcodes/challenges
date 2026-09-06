@@ -1,7 +1,47 @@
 [
   {
-    "slug": "typescript",
+    "slug": "c",
+    "name": "C",
+    "kind": "language"
+  },
+  {
+    "slug": "cpp",
+    "name": "C++",
+    "kind": "language"
+  },
+  {
+    "slug": "go",
+    "name": "Go",
+    "kind": "language"
+  },
+  {
+    "slug": "java",
+    "name": "Java",
+    "kind": "language"
+  },
+  {
+    "slug": "js",
+    "name": "JavaScript",
+    "kind": "language"
+  },
+  {
+    "slug": "python",
+    "name": "Python",
+    "kind": "language"
+  },
+  {
+    "slug": "rust",
+    "name": "Rust",
+    "kind": "language"
+  },
+  {
+    "slug": "ts",
     "name": "TypeScript",
+    "kind": "language"
+  },
+  {
+    "slug": "zig",
+    "name": "Zig",
     "kind": "language"
   }
 ]

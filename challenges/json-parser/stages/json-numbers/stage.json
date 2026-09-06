@@ -1,7 +1,7 @@
 {
   "stableKey": "json-numbers",
   "slug": "02-numeros",
-  "position": 2,
-  "milestoneKey": "tokens",
+  "position": 3,
+  "milestoneKey": "phase-01",
   "optional": false
 }

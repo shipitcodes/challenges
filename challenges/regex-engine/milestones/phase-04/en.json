@@ -1,0 +1,4 @@
+{
+  "title": "Without blowing up",
+  "description": "NFA simulation and a performance comparison against the backtracking engine."
+}

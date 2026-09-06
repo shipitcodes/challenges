@@ -1,0 +1,4 @@
+{
+  "title": "A usable pool",
+  "description": "Tasks with results, propagated errors, and orderly shutdown."
+}

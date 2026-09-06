@@ -1,0 +1,4 @@
+{
+  "title": "Caché",
+  "description": "Respeta los TTL y evita consultas repetidas."
+}

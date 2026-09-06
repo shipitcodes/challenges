@@ -22,6 +22,20 @@ Model the states "I expect a value" and "I expect a comma or a closing bracket" 
 
 Define a reasonable maximum depth too, or turn the overflow into a controlled error. The input comes from outside and should not be able to take the process down.
 
+## Recursion appears here
+
+An array calls the same operation that already reads “one JSON value.” That operation can choose a literal, number, string, or another array. This is **recursive descent**: functions follow the shape of the grammar.
+
+Consume `[`, handle the empty array first, otherwise require a value, and then require either a comma or `]`. After a comma, require another value; this naturally rejects `[1,]`.
+
+Keep the states “expecting a value” and “expecting a separator or close” clear. Skip whitespace only between tokens. Add a reasonable nesting limit so hostile input becomes a controlled error instead of a process crash.
+
+Never split the text on commas: nested structures contain commas too.
+
+## Before the tests
+
+Try `[]`, `[1]`, mixed values, nested arrays, `[1,]`, `[,1]`, `[1 2]`, and `[1}`.
+
 ## Acceptance criteria
 
 - Accepts the empty array, mixed values and nesting.

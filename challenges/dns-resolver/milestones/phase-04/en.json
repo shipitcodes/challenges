@@ -1,0 +1,4 @@
+{
+  "title": "Caching",
+  "description": "Honour TTLs and avoid repeated lookups."
+}

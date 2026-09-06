@@ -1,0 +1,4 @@
+{
+  "title": "Un heap propio",
+  "description": "Reserva memoria, escribe un asignador y representa objetos con cabecera."
+}

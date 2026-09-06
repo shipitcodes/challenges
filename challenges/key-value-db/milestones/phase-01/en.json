@@ -1,0 +1,4 @@
+{
+  "title": "Store and retrieve",
+  "description": "In-memory API, write-ahead log, and recovery by replaying the log at startup."
+}

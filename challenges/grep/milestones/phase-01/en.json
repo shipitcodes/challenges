@@ -1,0 +1,4 @@
+{
+  "title": "Filtering lines",
+  "description": "Read stdin, search for a literal string and print the matches."
+}

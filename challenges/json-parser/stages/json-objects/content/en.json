@@ -2,9 +2,9 @@
   "title": "Objects and complete documents",
   "summary": "Add key-value pairs and complete the recursive grammar.",
   "testLabels": {
-    "case-01": "Complete object",
-    "case-02": "Nested object",
-    "case-03": "Rejects an unquoted key",
-    "case-04": "Rejects a missing colon"
+    "case-01": "accepts a complete object",
+    "case-02": "accepts a nested object",
+    "case-03": "rejects an unquoted key",
+    "case-04": "rejects a missing colon"
   }
 }

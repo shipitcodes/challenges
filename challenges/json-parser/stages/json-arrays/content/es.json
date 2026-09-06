@@ -2,9 +2,9 @@
   "title": "La primera estructura recursiva",
   "summary": "Parsea arrays vacíos, anidados y con valores heterogéneos.",
   "testLabels": {
-    "case-01": "array heterogéneo",
-    "case-02": "arrays anidados",
-    "case-03": "rechaza coma final",
-    "case-04": "rechaza separador ausente"
+    "case-01": "acepta un array heterogéneo",
+    "case-02": "acepta arrays anidados",
+    "case-03": "rechaza una coma final",
+    "case-04": "rechaza un separador ausente"
   }
 }

@@ -1,0 +1,11 @@
+{
+  "slug": "thread-pool",
+  "category": "concurrency",
+  "difficulty": "advanced",
+  "tags": ["hilos", "sincronizacion", "colas"],
+  "languages": ["rust", "cpp", "go"],
+  "estimatedHours": 12,
+  "status": "soon",
+  "publishedAt": "2026-08-22",
+  "defaultLocale": "es"
+}

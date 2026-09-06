@@ -1,0 +1,4 @@
+{
+  "title": "Consultar",
+  "description": "Parser de SELECT, filtros WHERE y proyección de columnas."
+}

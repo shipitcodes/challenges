@@ -1,0 +1,4 @@
+{
+  "title": "Sincronizar bien",
+  "description": "Mutex, variables de condición y trabajadores que esperan sin consumir CPU."
+}

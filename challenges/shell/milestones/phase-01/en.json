@@ -1,0 +1,4 @@
+{
+  "title": "The minimal loop",
+  "description": "Read a line, run a binary and wait for it to finish. Your first child process."
+}

@@ -1,0 +1,21 @@
+{
+  "title": "SHA-256 y HMAC desde cero",
+  "summary": "Rotaciones, padding y el bloque de compresión. Firma y verifica mensajes sin tocar la librería de criptografía.",
+  "overview": [
+    "Un hash criptográfico es una función que sale en todas partes —contraseñas, firmas, blockchains, integridad de ficheros— y que casi nadie ha visto por dentro. Por dentro son rotaciones y sumas, nada más.",
+    "Implementarás SHA-256 desde el padding hasta el bloque de compresión, verificarás tu salida contra los vectores de prueba oficiales y la usarás para construir HMAC y firmar tokens de verdad."
+  ],
+  "whatYouBuild": "Una implementación de SHA-256 conforme al estándar (padding, expansión del mensaje y las 64 rondas de compresión), validada con los vectores del NIST, más HMAC-SHA256 encima y una utilidad que firma y verifica tokens con comparación en tiempo constante.",
+  "whatYouLearn": [
+    "Operaciones a nivel de bit en serio: rotaciones, XOR, desplazamientos y aritmética de 32 bits.",
+    "La estructura Merkle-Damgård y por qué el padding forma parte de la seguridad.",
+    "Qué problema resuelve HMAC y por qué «hash(clave + mensaje)» no vale.",
+    "Por qué comparar dos firmas con == es un fallo de seguridad, y cómo se compara bien."
+  ],
+  "whyItMatters": "La criptografía se usa mucho y se entiende poco. Después de este reto sabrás qué garantiza y qué no un hash, por qué las contraseñas no se guardan con SHA-256 a secas y cómo leer una recomendación de seguridad sin fe ciega.",
+  "prerequisites": [
+    "Manejar enteros sin signo y operadores de bits en tu lenguaje.",
+    "No hace falta ninguna base matemática ni criptográfica previa.",
+    "Reto corto y muy autocontenido: buen descanso entre dos grandes."
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "title": "Pipes and redirection",
+  "description": "Connect processes with pipe, redirect files with dup2 and chain several commands."
+}

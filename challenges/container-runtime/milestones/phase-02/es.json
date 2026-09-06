@@ -1,0 +1,4 @@
+{
+  "title": "Su propio sistema de ficheros",
+  "description": "rootfs extraído, pivot_root y montaje de /proc."
+}

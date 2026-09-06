@@ -1,0 +1,21 @@
+{
+  "title": "Tu propio shell",
+  "summary": "fork, exec, pipes y redirecciones. Construye un intérprete de comandos POSIX que ejecute programas de verdad.",
+  "overview": [
+    "Un shell es el programa con el que hablas con tu sistema operativo todos los días: lee una línea, decide qué significa y pone al kernel a trabajar. Por dentro es sorprendentemente pequeño, y entenderlo cambia para siempre cómo lees un error de terminal.",
+    "En este reto construyes el tuyo: un intérprete que lanza procesos reales, encadena comandos con tuberías, redirige entrada y salida y devuelve códigos de salida correctos. Al final podrás ejecutar `ls | grep .txt > salida.txt` en un shell escrito por ti."
+  ],
+  "whatYouBuild": "Un intérprete de comandos interactivo compatible con lo esencial de POSIX: prompt, parseo de la línea, comandos internos (cd, exit, pwd), ejecución de binarios buscándolos en el PATH, tuberías encadenadas, redirecciones de entrada y salida, y gestión de procesos en primer y segundo plano.",
+  "whatYouLearn": [
+    "Cómo crea procesos un sistema Unix: fork, exec, wait y qué hereda de verdad un hijo de su padre.",
+    "Qué es un descriptor de fichero y cómo dup2 convierte una tubería en «la salida estándar».",
+    "A escribir un parser tolerante para entrada humana: comillas, escapes y espacios de más.",
+    "Cómo viajan las señales (Ctrl-C, Ctrl-Z) y por qué tu shell no debe morir con ellas."
+  ],
+  "whyItMatters": "Después de construir un shell dejas de ver la terminal como una caja negra. Sabes por qué `cd` no puede ser un binario, qué ocurre exactamente cuando pones un `&` al final y dónde mirar cuando un proceso se queda zombi. Es la mejor puerta de entrada a la programación de sistemas.",
+  "prerequisites": [
+    "Soltura con un lenguaje compilado (C, Rust, Go o Zig) y su gestión de errores.",
+    "Saber moverte por una terminal Unix: rutas, permisos y variables de entorno.",
+    "No hace falta experiencia previa con syscalls: se introducen desde cero."
+  ]
+}

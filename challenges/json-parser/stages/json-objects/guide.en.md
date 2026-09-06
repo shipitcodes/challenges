@@ -22,6 +22,20 @@ JSON allows repeated keys even though it does not define what they mean. For thi
 
 Your value function now covers the seven possible beginnings: `n`, `t`, `f`, a number, a quote, a bracket and a brace. Any other character is an error with a useful position.
 
+## An object is a sequence with extra rules
+
+Each member has a string key, a colon, and a value. Consume `{`, handle the empty object, require a string key, require `:`, parse any JSON value, and then require a comma or `}`. After a comma, require another key.
+
+Reuse your string parser for keys and your general value parser for values. With objects, you can now represent every JSON document recursively.
+
+For duplicate keys, keep the last value and document that project decision. Continue checking for trailing content after the root object closes.
+
+When debugging, name the thing you expected: key, colon, value, comma, or close.
+
+## Before the tests
+
+Try `{}`, one pair, nested objects, an array value, `{a:1}`, `{"a" 1}`, `{"a":}`, `{"a":1,}`, and `{}[]`.
+
 ## Acceptance criteria
 
 - Accepts empty objects, nested ones and combinations with arrays.

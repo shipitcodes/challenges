@@ -1,0 +1,21 @@
+{
+  "title": "Servidor HTTP desde el socket",
+  "summary": "Del byte crudo a una respuesta 200. Parsea peticiones, gestiona conexiones y sirve tráfico concurrente.",
+  "overview": [
+    "Usas frameworks web todos los días, pero debajo de todos ellos hay lo mismo: un socket TCP escuchando y un protocolo de texto que cabe en una hoja. Este reto quita el framework de en medio.",
+    "Empiezas abriendo un socket a mano y terminas con un servidor que parsea peticiones reales, sirve ficheros, entiende cabeceras y atiende a varios clientes a la vez sin bloquearse. Lo probarás con curl y con tu navegador."
+  ],
+  "whatYouBuild": "Un servidor HTTP/1.1 escrito sobre sockets TCP: acepta conexiones, parsea la línea de petición y las cabeceras, enruta por path, sirve ficheros estáticos con su Content-Type, responde a POST con cuerpo, mantiene conexiones keep-alive y atiende peticiones concurrentes.",
+  "whatYouLearn": [
+    "Qué hace realmente un socket: bind, listen, accept y por qué TCP es un flujo sin fronteras.",
+    "A parsear un protocolo de texto de forma incremental, sin asumir que todo llega en una sola lectura.",
+    "Los detalles de HTTP que importan: Content-Length, códigos de estado, keep-alive y chunked.",
+    "Tres modelos de concurrencia (un hilo por conexión, pool de hilos, E/S no bloqueante) y cuándo usar cada uno."
+  ],
+  "whyItMatters": "Cuando has escrito el parser de cabeceras a mano, depurar un problema de producción cambia: entiendes por qué una respuesta se queda colgada, qué significa realmente un timeout y por qué ese proxy trocea tu payload. Es el reto que más rápido se nota en el trabajo diario.",
+  "prerequisites": [
+    "Manejar lectura y escritura de bytes en tu lenguaje (buffers, no solo strings).",
+    "Nociones básicas de HTTP como usuario: métodos, rutas y códigos de estado.",
+    "Los conceptos de red (TCP, puertos, sockets) se explican durante el reto."
+  ]
+}

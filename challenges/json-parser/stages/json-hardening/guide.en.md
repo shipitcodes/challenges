@@ -22,6 +22,20 @@ Keep the offset of the failure and derive line and column when you build the dia
 
 Use a corpus of small valid and invalid documents. If your language ships a JSON serializer, you may compare structures with it in internal tests, without using its parser in the implementation you deliver.
 
+## From “it works” to “people can use it”
+
+Do not rewrite the parser. Improve cross-cutting behavior in separate changes: centralize errors, retain the failure offset, derive line and column, distinguish useful categories, add depth and size limits, build a regression suite, and document project decisions.
+
+An offset is convenient internally; line, column, and a short context excerpt help a person. Distinguish unexpected end, unexpected token, invalid number or escape, missing separator, trailing content, and exceeded limits.
+
+A regression suite keeps small valid and invalid examples from every stage. Add the smallest possible case whenever you fix a bug.
+
+Run the program from a clean terminal. Stdout must contain only valid JSON; diagnostics belong on stderr. Ask another person to follow the README—questions reveal missing documentation.
+
+## Final checklist
+
+All earlier valid cases pass; invalid input exits non-zero; errors never leave partial JSON on stdout; diagnostics include useful position and cause; limits fail safely; and the README explains build, run, test, and limitations.
+
 ## Acceptance criteria
 
 - No invalid input exits with code 0.

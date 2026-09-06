@@ -1,0 +1,21 @@
+{
+  "title": "Un ray tracer",
+  "summary": "Vectores, intersecciones y materiales. Escribe un PPM y mira cómo aparece una escena renderizada píxel a píxel.",
+  "overview": [
+    "Es el reto más visual del catálogo: cada etapa termina en una imagen que puedes abrir y mirar. La curva de recompensa es inmediata y engancha.",
+    "Partiendo de vectores escritos por ti, lanzarás rayos a través de una cámara virtual, calcularás intersecciones con esferas y planos, y añadirás materiales, sombras y reflejos hasta obtener una escena que parece renderizada por un programa serio. Porque lo es."
+  ],
+  "whatYouBuild": "Un renderizador por trazado de rayos que escribe imágenes PPM: álgebra vectorial propia, cámara configurable, intersección con esferas y planos, materiales difusos, metálicos y de cristal con refracción, sombras, antialiasing por muestreo y profundidad de campo.",
+  "whatYouLearn": [
+    "Álgebra vectorial aplicada: producto escalar, normales y por qué todo se reduce a geometría.",
+    "El modelo físico de la luz que usan los renderizadores: rebotes, absorción y refracción.",
+    "A escribir un formato de imagen a mano y a razonar en espacio de color.",
+    "Optimización con perfil en mano: el bucle interno se ejecuta millones de veces."
+  ],
+  "whyItMatters": "Además de ser divertidísimo, es el reto que mejor enseña a traducir matemáticas a código correcto y rápido. Y deja una intuición sobre cómo se genera cualquier imagen 3D que ves, desde un videojuego hasta una película.",
+  "prerequisites": [
+    "Matemáticas de instituto: vectores y ecuaciones de segundo grado.",
+    "Un lenguaje con buen rendimiento ayuda, pero TypeScript sirve para aprender.",
+    "No hace falta saber nada de gráficos ni de OpenGL."
+  ]
+}

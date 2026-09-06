@@ -1,0 +1,11 @@
+{
+  "slug": "sqlite-reader",
+  "category": "databases",
+  "difficulty": "advanced",
+  "tags": ["formato-binario", "btree", "sql"],
+  "languages": ["go", "python", "java"],
+  "estimatedHours": 15,
+  "status": "soon",
+  "publishedAt": "2026-08-24",
+  "defaultLocale": "es"
+}

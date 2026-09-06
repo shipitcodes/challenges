@@ -1,42 +1,42 @@
 {
-  "format_version": 1,
-  "timeout_ms": 2000,
   "tests": [
     {
-      "key": "case-01",
-      "name": "case-01",
+      "name": "acepta null",
       "stdin": "null",
       "expect": {
-        "stdout_equals": "null\n",
-        "exit_code": 0
-      }
+        "exit_code": 0,
+        "stdout_equals": "null\n"
+      },
+      "key": "case-01"
     },
     {
-      "key": "case-02",
-      "name": "case-02",
+      "name": "normaliza espacios",
       "stdin": " \n true\t",
       "expect": {
-        "stdout_equals": "true\n",
-        "exit_code": 0
-      }
+        "exit_code": 0,
+        "stdout_equals": "true\n"
+      },
+      "key": "case-02"
     },
     {
-      "key": "case-03",
-      "name": "case-03",
+      "name": "rechaza un literal incompleto",
       "stdin": "fals",
       "expect": {
         "exit_code": 1,
         "stderr_contains": "error"
-      }
+      },
+      "key": "case-03"
     },
     {
-      "key": "case-04",
-      "name": "case-04",
+      "name": "rechaza contenido sobrante",
       "stdin": "null true",
       "expect": {
         "exit_code": 1,
         "stderr_contains": "error"
-      }
+      },
+      "key": "case-04"
     }
-  ]
+  ],
+  "timeout_ms": 2000,
+  "format_version": 1
 }

@@ -1,0 +1,11 @@
+{
+  "slug": "grep",
+  "category": "tooling",
+  "difficulty": "beginner",
+  "tags": ["regex", "cli", "stdin"],
+  "languages": ["go", "python", "zig"],
+  "estimatedHours": 6,
+  "status": "soon",
+  "publishedAt": "2026-06-28",
+  "defaultLocale": "es"
+}

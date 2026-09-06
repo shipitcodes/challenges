@@ -22,6 +22,20 @@ A regular character is copied unless it is a quote, a backslash or a U+0000–U+
 
 Unicode adds a design decision. If your language represents text as code points, combine surrogate pairs correctly; if it uses UTF-16, make sure you do not accept a lone surrogate. A malformed escape must never turn silently into text.
 
+## Two different representations
+
+Do not confuse JSON source text with the resulting value. The text `"hello\nworld"` contains a backslash and `n`, while the parsed value contains a newline. Decode escapes as you advance.
+
+After the opening quote, repeatedly handle four cases: a closing quote finishes the string; a backslash starts an escape; a control character is an error; every other character is appended. End-of-input before a closing quote is also an error.
+
+Implement plain strings first, then JSON's eight short escapes, then `\uXXXX`, and finally surrogate pairs. JSON rules are not your programming language's string-literal rules.
+
+Common mistakes include preserving escapes instead of decoding them, accepting single quotes, allowing literal newlines, and mixing byte offsets with character offsets without a decision.
+
+## Before the tests
+
+Try an empty string, ordinary text, `\n`, `"\u0048ello"`, an escaped quote, `"\x20"`, an unescaped newline, and an unterminated string.
+
 ## Acceptance criteria
 
 - Accepts empty strings and direct Unicode characters.

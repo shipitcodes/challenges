@@ -1,0 +1,4 @@
+{
+  "title": "Resolver de verdad",
+  "description": "Recorrido iterativo desde los root servers, CNAMEs y varios tipos de registro."
+}

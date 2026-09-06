@@ -1,42 +1,42 @@
 {
-  "format_version": 1,
-  "timeout_ms": 2000,
   "tests": [
     {
-      "key": "case-01",
-      "name": "case-01",
+      "name": "documento de escenario real",
       "stdin": "{\"project\":\"shipcode\",\"stages\":6,\"ready\":true,\"meta\":null}",
       "expect": {
-        "stdout_equals": "{\"project\":\"shipcode\",\"stages\":6,\"ready\":true,\"meta\":null}\n",
-        "exit_code": 0
-      }
+        "exit_code": 0,
+        "stdout_equals": "{\"project\":\"shipcode\",\"stages\":6,\"ready\":true,\"meta\":null}\n"
+      },
+      "key": "case-01"
     },
     {
-      "key": "case-02",
-      "name": "case-02",
+      "name": "rechaza dos raíces",
       "stdin": "{}[]",
       "expect": {
         "exit_code": 1,
         "stderr_contains": "error"
-      }
+      },
+      "key": "case-02"
     },
     {
-      "key": "case-03",
-      "name": "case-03",
+      "name": "rechaza control en cadena",
       "stdin": "\"a\nb\"",
       "expect": {
         "exit_code": 1,
         "stderr_contains": "error"
-      }
+      },
+      "key": "case-03"
     },
     {
-      "key": "case-04",
-      "name": "case-04",
+      "name": "rechaza documento vacío",
       "stdin": "  \n ",
       "expect": {
         "exit_code": 1,
         "stderr_contains": "error"
-      }
+      },
+      "key": "case-04"
     }
-  ]
+  ],
+  "timeout_ms": 2000,
+  "format_version": 1
 }

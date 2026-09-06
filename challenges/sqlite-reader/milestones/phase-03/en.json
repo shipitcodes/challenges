@@ -1,0 +1,4 @@
+{
+  "title": "Querying",
+  "description": "A SELECT parser, WHERE filters and column projection."
+}

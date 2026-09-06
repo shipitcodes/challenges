@@ -3,8 +3,8 @@
   "category": "languages",
   "difficulty": "beginner",
   "tags": ["tokenizer", "parsing", "recursion"],
-  "languages": ["typescript"],
-  "estimatedHours": 5,
+  "languages": ["ts", "python", "go", "java"],
+  "estimatedHours": 6,
   "status": "beta",
   "publishedAt": "2026-06-15",
   "defaultLocale": "es"
