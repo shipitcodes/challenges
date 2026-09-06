@@ -1,6 +1,6 @@
 {
   "title": "Un parser de JSON",
-  "summary": "El primer contacto con lexers y gramáticas. Tokeniza, construye el árbol y falla con errores útiles.",
+  "summary": "Construye un parser desde cero: tokeniza JSON, crea su árbol y reporta errores útiles.",
   "overview": [
     "JSON está presente en APIs, archivos de configuración y herramientas de desarrollo. En este proyecto aprenderás a leerlo desde cero, paso a paso y sin asumir conocimientos de compiladores.",
     "Primero entenderás el mapa completo en una lección de lectura. Después construirás el parser en incrementos pequeños: valores simples, números, cadenas, arrays, objetos y errores útiles. Cada etapa explica el vocabulario, los casos límite y una forma concreta de comprobar tu avance."
