@@ -191,11 +191,17 @@ async function compileChallenge(path, technologySlugs) {
     locales,
     new Set(milestones.map((item) => item.stableKey)),
   );
+  const stageCount = milestones.reduce(
+    (total, milestone) => total + milestone.stageCount,
+    0,
+  );
   if (
     (metadata.status === "available" || metadata.status === "beta") &&
-    stages.length === 0
+    stages.length !== stageCount
   ) {
-    throw new Error(`${path}: un proyecto iniciable necesita etapas.`);
+    throw new Error(
+      `${path}: un proyecto iniciable necesita sus ${stageCount} etapas; se encontraron ${stages.length}.`,
+    );
   }
   const content = Object.fromEntries(
     locales.map((locale) => [
@@ -205,20 +211,18 @@ async function compileChallenge(path, technologySlugs) {
         milestones: milestones.map((milestone) => ({
           stableKey: milestone.stableKey,
           ...milestone.content[locale],
-          stages: stages.filter(
-            (stage) => stage.milestoneKey === milestone.stableKey,
-          ).length,
+          stages: milestone.stageCount,
         })),
       },
     ]),
   );
   return {
     ...metadata,
-    stageCount: stages.length,
+    stageCount,
     content,
     stages:
       metadata.status === "available" || metadata.status === "beta"
-        ? stages
+        ? stages.map(({ position: ignored, ...stage }) => stage)
         : undefined,
   };
 }

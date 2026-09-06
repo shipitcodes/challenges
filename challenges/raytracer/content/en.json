@@ -1,0 +1,21 @@
+{
+  "title": "A ray tracer",
+  "summary": "Vectors, intersections and materials. Write a PPM and watch a scene appear pixel by pixel.",
+  "overview": [
+    "This is the most visual challenge in the catalog: every stage ends in an image you can open and look at. The payoff is immediate and addictive.",
+    "Starting from vectors you write yourself, you'll cast rays through a virtual camera, compute intersections with spheres and planes, and add materials, shadows and reflections until you get a scene that looks like it came out of a serious renderer. Because it did."
+  ],
+  "whatYouBuild": "A ray tracing renderer that writes PPM images: your own vector algebra, a configurable camera, sphere and plane intersection, diffuse, metal and glass materials with refraction, shadows, antialiasing by sampling, and depth of field.",
+  "whatYouLearn": [
+    "Applied vector algebra: dot products, normals, and why it all comes down to geometry.",
+    "The physical model of light renderers use: bounces, absorption and refraction.",
+    "How to write an image format by hand, and how to reason in colour space.",
+    "Optimisation with a profiler in hand: the inner loop runs millions of times."
+  ],
+  "whyItMatters": "Besides being enormous fun, it's the challenge that best teaches you to turn mathematics into correct, fast code. And it leaves you with an intuition for how any 3D image you see is generated, from a video game to a film.",
+  "prerequisites": [
+    "High-school mathematics: vectors and quadratic equations.",
+    "A fast language helps, but TypeScript is fine for learning.",
+    "No graphics or OpenGL background needed."
+  ]
+}

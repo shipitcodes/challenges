@@ -1,0 +1,4 @@
+{
+  "title": "El almacén de objetos",
+  "description": "init, escritura de blobs comprimidos con zlib y lectura por hash."
+}

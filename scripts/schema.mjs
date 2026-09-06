@@ -43,6 +43,7 @@ export const challengeContentSchema = z.strictObject({
 export const milestoneFileSchema = z.strictObject({
   stableKey: slugSchema,
   position: z.number().int().positive(),
+  stageCount: z.number().int().nonnegative(),
 });
 
 export const milestoneContentSchema = z.strictObject({
@@ -107,6 +108,7 @@ export const starterManifestSchema = z.strictObject({
   challengeSlug: slugSchema,
   trackSlug: slugSchema,
   version: z.number().int().positive(),
+  status: z.enum(["active", "retired"]),
   formatVersion: z.literal(1),
   minCliVersion: z
     .string()

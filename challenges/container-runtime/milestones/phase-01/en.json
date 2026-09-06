@@ -1,0 +1,4 @@
+{
+  "title": "Isolating the process",
+  "description": "Spawn a child with its own PID, UTS and mount namespaces."
+}

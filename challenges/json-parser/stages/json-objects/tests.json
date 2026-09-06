@@ -1,42 +1,42 @@
 {
-  "format_version": 1,
-  "timeout_ms": 2000,
   "tests": [
     {
-      "key": "case-01",
-      "name": "case-01",
+      "name": "objeto completo",
       "stdin": "{ \"ok\": true, \"items\": [1, 2] }",
       "expect": {
-        "stdout_equals": "{\"ok\":true,\"items\":[1,2]}\n",
-        "exit_code": 0
-      }
+        "exit_code": 0,
+        "stdout_equals": "{\"ok\":true,\"items\":[1,2]}\n"
+      },
+      "key": "case-01"
     },
     {
-      "key": "case-02",
-      "name": "case-02",
+      "name": "objeto anidado",
       "stdin": "{\"a\":{\"b\":null}}",
       "expect": {
-        "stdout_equals": "{\"a\":{\"b\":null}}\n",
-        "exit_code": 0
-      }
+        "exit_code": 0,
+        "stdout_equals": "{\"a\":{\"b\":null}}\n"
+      },
+      "key": "case-02"
     },
     {
-      "key": "case-03",
-      "name": "case-03",
+      "name": "rechaza clave sin comillas",
       "stdin": "{a:1}",
       "expect": {
         "exit_code": 1,
         "stderr_contains": "error"
-      }
+      },
+      "key": "case-03"
     },
     {
-      "key": "case-04",
-      "name": "case-04",
+      "name": "rechaza dos puntos ausentes",
       "stdin": "{\"a\" 1}",
       "expect": {
         "exit_code": 1,
         "stderr_contains": "error"
-      }
+      },
+      "key": "case-04"
     }
-  ]
+  ],
+  "timeout_ms": 2000,
+  "format_version": 1
 }

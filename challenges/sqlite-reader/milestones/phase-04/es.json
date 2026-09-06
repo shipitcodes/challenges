@@ -1,0 +1,4 @@
+{
+  "title": "Usar índices",
+  "description": "B-trees de índice y consultas que evitan el escaneo completo."
+}

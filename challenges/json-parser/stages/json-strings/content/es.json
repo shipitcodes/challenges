@@ -2,9 +2,9 @@
   "title": "Cadenas, escapes y Unicode",
   "summary": "Decodifica comillas, caracteres escapados y secuencias Unicode.",
   "testLabels": {
-    "case-01": "cadena con escapes",
-    "case-02": "unicode escapado",
-    "case-03": "rechaza escape desconocido",
-    "case-04": "rechaza cadena abierta"
+    "case-01": "decodifica una cadena con escapes",
+    "case-02": "decodifica Unicode escapado",
+    "case-03": "rechaza un escape desconocido",
+    "case-04": "rechaza una cadena sin cierre"
   }
 }

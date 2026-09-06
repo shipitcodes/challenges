@@ -1,0 +1,4 @@
+{
+  "title": "Signals and background jobs",
+  "description": "A Ctrl-C that doesn't kill you, background jobs and zombie cleanup."
+}

@@ -1,0 +1,4 @@
+{
+  "title": "Bajar a disco",
+  "description": "Memtable, volcado a ficheros ordenados inmutables y lectura combinada."
+}

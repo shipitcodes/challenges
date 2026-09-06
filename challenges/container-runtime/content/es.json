@@ -1,0 +1,21 @@
+{
+  "title": "Tu propio contenedor",
+  "summary": "namespaces, cgroups y chroot. Aísla un proceso a mano y entiende qué hace Docker cuando arranca una imagen.",
+  "overview": [
+    "Un contenedor no es una máquina virtual ni una tecnología nueva: es un proceso normal de Linux al que el kernel le ha mentido sobre lo que puede ver. Este reto te enseña a contar esas mentiras.",
+    "Vas a aislar un proceso a mano con namespaces, cambiarle la raíz del sistema de ficheros, limitarle CPU y memoria con cgroups y quitarle privilegios. Al final tendrás un `run` propio capaz de arrancar el sistema de ficheros de una imagen real."
+  ],
+  "whatYouBuild": "Un runtime de contenedores mínimo para Linux: creación de namespaces (PID, mount, UTS, network, user), pivot_root sobre un rootfs extraído, montaje de /proc, límites de CPU y memoria con cgroups v2, reducción de capabilities y una interfaz de línea de comandos estilo `run`.",
+  "whatYouLearn": [
+    "Qué aísla exactamente cada namespace de Linux y qué sigue siendo compartido.",
+    "Cómo se construye un sistema de ficheros de contenedor a partir de capas.",
+    "Cómo los cgroups v2 limitan y contabilizan recursos, y qué ocurre al llegar al límite.",
+    "El modelo de seguridad real: capabilities, usuarios sin privilegios y por qué root dentro no es root fuera."
+  ],
+  "whyItMatters": "Docker y Kubernetes dejan de ser magia. Sabrás por qué un contenedor ve ese uso de memoria, qué implica montar un volumen, por qué el PID 1 se comporta distinto y dónde están de verdad los límites de aislamiento.",
+  "prerequisites": [
+    "Linux y experiencia previa con procesos y syscalls (el reto del shell es la base ideal).",
+    "Acceso a una máquina Linux: los namespaces y cgroups no existen en macOS ni Windows.",
+    "Nivel experto: conviene haber terminado antes dos o tres retos de sistemas."
+  ]
+}

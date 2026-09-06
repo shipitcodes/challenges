@@ -42,8 +42,9 @@ async function manifests(root) {
   return found.toSorted();
 }
 
-export async function validateStarters(root) {
+export async function validateStarters(root, catalog) {
   const paths = await manifests(root);
+  const parsedManifests = [];
   for (const manifestPath of paths) {
     const parsed = starterManifestSchema.safeParse(
       JSON.parse(await readFile(manifestPath, "utf8")),
@@ -51,6 +52,7 @@ export async function validateStarters(root) {
     if (!parsed.success) {
       throw new Error(`${manifestPath}: ${parsed.error.issues[0]?.message}`);
     }
+    parsedManifests.push({ path: manifestPath, manifest: parsed.data });
     const templateRoot = join(manifestPath, "..", "template");
     const files = await collect(templateRoot);
     if (files.length === 0 || files.length > MAX_FILES) {
@@ -87,6 +89,48 @@ export async function validateStarters(root) {
             `${manifestPath}: placeholder no declarado en ${path}.`,
           );
         }
+      }
+    }
+  }
+
+  const challenges = new Map(
+    catalog.challenges.map((challenge) => [challenge.slug, challenge]),
+  );
+  const activeTracks = new Set();
+  for (const { path, manifest } of parsedManifests) {
+    const challenge = challenges.get(manifest.challengeSlug);
+    if (!challenge) {
+      throw new Error(
+        `${path}: el proyecto ${manifest.challengeSlug} no existe.`,
+      );
+    }
+    if (
+      manifest.trackSlug !== "custom" &&
+      !challenge.languages.includes(manifest.trackSlug)
+    ) {
+      throw new Error(
+        `${path}: el track ${manifest.trackSlug} no está declarado por el proyecto.`,
+      );
+    }
+    if (manifest.status === "active") {
+      const key = `${manifest.challengeSlug}/${manifest.trackSlug}`;
+      if (activeTracks.has(key)) {
+        throw new Error(
+          `${path}: existe más de un starter activo para ${key}.`,
+        );
+      }
+      activeTracks.add(key);
+    }
+  }
+  for (const challenge of catalog.challenges) {
+    if (challenge.status !== "available" && challenge.status !== "beta") {
+      continue;
+    }
+    for (const track of challenge.languages) {
+      if (!activeTracks.has(`${challenge.slug}/${track}`)) {
+        throw new Error(
+          `${challenge.slug}: falta un starter activo para el track ${track}.`,
+        );
       }
     }
   }

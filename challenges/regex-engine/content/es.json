@@ -1,0 +1,21 @@
+{
+  "title": "Un motor de expresiones regulares",
+  "summary": "De la expresión al autómata. Backtracking, grupos y clases de caracteres sin usar la regex de tu lenguaje.",
+  "overview": [
+    "Las expresiones regulares parecen un lenguaje esotérico hasta que construyes el motor que las ejecuta. Entonces se convierten en lo que son: un árbol pequeño y una máquina que lo recorre.",
+    "Parsearás la expresión, la convertirás en un autómata y la ejecutarás contra un texto. Implementarás grupos, cuantificadores y clases de caracteres, y verás en primera persona por qué ciertas expresiones tardan una eternidad."
+  ],
+  "whatYouBuild": "Un motor de regex propio: parser de la sintaxis (concatenación, alternancia, cuantificadores, clases, anclas, grupos), construcción del autómata, ejecución por backtracking con captura de grupos, y una segunda implementación basada en simulación de NFA que no explota con entradas patológicas.",
+  "whatYouLearn": [
+    "La relación entre expresiones regulares, autómatas finitos y lenguajes formales, sin teoría de más.",
+    "A implementar backtracking con captura de grupos y a medir su coste real.",
+    "Por qué existe el ReDoS y cómo una simulación de NFA lo evita por construcción.",
+    "A diseñar una API de coincidencia usable: match, search, captura y sustitución."
+  ],
+  "whyItMatters": "Es el reto que convierte las regex de herramienta que copias de internet en herramienta que dominas. Además explica de golpe un incidente clásico de producción: la expresión que tumbó el servicio con una cadena de 40 caracteres.",
+  "prerequisites": [
+    "Haber escrito antes un parser (el de JSON es la preparación ideal).",
+    "Comodidad con recursión y estructuras de árbol.",
+    "Usar regex como usuario; la teoría de autómatas se introduce desde cero."
+  ]
+}

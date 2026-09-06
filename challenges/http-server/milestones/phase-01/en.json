@@ -1,0 +1,4 @@
+{
+  "title": "Speaking TCP",
+  "description": "Open a socket, accept a connection and return a hand-written 200."
+}

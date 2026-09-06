@@ -1,0 +1,4 @@
+{
+  "title": "Parsing real HTTP",
+  "description": "Request line, headers, body, and well-formed error responses."
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "dns-resolver",
+  "category": "networking",
+  "difficulty": "intermediate",
+  "tags": ["udp", "binario", "protocolos"],
+  "languages": ["go", "rust", "python"],
+  "estimatedHours": 9,
+  "status": "soon",
+  "publishedAt": "2026-07-25",
+  "defaultLocale": "es"
+}

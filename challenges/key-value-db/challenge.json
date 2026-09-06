@@ -1,0 +1,11 @@
+{
+  "slug": "key-value-db",
+  "category": "databases",
+  "difficulty": "advanced",
+  "tags": ["wal", "indices", "compactacion", "persistencia"],
+  "languages": ["go", "rust"],
+  "estimatedHours": 22,
+  "status": "soon",
+  "publishedAt": "2026-08-05",
+  "defaultLocale": "es"
+}

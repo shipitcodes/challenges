@@ -1,0 +1,11 @@
+{
+  "slug": "regex-engine",
+  "category": "languages",
+  "difficulty": "advanced",
+  "tags": ["automatas", "parsing", "backtracking"],
+  "languages": ["ts", "python", "rust"],
+  "estimatedHours": 11,
+  "status": "soon",
+  "publishedAt": "2026-08-08",
+  "defaultLocale": "es"
+}

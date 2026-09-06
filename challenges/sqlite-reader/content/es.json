@@ -1,0 +1,21 @@
+{
+  "title": "Lee un fichero SQLite",
+  "summary": "Abre un .db real, recorre sus B-trees y ejecuta SELECTs. Ingeniería inversa de un formato binario documentado.",
+  "overview": [
+    "SQLite es probablemente la pieza de software más desplegada del mundo y su formato de fichero está documentado hasta el último byte. Es el objetivo perfecto para aprender a leer estructuras de datos en disco.",
+    "Abrirás un .db real —no uno de juguete— y lo recorrerás tú: cabecera, páginas, B-trees, registros. Terminarás ejecutando consultas SELECT con WHERE sobre tablas de verdad, usando índices para no escanearlo todo."
+  ],
+  "whatYouBuild": "Un lector de bases de datos SQLite: parseo de la cabecera y del esquema, recorrido de páginas y de B-trees, decodificación del formato de registro con enteros de longitud variable, un parser de SQL para SELECT con WHERE, y uso de índices cuando existen.",
+  "whatYouLearn": [
+    "Cómo se organiza una base de datos en páginas y por qué el tamaño de página importa.",
+    "Qué es un B-tree en disco y cómo se recorre para leer una tabla o resolver un índice.",
+    "Codificaciones compactas reales: varints y registros con cabecera de tipos.",
+    "Qué hace un planificador de consultas al decidir entre escaneo completo e índice."
+  ],
+  "whyItMatters": "Es ingeniería inversa guiada sobre un formato serio, y a la vez la mejor introducción a cómo funciona una base de datos por dentro. Después entiendes de un vistazo por qué un índice acelera una consulta y por qué otro no hace nada.",
+  "prerequisites": [
+    "Soltura leyendo binario: offsets, endianness y lectura posicional de ficheros.",
+    "Saber escribir SQL básico (SELECT, WHERE).",
+    "Encaja muy bien después de «Un parser de JSON» o «Tu propio Git»."
+  ]
+}

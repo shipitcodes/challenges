@@ -1,0 +1,4 @@
+{
+  "title": "Reading the response",
+  "description": "Parse the header and sections, and decompress pointer-based names."
+}

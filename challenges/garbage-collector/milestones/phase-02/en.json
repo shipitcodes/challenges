@@ -1,0 +1,4 @@
+{
+  "title": "Mark and sweep",
+  "description": "Roots, traversal of the object graph, marking and freeing."
+}

@@ -1,0 +1,4 @@
+{
+  "title": "Aguantar carga",
+  "description": "Concurrencia, keep-alive y timeouts para no caerse con varios clientes."
+}

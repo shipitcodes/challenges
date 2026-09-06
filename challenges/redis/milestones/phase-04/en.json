@@ -1,0 +1,4 @@
+{
+  "title": "Concurrency and persistence",
+  "description": "An event loop with many clients, MULTI/EXEC, and snapshots to disk."
+}

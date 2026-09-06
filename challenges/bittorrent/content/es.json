@@ -1,0 +1,21 @@
+{
+  "title": "Un cliente BitTorrent",
+  "summary": "Bencode, trackers y el protocolo peer-to-peer. Descarga un fichero real hablando con peers de verdad.",
+  "overview": [
+    "BitTorrent es un sistema distribuido completo que puedes construir solo: descubrimiento de pares, un protocolo binario con handshake, transferencia por bloques y verificación de integridad. Y el resultado se comprueba abriendo el fichero descargado.",
+    "Empezarás decodificando un .torrent y terminarás descargando un fichero real desde varios pares a la vez, en paralelo, comprobando cada pieza con su hash antes de escribirla en disco."
+  ],
+  "whatYouBuild": "Un cliente BitTorrent funcional: decodificador de bencode, parseo del fichero .torrent y cálculo del infohash, comunicación con el tracker, handshake con pares, mensajes del protocolo (bitfield, interested, request, piece), descarga por bloques en paralelo y verificación SHA-1 de cada pieza.",
+  "whatYouLearn": [
+    "A implementar un formato de serialización y un protocolo binario con máquina de estados.",
+    "Cómo se coordina un sistema distribuido sin servidor central que mande.",
+    "Descarga concurrente desde varias fuentes: pipelining, reintentos y pares lentos.",
+    "Verificación de integridad pieza a pieza, y qué hacer cuando un par miente."
+  ],
+  "whyItMatters": "Reúne casi todo lo que enseña el catálogo —binario, red, concurrencia y hashing— en un proyecto con un resultado que puedes abrir y usar. Es el mejor reto para comprobar que sabes coordinar varias piezas a la vez.",
+  "prerequisites": [
+    "Experiencia previa con sockets y con concurrencia.",
+    "Recomendado después del servidor HTTP y del pool de hilos.",
+    "Cómodo trabajando con bytes y hashes."
+  ]
+}

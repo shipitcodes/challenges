@@ -1,0 +1,21 @@
+{
+  "title": "Build your own Git",
+  "summary": "Blobs, trees and commits. Discover that Git is a content-addressed object store, and little else.",
+  "overview": [
+    "Git has a reputation for being complicated, but its data model fits on a whiteboard: four object types, a hash and a graph. Everything confusing lives in the interface, not underneath.",
+    "In this challenge you implement what's underneath. You'll create objects, write them compressed into .git/objects, build trees from the working directory, make commits and walk the history. Best of all: real Git will be able to read your repository."
+  ],
+  "whatYouBuild": "A Git implementation that is compatible at the format level: init, hash-object, cat-file, write-tree, commit-tree, log and checkout. It writes zlib-compressed objects identified by SHA-1, and produces repositories that official git opens without complaining.",
+  "whatYouLearn": [
+    "What a content-addressed store is, and why that makes Git tamper-evident by design.",
+    "Git's four objects — blob, tree, commit, tag — and their exact binary format.",
+    "How history is a directed acyclic graph, and what a branch really is (a pointer).",
+    "How to read and write documented binary formats, with zlib compression in the middle."
+  ],
+  "whyItMatters": "Stop memorising commands. Once you know a commit is an object pointing at a tree and its parents, a rebase, a cherry-pick or a reflog stop being scary: they're pointer moves over a graph you already hold in your head.",
+  "prerequisites": [
+    "At least one previous challenge involving binary files or parsing.",
+    "Using Git daily as a user (commit, branch, merge).",
+    "Comfort handling bytes and hexadecimal in your language."
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "title": "Build your own Redis",
+  "summary": "Implement the RESP protocol, an event loop and key expiry. A real server that talks to redis-cli.",
+  "overview": [
+    "Redis is fast because it is simple: one process, in-memory structures, and a protocol plain enough to read by eye. It's the perfect server to reimplement.",
+    "You'll speak RESP, Redis's protocol, and build a server the official `redis-cli` connects to without noticing the difference. You'll start with PING and finish with key expiry, transactions and persistence."
+  ],
+  "whatYouBuild": "A Redis-compatible server: a RESP protocol parser and serializer, string and list commands, TTLs with lazy and active expiry, an event loop serving many clients, MULTI/EXEC transactions and periodic snapshots to disk.",
+  "whatYouLearn": [
+    "How to implement a length-prefixed protocol with no ambiguity.",
+    "How a single thread serves thousands of connections with an event loop and multiplexing.",
+    "Two expiry strategies (lazy and active) and why you need both.",
+    "The trade-off between speed and durability when persisting data that lives in memory."
+  ],
+  "whyItMatters": "Redis sits in almost every modern architecture. After writing one you'll know why a slow command blocks everyone, what you're risking when you configure persistence, and how your cache behaves when memory runs out.",
+  "prerequisites": [
+    "Previous work with TCP sockets (the HTTP server challenge fits perfectly).",
+    "Comfort using your language's maps and lists.",
+    "The RESP protocol and the event loop are explained from scratch."
+  ]
+}

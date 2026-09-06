@@ -1,0 +1,21 @@
+{
+  "title": "A BitTorrent client",
+  "summary": "Bencode, trackers and the peer-to-peer protocol. Download a real file by talking to real peers.",
+  "overview": [
+    "BitTorrent is a complete distributed system you can build on your own: peer discovery, a binary protocol with a handshake, block transfer and integrity verification. And you check the result by opening the downloaded file.",
+    "You'll start by decoding a .torrent and finish downloading a real file from several peers at once, in parallel, checking every piece against its hash before writing it to disk."
+  ],
+  "whatYouBuild": "A working BitTorrent client: a bencode decoder, .torrent parsing and infohash computation, tracker communication, peer handshakes, the protocol messages (bitfield, interested, request, piece), parallel block downloads and SHA-1 verification of every piece.",
+  "whatYouLearn": [
+    "How to implement a serialization format and a binary protocol with a state machine.",
+    "How a distributed system coordinates without a central server in charge.",
+    "Concurrent downloads from several sources: pipelining, retries and slow peers.",
+    "Piece-by-piece integrity verification, and what to do when a peer lies."
+  ],
+  "whyItMatters": "It brings together nearly everything the catalog teaches — binary, networking, concurrency and hashing — in a project with a result you can open and use. It's the best challenge for proving you can coordinate several moving parts at once.",
+  "prerequisites": [
+    "Previous experience with sockets and with concurrency.",
+    "Recommended after the HTTP server and the thread pool.",
+    "Comfort working with bytes and hashes."
+  ]
+}

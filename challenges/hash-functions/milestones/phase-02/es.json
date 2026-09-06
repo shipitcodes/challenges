@@ -1,0 +1,4 @@
+{
+  "title": "El corazón del hash",
+  "description": "Expansión del mensaje, las 64 rondas y validación con los vectores del NIST."
+}

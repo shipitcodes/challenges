@@ -1,2 +1,0 @@
-challenge: json-parser
-run: node src/index.ts

@@ -1,0 +1,21 @@
+{
+  "title": "Read a SQLite file",
+  "summary": "Open a real .db, walk its B-trees and run SELECTs. Reverse engineering of a documented binary format.",
+  "overview": [
+    "SQLite is probably the most widely deployed piece of software in the world, and its file format is documented down to the last byte. It's the perfect target for learning to read on-disk data structures.",
+    "You'll open a real .db — not a toy one — and walk it yourself: header, pages, B-trees, records. You'll finish running SELECT queries with WHERE over real tables, using indexes so you don't scan everything."
+  ],
+  "whatYouBuild": "A SQLite database reader: header and schema parsing, page and B-tree traversal, record format decoding with variable-length integers, a SQL parser for SELECT with WHERE, and index usage where indexes exist.",
+  "whatYouLearn": [
+    "How a database is organised into pages, and why page size matters.",
+    "What an on-disk B-tree is, and how it's walked to read a table or resolve an index.",
+    "Real compact encodings: varints and records with a type header.",
+    "What a query planner does when it chooses between a full scan and an index."
+  ],
+  "whyItMatters": "It's guided reverse engineering on a serious format, and at the same time the best introduction to how a database works inside. Afterwards you can see at a glance why one index speeds up a query and another does nothing.",
+  "prerequisites": [
+    "Comfort reading binary: offsets, endianness and positional file reads.",
+    "Being able to write basic SQL (SELECT, WHERE).",
+    "Fits nicely after “A JSON parser” or “Build your own Git”."
+  ]
+}

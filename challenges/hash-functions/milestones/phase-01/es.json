@@ -1,0 +1,4 @@
+{
+  "title": "Preparar el mensaje",
+  "description": "Padding, longitud en bits y troceado en bloques de 512."
+}

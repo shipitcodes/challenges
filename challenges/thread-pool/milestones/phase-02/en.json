@@ -1,0 +1,4 @@
+{
+  "title": "Synchronising properly",
+  "description": "Mutexes, condition variables, and workers that wait without burning CPU."
+}

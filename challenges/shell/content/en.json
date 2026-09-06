@@ -1,0 +1,21 @@
+{
+  "title": "Build your own shell",
+  "summary": "fork, exec, pipes and redirection. Build a POSIX command interpreter that runs real programs.",
+  "overview": [
+    "A shell is the program you talk to your operating system with every single day: it reads a line, works out what it means and puts the kernel to work. Inside it is surprisingly small, and understanding it changes how you read a terminal error forever.",
+    "In this challenge you build your own: an interpreter that spawns real processes, chains commands with pipes, redirects input and output and returns correct exit codes. By the end you'll run `ls | grep .txt > out.txt` in a shell you wrote yourself."
+  ],
+  "whatYouBuild": "An interactive command interpreter covering the essentials of POSIX: a prompt, command line parsing, built-ins (cd, exit, pwd), running binaries found on the PATH, chained pipes, input and output redirection, and foreground and background process management.",
+  "whatYouLearn": [
+    "How a Unix system creates processes: fork, exec, wait, and what a child really inherits from its parent.",
+    "What a file descriptor is, and how dup2 turns a pipe into “standard output”.",
+    "How to write a parser that tolerates human input: quotes, escapes and stray whitespace.",
+    "How signals (Ctrl-C, Ctrl-Z) travel, and why your shell must not die with them."
+  ],
+  "whyItMatters": "After building a shell you stop seeing the terminal as a black box. You know why `cd` cannot be a binary, what exactly happens when you add an `&`, and where to look when a process turns into a zombie. It is the best way into systems programming.",
+  "prerequisites": [
+    "Comfort with a compiled language (C, Rust, Go or Zig) and its error handling.",
+    "Finding your way around a Unix terminal: paths, permissions and environment variables.",
+    "No prior experience with syscalls needed: they're introduced from scratch."
+  ]
+}

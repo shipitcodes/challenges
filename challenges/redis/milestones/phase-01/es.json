@@ -1,0 +1,4 @@
+{
+  "title": "Hablar RESP",
+  "description": "Acepta conexiones, parsea el protocolo y responde a PING y ECHO."
+}

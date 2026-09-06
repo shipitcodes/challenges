@@ -1,0 +1,21 @@
+{
+  "title": "A thread pool",
+  "summary": "Queues, mutexes and condvars. Spread work across threads without data races, and measure it properly.",
+  "overview": [
+    "You learn concurrency badly by reading: you have to watch it fail. This challenge is built so you watch it fail in a controlled setting and learn to fix it with the right tools.",
+    "You'll build a reusable thread pool, from the naive one-mutex version to one with work stealing, orderly shutdown and error propagation. And you'll measure every version, because in concurrency intuition lies."
+  ],
+  "whatYouBuild": "A ready-to-use thread pool library: a task queue guarded by a mutex and a condition variable, a configurable number of workers, task submission with results, orderly shutdown that loses no work, panic or error propagation, and a variant with local queues and work stealing.",
+  "whatYouLearn": [
+    "What a race condition is, and why the compiler and the CPU may reorder your code.",
+    "The correct use of mutexes and condition variables: waiting without burning CPU and without missing signals.",
+    "How to shut down a concurrent system without leaving tasks half-done or threads hanging.",
+    "How to measure concurrency properly: latency, throughput and contention, not impressions."
+  ],
+  "whyItMatters": "Almost all the software you write runs on top of a thread pool: your web server, your runtime, your task framework. Knowing how it's built is the difference between tuning its parameters blindly and knowing why your service degrades under load.",
+  "prerequisites": [
+    "Being able to spawn a thread in your language and share data between threads.",
+    "Ideally a previous challenge with concurrent I/O (the HTTP server or Redis).",
+    "The synchronisation theory is taught through examples that fail first."
+  ]
+}

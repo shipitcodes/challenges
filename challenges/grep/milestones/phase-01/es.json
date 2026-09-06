@@ -1,0 +1,4 @@
+{
+  "title": "Filtrar líneas",
+  "description": "Lee stdin, busca una cadena literal e imprime las coincidencias."
+}

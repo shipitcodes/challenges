@@ -1,0 +1,11 @@
+{
+  "slug": "redis",
+  "category": "databases",
+  "difficulty": "intermediate",
+  "tags": ["resp", "tcp", "eventos", "expiracion"],
+  "languages": ["go", "rust", "python"],
+  "estimatedHours": 14,
+  "status": "soon",
+  "publishedAt": "2026-08-01",
+  "defaultLocale": "es"
+}

@@ -1,0 +1,4 @@
+{
+  "title": "Speaking RESP",
+  "description": "Accept connections, parse the protocol and answer PING and ECHO."
+}

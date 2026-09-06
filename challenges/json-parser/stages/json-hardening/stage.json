@@ -1,7 +1,7 @@
 {
   "stableKey": "json-hardening",
   "slug": "06-endurecimiento",
-  "position": 6,
-  "milestoneKey": "full-specification",
+  "position": 7,
+  "milestoneKey": "phase-03",
   "optional": false
 }

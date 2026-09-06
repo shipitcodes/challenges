@@ -1,0 +1,21 @@
+{
+  "title": "A mini compiler to bytecode",
+  "summary": "From source code to runnable bytecode. Lexing, AST, semantic analysis, code generation and a VM that runs it.",
+  "overview": [
+    "This is the longest challenge in the catalog and the one that brings the most together: your own language, with its compiler and its virtual machine, built end to end.",
+    "You'll go from text to tokens, from tokens to a tree, from the tree to a type-checked representation, from there to bytecode and, finally, to a stack machine that executes it. You'll finish running programs written in a language you designed yourself."
+  ],
+  "whatYouBuild": "A complete compiler and its runtime: a lexer, a parser with operator precedence, a syntax tree, name resolution and type checking, bytecode generation, a stack virtual machine with call frames, first-class functions, and a couple of measurable optimisations.",
+  "whatYouLearn": [
+    "The phases of a real compiler, and why they're kept separate.",
+    "How scopes and types are resolved before a single instruction is generated.",
+    "Designing an instruction set and the stack machine that runs it.",
+    "How to produce useful compile errors, which is half the work of a language."
+  ],
+  "whyItMatters": "This is the project that closes the loop: after building a compiler and its VM, no language is a black box again. You understand what each construct costs, why certain restrictions exist, and how your code behaves before you run it.",
+  "prerequisites": [
+    "Having done the Lisp interpreter or a non-trivial parser first.",
+    "Comfort with tree structures, recursion and state machines.",
+    "Set aside time: around 30 hours across 16 stages."
+  ]
+}

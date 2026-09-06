@@ -1,0 +1,4 @@
+{
+  "title": "The object store",
+  "description": "init, writing zlib-compressed blobs and reading them back by hash."
+}

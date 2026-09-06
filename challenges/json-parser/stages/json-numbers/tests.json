@@ -1,42 +1,42 @@
 {
-  "format_version": 1,
-  "timeout_ms": 2000,
   "tests": [
     {
-      "key": "case-01",
-      "name": "case-01",
+      "name": "entero negativo",
       "stdin": "-42",
       "expect": {
-        "stdout_equals": "-42\n",
-        "exit_code": 0
-      }
+        "exit_code": 0,
+        "stdout_equals": "-42\n"
+      },
+      "key": "case-01"
     },
     {
-      "key": "case-02",
-      "name": "case-02",
+      "name": "fracción y exponente",
       "stdin": "6.02e23",
       "expect": {
-        "stdout_equals": "6.02e+23\n",
-        "exit_code": 0
-      }
+        "exit_code": 0,
+        "stdout_equals": "6.02e+23\n"
+      },
+      "key": "case-02"
     },
     {
-      "key": "case-03",
-      "name": "case-03",
+      "name": "rechaza cero inicial",
       "stdin": "01",
       "expect": {
         "exit_code": 1,
         "stderr_contains": "error"
-      }
+      },
+      "key": "case-03"
     },
     {
-      "key": "case-04",
-      "name": "case-04",
+      "name": "rechaza fracción incompleta",
       "stdin": "1.",
       "expect": {
         "exit_code": 1,
         "stderr_contains": "error"
-      }
+      },
+      "key": "case-04"
     }
-  ]
+  ],
+  "timeout_ms": 2000,
+  "format_version": 1
 }

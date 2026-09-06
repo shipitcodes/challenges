@@ -1,0 +1,4 @@
+{
+  "title": "Concurrencia y persistencia",
+  "description": "Bucle de eventos con muchos clientes, MULTI/EXEC y volcado a disco."
+}

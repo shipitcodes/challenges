@@ -1,0 +1,21 @@
+{
+  "title": "Build your own container",
+  "summary": "namespaces, cgroups and chroot. Isolate a process by hand and understand what Docker does when it starts an image.",
+  "overview": [
+    "A container is not a virtual machine, nor a new technology: it's an ordinary Linux process that the kernel has lied to about what it can see. This challenge teaches you to tell those lies.",
+    "You'll isolate a process by hand with namespaces, change its filesystem root, limit its CPU and memory with cgroups, and drop its privileges. By the end you'll have your own `run` able to boot the filesystem of a real image."
+  ],
+  "whatYouBuild": "A minimal container runtime for Linux: namespace creation (PID, mount, UTS, network, user), pivot_root onto an extracted rootfs, mounting /proc, CPU and memory limits with cgroups v2, capability dropping, and a `run`-style command-line interface.",
+  "whatYouLearn": [
+    "What exactly each Linux namespace isolates, and what remains shared.",
+    "How a container filesystem is built out of layers.",
+    "How cgroups v2 limit and account for resources, and what happens at the limit.",
+    "The real security model: capabilities, unprivileged users, and why root inside isn't root outside."
+  ],
+  "whyItMatters": "Docker and Kubernetes stop being magic. You'll know why a container reports that memory usage, what mounting a volume implies, why PID 1 behaves differently, and where the isolation boundaries actually are.",
+  "prerequisites": [
+    "Linux, and previous experience with processes and syscalls (the shell challenge is the ideal base).",
+    "Access to a Linux machine: namespaces and cgroups don't exist on macOS or Windows.",
+    "Expert level: best after two or three systems challenges."
+  ]
+}

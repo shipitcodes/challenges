@@ -1,0 +1,21 @@
+{
+  "title": "Un pool de hilos",
+  "summary": "Colas, mutexes y condvars. Reparte trabajo entre hilos sin data races y aprende a medirlo de verdad.",
+  "overview": [
+    "La concurrencia se aprende mal leyendo: hay que verla fallar. Este reto está diseñado para que la veas fallar en un entorno controlado y aprendas a arreglarla con las herramientas correctas.",
+    "Construirás un pool de hilos reutilizable, desde la versión ingenua con un mutex hasta una con robo de trabajo, apagado ordenado y propagación de errores. Y medirás cada versión, porque en concurrencia la intuición miente."
+  ],
+  "whatYouBuild": "Una librería de pool de hilos lista para usar: cola de tareas protegida por mutex y variable de condición, número configurable de trabajadores, envío de tareas con resultado, apagado ordenado sin perder trabajo, propagación de pánicos o errores y una variante con colas locales y robo de trabajo.",
+  "whatYouLearn": [
+    "Qué es una condición de carrera y por qué el compilador y la CPU pueden reordenar tu código.",
+    "El uso correcto de mutex y variables de condición: esperar sin quemar CPU y sin perder señales.",
+    "Cómo se apaga un sistema concurrente sin dejar tareas a medias ni hilos colgados.",
+    "A medir concurrencia de verdad: latencia, throughput y contención, no impresiones."
+  ],
+  "whyItMatters": "Casi todo el software que escribes corre sobre un pool de hilos: tu servidor web, tu runtime, tu framework de tareas. Saber cómo está hecho por dentro es la diferencia entre configurar sus parámetros a ciegas y saber por qué tu servicio se degrada bajo carga.",
+  "prerequisites": [
+    "Saber lanzar un hilo en tu lenguaje y compartir datos entre ellos.",
+    "Recomendable haber hecho antes un reto con E/S concurrente (servidor HTTP o Redis).",
+    "La teoría de sincronización se explica con ejemplos que fallan primero."
+  ]
+}

@@ -22,6 +22,22 @@ JSON does not allow `+1`, `.5`, `01`, `1.`, `NaN` or `Infinity`. The leading zer
 
 Make each part advance the cursor only once it has recognized what it requires. If a period shows up, there must be at least one digit after it; if `e` or `E` shows up, the exponent needs digits too, even when it carries a sign.
 
+## Read the rule as a path
+
+A JSON number has ordered pieces: an optional minus sign, a required integer, an optional fraction with at least one digit, and an optional exponent with required digits. The exact text occupied by the number is its **lexeme**. Validate that lexeme before converting it with your language's numeric tools.
+
+## Incremental implementation
+
+Start with `0` and positive integers. Add multiple digits, then the minus sign, then fractions, and finally exponents. After every step try one input that should pass and one that should fail.
+
+Remember: `0` and `-0` are valid; `01`, `+1`, `.5`, `1.`, `NaN`, and `Infinity` are not. `1e3`, `1E+3`, and `1e-3` are valid, while `1e` is incomplete.
+
+Keep locating the lexeme separate from converting it. When debugging, identify whether the cursor was reading the sign, integer, fraction, or exponent.
+
+## Before the tests
+
+Try `0`, `-42`, `3.14`, `6.02e23`, `01`, `+1`, `.5`, `1.`, `1e`, and `1e-2x`.
+
 ## Acceptance criteria
 
 - Accepts negative integers, fractions and exponents.

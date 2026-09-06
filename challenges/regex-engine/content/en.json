@@ -1,0 +1,21 @@
+{
+  "title": "A regular expression engine",
+  "summary": "From the expression to the automaton. Backtracking, groups and character classes without your language's regex.",
+  "overview": [
+    "Regular expressions look like an esoteric language until you build the engine that runs them. Then they become what they are: a small tree and a machine that walks it.",
+    "You'll parse the expression, turn it into an automaton and run it against text. You'll implement groups, quantifiers and character classes, and see first-hand why certain expressions take forever."
+  ],
+  "whatYouBuild": "Your own regex engine: a parser for the syntax (concatenation, alternation, quantifiers, classes, anchors, groups), automaton construction, backtracking execution with group capture, and a second NFA-simulation implementation that doesn't blow up on pathological input.",
+  "whatYouLearn": [
+    "The relationship between regular expressions, finite automata and formal languages, without excess theory.",
+    "How to implement backtracking with group capture, and how to measure its real cost.",
+    "Why ReDoS exists, and how an NFA simulation avoids it by construction.",
+    "How to design a usable matching API: match, search, capture and replace."
+  ],
+  "whyItMatters": "This is the challenge that turns regex from something you copy off the internet into something you command. It also explains a classic production incident in one go: the expression that took down the service with a 40-character string.",
+  "prerequisites": [
+    "Having written a parser before (the JSON one is the ideal warm-up).",
+    "Comfort with recursion and tree structures.",
+    "Using regex as a user; automata theory is introduced from scratch."
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "title": "Hablar TCP",
+  "description": "Abre un socket, acepta una conexión y devuelve un 200 escrito a mano."
+}

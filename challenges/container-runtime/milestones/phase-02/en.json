@@ -1,0 +1,4 @@
+{
+  "title": "Its own filesystem",
+  "description": "An extracted rootfs, pivot_root, and mounting /proc."
+}

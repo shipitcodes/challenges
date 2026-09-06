@@ -1,0 +1,21 @@
+{
+  "title": "Tu propio Git",
+  "summary": "Blobs, trees y commits. Descubre que Git es un almacén de objetos direccionado por contenido, y poco más.",
+  "overview": [
+    "Git tiene fama de complicado, pero su modelo de datos cabe en una pizarra: cuatro tipos de objeto, un hash y un grafo. Todo lo confuso está en la interfaz, no en el fondo.",
+    "En este reto implementas ese fondo. Crearás objetos, los escribirás comprimidos en .git/objects, construirás árboles a partir del directorio de trabajo, harás commits y recorrerás el historial. Y lo mejor: el Git de verdad podrá leer tu repositorio."
+  ],
+  "whatYouBuild": "Una implementación de Git compatible a nivel de formato: init, hash-object, cat-file, write-tree, commit-tree, log y checkout. Escribe objetos comprimidos con zlib e identificados por SHA-1, y produce repositorios que el git oficial puede abrir sin quejarse.",
+  "whatYouLearn": [
+    "Qué es un almacén direccionado por contenido y por qué eso hace a Git íntegro por diseño.",
+    "Los cuatro objetos de Git —blob, tree, commit, tag— y su formato binario exacto.",
+    "Cómo el historial es un grafo dirigido acíclico y qué es de verdad una rama (un puntero).",
+    "A leer y escribir formatos binarios documentados, con compresión zlib de por medio."
+  ],
+  "whyItMatters": "Deja de memorizar comandos. Cuando sabes que un commit es un objeto que apunta a un árbol y a sus padres, un rebase, un cherry-pick o un reflog dejan de dar miedo: son movimientos de punteros sobre un grafo que ya tienes en la cabeza.",
+  "prerequisites": [
+    "Haber hecho al menos un reto previo con ficheros binarios o parsing.",
+    "Usar Git a diario como usuario (commit, branch, merge).",
+    "Saber manejar bytes y hexadecimal en tu lenguaje."
+  ]
+}

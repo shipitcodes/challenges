@@ -1,0 +1,21 @@
+{
+  "title": "Build your own grep",
+  "summary": "Read stdin, filter by pattern and honour exit codes. The gateway to Unix tooling.",
+  "overview": [
+    "grep is the perfect Unix tool: it does one thing, it does it fast, and it composes with everything else. Rebuilding it teaches as much about design philosophy as it does about code.",
+    "You'll build a clone that searches by pattern in stdin and in files, with the flags you actually use (-i, -v, -n, -c, -r), and with correct behaviour in the part nobody looks at but everybody depends on: exit codes."
+  ],
+  "whatYouBuild": "A command-line tool that filters lines by pattern: reading from stdin and from files, literal and basic regular expression search, the common flags, recursive directory search, coloured output and exit codes compatible with grep.",
+  "whatYouLearn": [
+    "How a well-behaved Unix program acts: stdin, stdout, stderr and exit codes.",
+    "How to parse command-line arguments by hand, including combined flags.",
+    "Pattern matching: literal first, then a subset of regex implemented by you.",
+    "How to read large files in chunks without loading them entirely into memory."
+  ],
+  "whyItMatters": "This is the challenge that teaches you to write tools that plug into other tools instead of living alone. Afterwards your scripts and CLIs behave like the system's own: composable, quiet when they should be, and with the right exit code for an `if` in bash.",
+  "prerequisites": [
+    "Reading files and arguments in your language.",
+    "Having used grep as a user; no need to master regular expressions.",
+    "A good second challenge after the JSON parser."
+  ]
+}

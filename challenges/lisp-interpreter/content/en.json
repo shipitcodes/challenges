@@ -1,0 +1,21 @@
+{
+  "title": "A Lisp interpreter",
+  "summary": "Tokenizer, parser, evaluator and closures. Discover how a language runs your code, step by step.",
+  "overview": [
+    "Lisp was chosen for one reason: its syntax is so minimal that the parser gets out of the way in an afternoon, letting you spend the rest of the challenge on the interesting part, which is evaluation.",
+    "You'll build a full interpreter: environments, functions, closures, recursion and macros. By the end you'll understand what your favourite language does between hitting “run” and the result appearing."
+  ],
+  "whatYouBuild": "An interpreter for a Lisp dialect: an S-expression reader, an evaluator over chained environments, user-defined functions with closures, conditionals, recursion with tail-call optimisation, error handling, and macros that generate code.",
+  "whatYouLearn": [
+    "How a chained environment implements variable scope, and what a closure really is.",
+    "The difference between evaluating and expanding, and why macros aren't functions.",
+    "What tail recursion is, and why your interpreter overflows the stack without optimising it.",
+    "How to design a language: what's special form, what's library, and where to draw the line."
+  ],
+  "whyItMatters": "This is the challenge that makes everything else click. After writing an evaluator, ideas like JavaScript hoisting, Python scoping or lambdas in any language stop being rules you memorise and become consequences you can derive.",
+  "prerequisites": [
+    "Having written a parser before (JSON or regex are the natural warm-ups).",
+    "Comfort with recursion and with functions as values.",
+    "No Lisp experience needed: its syntax takes ten minutes to learn."
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "title": "Un resolver de DNS",
+  "summary": "Construye y parsea paquetes UDP a nivel de bit. Resuelve nombres siguiendo la jerarquía desde los root servers.",
+  "overview": [
+    "Cada vez que escribes una URL, algo traduce un nombre en una dirección IP recorriendo una jerarquía mundial de servidores. Ese algo cabe en unos cientos de líneas.",
+    "Aquí construyes paquetes DNS bit a bit, los mandas por UDP y parseas la respuesta, incluida la compresión de nombres que tanto despista. Terminarás resolviendo dominios de verdad partiendo de los root servers, sin apoyarte en el resolver del sistema."
+  ],
+  "whatYouBuild": "Un resolver DNS completo: serialización y parseo de paquetes según el RFC 1035, consultas por UDP, soporte de los registros habituales (A, AAAA, CNAME, MX, NS, TXT), descompresión de nombres por punteros, resolución recursiva desde los root servers y caché respetando el TTL.",
+  "whatYouLearn": [
+    "A trabajar con formatos binarios a nivel de bit: flags empaquetados, endianness y offsets.",
+    "Cómo funciona UDP y qué implica un protocolo sin garantías de entrega ni de orden.",
+    "La jerarquía real del DNS y la diferencia entre resolución recursiva e iterativa.",
+    "Por qué existe la compresión de nombres y cómo seguir sus punteros sin bucles infinitos."
+  ],
+  "whyItMatters": "«Siempre es el DNS» deja de ser un chiste cuando sabes leer un paquete. Podrás diagnosticar propagaciones, entender un TTL mal puesto y saber exactamente qué pregunta tu máquina y a quién antes de abrir una conexión.",
+  "prerequisites": [
+    "Saber manipular bytes y bits en tu lenguaje (desplazamientos, máscaras).",
+    "Conocer qué son una IP y un dominio; el protocolo se explica entero.",
+    "Un reto excelente para practicar formatos binarios en poco tiempo."
+  ]
+}

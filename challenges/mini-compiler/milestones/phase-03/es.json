@@ -1,0 +1,4 @@
+{
+  "title": "Generar bytecode",
+  "description": "Conjunto de instrucciones, constantes, saltos y compilación del árbol."
+}

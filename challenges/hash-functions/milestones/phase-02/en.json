@@ -1,0 +1,4 @@
+{
+  "title": "The heart of the hash",
+  "description": "Message schedule, the 64 rounds, and validation against the NIST vectors."
+}

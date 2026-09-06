@@ -1,0 +1,4 @@
+{
+  "title": "Work in parallel",
+  "description": "Spawn threads, hand out tasks through a queue, and watch the first race appear."
+}

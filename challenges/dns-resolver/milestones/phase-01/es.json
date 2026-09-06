@@ -1,0 +1,4 @@
+{
+  "title": "Escribir un paquete",
+  "description": "Construye una consulta DNS byte a byte y mándala por UDP."
+}

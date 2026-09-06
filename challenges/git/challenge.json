@@ -1,0 +1,11 @@
+{
+  "slug": "git",
+  "category": "tooling",
+  "difficulty": "advanced",
+  "tags": ["hashing", "zlib", "dag", "formato-binario"],
+  "languages": ["go", "python", "rust"],
+  "estimatedHours": 18,
+  "status": "soon",
+  "publishedAt": "2026-07-10",
+  "defaultLocale": "es"
+}

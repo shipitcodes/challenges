@@ -1,0 +1,21 @@
+{
+  "title": "A garbage collector",
+  "summary": "Mark-and-sweep from scratch. Manage memory the way the runtimes you use daily do without you noticing.",
+  "overview": [
+    "If you program in a garbage-collected language, there's a component constantly deciding what lives and what dies in your program, and you've never seen it. Here you write it.",
+    "You'll build your own heap with its allocator, a mark-and-sweep collector on top of it, and the improvements real runtimes use: generational collection and compaction. And you'll measure the pauses, which is where the hard part lives."
+  ],
+  "whatYouBuild": "A complete memory manager for a toy virtual machine: your own allocator over a reserved heap, root scanning from the stack and registers, marking and sweeping, a free list, generational collection with a nursery, and a compaction phase that removes fragmentation.",
+  "whatYouLearn": [
+    "What the heap really is, and how an allocator hands out and reuses memory.",
+    "How roots are identified, and why the GC needs to know where the pointers are.",
+    "The GC's central trade-off: short pauses versus throughput, and how it's measured.",
+    "Why the generational hypothesis works, and what a write barrier is."
+  ],
+  "whyItMatters": "This is the challenge that explains the memory behaviour of everything you run: JVM pauses, Go's GC, Node's RSS spikes. After writing one, tuning a runtime stops being trial and error.",
+  "prerequisites": [
+    "A solid grasp of pointers and manual memory (malloc/free or equivalent).",
+    "Having finished at least one advanced systems challenge first.",
+    "One of the most demanding challenges in the catalog: don't pick it first."
+  ]
+}

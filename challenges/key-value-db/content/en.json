@@ -1,0 +1,21 @@
+{
+  "title": "A key-value database",
+  "summary": "A storage engine with a WAL, indexes and compaction. Understand how and when your data is persisted.",
+  "overview": [
+    "“The database saves it” is one of those phrases we take for granted. This challenge takes it apart: you'll see exactly the moment a piece of data stops living only in memory and survives a power cut.",
+    "You'll build an LSM-style storage engine: writes to the log, an in-memory memtable, flushes to sorted files, indexes to read quickly, and compaction so the disk doesn't grow forever. And you'll subject it to brutal crashes to confirm it recovers."
+  ],
+  "whatYouBuild": "An embedded key-value storage engine with a get/put/delete/scan API: a write-ahead log for durability, a sorted memtable, immutable on-disk files with a sparse index, Bloom filters to skip reads, and background compaction.",
+  "whatYouLearn": [
+    "What an fsync really guarantees, and why write ordering is everything.",
+    "The LSM architecture: why writing fast means paying for it later in compaction.",
+    "How a sparse index and a Bloom filter turn a scan into a single read.",
+    "How to recover a consistent state after a crash by replaying the log."
+  ],
+  "whyItMatters": "This is the challenge that makes you useful in front of a real database. You'll understand why RocksDB, LevelDB or Cassandra behave the way they do, what write amplification means on your disk bill, and when a “we saved it” is not yet true.",
+  "prerequisites": [
+    "Previous experience with binary files and sorted data structures.",
+    "Comfort with basic concurrency: compaction runs in the background.",
+    "Recommended after “Build your own Git” or “Read a SQLite file”."
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "title": "Tu propio Redis",
+  "summary": "Implementa el protocolo RESP, un bucle de eventos y expiración de claves. Un servidor real que habla con redis-cli.",
+  "overview": [
+    "Redis es rápido porque es simple: un proceso, estructuras en memoria y un protocolo tan sencillo que se puede leer a ojo. Es el servidor perfecto para reimplementar.",
+    "Vas a hablar RESP, el protocolo de Redis, y a construir un servidor al que el `redis-cli` oficial se conecta sin notar la diferencia. Empezarás con PING y terminarás con expiración de claves, transacciones y persistencia."
+  ],
+  "whatYouBuild": "Un servidor compatible con Redis: parser y serializador del protocolo RESP, comandos de cadenas y listas, TTL con expiración perezosa y activa, bucle de eventos que atiende a muchos clientes, transacciones MULTI/EXEC y volcado periódico a disco.",
+  "whatYouLearn": [
+    "A implementar un protocolo binario-textual con longitudes explícitas, sin ambigüedades.",
+    "Cómo un solo hilo atiende miles de conexiones con un bucle de eventos y multiplexado.",
+    "Dos estrategias de expiración (perezosa y activa) y por qué hacen falta las dos.",
+    "El compromiso entre velocidad y durabilidad al persistir datos que viven en memoria."
+  ],
+  "whyItMatters": "Redis está en casi todas las arquitecturas modernas. Después de escribir uno sabrás por qué un comando lento bloquea a todo el mundo, qué te estás jugando al configurar la persistencia y cómo se comporta tu caché cuando la memoria se acaba.",
+  "prerequisites": [
+    "Haber trabajado antes con sockets TCP (el reto de servidor HTTP encaja perfecto).",
+    "Saber usar mapas y listas de tu lenguaje con soltura.",
+    "El protocolo RESP y el bucle de eventos se explican desde cero."
+  ]
+}

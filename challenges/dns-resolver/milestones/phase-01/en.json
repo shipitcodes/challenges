@@ -1,0 +1,4 @@
+{
+  "title": "Writing a packet",
+  "description": "Build a DNS query byte by byte and send it over UDP."
+}

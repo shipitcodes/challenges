@@ -1,0 +1,11 @@
+{
+  "slug": "garbage-collector",
+  "category": "systems",
+  "difficulty": "expert",
+  "tags": ["memoria", "mark-sweep", "punteros"],
+  "languages": ["c", "cpp", "rust"],
+  "estimatedHours": 18,
+  "status": "soon",
+  "publishedAt": "2026-08-27",
+  "defaultLocale": "es"
+}
