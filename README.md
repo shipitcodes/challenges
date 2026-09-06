@@ -30,9 +30,8 @@ Consulta [CONTRIBUTING.md](CONTRIBUTING.md) y el
 
 ## Configuración de publicación
 
-El environment de GitHub `production-content` necesita estos secrets:
+El environment de GitHub `production-content` necesita este secret:
 
-- `SHIPCODE_CONTENT_SYNC_URL`: endpoint interno de publicación de Shipcode.
 - `SHIPCODE_CONTENT_SYNC_SECRET`: secreto compartido para firmar el cuerpo.
 
 Los secrets nunca están disponibles en workflows de pull requests.

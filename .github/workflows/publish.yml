@@ -25,5 +25,5 @@ jobs:
       - run: pnpm check
       - run: pnpm publish
         env:
-          SHIPCODE_CONTENT_SYNC_URL: ${{ secrets.SHIPCODE_CONTENT_SYNC_URL }}
+          SHIPCODE_CONTENT_SYNC_URL: https://shipcode.withdiego.dev/api/internal/content/releases
           SHIPCODE_CONTENT_SYNC_SECRET: ${{ secrets.SHIPCODE_CONTENT_SYNC_SECRET }}
