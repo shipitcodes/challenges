@@ -23,7 +23,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
-      - run: pnpm publish
+      - run: pnpm run publish
         env:
           SHIPCODE_CONTENT_SYNC_URL: https://shipcode.withdiego.dev/api/internal/content/releases
           SHIPCODE_STARTER_SYNC_URL: https://shipcode.withdiego.dev/api/internal/content/starters
