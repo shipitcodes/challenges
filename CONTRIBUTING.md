@@ -1,27 +1,27 @@
-# Contribuir contenido
+# Contributing content
 
-El contenido y los comentarios editoriales se escriben en español neutro de
-México. Las identidades técnicas (`slug`, `stableKey`, claves de tests) usan
-minúsculas y guiones.
+Project documentation is written in English. Product content and editorial code
+comments are written in neutral Mexican Spanish. Technical identities such as
+slugs, stable keys, and test keys use lowercase words separated by hyphens.
 
-## Estructura
+## Repository structure
 
-- `challenge.json`: metadata independiente del idioma.
-- `content/<locale>.json`: portada localizada del proyecto.
-- `milestones/<stable-key>/milestone.json`: identidad y orden de una fase.
-- `milestones/<stable-key>/<locale>.json`: nombre y descripción de la fase.
-- `stages/<stable-key>/stage.json`: identidad, slug, orden y fase de la etapa.
-- `stages/<stable-key>/content/<locale>.json`: título, resumen y etiquetas de tests.
-- `stages/<stable-key>/guide.<locale>.md`: guía visible.
-- `stages/<stable-key>/tests.json`: contrato ejecutable compartido por idiomas.
-- `starters/<track>/<version>/starter.json` y `template/`: starter versionado.
+- `challenge.json`: language-independent project metadata.
+- `content/<locale>.json`: localized project landing-page content.
+- `milestones/<stable-key>/milestone.json`: milestone identity and order.
+- `milestones/<stable-key>/<locale>.json`: localized milestone content.
+- `stages/<stable-key>/stage.json`: stage identity, slug, order, and milestone.
+- `stages/<stable-key>/content/<locale>.json`: localized title, summary, and test labels.
+- `stages/<stable-key>/guide.<locale>.md`: localized stage guide.
+- `stages/<stable-key>/tests.json`: language-independent executable contract.
+- `starters/<track>/<version>/starter.json` and `template/`: versioned starter.
 
-## Cambios incompatibles
+## Compatibility rules
 
-- Editar expectativas o entradas de un test crea otra revisión en la plataforma.
-- Retirar o reordenar etapas requiere revisar el impacto sobre intentos activos.
-- Modificar cualquier archivo de un starter exige aumentar su versión.
-- Renombrar una `stableKey` equivale a retirar una entidad y crear otra.
+- Changing test inputs or expectations creates a new platform revision.
+- Retiring or reordering stages requires reviewing the effect on active attempts.
+- Changing any starter file requires incrementing its version.
+- Renaming a `stableKey` retires the old entity and creates a different one.
 
-Antes de abrir un pull request ejecuta `pnpm check`. No incluyas soluciones,
-credenciales, `.shipcode/context.json`, artefactos compilados ni dependencias.
+Run `pnpm check` before opening a pull request. Do not include solutions,
+credentials, `.shipcode/context.json`, compiled artifacts, or dependencies.

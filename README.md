@@ -1,12 +1,14 @@
 # Shipcode Challenges
 
-Fuente editorial de los proyectos de [Shipcode](https://github.com/shipitcodes/shipcode).
-Aquí viven las guías, fases, etapas, contratos de pruebas y fuentes de los
-starters. La aplicación de Shipcode no lee este repositorio en runtime: cada
-cambio validado se compila a un catálogo canónico y se publica en Postgres y
-Supabase Storage.
+Editorial source of truth for [Shipcode](https://github.com/shipitcodes/shipcode)
+projects. This repository contains guides, milestones, stages, test contracts,
+and starter sources.
 
-## Flujo de trabajo
+The Shipcode application does not read this repository at runtime. Every
+validated change is compiled into a canonical catalog and published to Postgres
+and Supabase Storage.
+
+## Workflow
 
 ```bash
 pnpm install
@@ -14,24 +16,23 @@ pnpm check
 pnpm export -- dist/catalog.json
 ```
 
-1. Crea una rama.
-2. Modifica una carpeta dentro de `challenges/`.
-3. Ejecuta `pnpm check`.
-4. Abre un pull request y revisa el diff editorial.
-5. Ejecuta manualmente `Publish content` para sincronizar Shipcode. Cuando el
-   primer catálogo real esté importado, el workflow podrá activarse en cada
-   cambio de `main` conservando el mismo environment protegido.
+1. Create a branch.
+2. Modify one project under `challenges/`.
+3. Run `pnpm check`.
+4. Open a pull request and review the editorial diff.
+5. Merge the pull request into `main`.
+6. Run the `Publish content` workflow when the release is ready.
 
-No reutilices una `stableKey`. Puede cambiar el título, el slug visible o la
-posición, pero la identidad de una fase, etapa o prueba publicada es permanente.
+Never reuse a `stableKey`. A title, public slug, or position may change, but the
+identity of a published milestone, stage, or test is permanent.
 
-Consulta [CONTRIBUTING.md](CONTRIBUTING.md) y el
-[proyecto de ejemplo](templates/challenge/challenge.json).
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[example project](templates/challenge/challenge.json).
 
-## Configuración de publicación
+## Publication configuration
 
-El environment de GitHub `production-content` necesita este secret:
+The protected GitHub environment `production-content` requires this secret:
 
-- `CONTENT_SYNC_SECRET`: el mismo secreto HMAC configurado en Vercel.
+- `CONTENT_SYNC_SECRET`: the same HMAC secret configured in Vercel.
 
-Los secrets nunca están disponibles en workflows de pull requests.
+Secrets are never available to pull request workflows.
