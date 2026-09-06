@@ -27,7 +27,7 @@ async function collect(root, current = root) {
   return files.toSorted();
 }
 
-async function manifests(root) {
+export async function manifests(root) {
   const found = [];
   async function visit(path) {
     const entries = await readdir(path, { withFileTypes: true });

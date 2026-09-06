@@ -1,5 +1,7 @@
 import { createHmac } from "node:crypto";
 import { compileCatalog } from "./compiler.mjs";
+import { packageStarter } from "./starter-package.mjs";
+import { manifests } from "./starters.mjs";
 
 function required(name) {
   const value = process.env[name];
@@ -8,6 +10,7 @@ function required(name) {
 }
 
 const endpoint = required("SHIPCODE_CONTENT_SYNC_URL");
+const starterEndpoint = required("SHIPCODE_STARTER_SYNC_URL");
 const secret = required("SHIPCODE_CONTENT_SYNC_SECRET");
 const revision = required("GITHUB_SHA");
 const catalog = await compileCatalog();
@@ -34,3 +37,67 @@ if (!response.ok) {
   );
 }
 console.log(`✓ Release ${revision.slice(0, 7)} publicado.`);
+
+async function signedRequest(payload) {
+  const requestBody = JSON.stringify(payload);
+  const requestSignature = createHmac("sha256", secret)
+    .update(requestBody)
+    .digest("hex");
+  const result = await fetch(starterEndpoint, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-shipcode-signature": `sha256=${requestSignature}`,
+    },
+    body: requestBody,
+  });
+  if (!result.ok) {
+    throw new Error(
+      `Starter rechazado (${result.status}): ${await result.text()}`,
+    );
+  }
+  return result.json();
+}
+
+const starterPaths = await manifests(
+  new URL("../starters", import.meta.url).pathname,
+);
+for (const starterPath of starterPaths) {
+  const packaged = await packageStarter(starterPath);
+  const artifact = {
+    manifest: packaged.manifest,
+    sha256: packaged.sha256,
+    sizeBytes: packaged.sizeBytes,
+  };
+  const prepared = await signedRequest({
+    action: "prepare",
+    repository: "shipitcodes/shipcode-challenges",
+    revision,
+    artifact,
+  });
+  if (prepared.uploadRequired) {
+    const uploaded = await fetch(prepared.signedUrl, {
+      method: "PUT",
+      headers: {
+        "cache-control": "max-age=3600",
+        "content-type": "application/gzip",
+        "x-upsert": "false",
+      },
+      body: packaged.archive,
+    });
+    if (!uploaded.ok) {
+      throw new Error(
+        `No se pudo subir ${packaged.manifest.slug}@${packaged.manifest.version} (${uploaded.status}).`,
+      );
+    }
+  }
+  await signedRequest({
+    action: "finalize",
+    repository: "shipitcodes/shipcode-challenges",
+    revision,
+    artifact,
+  });
+  console.log(
+    `✓ ${packaged.manifest.slug}@${packaged.manifest.version} ${packaged.manifest.status}.`,
+  );
+}

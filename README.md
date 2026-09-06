@@ -6,8 +6,10 @@ translations, milestones, stages, test contracts, and versioned starter
 sources.
 
 The Shipcode application does not read this repository at runtime. Every
-validated change is compiled into a canonical catalog and published to Postgres
-and Supabase Storage.
+validated change is compiled into a canonical catalog and published to
+Postgres. Starter sources are packaged deterministically, uploaded directly to
+Supabase Storage with short-lived signed URLs, and activated transactionally by
+Shipcode after their size and SHA-256 digest are verified.
 
 ## Workflow
 

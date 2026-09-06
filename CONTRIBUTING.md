@@ -25,6 +25,8 @@ slugs, stable keys, and test keys use lowercase words separated by hyphens.
 - Changing any starter file requires incrementing its version.
 - Each startable language track requires exactly one active starter version.
 - Retired starter versions stay in the repository and must not be edited.
+- Files under `starters/**/template/` are excluded from repository-wide
+  formatting because any byte-level change produces a different artifact.
 - Renaming a `stableKey` retires the old entity and creates a different one.
 
 Run `pnpm check` before opening a pull request. Do not include solutions,
