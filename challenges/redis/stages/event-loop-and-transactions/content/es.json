@@ -1,0 +1,7 @@
+{
+  "title": "Bucle de eventos y transacciones",
+  "summary": "Aísla buffers por cliente y ejecuta MULTI/EXEC sin intercalar otras operaciones.",
+  "testLabels": {
+    "representative-case": "Comprueba bucle de eventos y transacciones"
+  }
+}

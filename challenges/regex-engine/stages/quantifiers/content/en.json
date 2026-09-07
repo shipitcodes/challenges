@@ -1,0 +1,7 @@
+{
+  "title": "Quantifiers",
+  "summary": "Parse and execute *, +, and ? with greedy repetition.",
+  "testLabels": {
+    "representative-case": "Checks quantifiers"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Glass and shadows",
+  "summary": "Implement glass and shadows as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates glass and shadows"
+  }
+}

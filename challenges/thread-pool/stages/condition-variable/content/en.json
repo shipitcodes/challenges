@@ -1,0 +1,7 @@
+{
+  "title": "Condition variable",
+  "summary": "Put workers to sleep without polling and recheck the predicate after every wake.",
+  "testLabels": {
+    "representative-case": "Checks condition variable"
+  }
+}

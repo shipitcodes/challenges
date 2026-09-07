@@ -1,0 +1,7 @@
+{
+  "title": "Case-insensitive matching",
+  "summary": "Implement case-insensitive comparison behind an explicit flag.",
+  "testLabels": {
+    "representative-case": "Checks case-insensitive matching"
+  }
+}

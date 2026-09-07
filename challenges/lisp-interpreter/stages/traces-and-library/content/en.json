@@ -1,0 +1,7 @@
+{
+  "title": "Traces and library",
+  "summary": "Produce errors with Lisp frames and load a small library written in the language itself.",
+  "testLabels": {
+    "representative-case": "Checks traces and library"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Formato de árbol",
+  "summary": "Codifica entradas de árbol con modo, nombre e id.",
+  "testLabels": {
+    "capability-contract": "Valida formato de árbol"
+  }
+}

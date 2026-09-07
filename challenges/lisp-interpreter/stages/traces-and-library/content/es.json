@@ -1,0 +1,7 @@
+{
+  "title": "Trazas y biblioteca",
+  "summary": "Produce errores con marcos Lisp y carga una biblioteca mínima escrita en el propio lenguaje.",
+  "testLabels": {
+    "representative-case": "Comprueba trazas y biblioteca"
+  }
+}

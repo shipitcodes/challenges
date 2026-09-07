@@ -1,0 +1,7 @@
+{
+  "title": "Definiciones y condicionales",
+  "summary": "Implementa define, if, begin y set! como formas especiales de evaluación controlada.",
+  "testLabels": {
+    "representative-case": "Comprueba definiciones y condicionales"
+  }
+}

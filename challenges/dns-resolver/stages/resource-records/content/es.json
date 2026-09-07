@@ -1,0 +1,7 @@
+{
+  "title": "Registros de recursos",
+  "summary": "Recorre secciones y decodifica nombre, tipo, clase, TTL y RDATA con límites estrictos.",
+  "testLabels": {
+    "representative-case": "Comprueba registros de recursos"
+  }
+}

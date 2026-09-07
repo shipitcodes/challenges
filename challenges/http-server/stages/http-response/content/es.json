@@ -1,0 +1,7 @@
+{
+  "title": "Respuesta HTTP mínima",
+  "summary": "Construye una respuesta HTTP/1.1 200 con longitud exacta y separación CRLF.",
+  "testLabels": {
+    "representative-case": "Comprueba respuesta http mínima"
+  }
+}

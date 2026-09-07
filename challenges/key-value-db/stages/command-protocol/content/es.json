@@ -1,0 +1,7 @@
+{
+  "title": "Protocolo de comandos",
+  "summary": "Define operaciones por stdin con respuestas estables.",
+  "testLabels": {
+    "capability-contract": "Valida protocolo de comandos"
+  }
+}

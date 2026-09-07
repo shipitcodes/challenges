@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "capability-contract",
+      "name": "Create commits capability contract",
+      "stdin": "{\"op\":\"commit-object\",\"fixture\":\"representative\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"commit-object\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

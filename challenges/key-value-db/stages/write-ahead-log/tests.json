@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "capability-contract",
+      "name": "Write-ahead log capability contract",
+      "stdin": "{\"op\":\"write-ahead-log\",\"fixture\":\"representative\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"write-ahead-log\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

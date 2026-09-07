@@ -1,0 +1,7 @@
+{
+  "title": "Compresión de nombres",
+  "summary": "Sigue punteros de compresión sin perder el offset original ni aceptar ciclos.",
+  "testLabels": {
+    "representative-case": "Comprueba compresión de nombres"
+  }
+}

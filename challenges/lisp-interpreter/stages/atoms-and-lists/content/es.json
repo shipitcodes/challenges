@@ -1,0 +1,7 @@
+{
+  "title": "Átomos y listas",
+  "summary": "Convierte tokens en átomos y listas anidadas mediante un lector recursivo.",
+  "testLabels": {
+    "representative-case": "Comprueba átomos y listas"
+  }
+}

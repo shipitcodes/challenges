@@ -1,0 +1,7 @@
+{
+  "title": "PPM image",
+  "summary": "Implement ppm image as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates ppm image"
+  }
+}

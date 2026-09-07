@@ -1,0 +1,7 @@
+{
+  "title": "Work stealing and metrics",
+  "summary": "Use local queues, steal from the opposite end, and report comparable contention.",
+  "testLabels": {
+    "representative-case": "Checks work stealing and metrics"
+  }
+}

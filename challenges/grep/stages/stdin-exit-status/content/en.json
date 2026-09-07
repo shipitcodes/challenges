@@ -1,0 +1,7 @@
+{
+  "title": "stdin and exit status",
+  "summary": "Distinguish a match, no results, and a usage error.",
+  "testLabels": {
+    "representative-case": "Checks stdin and exit status"
+  }
+}

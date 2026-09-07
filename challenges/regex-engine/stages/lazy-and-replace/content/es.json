@@ -1,0 +1,7 @@
+{
+  "title": "Cuantificadores perezosos y reemplazo",
+  "summary": "Implementa repetición perezosa y expansión de capturas en reemplazos.",
+  "testLabels": {
+    "representative-case": "Comprueba cuantificadores perezosos y reemplazo"
+  }
+}

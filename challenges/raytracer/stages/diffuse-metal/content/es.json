@@ -1,0 +1,7 @@
+{
+  "title": "Difusos y metales",
+  "summary": "Dispersa rayos y limita energía.",
+  "testLabels": {
+    "capability-contract": "Valida difusos y metales"
+  }
+}

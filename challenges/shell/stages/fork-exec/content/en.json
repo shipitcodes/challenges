@@ -1,0 +1,7 @@
+{
+  "title": "fork and exec",
+  "summary": "Implement fork and exec as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates fork and exec"
+  }
+}

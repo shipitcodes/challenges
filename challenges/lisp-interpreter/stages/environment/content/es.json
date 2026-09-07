@@ -1,0 +1,7 @@
+{
+  "title": "Entornos y símbolos",
+  "summary": "Resuelve símbolos en una cadena de entornos con sombreado léxico.",
+  "testLabels": {
+    "representative-case": "Comprueba entornos y símbolos"
+  }
+}

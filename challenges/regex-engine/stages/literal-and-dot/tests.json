@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Literals and dot representative case",
+      "stdin": "{\"op\":\"match\",\"pattern\":\"c.t\",\"text\":\"cat\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matched\":true,\"span\":[0,3]}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

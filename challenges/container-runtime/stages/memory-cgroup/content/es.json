@@ -1,0 +1,7 @@
+{
+  "title": "Límite de memoria",
+  "summary": "Genera un cgroup v2 con memory.max y mueve el proceso.",
+  "testLabels": {
+    "representative-case": "Comprueba límite de memoria"
+  }
+}

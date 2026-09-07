@@ -1,0 +1,7 @@
+{
+  "title": "Quote and macros",
+  "summary": "Represent code as data and expand macros before evaluating the result.",
+  "testLabels": {
+    "representative-case": "Checks quote and macros"
+  }
+}

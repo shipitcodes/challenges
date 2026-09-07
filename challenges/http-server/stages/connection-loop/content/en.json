@@ -1,0 +1,7 @@
+{
+  "title": "Connection reading",
+  "summary": "Accumulate partial reads until the end of headers without confusing fragments.",
+  "testLabels": {
+    "representative-case": "Checks connection reading"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Message schedule representative case",
+      "stdin": "{\"op\":\"schedule-word\",\"words\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,24],\"index\":16}\n",
+      "expect": {
+        "stdout_equals": "{\"word\":0}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

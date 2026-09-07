@@ -1,0 +1,7 @@
+{
+  "title": "Marcado del grafo",
+  "summary": "Recorre referencias con una pila de trabajo y tolera ciclos.",
+  "testLabels": {
+    "representative-case": "Comprueba marcado del grafo"
+  }
+}

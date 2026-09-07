@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Bencode lists and dictionaries representative case",
+      "stdin": "{\"op\":\"bdecode\",\"data\":\"d3:cow3:moo4:spamli1ei2eee\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":{\"cow\":\"moo\",\"spam\":[1,2]},\"consumed\":26}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

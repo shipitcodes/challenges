@@ -1,0 +1,7 @@
+{
+  "title": "Optimizaciones",
+  "summary": "Pliega constantes y elimina saltos inútiles.",
+  "testLabels": {
+    "capability-contract": "Valida optimizaciones"
+  }
+}

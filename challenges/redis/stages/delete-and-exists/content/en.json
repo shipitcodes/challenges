@@ -1,0 +1,7 @@
+{
+  "title": "DEL and EXISTS",
+  "summary": "Delete multiple keys, count existing ones, and preserve idempotent semantics.",
+  "testLabels": {
+    "representative-case": "Checks del and exists"
+  }
+}

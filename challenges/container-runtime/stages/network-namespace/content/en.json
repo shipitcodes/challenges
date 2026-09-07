@@ -1,0 +1,7 @@
+{
+  "title": "Network namespace",
+  "summary": "Plan veth, addresses, route, and loopback to connect the container.",
+  "testLabels": {
+    "representative-case": "Checks network namespace"
+  }
+}

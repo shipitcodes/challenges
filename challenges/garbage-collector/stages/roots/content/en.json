@@ -1,0 +1,7 @@
+{
+  "title": "Root set",
+  "summary": "Collect valid references from stack, registers, and globals without mistaking integers.",
+  "testLabels": {
+    "representative-case": "Checks root set"
+  }
+}

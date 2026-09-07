@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Iterative resolution representative case",
+      "stdin": "{\"op\":\"next-hop\",\"query\":\"www.example.com\",\"authority\":[{\"type\":\"NS\",\"name\":\"example.com\",\"target\":\"a.iana-servers.net\"}],\"additional\":[{\"type\":\"A\",\"name\":\"a.iana-servers.net\",\"address\":\"199.43.135.53\"}]}\n",
+      "expect": {
+        "stdout_equals": "{\"server\":\"199.43.135.53\",\"query\":\"www.example.com\"}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

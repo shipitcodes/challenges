@@ -1,0 +1,7 @@
+{
+  "title": "Línea de petición",
+  "summary": "Parsea método, target y versión con espacios y tokens estrictos.",
+  "testLabels": {
+    "representative-case": "Comprueba línea de petición"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Literals and dot",
+  "summary": "Match concatenated literals and the single-character wildcard.",
+  "testLabels": {
+    "representative-case": "Checks literals and dot"
+  }
+}

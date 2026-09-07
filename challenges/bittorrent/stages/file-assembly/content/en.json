@@ -1,0 +1,7 @@
+{
+  "title": "Final assembly",
+  "summary": "Place verified pieces at exact offsets, trim the last one, and report stable progress.",
+  "testLabels": {
+    "representative-case": "Checks final assembly"
+  }
+}

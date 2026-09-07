@@ -1,0 +1,7 @@
+{
+  "title": "Safe checkout",
+  "summary": "Implement safe checkout as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates safe checkout"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Índice disperso",
+  "summary": "Acota el bloque que puede contener una clave.",
+  "testLabels": {
+    "capability-contract": "Valida índice disperso"
+  }
+}

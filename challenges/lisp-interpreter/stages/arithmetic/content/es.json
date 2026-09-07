@@ -1,0 +1,7 @@
+{
+  "title": "Aritmética y comparación",
+  "summary": "Evalúa llamadas a primitivas numéricas y comparaciones con aridad validada.",
+  "testLabels": {
+    "representative-case": "Comprueba aritmética y comparación"
+  }
+}

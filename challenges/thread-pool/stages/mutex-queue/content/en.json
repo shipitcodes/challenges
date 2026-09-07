@@ -1,0 +1,7 @@
+{
+  "title": "Protected queue",
+  "summary": "Protect minimal state with a mutex without executing tasks while holding it.",
+  "testLabels": {
+    "representative-case": "Checks protected queue"
+  }
+}

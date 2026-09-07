@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Reader errors representative case",
+      "stdin": "{\"op\":\"read\",\"source\":\"(+ 1 2\"}\n",
+      "expect": {
+        "stdout_equals": "{\"error\":\"unexpected-eof\"}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

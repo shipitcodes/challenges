@@ -1,0 +1,7 @@
+{
+  "title": "Leer objetos",
+  "summary": "Valida y muestra objetos por hash.",
+  "testLabels": {
+    "capability-contract": "Valida leer objetos"
+  }
+}

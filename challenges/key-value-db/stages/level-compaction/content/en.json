@@ -1,0 +1,7 @@
+{
+  "title": "Levelled compaction",
+  "summary": "Implement levelled compaction as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates levelled compaction"
+  }
+}

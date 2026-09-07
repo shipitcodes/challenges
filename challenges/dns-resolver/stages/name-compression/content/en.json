@@ -1,0 +1,7 @@
+{
+  "title": "Name compression",
+  "summary": "Follow compression pointers without losing the original offset or accepting cycles.",
+  "testLabels": {
+    "representative-case": "Checks name compression"
+  }
+}

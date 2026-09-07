@@ -1,0 +1,7 @@
+{
+  "title": "Control flow",
+  "summary": "Implement control flow as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates control flow"
+  }
+}

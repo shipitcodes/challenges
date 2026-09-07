@@ -1,0 +1,7 @@
+{
+  "title": "Clases y anclas",
+  "summary": "Añade clases simples, punto y anclas sin delegar al motor regex del lenguaje.",
+  "testLabels": {
+    "representative-case": "Comprueba clases y anclas"
+  }
+}

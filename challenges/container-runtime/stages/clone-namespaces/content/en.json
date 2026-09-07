@@ -1,0 +1,7 @@
+{
+  "title": "Creating namespaces",
+  "summary": "Configure clone to isolate PID, UTS, and mounts.",
+  "testLabels": {
+    "representative-case": "Checks creating namespaces"
+  }
+}

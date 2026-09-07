@@ -1,0 +1,7 @@
+{
+  "title": "Sorted memtable",
+  "summary": "Implement sorted memtable as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates sorted memtable"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Listas y diccionarios bencode",
+  "summary": "Decodifica contenedores anidados y exige claves de diccionario ordenadas como bytes.",
+  "testLabels": {
+    "representative-case": "Comprueba listas y diccionarios bencode"
+  }
+}

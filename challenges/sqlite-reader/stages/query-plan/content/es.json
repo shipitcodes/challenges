@@ -1,0 +1,7 @@
+{
+  "title": "Plan de consulta",
+  "summary": "Elige índice compatible o escaneo completo.",
+  "testLabels": {
+    "capability-contract": "Valida plan de consulta"
+  }
+}

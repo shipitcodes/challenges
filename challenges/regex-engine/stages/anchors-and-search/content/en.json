@@ -1,0 +1,7 @@
+{
+  "title": "Anchors and search",
+  "summary": "Distinguish matching from the start versus searching any position, and apply ^ and $.",
+  "testLabels": {
+    "representative-case": "Checks anchors and search"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Una ronda de compresión",
+  "summary": "Calcula las funciones booleanas, rotaciones y suma modular de una ronda.",
+  "testLabels": {
+    "representative-case": "Comprueba una ronda de compresión"
+  }
+}

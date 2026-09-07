@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Anchors and search representative case",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"^cat$\",\"text\":\"a cat\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matched\":false}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

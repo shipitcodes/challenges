@@ -1,0 +1,7 @@
+{
+  "title": "Trigger and metrics",
+  "summary": "Trigger GC under heap pressure and record pause, live bytes, and reclaimed bytes.",
+  "testLabels": {
+    "representative-case": "Checks trigger and metrics"
+  }
+}

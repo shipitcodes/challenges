@@ -1,0 +1,7 @@
+{
+  "title": "SHA-256 padding",
+  "summary": "Append the one bit, zeroes, and the 64-bit length to complete 512-bit blocks.",
+  "testLabels": {
+    "representative-case": "Checks sha-256 padding"
+  }
+}

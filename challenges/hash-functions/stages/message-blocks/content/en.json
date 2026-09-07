@@ -1,0 +1,7 @@
+{
+  "title": "Blocks and words",
+  "summary": "Split the padded message into blocks and read big-endian 32-bit words.",
+  "testLabels": {
+    "representative-case": "Checks blocks and words"
+  }
+}

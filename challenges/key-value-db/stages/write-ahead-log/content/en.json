@@ -1,0 +1,7 @@
+{
+  "title": "Write-ahead log",
+  "summary": "Implement write-ahead log as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates write-ahead log"
+  }
+}

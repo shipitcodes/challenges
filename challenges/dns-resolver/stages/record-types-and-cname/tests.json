@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "CNAME and common types representative case",
+      "stdin": "{\"op\":\"resolve-chain\",\"name\":\"www.example.test\",\"answers\":[{\"type\":\"CNAME\",\"name\":\"www.example.test\",\"target\":\"origin.example.test\"},{\"type\":\"A\",\"name\":\"origin.example.test\",\"address\":\"192.0.2.10\"}]}\n",
+      "expect": {
+        "stdout_equals": "{\"canonical\":\"origin.example.test\",\"addresses\":[\"192.0.2.10\"]}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

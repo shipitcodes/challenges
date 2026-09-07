@@ -1,0 +1,7 @@
+{
+  "title": "Vectors and colours",
+  "summary": "Implement vectors and colours as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates vectors and colours"
+  }
+}

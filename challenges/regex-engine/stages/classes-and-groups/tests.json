@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Classes and groups representative case",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"([A-C][^0-9])+\",\"text\":\"xxAbCz7\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matched\":true,\"span\":[2,6]}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Conjunto de instrucciones",
+  "summary": "Define bytecode, operandos y constantes.",
+  "testLabels": {
+    "capability-contract": "Valida conjunto de instrucciones"
+  }
+}

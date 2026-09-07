@@ -1,0 +1,7 @@
+{
+  "title": "Lectura de conexión",
+  "summary": "Acumula lecturas parciales hasta encontrar el final de cabeceras sin confundir fragmentos.",
+  "testLabels": {
+    "representative-case": "Comprueba lectura de conexión"
+  }
+}

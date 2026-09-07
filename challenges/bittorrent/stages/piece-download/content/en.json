@@ -1,0 +1,7 @@
+{
+  "title": "Single-piece download",
+  "summary": "Schedule blocks, associate replies with offsets, and verify SHA-1 before accepting a piece.",
+  "testLabels": {
+    "representative-case": "Checks single-piece download"
+  }
+}

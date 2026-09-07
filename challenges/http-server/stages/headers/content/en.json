@@ -1,0 +1,7 @@
+{
+  "title": "Headers",
+  "summary": "Normalize names without changing values, combine repeatable fields, and reject invalid lines.",
+  "testLabels": {
+    "representative-case": "Checks headers"
+  }
+}

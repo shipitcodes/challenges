@@ -1,0 +1,7 @@
+{
+  "title": "Peer-aware scheduler",
+  "summary": "Assign pieces only to peers that have them and bound in-flight requests.",
+  "testLabels": {
+    "representative-case": "Checks peer-aware scheduler"
+  }
+}

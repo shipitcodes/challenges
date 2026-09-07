@@ -1,0 +1,7 @@
+{
+  "title": "Listas",
+  "summary": "Añade LPUSH, RPUSH, LPOP y LRANGE con índices negativos.",
+  "testLabels": {
+    "representative-case": "Comprueba listas"
+  }
+}

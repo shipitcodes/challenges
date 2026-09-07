@@ -1,0 +1,7 @@
+{
+  "title": "PING y ECHO",
+  "summary": "Despacha comandos sin distinguir mayúsculas y serializa respuestas RESP exactas.",
+  "testLabels": {
+    "representative-case": "Comprueba ping y echo"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Inicializar el repositorio",
+  "summary": "Crea la estructura .git y sus referencias iniciales.",
+  "testLabels": {
+    "capability-contract": "Valida inicializar el repositorio"
+  }
+}

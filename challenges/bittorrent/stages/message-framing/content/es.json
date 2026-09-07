@@ -1,0 +1,7 @@
+{
+  "title": "Framing de mensajes",
+  "summary": "Lee prefijos de longitud, keep-alive e identificadores aun cuando llegan fragmentados.",
+  "testLabels": {
+    "representative-case": "Comprueba framing de mensajes"
+  }
+}

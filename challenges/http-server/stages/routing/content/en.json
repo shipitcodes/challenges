@@ -1,0 +1,7 @@
+{
+  "title": "Routing",
+  "summary": "Choose a route by method and path while separating query strings and parameters.",
+  "testLabels": {
+    "representative-case": "Checks routing"
+  }
+}

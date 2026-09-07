@@ -1,0 +1,7 @@
+{
+  "title": "Leer SSTables",
+  "summary": "Busca claves validando offsets y checksums.",
+  "testLabels": {
+    "capability-contract": "Valida leer sstables"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Atoms and lists",
+  "summary": "Turn tokens into atoms and nested lists with a recursive reader.",
+  "testLabels": {
+    "representative-case": "Checks atoms and lists"
+  }
+}

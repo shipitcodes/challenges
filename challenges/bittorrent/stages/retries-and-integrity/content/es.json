@@ -1,0 +1,7 @@
+{
+  "title": "Reintentos e integridad",
+  "summary": "Reasigna timeouts y piezas corruptas sin confiar inmediatamente en el mismo peer.",
+  "testLabels": {
+    "representative-case": "Comprueba reintentos e integridad"
+  }
+}

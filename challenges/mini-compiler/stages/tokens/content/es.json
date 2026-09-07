@@ -1,0 +1,7 @@
+{
+  "title": "Tokens",
+  "summary": "Reconoce identificadores, literales, operadores y posiciones.",
+  "testLabels": {
+    "capability-contract": "Valida tokens"
+  }
+}

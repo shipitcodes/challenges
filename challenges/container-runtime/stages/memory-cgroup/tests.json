@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Memory limit representative case",
+      "stdin": "{\"op\":\"memory-limit\",\"name\":\"demo\",\"pid\":42,\"bytes\":67108864}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"demo/memory.max\",\"67108864\"],[\"demo/cgroup.procs\",\"42\"]]}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

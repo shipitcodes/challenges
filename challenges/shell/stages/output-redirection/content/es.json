@@ -1,0 +1,7 @@
+{
+  "title": "Redirección de salida",
+  "summary": "Implementa > y >> con modos correctos.",
+  "testLabels": {
+    "capability-contract": "Valida redirección de salida"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Signed tokens",
+  "summary": "Sign an encoded payload and verify its tag with constant-time comparison.",
+  "testLabels": {
+    "representative-case": "Checks signed tokens"
+  }
+}

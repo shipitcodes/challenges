@@ -1,0 +1,7 @@
+{
+  "title": "Closures y ámbito léxico",
+  "summary": "Captura el entorno de definición para conservar variables después de salir del bloque.",
+  "testLabels": {
+    "representative-case": "Comprueba closures y ámbito léxico"
+  }
+}

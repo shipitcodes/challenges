@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Complete digest representative case",
+      "stdin": "{\"op\":\"sha256\",\"text\":\"abc\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\"}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Solicitud al tracker",
+  "summary": "Construye parámetros percent-encoded sin alterar bytes del infohash ni peer id.",
+  "testLabels": {
+    "representative-case": "Comprueba solicitud al tracker"
+  }
+}

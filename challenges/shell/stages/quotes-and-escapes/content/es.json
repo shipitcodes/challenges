@@ -1,0 +1,7 @@
+{
+  "title": "Comillas y escapes",
+  "summary": "Parsea espacios literales y escapes.",
+  "testLabels": {
+    "capability-contract": "Valida comillas y escapes"
+  }
+}

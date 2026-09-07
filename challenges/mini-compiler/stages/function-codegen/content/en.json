@@ -1,0 +1,7 @@
+{
+  "title": "Compile functions",
+  "summary": "Implement compile functions as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates compile functions"
+  }
+}

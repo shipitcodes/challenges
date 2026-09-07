@@ -1,0 +1,7 @@
+{
+  "title": "Señales y primer plano",
+  "summary": "Entrega Ctrl-C al job sin matar el shell.",
+  "testLabels": {
+    "capability-contract": "Valida señales y primer plano"
+  }
+}

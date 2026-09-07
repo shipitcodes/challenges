@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Tokenizer representative case",
+      "stdin": "{\"op\":\"tokenize\",\"source\":\"(list 12 \\\"a b\\\") ; fin\"}\n",
+      "expect": {
+        "stdout_equals": "{\"tokens\":[\"(\",\"list\",\"12\",\"\\\"a b\\\"\",\")\"]}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "pivot_root and proc representative case",
+      "stdin": "{\"op\":\"root-plan\",\"rootfs\":\"/containers/r\"}\n",
+      "expect": {
+        "stdout_equals": "{\"steps\":[\"bind:/containers/r\",\"pivot_root\",\"umount-old-root\",\"mount:proc:/proc\"]}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

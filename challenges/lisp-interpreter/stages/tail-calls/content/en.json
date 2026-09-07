@@ -1,0 +1,7 @@
+{
+  "title": "Tail recursion",
+  "summary": "Reuse the call frame in tail position for deep programs.",
+  "testLabels": {
+    "representative-case": "Checks tail recursion"
+  }
+}

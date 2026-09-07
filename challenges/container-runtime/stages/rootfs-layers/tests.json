@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Rootfs and layers representative case",
+      "stdin": "{\"op\":\"merge-layers\",\"layers\":[{\"a\":\"1\",\"x\":\"old\"},{\".wh.x\":\"\",\"b\":\"2\"}]}\n",
+      "expect": {
+        "stdout_equals": "{\"files\":{\"a\":\"1\",\"b\":\"2\"}}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

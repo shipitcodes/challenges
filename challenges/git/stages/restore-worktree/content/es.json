@@ -1,0 +1,7 @@
+{
+  "title": "Restaurar el directorio",
+  "summary": "Elimina sobrantes y restaura modos y contenido.",
+  "testLabels": {
+    "capability-contract": "Valida restaurar el directorio"
+  }
+}

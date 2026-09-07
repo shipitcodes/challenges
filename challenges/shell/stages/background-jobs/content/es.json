@@ -1,0 +1,7 @@
+{
+  "title": "Trabajos en background",
+  "summary": "Registra jobs y recoge hijos sin zombis.",
+  "testLabels": {
+    "capability-contract": "Valida trabajos en background"
+  }
+}

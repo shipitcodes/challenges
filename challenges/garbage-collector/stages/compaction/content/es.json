@@ -1,0 +1,7 @@
+{
+  "title": "Compactación medida",
+  "summary": "Calcula nuevas direcciones, mueve objetos y actualiza todas las referencias.",
+  "testLabels": {
+    "representative-case": "Comprueba compactación medida"
+  }
+}

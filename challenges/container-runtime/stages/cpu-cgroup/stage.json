@@ -1,0 +1,7 @@
+{
+  "stableKey": "cpu-cgroup",
+  "slug": "cpu-cgroup",
+  "position": 6,
+  "milestoneKey": "phase-03",
+  "optional": false
+}

@@ -5,7 +5,7 @@
   "tags": ["vectores", "geometria", "imagen"],
   "languages": ["cpp", "rust", "ts"],
   "estimatedHours": 10,
-  "status": "soon",
+  "status": "beta",
   "publishedAt": "2026-07-18",
   "defaultLocale": "es"
 }

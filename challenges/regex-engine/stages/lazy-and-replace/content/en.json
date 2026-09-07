@@ -1,0 +1,7 @@
+{
+  "title": "Lazy quantifiers and replacement",
+  "summary": "Implement lazy repetition and capture expansion in replacements.",
+  "testLabels": {
+    "representative-case": "Checks lazy quantifiers and replacement"
+  }
+}

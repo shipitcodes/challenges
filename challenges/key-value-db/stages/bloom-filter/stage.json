@@ -1,0 +1,7 @@
+{
+  "stableKey": "bloom-filter",
+  "slug": "bloom-filter",
+  "position": 10,
+  "milestoneKey": "phase-03",
+  "optional": false
+}

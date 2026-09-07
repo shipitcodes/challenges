@@ -1,0 +1,7 @@
+{
+  "title": "Caché por TTL",
+  "summary": "Guarda resultados hasta su expiración, usa tiempo inyectado y evita reutilizar respuestas vencidas.",
+  "testLabels": {
+    "representative-case": "Comprueba caché por ttl"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Tabla sqlite_schema",
+  "summary": "Extrae nombres, root pages y SQL del esquema.",
+  "testLabels": {
+    "capability-contract": "Valida tabla sqlite_schema"
+  }
+}

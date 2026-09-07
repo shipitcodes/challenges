@@ -1,0 +1,7 @@
+{
+  "title": "Varints",
+  "summary": "Decodifica enteros variables de uno a nueve bytes.",
+  "testLabels": {
+    "capability-contract": "Valida varints"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "In-memory store",
+  "summary": "Implement in-memory store as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates in-memory store"
+  }
+}

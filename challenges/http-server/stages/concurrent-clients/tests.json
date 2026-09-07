@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Concurrent clients representative case",
+      "stdin": "{\"op\":\"schedule\",\"limit\":2,\"durations\":[3,1,1]}\n",
+      "expect": {
+        "stdout_equals": "{\"startOrder\":[0,1,2],\"finishOrder\":[1,2,0],\"maxActive\":2}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Comprobación de tipos",
+  "summary": "Valida operadores, asignaciones y retornos.",
+  "testLabels": {
+    "capability-contract": "Valida comprobación de tipos"
+  }
+}

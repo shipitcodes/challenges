@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Graph marking representative case",
+      "stdin": "{\"op\":\"mark\",\"roots\":[0],\"objects\":[{\"at\":0,\"refs\":[16]},{\"at\":16,\"refs\":[0]},{\"at\":32,\"refs\":[]}]}\n",
+      "expect": {
+        "stdout_equals": "{\"marked\":[0,16]}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Lista compacta de pares",
+  "summary": "Decodifica grupos de seis bytes como IPv4 y puerto big-endian, eliminando duplicados.",
+  "testLabels": {
+    "representative-case": "Comprueba lista compacta de pares"
+  }
+}

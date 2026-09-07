@@ -1,0 +1,7 @@
+{
+  "title": "stdin y código de salida",
+  "summary": "Distingue entre coincidencia, ausencia de resultados y error de uso.",
+  "testLabels": {
+    "representative-case": "Comprueba stdin y código de salida"
+  }
+}

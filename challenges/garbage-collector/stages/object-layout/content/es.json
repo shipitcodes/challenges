@@ -1,0 +1,7 @@
+{
+  "title": "Representación de objetos",
+  "summary": "Distingue campos puntero de datos escalares mediante metadatos precisos.",
+  "testLabels": {
+    "representative-case": "Comprueba representación de objetos"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "pivot_root and proc",
+  "summary": "Change root, unmount the old root, and mount proc inside the namespace.",
+  "testLabels": {
+    "representative-case": "Checks pivot_root and proc"
+  }
+}

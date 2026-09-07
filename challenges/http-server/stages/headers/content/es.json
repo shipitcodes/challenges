@@ -1,0 +1,7 @@
+{
+  "title": "Cabeceras",
+  "summary": "Normaliza nombres sin alterar valores, combina repetibles y rechaza líneas inválidas.",
+  "testLabels": {
+    "representative-case": "Comprueba cabeceras"
+  }
+}

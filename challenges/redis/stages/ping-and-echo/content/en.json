@@ -1,0 +1,7 @@
+{
+  "title": "PING and ECHO",
+  "summary": "Dispatch commands case-insensitively and serialize exact RESP replies.",
+  "testLabels": {
+    "representative-case": "Checks ping and echo"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Network namespace representative case",
+      "stdin": "{\"op\":\"network-plan\",\"id\":\"c1\",\"hostCidr\":\"10.0.0.1/24\",\"guestCidr\":\"10.0.0.2/24\"}\n",
+      "expect": {
+        "stdout_equals": "{\"steps\":[\"veth:c1-host:c1-guest\",\"move:c1-guest\",\"up:lo\",\"addr:10.0.0.2/24\",\"route:default:10.0.0.1\"]}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

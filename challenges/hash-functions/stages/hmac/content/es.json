@@ -1,0 +1,7 @@
+{
+  "title": "HMAC-SHA256",
+  "summary": "Combina claves normalizadas con los pads interior y exterior de HMAC.",
+  "testLabels": {
+    "representative-case": "Comprueba hmac-sha256"
+  }
+}

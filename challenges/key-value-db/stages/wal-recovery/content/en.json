@@ -1,0 +1,7 @@
+{
+  "title": "WAL recovery",
+  "summary": "Implement wal recovery as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates wal recovery"
+  }
+}

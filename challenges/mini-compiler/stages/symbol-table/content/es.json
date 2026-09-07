@@ -1,0 +1,7 @@
+{
+  "title": "Tabla de símbolos",
+  "summary": "Declara y resuelve nombres por ámbito.",
+  "testLabels": {
+    "capability-contract": "Valida tabla de símbolos"
+  }
+}

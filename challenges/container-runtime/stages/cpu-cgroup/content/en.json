@@ -1,0 +1,7 @@
+{
+  "title": "CPU limit",
+  "summary": "Convert a relative quota into cpu.max and define behaviour when exhausted.",
+  "testLabels": {
+    "representative-case": "Checks cpu limit"
+  }
+}

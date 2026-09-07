@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "The queue race representative case",
+      "stdin": "{\"op\":\"dequeue\",\"items\":[0,1,2],\"workers\":4}\n",
+      "expect": {
+        "stdout_equals": "{\"claimed\":[0,1,2],\"duplicates\":[]}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "title": "fork y exec",
+  "summary": "Lanza un hijo y reemplaza su imagen.",
+  "testLabels": {
+    "capability-contract": "Valida fork y exec"
+  }
+}

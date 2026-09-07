@@ -1,0 +1,7 @@
+{
+  "title": "Memtable ordenada",
+  "summary": "Mantiene claves ordenadas y tombstones.",
+  "testLabels": {
+    "capability-contract": "Valida memtable ordenada"
+  }
+}

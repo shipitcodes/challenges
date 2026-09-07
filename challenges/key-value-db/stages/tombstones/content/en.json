@@ -1,0 +1,7 @@
+{
+  "title": "Persistent deletes",
+  "summary": "Implement persistent deletes as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates persistent deletes"
+  }
+}

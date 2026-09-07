@@ -1,0 +1,7 @@
+{
+  "title": "Validación de respuesta",
+  "summary": "Valida identificador, bit QR, código de respuesta y truncamiento antes de leer secciones.",
+  "testLabels": {
+    "representative-case": "Comprueba validación de respuesta"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Headers representative case",
+      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"Host: example.test\\r\\nX-Tag: a\\r\\nX-Tag: b\\r\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"headers\":{\"host\":[\"example.test\"],\"x-tag\":[\"a\",\"b\"]}}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

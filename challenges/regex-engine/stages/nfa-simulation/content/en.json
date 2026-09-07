@@ -1,0 +1,7 @@
+{
+  "title": "NFA simulation",
+  "summary": "Run states in parallel to avoid exponential blow-ups and report performed work.",
+  "testLabels": {
+    "representative-case": "Checks nfa simulation"
+  }
+}

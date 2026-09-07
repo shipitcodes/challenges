@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Persistent snapshot representative case",
+      "stdin": "{\"op\":\"snapshot\",\"nowMs\":100,\"entries\":[[\"b\",\"2\",null],[\"a\",\"1\",200]]}\n",
+      "expect": {
+        "stdout_equals": "{\"records\":[[\"a\",\"1\",200],[\"b\",\"2\",null]]}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

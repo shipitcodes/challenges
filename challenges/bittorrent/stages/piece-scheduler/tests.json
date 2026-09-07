@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Peer-aware scheduler representative case",
+      "stdin": "{\"op\":\"schedule\",\"pieces\":[0,1,2],\"peers\":[[\"a\",[0,2]],[\"b\",[1,2]]],\"maxPerPeer\":1}\n",
+      "expect": {
+        "stdout_equals": "{\"assignments\":[[\"a\",0],[\"b\",1]],\"pending\":[2]}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

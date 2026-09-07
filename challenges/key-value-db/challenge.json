@@ -5,7 +5,7 @@
   "tags": ["wal", "indices", "compactacion", "persistencia"],
   "languages": ["go", "rust"],
   "estimatedHours": 22,
-  "status": "soon",
+  "status": "beta",
   "publishedAt": "2026-08-05",
   "defaultLocale": "es"
 }

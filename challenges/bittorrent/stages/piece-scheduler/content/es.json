@@ -1,0 +1,7 @@
+{
+  "title": "Planificador entre pares",
+  "summary": "Asigna piezas solo a peers que las tienen y limita solicitudes en vuelo.",
+  "testLabels": {
+    "representative-case": "Comprueba planificador entre pares"
+  }
+}

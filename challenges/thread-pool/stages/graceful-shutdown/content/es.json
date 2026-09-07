@@ -1,0 +1,7 @@
+{
+  "title": "Apagado ordenado",
+  "summary": "Deja de aceptar trabajo, drena la cola y une todos los workers.",
+  "testLabels": {
+    "representative-case": "Comprueba apagado ordenado"
+  }
+}

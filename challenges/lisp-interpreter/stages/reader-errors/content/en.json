@@ -1,0 +1,7 @@
+{
+  "title": "Reader errors",
+  "summary": "Detect extra closing parentheses, incomplete lists, and unexpected trailing text.",
+  "testLabels": {
+    "representative-case": "Checks reader errors"
+  }
+}

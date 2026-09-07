@@ -1,0 +1,7 @@
+{
+  "title": "Metadata and infohash",
+  "summary": "Extract announce, piece length, and hashes, and compute SHA-1 over the exact info bytes.",
+  "testLabels": {
+    "representative-case": "Checks metadata and infohash"
+  }
+}

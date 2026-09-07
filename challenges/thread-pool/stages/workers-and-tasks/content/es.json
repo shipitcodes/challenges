@@ -1,0 +1,7 @@
+{
+  "title": "Trabajadores y tareas",
+  "summary": "Ejecuta tareas en varios workers y devuelve cada resultado una sola vez.",
+  "testLabels": {
+    "representative-case": "Comprueba trabajadores y tareas"
+  }
+}

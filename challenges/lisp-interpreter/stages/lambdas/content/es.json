@@ -1,0 +1,7 @@
+{
+  "title": "Lambdas",
+  "summary": "Crea funciones con parámetros y cuerpo, valida aridad y ejecuta llamadas.",
+  "testLabels": {
+    "representative-case": "Comprueba lambdas"
+  }
+}

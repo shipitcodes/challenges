@@ -1,0 +1,7 @@
+{
+  "title": "Saltos y parches",
+  "summary": "Genera saltos y corrige destinos posteriores.",
+  "testLabels": {
+    "capability-contract": "Valida saltos y parches"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Antialiasing",
+  "summary": "Implement antialiasing as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates antialiasing"
+  }
+}

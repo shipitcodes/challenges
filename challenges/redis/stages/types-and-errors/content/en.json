@@ -1,0 +1,7 @@
+{
+  "title": "Types and errors",
+  "summary": "Separate strings and lists and return WRONGTYPE without mutating data.",
+  "testLabels": {
+    "representative-case": "Checks types and errors"
+  }
+}

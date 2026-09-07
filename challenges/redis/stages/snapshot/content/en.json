@@ -1,0 +1,7 @@
+{
+  "title": "Persistent snapshot",
+  "summary": "Serialize state and expirations deterministically and restore while ignoring expired keys.",
+  "testLabels": {
+    "representative-case": "Checks persistent snapshot"
+  }
+}

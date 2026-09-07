@@ -1,0 +1,7 @@
+{
+  "title": "Arithmetic and comparison",
+  "summary": "Evaluate calls to numeric primitives and comparisons with validated arity.",
+  "testLabels": {
+    "representative-case": "Checks arithmetic and comparison"
+  }
+}

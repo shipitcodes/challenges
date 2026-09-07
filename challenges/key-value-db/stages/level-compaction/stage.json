@@ -1,0 +1,7 @@
+{
+  "stableKey": "level-compaction",
+  "slug": "level-compaction",
+  "position": 13,
+  "milestoneKey": "phase-04",
+  "optional": false
+}

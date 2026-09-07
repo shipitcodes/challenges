@@ -1,0 +1,7 @@
+{
+  "title": "TTL cache",
+  "summary": "Cache results until expiry, use injected time, and never reuse expired responses.",
+  "testLabels": {
+    "representative-case": "Checks ttl cache"
+  }
+}

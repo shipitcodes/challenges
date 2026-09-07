@@ -1,0 +1,7 @@
+{
+  "stableKey": "sstable-read",
+  "slug": "sstable-read",
+  "position": 7,
+  "milestoneKey": "phase-02",
+  "optional": false
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Barrido",
+  "summary": "Libera objetos no marcados y limpia las marcas de los supervivientes.",
+  "testLabels": {
+    "representative-case": "Comprueba barrido"
+  }
+}

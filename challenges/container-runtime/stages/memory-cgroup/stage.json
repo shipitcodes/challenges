@@ -1,0 +1,7 @@
+{
+  "stableKey": "memory-cgroup",
+  "slug": "memory-cgroup",
+  "position": 5,
+  "milestoneKey": "phase-03",
+  "optional": false
+}

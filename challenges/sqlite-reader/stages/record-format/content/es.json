@@ -1,0 +1,7 @@
+{
+  "title": "Formato de registro",
+  "summary": "Decodifica serial types y valores de columna.",
+  "testLabels": {
+    "capability-contract": "Valida formato de registro"
+  }
+}

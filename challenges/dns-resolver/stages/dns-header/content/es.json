@@ -1,0 +1,7 @@
+{
+  "title": "Cabecera DNS",
+  "summary": "Empaqueta identificador, flags y contadores de sección en orden de red.",
+  "testLabels": {
+    "representative-case": "Comprueba cabecera dns"
+  }
+}

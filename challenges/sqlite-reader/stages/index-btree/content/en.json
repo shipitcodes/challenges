@@ -1,0 +1,7 @@
+{
+  "title": "Index B-tree",
+  "summary": "Implement index b-tree as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates index b-tree"
+  }
+}

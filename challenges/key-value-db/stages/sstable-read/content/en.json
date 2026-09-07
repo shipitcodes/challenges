@@ -1,0 +1,7 @@
+{
+  "title": "Read SSTables",
+  "summary": "Implement read sstables as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates read sstables"
+  }
+}

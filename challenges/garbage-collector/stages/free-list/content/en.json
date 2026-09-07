@@ -1,0 +1,7 @@
+{
+  "title": "Free list",
+  "summary": "Split blocks on allocation and coalesce neighbours on free.",
+  "testLabels": {
+    "representative-case": "Checks free list"
+  }
+}

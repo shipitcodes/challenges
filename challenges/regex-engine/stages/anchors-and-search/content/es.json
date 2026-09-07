@@ -1,0 +1,7 @@
+{
+  "title": "Anclas y búsqueda",
+  "summary": "Distingue coincidencia desde el inicio de búsqueda en cualquier posición y aplica ^ y $.",
+  "testLabels": {
+    "representative-case": "Comprueba anclas y búsqueda"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Expansión del mensaje",
+  "summary": "Expande dieciséis palabras iniciales a las sesenta y cuatro palabras de cada bloque.",
+  "testLabels": {
+    "representative-case": "Comprueba expansión del mensaje"
+  }
+}

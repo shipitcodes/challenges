@@ -1,0 +1,7 @@
+{
+  "stableKey": "sstable-write",
+  "slug": "sstable-write",
+  "position": 6,
+  "milestoneKey": "phase-02",
+  "optional": false
+}

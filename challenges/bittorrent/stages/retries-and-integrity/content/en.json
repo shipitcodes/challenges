@@ -1,0 +1,7 @@
+{
+  "title": "Retries and integrity",
+  "summary": "Reassign timeouts and corrupt pieces without immediately trusting the same peer.",
+  "testLabels": {
+    "representative-case": "Checks retries and integrity"
+  }
+}

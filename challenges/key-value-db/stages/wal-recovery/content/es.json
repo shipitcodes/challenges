@@ -1,0 +1,7 @@
+{
+  "title": "Recuperación del WAL",
+  "summary": "Reproduce registros completos e ignora una cola truncada.",
+  "testLabels": {
+    "capability-contract": "Valida recuperación del wal"
+  }
+}

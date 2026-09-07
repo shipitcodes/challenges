@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Types and errors representative case",
+      "stdin": "{\"op\":\"execute\",\"commands\":[[\"SET\",\"a\",\"x\"],[\"LPUSH\",\"a\",\"y\"],[\"GET\",\"a\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\"-WRONGTYPE Operation against a key holding the wrong kind of value\\r\\n\",\"$1\\r\\nx\\r\\n\"]}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

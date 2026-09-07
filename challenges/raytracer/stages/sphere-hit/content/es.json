@@ -1,0 +1,7 @@
+{
+  "title": "Intersección con esfera",
+  "summary": "Elige la raíz válida más cercana.",
+  "testLabels": {
+    "capability-contract": "Valida intersección con esfera"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Descarga de una pieza",
+  "summary": "Planifica bloques, asocia respuestas con offsets y verifica SHA-1 antes de aceptar la pieza.",
+  "testLabels": {
+    "representative-case": "Comprueba descarga de una pieza"
+  }
+}

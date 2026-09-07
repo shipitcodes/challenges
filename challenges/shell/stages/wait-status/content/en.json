@@ -1,0 +1,7 @@
+{
+  "title": "Wait and return status",
+  "summary": "Implement wait and return status as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates wait and return status"
+  }
+}

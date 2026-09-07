@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Single-piece download representative case",
+      "stdin": "{\"op\":\"assemble-piece\",\"length\":6,\"blocks\":[[3,\"646566\"],[0,\"616263\"]],\"sha1\":\"1f8ac10f23c5b5bc1167bda84b833e5c057a77d2\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"616263646566\",\"verified\":true}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

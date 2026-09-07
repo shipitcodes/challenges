@@ -1,0 +1,7 @@
+{
+  "title": "Safe static files",
+  "summary": "Resolve paths beneath a root, block traversal, and assign deterministic Content-Type.",
+  "testLabels": {
+    "representative-case": "Checks safe static files"
+  }
+}

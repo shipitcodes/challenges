@@ -1,0 +1,7 @@
+{
+  "title": "Medir el costo",
+  "summary": "Reporta bytes escritos y amplificación.",
+  "testLabels": {
+    "capability-contract": "Valida medir el costo"
+  }
+}

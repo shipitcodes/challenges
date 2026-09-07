@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Lazy quantifiers and replacement representative case",
+      "stdin": "{\"op\":\"replace\",\"pattern\":\"<(.+?)>\",\"text\":\"<a><b>\",\"replacement\":\"[$1]\",\"all\":true}\n",
+      "expect": {
+        "stdout_equals": "{\"text\":\"[a][b]\"}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

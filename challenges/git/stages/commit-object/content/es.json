@@ -1,0 +1,7 @@
+{
+  "title": "Crear commits",
+  "summary": "Escribe commits con árbol, padre, autor y mensaje.",
+  "testLabels": {
+    "capability-contract": "Valida crear commits"
+  }
+}

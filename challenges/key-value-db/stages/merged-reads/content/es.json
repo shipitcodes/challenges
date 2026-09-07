@@ -1,0 +1,7 @@
+{
+  "title": "Lectura entre niveles",
+  "summary": "Elige la versión visible más reciente.",
+  "testLabels": {
+    "capability-contract": "Valida lectura entre niveles"
+  }
+}

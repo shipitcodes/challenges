@@ -1,0 +1,7 @@
+{
+  "title": "Límite de CPU",
+  "summary": "Convierte una cuota relativa en cpu.max y define el comportamiento al agotarla.",
+  "testLabels": {
+    "representative-case": "Comprueba límite de cpu"
+  }
+}

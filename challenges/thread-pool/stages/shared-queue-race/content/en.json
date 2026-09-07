@@ -1,0 +1,7 @@
+{
+  "title": "The queue race",
+  "summary": "Reproduce and remove duplicate dequeue from a shared queue.",
+  "testLabels": {
+    "representative-case": "Checks the queue race"
+  }
+}

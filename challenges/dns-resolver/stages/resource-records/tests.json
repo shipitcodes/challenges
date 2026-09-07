@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Resource records representative case",
+      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"5db8d822\"}\n",
+      "expect": {
+        "stdout_equals": "{\"address\":\"93.184.216.34\"}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

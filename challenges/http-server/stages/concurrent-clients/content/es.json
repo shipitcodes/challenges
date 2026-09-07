@@ -1,0 +1,7 @@
+{
+  "title": "Clientes concurrentes",
+  "summary": "Limita trabajo simultáneo y conserva una respuesta independiente por conexión.",
+  "testLabels": {
+    "representative-case": "Comprueba clientes concurrentes"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Vivero y barrera",
+  "summary": "Promueve supervivientes y registra referencias de objetos viejos hacia jóvenes.",
+  "testLabels": {
+    "representative-case": "Comprueba vivero y barrera"
+  }
+}

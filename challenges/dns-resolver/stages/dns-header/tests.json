@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "DNS header representative case",
+      "stdin": "{\"op\":\"encode-header\",\"id\":4660,\"flags\":256,\"qd\":1,\"an\":0,\"ns\":0,\"ar\":0}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"123401000001000000000000\"}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

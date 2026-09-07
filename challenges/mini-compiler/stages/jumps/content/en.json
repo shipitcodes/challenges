@@ -1,0 +1,7 @@
+{
+  "title": "Jumps and patching",
+  "summary": "Implement jumps and patching as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates jumps and patching"
+  }
+}

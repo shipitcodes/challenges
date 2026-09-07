@@ -1,0 +1,7 @@
+{
+  "title": "Lambdas",
+  "summary": "Create functions with parameters and a body, validate arity, and execute calls.",
+  "testLabels": {
+    "representative-case": "Checks lambdas"
+  }
+}

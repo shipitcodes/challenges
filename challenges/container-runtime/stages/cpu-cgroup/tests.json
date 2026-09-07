@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "CPU limit representative case",
+      "stdin": "{\"op\":\"cpu-limit\",\"name\":\"demo\",\"pid\":42,\"quota\":0.5,\"periodUs\":100000}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"demo/cpu.max\",\"50000 100000\"],[\"demo/cgroup.procs\",\"42\"]]}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

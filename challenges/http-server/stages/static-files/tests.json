@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Safe static files representative case",
+      "stdin": "{\"op\":\"static\",\"root\":\"/srv/public\",\"target\":\"/css/app.css\"}\n",
+      "expect": {
+        "stdout_equals": "{\"path\":\"/srv/public/css/app.css\",\"contentType\":\"text/css; charset=utf-8\"}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

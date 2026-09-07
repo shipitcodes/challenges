@@ -1,0 +1,7 @@
+{
+  "title": "Padding de SHA-256",
+  "summary": "Añade el bit uno, ceros y la longitud de 64 bits hasta completar bloques de 512 bits.",
+  "testLabels": {
+    "representative-case": "Comprueba padding de sha-256"
+  }
+}

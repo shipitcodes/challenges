@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "One compression round representative case",
+      "stdin": "{\"op\":\"choice\",\"x\":4294967295,\"y\":2863311530,\"z\":1431655765}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":2863311530}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

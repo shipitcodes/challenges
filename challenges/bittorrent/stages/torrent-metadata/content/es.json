@@ -1,0 +1,7 @@
+{
+  "title": "Metadatos e infohash",
+  "summary": "Extrae announce, longitud de piezas y hashes, y calcula SHA-1 sobre los bytes exactos de info.",
+  "testLabels": {
+    "representative-case": "Comprueba metadatos e infohash"
+  }
+}

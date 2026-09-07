@@ -1,0 +1,7 @@
+{
+  "title": "SQLite header",
+  "summary": "Implement sqlite header as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates sqlite header"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Varints",
+  "summary": "Implement varints as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates varints"
+  }
+}

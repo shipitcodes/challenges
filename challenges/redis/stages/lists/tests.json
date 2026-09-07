@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Lists representative case",
+      "stdin": "{\"op\":\"execute\",\"commands\":[[\"RPUSH\",\"q\",\"a\",\"b\"],[\"LPUSH\",\"q\",\"z\"],[\"LRANGE\",\"q\",\"0\",\"-1\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"replies\":[\":2\\r\\n\",\":3\\r\\n\",\"*3\\r\\n$1\\r\\nz\\r\\n$1\\r\\na\\r\\n$1\\r\\nb\\r\\n\"]}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

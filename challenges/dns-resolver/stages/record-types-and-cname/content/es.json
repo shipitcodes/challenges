@@ -1,0 +1,7 @@
+{
+  "title": "CNAME y tipos comunes",
+  "summary": "Decodifica A, AAAA, NS, MX, TXT y sigue CNAME con un límite de saltos.",
+  "testLabels": {
+    "representative-case": "Comprueba cname y tipos comunes"
+  }
+}

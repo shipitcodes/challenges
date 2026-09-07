@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Message framing representative case",
+      "stdin": "{\"op\":\"frame-messages\",\"chunksHex\":[\"00000001\",\"020000000000\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"messages\":[{\"id\":2,\"payloadHex\":\"\"},{\"keepAlive\":true}],\"remainingHex\":\"\"}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

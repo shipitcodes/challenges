@@ -1,0 +1,7 @@
+{
+  "title": "Borrados persistentes",
+  "summary": "Propaga tombstones hasta que sea seguro retirarlas.",
+  "testLabels": {
+    "capability-contract": "Valida borrados persistentes"
+  }
+}

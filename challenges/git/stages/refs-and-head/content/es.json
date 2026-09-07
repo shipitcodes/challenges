@@ -1,0 +1,7 @@
+{
+  "title": "Refs y HEAD",
+  "summary": "Resuelve referencias simbólicas y actualizaciones atómicas.",
+  "testLabels": {
+    "capability-contract": "Valida refs y head"
+  }
+}

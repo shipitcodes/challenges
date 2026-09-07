@@ -1,0 +1,7 @@
+{
+  "title": "Container init process",
+  "summary": "Prepare hostname, private mount propagation, and child reaping.",
+  "testLabels": {
+    "representative-case": "Checks container init process"
+  }
+}

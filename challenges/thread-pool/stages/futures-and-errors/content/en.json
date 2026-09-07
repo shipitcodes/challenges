@@ -1,0 +1,7 @@
+{
+  "title": "Results and errors",
+  "summary": "Deliver future results and propagate errors or panics to the correct consumer.",
+  "testLabels": {
+    "representative-case": "Checks results and errors"
+  }
+}

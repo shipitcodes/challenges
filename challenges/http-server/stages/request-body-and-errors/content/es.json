@@ -1,0 +1,7 @@
+{
+  "title": "Cuerpo y errores",
+  "summary": "Lee Content-Length exactamente y genera respuestas 400, 404 y 405 bien formadas.",
+  "testLabels": {
+    "representative-case": "Comprueba cuerpo y errores"
+  }
+}

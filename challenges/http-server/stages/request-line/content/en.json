@@ -1,0 +1,7 @@
+{
+  "title": "Request line",
+  "summary": "Parse method, target, and version with strict spaces and tokens.",
+  "testLabels": {
+    "representative-case": "Checks request line"
+  }
+}

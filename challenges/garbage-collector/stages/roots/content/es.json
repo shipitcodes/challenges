@@ -1,0 +1,7 @@
+{
+  "title": "Conjunto de raíces",
+  "summary": "Reúne referencias válidas desde pila, registros y globals sin confundir enteros.",
+  "testLabels": {
+    "representative-case": "Comprueba conjunto de raíces"
+  }
+}

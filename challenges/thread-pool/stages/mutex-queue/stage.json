@@ -1,0 +1,7 @@
+{
+  "stableKey": "mutex-queue",
+  "slug": "mutex-queue",
+  "position": 3,
+  "milestoneKey": "phase-02",
+  "optional": false
+}

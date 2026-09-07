@@ -1,0 +1,7 @@
+{
+  "title": "CNAME and common types",
+  "summary": "Decode A, AAAA, NS, MX, and TXT, and follow CNAME with a hop limit.",
+  "testLabels": {
+    "representative-case": "Checks cname and common types"
+  }
+}

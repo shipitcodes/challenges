@@ -1,0 +1,7 @@
+{
+  "title": "Escaneo y filtro",
+  "summary": "Recorre hojas, filtra y proyecta columnas.",
+  "testLabels": {
+    "capability-contract": "Valida escaneo y filtro"
+  }
+}

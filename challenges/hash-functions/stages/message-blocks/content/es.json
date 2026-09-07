@@ -1,0 +1,7 @@
+{
+  "title": "Bloques y palabras",
+  "summary": "Divide el mensaje preparado en bloques y lee palabras de 32 bits big-endian.",
+  "testLabels": {
+    "representative-case": "Comprueba bloques y palabras"
+  }
+}

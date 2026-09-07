@@ -1,0 +1,7 @@
+{
+  "title": "Checkout seguro",
+  "summary": "Materializa un árbol y rechaza sobrescribir cambios.",
+  "testLabels": {
+    "capability-contract": "Valida checkout seguro"
+  }
+}

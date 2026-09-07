@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Connection reading representative case",
+      "stdin": "{\"op\":\"frame\",\"chunks\":[\"GET / HTTP/1.1\\r\\nHost: ex\",\"ample\\r\\n\\r\\n\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"request\":\"GET / HTTP/1.1\\r\\nHost: example\\r\\n\\r\\n\",\"remaining\":\"\"}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Lazy and active expiry",
+  "summary": "Discard expired keys when read and through sampling without blocking the server.",
+  "testLabels": {
+    "representative-case": "Checks lazy and active expiry"
+  }
+}

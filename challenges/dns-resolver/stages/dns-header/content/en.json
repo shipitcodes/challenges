@@ -1,0 +1,7 @@
+{
+  "title": "DNS header",
+  "summary": "Pack the identifier, flags, and section counters in network byte order.",
+  "testLabels": {
+    "representative-case": "Checks dns header"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Lambdas representative case",
+      "stdin": "{\"op\":\"eval\",\"source\":\"((lambda (x) (* x x)) 5)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":25}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Rootfs and layers",
+  "summary": "Apply layers in order and honour whiteouts while building the rootfs.",
+  "testLabels": {
+    "representative-case": "Checks rootfs and layers"
+  }
+}

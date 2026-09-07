@@ -1,0 +1,7 @@
+{
+  "title": "Handshake de peer",
+  "summary": "Construye y valida los 68 bytes del handshake, incluido el infohash esperado.",
+  "testLabels": {
+    "representative-case": "Comprueba handshake de peer"
+  }
+}

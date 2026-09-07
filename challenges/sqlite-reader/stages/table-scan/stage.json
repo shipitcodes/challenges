@@ -1,0 +1,7 @@
+{
+  "stableKey": "table-scan",
+  "slug": "table-scan",
+  "position": 8,
+  "milestoneKey": "phase-03",
+  "optional": false
+}

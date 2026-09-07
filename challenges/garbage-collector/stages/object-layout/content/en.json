@@ -1,0 +1,7 @@
+{
+  "title": "Object layout",
+  "summary": "Distinguish pointer fields from scalar data using precise metadata.",
+  "testLabels": {
+    "representative-case": "Checks object layout"
+  }
+}

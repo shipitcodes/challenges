@@ -1,0 +1,7 @@
+{
+  "title": "Cuantificadores",
+  "summary": "Parsea y ejecuta *, + y ? con repetición codiciosa.",
+  "testLabels": {
+    "representative-case": "Comprueba cuantificadores"
+  }
+}

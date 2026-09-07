@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Sweep representative case",
+      "stdin": "{\"op\":\"sweep\",\"objects\":[[0,true,16],[16,false,8],[24,true,8]]}\n",
+      "expect": {
+        "stdout_equals": "{\"live\":[0,24],\"free\":[[16,8]]}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

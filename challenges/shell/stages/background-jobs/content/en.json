@@ -1,0 +1,7 @@
+{
+  "title": "Background jobs",
+  "summary": "Implement background jobs as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates background jobs"
+  }
+}

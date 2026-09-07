@@ -1,0 +1,7 @@
+{
+  "title": "Antialiasing",
+  "summary": "Promedia muestras con una semilla fija.",
+  "testLabels": {
+    "capability-contract": "Valida antialiasing"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Almacén en memoria",
+  "summary": "Implementa put, get y delete con bytes.",
+  "testLabels": {
+    "capability-contract": "Valida almacén en memoria"
+  }
+}

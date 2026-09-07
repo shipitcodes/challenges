@@ -1,0 +1,7 @@
+{
+  "title": "Literal search",
+  "summary": "Find a literal string while preserving matching-line order.",
+  "testLabels": {
+    "representative-case": "Checks literal search"
+  }
+}
