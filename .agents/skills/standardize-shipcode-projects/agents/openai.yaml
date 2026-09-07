@@ -1,0 +1,4 @@
+interface:
+  display_name: "Standardize Shipcode Projects"
+  short_description: "Apply project-wide Shipcode standards consistently"
+  default_prompt: "Design, audit, or maintain a Shipcode project consistently across curriculum, metadata, localization, tests, starters, lifecycle, and release readiness."
