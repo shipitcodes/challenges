@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "RESP parser representative case",
+      "stdin": "{\"op\":\"parse-resp\",\"raw\":\"*2\\r\\n$4\\r\\nECHO\\r\\n$3\\r\\nhey\\r\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":[\"ECHO\",\"hey\"],\"consumed\":23}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

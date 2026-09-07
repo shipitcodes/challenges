@@ -1,0 +1,7 @@
+{
+  "title": "Parser de SELECT",
+  "summary": "Reconoce proyección, tabla y WHERE soportado.",
+  "testLabels": {
+    "capability-contract": "Valida parser de select"
+  }
+}

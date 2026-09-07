@@ -1,0 +1,7 @@
+{
+  "title": "Graceful shutdown",
+  "summary": "Stop accepting work, drain the queue, and join every worker.",
+  "testLabels": {
+    "representative-case": "Checks graceful shutdown"
+  }
+}

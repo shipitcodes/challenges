@@ -1,0 +1,7 @@
+{
+  "title": "TTL",
+  "summary": "Implementa EXPIRE, TTL y PTTL con un reloj inyectado y redondeo definido.",
+  "testLabels": {
+    "representative-case": "Comprueba ttl"
+  }
+}

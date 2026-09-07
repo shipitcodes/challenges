@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Literal search representative case",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"sol\",\"text\":\"sol\\nluna\\ngirasol\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"sol\",\"girasol\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

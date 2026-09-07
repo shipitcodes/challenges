@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "capability-contract",
+      "name": "Bloom filter capability contract",
+      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\"representative\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Event loop and transactions",
+  "summary": "Keep per-client buffers isolated and execute MULTI/EXEC without interleaving other operations.",
+  "testLabels": {
+    "representative-case": "Checks event loop and transactions"
+  }
+}

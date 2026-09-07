@@ -1,0 +1,7 @@
+{
+  "title": "Diagnósticos útiles",
+  "summary": "Emite errores ordenados con span y contexto.",
+  "testLabels": {
+    "capability-contract": "Valida diagnósticos útiles"
+  }
+}

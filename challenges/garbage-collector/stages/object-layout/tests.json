@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Object layout representative case",
+      "stdin": "{\"op\":\"layout\",\"type\":\"pair\",\"fields\":[\"ref\",\"int\"],\"wordBytes\":8}\n",
+      "expect": {
+        "stdout_equals": "{\"headerBytes\":8,\"payloadBytes\":16,\"pointerOffsets\":[8]}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

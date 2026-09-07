@@ -1,0 +1,7 @@
+{
+  "title": "Escaneos por rango",
+  "summary": "Fusiona iteradores y elimina versiones ocultas.",
+  "testLabels": {
+    "capability-contract": "Valida escaneos por rango"
+  }
+}

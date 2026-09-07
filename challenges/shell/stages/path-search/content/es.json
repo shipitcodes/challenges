@@ -1,0 +1,7 @@
+{
+  "title": "Búsqueda en PATH",
+  "summary": "Resuelve ejecutables respetando permisos.",
+  "testLabels": {
+    "capability-contract": "Valida búsqueda en path"
+  }
+}

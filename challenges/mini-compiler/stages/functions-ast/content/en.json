@@ -1,0 +1,7 @@
+{
+  "title": "Functions in the AST",
+  "summary": "Implement functions in the ast as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates functions in the ast"
+  }
+}

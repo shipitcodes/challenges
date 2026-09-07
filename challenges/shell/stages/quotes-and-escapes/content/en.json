@@ -1,0 +1,7 @@
+{
+  "title": "Quotes and escapes",
+  "summary": "Implement quotes and escapes as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates quotes and escapes"
+  }
+}

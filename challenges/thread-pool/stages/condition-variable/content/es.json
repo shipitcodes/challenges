@@ -1,0 +1,7 @@
+{
+  "title": "Variable de condición",
+  "summary": "Duerme workers sin polling y revalida el predicado tras cada despertar.",
+  "testLabels": {
+    "representative-case": "Comprueba variable de condición"
+  }
+}

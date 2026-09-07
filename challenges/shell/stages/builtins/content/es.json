@@ -1,0 +1,7 @@
+{
+  "title": "Comandos internos",
+  "summary": "Implementa cd, pwd y exit en el proceso padre.",
+  "testLabels": {
+    "capability-contract": "Valida comandos internos"
+  }
+}

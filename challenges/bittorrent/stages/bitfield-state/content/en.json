@@ -1,0 +1,7 @@
+{
+  "title": "Choking and bitfield state",
+  "summary": "Track availability and validate spare bits against the piece count.",
+  "testLabels": {
+    "representative-case": "Checks choking and bitfield state"
+  }
+}

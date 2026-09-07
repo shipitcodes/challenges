@@ -1,0 +1,7 @@
+{
+  "title": "Leer árboles",
+  "summary": "Lista y reconstruye árboles sin perder modos.",
+  "testLabels": {
+    "capability-contract": "Valida leer árboles"
+  }
+}

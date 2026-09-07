@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Users and capabilities representative case",
+      "stdin": "{\"op\":\"security-plan\",\"outsideUid\":1000,\"insideUid\":0,\"keep\":[\"CAP_NET_BIND_SERVICE\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"uidMap\":\"0 1000 1\",\"drop\":\"all-except\",\"keep\":[\"CAP_NET_BIND_SERVICE\"]}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

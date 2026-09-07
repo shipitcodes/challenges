@@ -1,0 +1,7 @@
+{
+  "title": "Expressions",
+  "summary": "Implement expressions as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates expressions"
+  }
+}

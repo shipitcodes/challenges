@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "capability-contract",
+      "name": "Compile expressions capability contract",
+      "stdin": "{\"op\":\"expression-codegen\",\"fixture\":\"representative\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"expression-codegen\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

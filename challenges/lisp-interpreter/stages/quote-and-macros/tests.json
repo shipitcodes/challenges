@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Quote and macros representative case",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define-macro unless (lambda (c x) (list 'if c '() x))) (unless #f 42))\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":42}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

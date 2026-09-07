@@ -1,0 +1,7 @@
+{
+  "title": "Environments and symbols",
+  "summary": "Resolve symbols through an environment chain with lexical shadowing.",
+  "testLabels": {
+    "representative-case": "Checks environments and symbols"
+  }
+}

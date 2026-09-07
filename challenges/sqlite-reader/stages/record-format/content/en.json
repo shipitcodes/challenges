@@ -1,0 +1,7 @@
+{
+  "title": "Record format",
+  "summary": "Implement record format as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates record format"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Minimal HTTP response representative case",
+      "stdin": "{\"op\":\"respond\",\"status\":200,\"body\":\"hello\",\"headers\":{\"Content-Type\":\"text/plain\"}}\n",
+      "expect": {
+        "stdout_equals": "{\"raw\":\"HTTP/1.1 200 OK\\r\\nContent-Type: text/plain\\r\\nContent-Length: 5\\r\\nConnection: close\\r\\n\\r\\nhello\"}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

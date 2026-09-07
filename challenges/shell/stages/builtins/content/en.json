@@ -1,0 +1,7 @@
+{
+  "title": "Built-ins",
+  "summary": "Implement built-ins as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates built-ins"
+  }
+}

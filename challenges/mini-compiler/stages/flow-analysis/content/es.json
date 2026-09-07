@@ -1,0 +1,7 @@
+{
+  "title": "Análisis de flujo",
+  "summary": "Detecta usos antes de inicializar y retornos faltantes.",
+  "testLabels": {
+    "capability-contract": "Valida análisis de flujo"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Workers and tasks",
+  "summary": "Run tasks on multiple workers and return every result exactly once.",
+  "testLabels": {
+    "representative-case": "Checks workers and tasks"
+  }
+}

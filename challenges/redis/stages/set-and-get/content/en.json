@@ -1,0 +1,7 @@
+{
+  "title": "SET and GET",
+  "summary": "Store bytes without coercion and represent missing keys as null bulk strings.",
+  "testLabels": {
+    "representative-case": "Checks set and get"
+  }
+}

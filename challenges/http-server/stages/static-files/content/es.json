@@ -1,0 +1,7 @@
+{
+  "title": "Ficheros estáticos seguros",
+  "summary": "Resuelve paths bajo una raíz, bloquea traversal y asigna Content-Type determinista.",
+  "testLabels": {
+    "representative-case": "Comprueba ficheros estáticos seguros"
+  }
+}

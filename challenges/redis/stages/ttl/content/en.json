@@ -1,0 +1,7 @@
+{
+  "title": "TTL",
+  "summary": "Implement EXPIRE, TTL, and PTTL with an injected clock and defined rounding.",
+  "testLabels": {
+    "representative-case": "Checks ttl"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Optimisations",
+  "summary": "Implement optimisations as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates optimisations"
+  }
+}

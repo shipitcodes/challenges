@@ -1,0 +1,3 @@
+challenge: {{challenge_slug}}
+build: mkdir -p .shipcode/build && javac -d .shipcode/build src/Main.java
+run: java -cp .shipcode/build Main

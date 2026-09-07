@@ -1,0 +1,7 @@
+{
+  "title": "Range scans",
+  "summary": "Implement range scans as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates range scans"
+  }
+}

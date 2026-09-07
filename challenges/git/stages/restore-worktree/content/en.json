@@ -1,0 +1,7 @@
+{
+  "title": "Restore the worktree",
+  "summary": "Implement restore the worktree as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates restore the worktree"
+  }
+}

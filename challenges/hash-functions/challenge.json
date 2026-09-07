@@ -5,7 +5,7 @@
   "tags": ["hashing", "criptografia", "bits"],
   "languages": ["c", "python", "go"],
   "estimatedHours": 8,
-  "status": "soon",
+  "status": "beta",
   "publishedAt": "2026-08-14",
   "defaultLocale": "es"
 }

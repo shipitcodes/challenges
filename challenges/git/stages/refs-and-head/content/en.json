@@ -1,0 +1,7 @@
+{
+  "title": "Refs and HEAD",
+  "summary": "Implement refs and head as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates refs and head"
+  }
+}

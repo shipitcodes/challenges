@@ -1,0 +1,7 @@
+{
+  "title": "Errores del lector",
+  "summary": "Detecta cierres sobrantes, listas incompletas y texto posterior inesperado.",
+  "testLabels": {
+    "representative-case": "Comprueba errores del lector"
+  }
+}

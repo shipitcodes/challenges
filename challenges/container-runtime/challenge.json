@@ -5,7 +5,7 @@
   "tags": ["namespaces", "cgroups", "procesos"],
   "languages": ["go", "c", "rust"],
   "estimatedHours": 16,
-  "status": "soon",
+  "status": "beta",
   "publishedAt": "2026-08-28",
   "defaultLocale": "es"
 }

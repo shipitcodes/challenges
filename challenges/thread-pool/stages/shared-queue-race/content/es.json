@@ -1,0 +1,7 @@
+{
+  "title": "La carrera de la cola",
+  "summary": "Reproduce y elimina la extracción duplicada de una cola compartida.",
+  "testLabels": {
+    "representative-case": "Comprueba la carrera de la cola"
+  }
+}

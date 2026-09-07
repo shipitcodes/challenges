@@ -1,0 +1,7 @@
+{
+  "title": "Ensamblado final",
+  "summary": "Coloca piezas verificadas en offsets exactos, recorta la última y reporta progreso estable.",
+  "testLabels": {
+    "representative-case": "Comprueba ensamblado final"
+  }
+}

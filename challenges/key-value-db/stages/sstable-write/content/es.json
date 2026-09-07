@@ -1,0 +1,7 @@
+{
+  "title": "Escribir SSTables",
+  "summary": "Vuelca pares ordenados a un archivo inmutable.",
+  "testLabels": {
+    "capability-contract": "Valida escribir sstables"
+  }
+}

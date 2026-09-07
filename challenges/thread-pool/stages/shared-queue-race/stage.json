@@ -1,0 +1,7 @@
+{
+  "stableKey": "shared-queue-race",
+  "slug": "shared-queue-race",
+  "position": 2,
+  "milestoneKey": "phase-01",
+  "optional": false
+}

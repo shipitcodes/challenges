@@ -1,0 +1,7 @@
+{
+  "title": "Signals and foreground",
+  "summary": "Implement signals and foreground as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates signals and foreground"
+  }
+}

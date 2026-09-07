@@ -1,0 +1,7 @@
+{
+  "title": "Concurrent clients",
+  "summary": "Bound concurrent work and preserve an independent response for each connection.",
+  "testLabels": {
+    "representative-case": "Checks concurrent clients"
+  }
+}

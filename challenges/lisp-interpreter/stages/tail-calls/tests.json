@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Tail recursion representative case",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define loop (lambda (n acc) (if (= n 0) acc (loop (- n 1) (+ acc 1))))) (loop 10000 0))\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":10000}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

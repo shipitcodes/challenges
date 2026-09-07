@@ -1,0 +1,7 @@
+{
+  "title": "Cabecera SQLite",
+  "summary": "Valida la firma y decodifica tamaño de página.",
+  "testLabels": {
+    "capability-contract": "Valida cabecera sqlite"
+  }
+}

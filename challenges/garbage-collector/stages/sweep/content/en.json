@@ -1,0 +1,7 @@
+{
+  "title": "Sweep",
+  "summary": "Free unmarked objects and clear marks on survivors.",
+  "testLabels": {
+    "representative-case": "Checks sweep"
+  }
+}

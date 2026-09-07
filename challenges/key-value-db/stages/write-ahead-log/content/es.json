@@ -1,0 +1,7 @@
+{
+  "title": "Write-ahead log",
+  "summary": "Registra cada mutación antes de confirmarla.",
+  "testLabels": {
+    "capability-contract": "Valida write-ahead log"
+  }
+}

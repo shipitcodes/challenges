@@ -1,0 +1,7 @@
+{
+  "title": "Keep-alive y timeouts",
+  "summary": "Procesa varias peticiones por conexión y cierra clientes lentos según límites explícitos.",
+  "testLabels": {
+    "representative-case": "Comprueba keep-alive y timeouts"
+  }
+}

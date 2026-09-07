@@ -1,0 +1,7 @@
+{
+  "title": "Digest completo",
+  "summary": "Encadena las 64 rondas y valida el digest SHA-256 completo.",
+  "testLabels": {
+    "representative-case": "Comprueba digest completo"
+  }
+}

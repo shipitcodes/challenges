@@ -1,0 +1,7 @@
+{
+  "title": "Invertir y numerar",
+  "summary": "Combina selección invertida con números de línea basados en uno.",
+  "testLabels": {
+    "representative-case": "Comprueba invertir y numerar"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Leer comandos",
+  "summary": "Lee una línea y separa tokens básicos.",
+  "testLabels": {
+    "capability-contract": "Valida leer comandos"
+  }
+}

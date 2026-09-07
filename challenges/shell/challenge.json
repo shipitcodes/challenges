@@ -5,7 +5,7 @@
   "tags": ["procesos", "fork", "exec", "pipes", "parsing"],
   "languages": ["c", "rust", "go", "zig"],
   "estimatedHours": 14,
-  "status": "soon",
+  "status": "beta",
   "publishedAt": "2026-07-01",
   "defaultLocale": "es"
 }

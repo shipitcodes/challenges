@@ -1,0 +1,7 @@
+{
+  "title": "Sparse index",
+  "summary": "Implement sparse index as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates sparse index"
+  }
+}

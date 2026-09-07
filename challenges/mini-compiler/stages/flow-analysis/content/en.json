@@ -1,0 +1,7 @@
+{
+  "title": "Flow analysis",
+  "summary": "Implement flow analysis as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates flow analysis"
+  }
+}

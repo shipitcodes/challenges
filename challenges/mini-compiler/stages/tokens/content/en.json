@@ -1,0 +1,7 @@
+{
+  "title": "Tokens",
+  "summary": "Implement tokens as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates tokens"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Keep-alive and timeouts",
+  "summary": "Process several requests per connection and close slow clients according to explicit limits.",
+  "testLabels": {
+    "representative-case": "Checks keep-alive and timeouts"
+  }
+}

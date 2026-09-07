@@ -1,0 +1,7 @@
+{
+  "title": "Command protocol",
+  "summary": "Implement command protocol as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates command protocol"
+  }
+}

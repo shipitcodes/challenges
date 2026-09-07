@@ -1,0 +1,7 @@
+{
+  "title": "Scan and filter",
+  "summary": "Implement scan and filter as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates scan and filter"
+  }
+}

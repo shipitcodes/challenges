@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Name compression representative case",
+      "stdin": "{\"op\":\"decode-name\",\"packetHex\":\"03777777076578616d706c6503636f6d0000010001c00c\",\"offset\":21}\n",
+      "expect": {
+        "stdout_equals": "{\"name\":\"www.example.com\",\"nextOffset\":23}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

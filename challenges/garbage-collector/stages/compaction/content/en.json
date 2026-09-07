@@ -1,0 +1,7 @@
+{
+  "title": "Measured compaction",
+  "summary": "Compute new addresses, move objects, and update all references.",
+  "testLabels": {
+    "representative-case": "Checks measured compaction"
+  }
+}

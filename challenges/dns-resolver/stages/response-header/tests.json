@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Response validation representative case",
+      "stdin": "{\"op\":\"decode-header\",\"hex\":\"123481800001000100000000\"}\n",
+      "expect": {
+        "stdout_equals": "{\"id\":4660,\"response\":true,\"truncated\":false,\"rcode\":0,\"counts\":{\"question\":1,\"answer\":1,\"authority\":0,\"additional\":0}}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

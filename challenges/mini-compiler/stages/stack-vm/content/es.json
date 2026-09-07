@@ -1,0 +1,7 @@
+{
+  "title": "Máquina virtual",
+  "summary": "Ejecuta bytecode con pila y puntero de instrucción.",
+  "testLabels": {
+    "capability-contract": "Valida máquina virtual"
+  }
+}

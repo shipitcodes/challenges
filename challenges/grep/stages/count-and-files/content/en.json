@@ -1,0 +1,7 @@
+{
+  "title": "Counting and multiple files",
+  "summary": "Count matches per file and emit filenames in input order.",
+  "testLabels": {
+    "representative-case": "Checks counting and multiple files"
+  }
+}

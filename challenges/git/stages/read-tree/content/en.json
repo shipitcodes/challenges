@@ -1,0 +1,7 @@
+{
+  "title": "Read trees",
+  "summary": "Implement read trees as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates read trees"
+  }
+}

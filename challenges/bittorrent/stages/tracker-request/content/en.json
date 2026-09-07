@@ -1,0 +1,7 @@
+{
+  "title": "Tracker request",
+  "summary": "Build percent-encoded parameters without changing infohash or peer-ID bytes.",
+  "testLabels": {
+    "representative-case": "Checks tracker request"
+  }
+}

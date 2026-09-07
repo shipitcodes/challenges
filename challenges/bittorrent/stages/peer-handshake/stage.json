@@ -1,0 +1,7 @@
+{
+  "stableKey": "peer-handshake",
+  "slug": "peer-handshake",
+  "position": 6,
+  "milestoneKey": "phase-03",
+  "optional": false
+}

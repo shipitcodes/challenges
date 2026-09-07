@@ -1,0 +1,7 @@
+{
+  "title": "Expresiones",
+  "summary": "Parsea expresiones con precedencia y asociatividad.",
+  "testLabels": {
+    "capability-contract": "Valida expresiones"
+  }
+}

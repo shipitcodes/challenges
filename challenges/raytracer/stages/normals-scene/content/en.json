@@ -1,0 +1,7 @@
+{
+  "title": "Normals and scene",
+  "summary": "Implement normals and scene as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates normals and scene"
+  }
+}

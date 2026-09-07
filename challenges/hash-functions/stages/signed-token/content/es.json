@@ -1,0 +1,7 @@
+{
+  "title": "Tokens firmados",
+  "summary": "Firma un payload codificado y verifica la etiqueta con comparación de tiempo constante.",
+  "testLabels": {
+    "representative-case": "Comprueba tokens firmados"
+  }
+}

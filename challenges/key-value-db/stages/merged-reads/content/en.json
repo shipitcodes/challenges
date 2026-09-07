@@ -1,0 +1,7 @@
+{
+  "title": "Reads across levels",
+  "summary": "Implement reads across levels as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates reads across levels"
+  }
+}

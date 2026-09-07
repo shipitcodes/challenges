@@ -1,0 +1,7 @@
+{
+  "title": "Message framing",
+  "summary": "Read length prefixes, keep-alives, and message IDs even when fragmented.",
+  "testLabels": {
+    "representative-case": "Checks message framing"
+  }
+}

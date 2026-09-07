@@ -1,0 +1,7 @@
+{
+  "title": "Symbol table",
+  "summary": "Implement symbol table as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates symbol table"
+  }
+}

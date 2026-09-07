@@ -1,0 +1,7 @@
+{
+  "title": "RESP parser",
+  "summary": "Parse simple strings, errors, integers, null bulk strings, and arrays incrementally.",
+  "testLabels": {
+    "representative-case": "Checks resp parser"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Sentencias",
+  "summary": "Añade declaraciones, asignaciones y bloques.",
+  "testLabels": {
+    "capability-contract": "Valida sentencias"
+  }
+}

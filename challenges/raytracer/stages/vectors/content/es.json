@@ -1,0 +1,7 @@
+{
+  "title": "Vectores y colores",
+  "summary": "Implementa álgebra vectorial y colores lineales.",
+  "testLabels": {
+    "capability-contract": "Valida vectores y colores"
+  }
+}

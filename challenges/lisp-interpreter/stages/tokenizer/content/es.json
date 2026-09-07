@@ -1,0 +1,7 @@
+{
+  "title": "Tokenizador",
+  "summary": "Separa paréntesis, símbolos, números, cadenas y comentarios sin perder escapes.",
+  "testLabels": {
+    "representative-case": "Comprueba tokenizador"
+  }
+}

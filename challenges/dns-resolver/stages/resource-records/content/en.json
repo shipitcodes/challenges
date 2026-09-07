@@ -1,0 +1,7 @@
+{
+  "title": "Resource records",
+  "summary": "Walk sections and decode name, type, class, TTL, and RDATA with strict bounds.",
+  "testLabels": {
+    "representative-case": "Checks resource records"
+  }
+}

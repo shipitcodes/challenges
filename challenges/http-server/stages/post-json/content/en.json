@@ -1,0 +1,7 @@
+{
+  "title": "POST and JSON",
+  "summary": "Validate Content-Type, decode the body, and return errors without leaking internals.",
+  "testLabels": {
+    "representative-case": "Checks post and json"
+  }
+}

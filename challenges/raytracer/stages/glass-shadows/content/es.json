@@ -1,0 +1,7 @@
+{
+  "title": "Cristal y sombras",
+  "summary": "Combina refracción, reflexión y oclusión.",
+  "testLabels": {
+    "capability-contract": "Valida cristal y sombras"
+  }
+}

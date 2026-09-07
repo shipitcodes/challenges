@@ -1,0 +1,7 @@
+{
+  "title": "Chained pipelines",
+  "summary": "Implement chained pipelines as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates chained pipelines"
+  }
+}

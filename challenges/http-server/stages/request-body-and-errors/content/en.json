@@ -1,0 +1,7 @@
+{
+  "title": "Body and errors",
+  "summary": "Read Content-Length exactly and generate well-formed 400, 404, and 405 responses.",
+  "testLabels": {
+    "representative-case": "Checks body and errors"
+  }
+}

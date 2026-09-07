@@ -1,0 +1,7 @@
+{
+  "title": "pivot_root y proc",
+  "summary": "Cambia la raíz, desmonta la anterior y monta proc dentro del namespace.",
+  "testLabels": {
+    "representative-case": "Comprueba pivot_root y proc"
+  }
+}

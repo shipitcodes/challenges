@@ -1,0 +1,7 @@
+{
+  "title": "Tree format",
+  "summary": "Implement tree format as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates tree format"
+  }
+}

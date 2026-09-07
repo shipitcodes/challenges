@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Alternation representative case",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"cat|dog\",\"text\":\"a dog\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matched\":true,\"span\":[2,5]}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

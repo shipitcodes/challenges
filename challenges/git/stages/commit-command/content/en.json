@@ -1,0 +1,7 @@
+{
+  "title": "Commit command",
+  "summary": "Implement commit command as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates commit command"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Closures and lexical scope representative case",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define make (lambda (x) (lambda (y) (+ x y)))) ((make 3) 4))\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":7}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Results and errors representative case",
+      "stdin": "{\"op\":\"join\",\"outcomes\":[[0,\"ok\",4],[1,\"error\",\"boom\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"results\":[[0,4]],\"errors\":[[1,\"boom\"]]}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

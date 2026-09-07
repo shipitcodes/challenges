@@ -1,0 +1,7 @@
+{
+  "title": "Escribir el working tree",
+  "summary": "Recorre directorios y crea árboles de abajo hacia arriba.",
+  "testLabels": {
+    "capability-contract": "Valida escribir el working tree"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "PATH lookup",
+  "summary": "Implement path lookup as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates path lookup"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Stack VM",
+  "summary": "Implement stack vm as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates stack vm"
+  }
+}

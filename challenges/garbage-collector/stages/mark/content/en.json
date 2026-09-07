@@ -1,0 +1,7 @@
+{
+  "title": "Graph marking",
+  "summary": "Traverse references with a work stack and tolerate cycles.",
+  "testLabels": {
+    "representative-case": "Checks graph marking"
+  }
+}

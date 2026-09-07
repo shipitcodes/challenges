@@ -1,0 +1,7 @@
+{
+  "title": "Recorrido recursivo",
+  "summary": "Busca un árbol de archivos determinista, omite binarios y ordena rutas.",
+  "testLabels": {
+    "representative-case": "Comprueba recorrido recursivo"
+  }
+}

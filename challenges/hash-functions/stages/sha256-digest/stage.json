@@ -1,0 +1,7 @@
+{
+  "stableKey": "sha256-digest",
+  "slug": "sha256-digest",
+  "position": 5,
+  "milestoneKey": "phase-02",
+  "optional": false
+}

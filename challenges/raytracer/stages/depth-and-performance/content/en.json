@@ -1,0 +1,7 @@
+{
+  "title": "Depth and performance",
+  "summary": "Implement depth and performance as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates depth and performance"
+  }
+}

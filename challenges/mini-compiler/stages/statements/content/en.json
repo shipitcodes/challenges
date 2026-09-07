@@ -1,0 +1,7 @@
+{
+  "title": "Statements",
+  "summary": "Implement statements as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates statements"
+  }
+}

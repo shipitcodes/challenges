@@ -1,0 +1,7 @@
+{
+  "title": "Capacity and backpressure",
+  "summary": "Bound the queue and define blocking submission and non-blocking rejection.",
+  "testLabels": {
+    "representative-case": "Checks capacity and backpressure"
+  }
+}

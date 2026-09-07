@@ -1,0 +1,7 @@
+{
+  "title": "Imagen PPM",
+  "summary": "Genera una imagen PPM válida y acotada.",
+  "testLabels": {
+    "capability-contract": "Valida imagen ppm"
+  }
+}

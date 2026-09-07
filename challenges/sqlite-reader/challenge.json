@@ -5,7 +5,7 @@
   "tags": ["formato-binario", "btree", "sql"],
   "languages": ["go", "python", "java"],
   "estimatedHours": 15,
-  "status": "soon",
+  "status": "beta",
   "publishedAt": "2026-08-24",
   "defaultLocale": "es"
 }

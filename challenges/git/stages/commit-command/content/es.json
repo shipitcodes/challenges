@@ -1,0 +1,7 @@
+{
+  "title": "Comando commit",
+  "summary": "Conecta índice, árbol, commit y rama actual.",
+  "testLabels": {
+    "capability-contract": "Valida comando commit"
+  }
+}

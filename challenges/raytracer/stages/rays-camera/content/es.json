@@ -1,0 +1,7 @@
+{
+  "title": "Rayos y cámara",
+  "summary": "Convierte píxeles en rayos desde una cámara.",
+  "testLabels": {
+    "capability-contract": "Valida rayos y cámara"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Body and errors representative case",
+      "stdin": "{\"op\":\"split-body\",\"raw\":\"POST / HTTP/1.1\\r\\nContent-Length: 4\\r\\n\\r\\ntestNEXT\"}\n",
+      "expect": {
+        "stdout_equals": "{\"body\":\"test\",\"remaining\":\"NEXT\"}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

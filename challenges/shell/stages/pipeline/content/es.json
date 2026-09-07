@@ -1,0 +1,7 @@
+{
+  "title": "Tuberías encadenadas",
+  "summary": "Crea todos los pipes y cierra descriptores sobrantes.",
+  "testLabels": {
+    "capability-contract": "Valida tuberías encadenadas"
+  }
+}

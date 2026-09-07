@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Signed tokens representative case",
+      "stdin": "{\"op\":\"verify\",\"key\":\"secret\",\"payload\":\"user=7\",\"tagHex\":\"f1e5fc74182d5d7550bd0bf416add2187cfeb4e5071b221f3ebd018c5a67ea47\"}\n",
+      "expect": {
+        "stdout_equals": "{\"valid\":true}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

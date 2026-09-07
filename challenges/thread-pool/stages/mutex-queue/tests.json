@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Protected queue representative case",
+      "stdin": "{\"op\":\"critical-sections\",\"tasks\":3}\n",
+      "expect": {
+        "stdout_equals": "{\"locked\":[\"dequeue\",\"state-update\"],\"unlocked\":[\"execute\"]}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

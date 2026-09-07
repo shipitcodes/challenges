@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Counting and multiple files representative case",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"a\",\"flags\":[\"c\"],\"files\":[[\"uno.txt\",\"a\\nb\\na\\n\"],[\"dos.txt\",\"b\\n\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"counts\":[[\"uno.txt\",2],[\"dos.txt\",0]],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

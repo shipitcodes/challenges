@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Tracker request representative case",
+      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://tracker/announce\",\"infoHashHex\":\"000102\",\"peerId\":\"-SC0001-abcdefghijkl\",\"port\":6881,\"left\":4}\n",
+      "expect": {
+        "stdout_equals": "{\"url\":\"http://tracker/announce?info_hash=%00%01%02&peer_id=-SC0001-abcdefghijkl&port=6881&uploaded=0&downloaded=0&left=4&compact=1\"}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

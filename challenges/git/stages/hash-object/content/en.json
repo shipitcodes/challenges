@@ -1,0 +1,7 @@
+{
+  "title": "Write blobs",
+  "summary": "Implement write blobs as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates write blobs"
+  }
+}

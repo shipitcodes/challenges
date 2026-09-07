@@ -1,0 +1,7 @@
+{
+  "title": "Bencode scalars",
+  "summary": "Decode integers and byte strings with canonical lengths and safe offsets.",
+  "testLabels": {
+    "representative-case": "Checks bencode scalars"
+  }
+}

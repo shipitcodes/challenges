@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Graceful shutdown representative case",
+      "stdin": "{\"op\":\"shutdown\",\"queued\":[1,2],\"running\":[0]}\n",
+      "expect": {
+        "stdout_equals": "{\"order\":[\"stop-accepting\",\"finish:0\",\"finish:1\",\"finish:2\",\"join-workers\"],\"lost\":[]}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

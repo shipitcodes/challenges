@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "stdin and exit status representative case",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"x\",\"text\":\"a\\nb\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[],\"exit\":1}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Traces and library representative case",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(map (lambda (x) (* x 2)) '(1 2 3))\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":[2,4,6]}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

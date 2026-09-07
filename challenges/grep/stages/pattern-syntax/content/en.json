@@ -1,0 +1,7 @@
+{
+  "title": "Classes and anchors",
+  "summary": "Add simple classes, dot, and anchors without delegating to the language regex engine.",
+  "testLabels": {
+    "representative-case": "Checks classes and anchors"
+  }
+}

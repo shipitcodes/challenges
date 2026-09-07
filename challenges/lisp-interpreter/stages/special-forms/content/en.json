@@ -1,0 +1,7 @@
+{
+  "title": "Definitions and conditionals",
+  "summary": "Implement define, if, begin, and set! as special forms with controlled evaluation.",
+  "testLabels": {
+    "representative-case": "Checks definitions and conditionals"
+  }
+}

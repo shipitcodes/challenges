@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Final assembly representative case",
+      "stdin": "{\"op\":\"assemble-file\",\"length\":8,\"pieceLength\":3,\"pieces\":[[2,\"6768\"],[0,\"616263\"],[1,\"646566\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"6162636465666768\",\"completed\":3,\"total\":3}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

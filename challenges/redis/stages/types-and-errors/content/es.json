@@ -1,0 +1,7 @@
+{
+  "title": "Tipos y errores",
+  "summary": "Separa strings y listas y devuelve WRONGTYPE sin modificar el dato.",
+  "testLabels": {
+    "representative-case": "Comprueba tipos y errores"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Alternancia",
+  "summary": "Construye alternativas con precedencia menor que la concatenación.",
+  "testLabels": {
+    "representative-case": "Comprueba alternancia"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Compilar expresiones",
+  "summary": "Traduce el AST a operaciones de pila.",
+  "testLabels": {
+    "capability-contract": "Valida compilar expresiones"
+  }
+}

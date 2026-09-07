@@ -1,0 +1,7 @@
+{
+  "title": "Pregunta y transporte UDP",
+  "summary": "Codifica etiquetas de dominio, tipo y clase, y prepara una consulta UDP completa.",
+  "testLabels": {
+    "representative-case": "Comprueba pregunta y transporte udp"
+  }
+}

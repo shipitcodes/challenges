@@ -1,0 +1,7 @@
+{
+  "title": "Recursión de cola",
+  "summary": "Reutiliza el marco de llamada en posición de cola para programas profundos.",
+  "testLabels": {
+    "representative-case": "Comprueba recursión de cola"
+  }
+}

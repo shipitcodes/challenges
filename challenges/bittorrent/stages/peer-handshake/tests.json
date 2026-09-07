@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Peer handshake representative case",
+      "stdin": "{\"op\":\"handshake-fields\",\"protocol\":\"BitTorrent protocol\",\"reservedHex\":\"0000000000000000\",\"infoHashHex\":\"0000000000000000000000000000000000000000\",\"peerId\":\"-SC0001-abcdefghijkl\"}\n",
+      "expect": {
+        "stdout_equals": "{\"length\":68,\"protocolLength\":19}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

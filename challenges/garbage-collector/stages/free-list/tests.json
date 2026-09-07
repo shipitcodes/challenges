@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Free list representative case",
+      "stdin": "{\"op\":\"coalesce\",\"free\":[[0,8],[8,16],[32,8]]}\n",
+      "expect": {
+        "stdout_equals": "{\"free\":[[0,24],[32,8]]}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

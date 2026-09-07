@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Event loop and transactions representative case",
+      "stdin": "{\"op\":\"transaction\",\"initial\":{\"x\":\"0\"},\"commands\":[[\"MULTI\"],[\"SET\",\"x\",\"1\"],[\"GET\",\"x\"],[\"EXEC\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\"+QUEUED\\r\\n\",\"+QUEUED\\r\\n\",\"*2\\r\\n+OK\\r\\n$1\\r\\n1\\r\\n\"]}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

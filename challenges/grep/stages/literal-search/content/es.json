@@ -1,0 +1,7 @@
+{
+  "title": "Búsqueda literal",
+  "summary": "Busca una cadena literal y conserva el orden de las líneas coincidentes.",
+  "testLabels": {
+    "representative-case": "Comprueba búsqueda literal"
+  }
+}

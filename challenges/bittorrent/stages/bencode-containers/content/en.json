@@ -1,0 +1,7 @@
+{
+  "title": "Bencode lists and dictionaries",
+  "summary": "Decode nested containers and require dictionary keys to be byte-sorted.",
+  "testLabels": {
+    "representative-case": "Checks bencode lists and dictionaries"
+  }
+}

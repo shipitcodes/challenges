@@ -1,0 +1,7 @@
+{
+  "title": "Tokenizer",
+  "summary": "Split parentheses, symbols, numbers, strings, and comments without losing escapes.",
+  "testLabels": {
+    "representative-case": "Checks tokenizer"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Páginas B-tree",
+  "summary": "Parsea cabeceras y punteros de celdas.",
+  "testLabels": {
+    "capability-contract": "Valida páginas b-tree"
+  }
+}

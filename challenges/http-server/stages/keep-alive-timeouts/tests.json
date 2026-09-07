@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Keep-alive and timeouts representative case",
+      "stdin": "{\"op\":\"connection-policy\",\"version\":\"HTTP/1.1\",\"headers\":{\"Connection\":\"keep-alive\"},\"idleMs\":1500,\"timeoutMs\":1000}\n",
+      "expect": {
+        "stdout_equals": "{\"keepAlive\":false,\"reason\":\"idle-timeout\"}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

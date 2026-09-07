@@ -1,0 +1,7 @@
+{
+  "title": "Recorrer el historial",
+  "summary": "Sigue padres y presenta un log determinista.",
+  "testLabels": {
+    "capability-contract": "Valida recorrer el historial"
+  }
+}

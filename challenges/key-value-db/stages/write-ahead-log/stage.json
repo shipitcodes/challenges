@@ -1,0 +1,7 @@
+{
+  "stableKey": "write-ahead-log",
+  "slug": "write-ahead-log",
+  "position": 3,
+  "milestoneKey": "phase-01",
+  "optional": false
+}

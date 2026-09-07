@@ -1,0 +1,7 @@
+{
+  "title": "Query plan",
+  "summary": "Implement query plan as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates query plan"
+  }
+}

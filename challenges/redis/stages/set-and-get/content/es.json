@@ -1,0 +1,7 @@
+{
+  "title": "SET y GET",
+  "summary": "Guarda bytes sin convertirlos y representa claves ausentes con bulk string nulo.",
+  "testLabels": {
+    "representative-case": "Comprueba set y get"
+  }
+}

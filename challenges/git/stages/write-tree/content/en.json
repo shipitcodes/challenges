@@ -1,0 +1,7 @@
+{
+  "title": "Write the working tree",
+  "summary": "Implement write the working tree as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates write the working tree"
+  }
+}

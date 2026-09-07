@@ -1,0 +1,7 @@
+{
+  "title": "Rootfs y capas",
+  "summary": "Aplica capas en orden y respeta whiteouts al construir el rootfs.",
+  "testLabels": {
+    "representative-case": "Comprueba rootfs y capas"
+  }
+}

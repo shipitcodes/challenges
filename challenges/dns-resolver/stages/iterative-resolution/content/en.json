@@ -1,0 +1,7 @@
+{
+  "title": "Iterative resolution",
+  "summary": "Choose delegations and glue records until reaching an authoritative answer.",
+  "testLabels": {
+    "representative-case": "Checks iterative resolution"
+  }
+}

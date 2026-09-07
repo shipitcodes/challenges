@@ -1,0 +1,7 @@
+{
+  "title": "Literales y punto",
+  "summary": "Reconoce literales concatenados y el comodín de un carácter.",
+  "testLabels": {
+    "representative-case": "Comprueba literales y punto"
+  }
+}

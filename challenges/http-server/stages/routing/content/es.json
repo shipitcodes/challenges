@@ -1,0 +1,7 @@
+{
+  "title": "Enrutado",
+  "summary": "Elige una ruta por método y path, separando query string y parámetros.",
+  "testLabels": {
+    "representative-case": "Comprueba enrutado"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Invert and number",
+  "summary": "Combine inverted selection with one-based line numbers.",
+  "testLabels": {
+    "representative-case": "Checks invert and number"
+  }
+}

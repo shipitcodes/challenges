@@ -1,0 +1,7 @@
+{
+  "title": "Proceso init del contenedor",
+  "summary": "Prepara hostname, propagación privada y recolección de hijos.",
+  "testLabels": {
+    "representative-case": "Comprueba proceso init del contenedor"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Estado choking y bitfield",
+  "summary": "Mantiene disponibilidad y valida bits sobrantes según el número de piezas.",
+  "testLabels": {
+    "representative-case": "Comprueba estado choking y bitfield"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "stableKey": "graceful-shutdown",
+  "slug": "graceful-shutdown",
+  "position": 7,
+  "milestoneKey": "phase-03",
+  "optional": false
+}

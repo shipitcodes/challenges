@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Compact peer list representative case",
+      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"7f0000011ae17f0000011ae2\"}\n",
+      "expect": {
+        "stdout_equals": "{\"peers\":[[\"127.0.0.1\",6881],[\"127.0.0.1\",6882]]}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

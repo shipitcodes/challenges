@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Condition variable representative case",
+      "stdin": "{\"op\":\"wake-plan\",\"waiting\":3,\"enqueued\":2}\n",
+      "expect": {
+        "stdout_equals": "{\"notify\":2,\"runnable\":2,\"stillWaiting\":1}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

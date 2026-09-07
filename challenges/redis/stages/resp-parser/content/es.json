@@ -1,0 +1,7 @@
+{
+  "title": "Parser RESP",
+  "summary": "Parsea simple strings, errores, enteros, bulk strings nulos y arrays con lectura incremental.",
+  "testLabels": {
+    "representative-case": "Comprueba parser resp"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Alternation",
+  "summary": "Build alternatives with lower precedence than concatenation.",
+  "testLabels": {
+    "representative-case": "Checks alternation"
+  }
+}

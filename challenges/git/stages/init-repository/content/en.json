@@ -1,0 +1,7 @@
+{
+  "title": "Initialize the repository",
+  "summary": "Implement initialize the repository as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates initialize the repository"
+  }
+}

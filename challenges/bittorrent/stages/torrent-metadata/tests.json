@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Metadata and infohash representative case",
+      "stdin": "{\"op\":\"piece-layout\",\"length\":10,\"pieceLength\":4,\"piecesHex\":\"000000000000000000000000000000000000000011111111111111111111111111111111111111112222222222222222222222222222222222222222\"}\n",
+      "expect": {
+        "stdout_equals": "{\"pieceLengths\":[4,4,2],\"pieceHashes\":[\"0000000000000000000000000000000000000000\",\"1111111111111111111111111111111111111111\",\"2222222222222222222222222222222222222222\"]}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

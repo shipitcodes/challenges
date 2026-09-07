@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Routing representative case",
+      "stdin": "{\"op\":\"route\",\"method\":\"GET\",\"target\":\"/users/42?full=1\",\"routes\":[\"GET /\",\"GET /users/:id\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"route\":\"GET /users/:id\",\"params\":{\"id\":\"42\"},\"query\":{\"full\":\"1\"}}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

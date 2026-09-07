@@ -1,0 +1,7 @@
+{
+  "title": "Heap allocator",
+  "summary": "Align blocks and preserve size and type headers.",
+  "testLabels": {
+    "representative-case": "Checks heap allocator"
+  }
+}

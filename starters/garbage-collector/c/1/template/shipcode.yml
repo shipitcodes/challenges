@@ -1,0 +1,3 @@
+challenge: {{challenge_slug}}
+build: mkdir -p .shipcode && cc -std=c17 -Wall -Wextra -Werror -o .shipcode/app main.c
+run: ./.shipcode/app

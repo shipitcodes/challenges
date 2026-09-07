@@ -5,7 +5,7 @@
   "tags": ["bencode", "p2p", "protocolos", "hashing"],
   "languages": ["go", "python", "java"],
   "estimatedHours": 20,
-  "status": "soon",
+  "status": "beta",
   "publishedAt": "2026-08-26",
   "defaultLocale": "es"
 }

@@ -1,0 +1,7 @@
+{
+  "title": "Type checking",
+  "summary": "Implement type checking as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates type checking"
+  }
+}

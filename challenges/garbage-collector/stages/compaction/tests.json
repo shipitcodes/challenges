@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Measured compaction representative case",
+      "stdin": "{\"op\":\"compact\",\"objects\":[{\"at\":0,\"size\":8,\"refs\":[24]},{\"at\":24,\"size\":8,\"refs\":[]}]}\n",
+      "expect": {
+        "stdout_equals": "{\"objects\":[{\"at\":0,\"size\":8,\"refs\":[8]},{\"at\":8,\"size\":8,\"refs\":[]}],\"movedBytes\":8}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

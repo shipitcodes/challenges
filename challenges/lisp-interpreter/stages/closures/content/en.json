@@ -1,0 +1,7 @@
+{
+  "title": "Closures and lexical scope",
+  "summary": "Capture the definition environment so variables survive after leaving the block.",
+  "testLabels": {
+    "representative-case": "Checks closures and lexical scope"
+  }
+}

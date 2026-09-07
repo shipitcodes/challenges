@@ -1,0 +1,7 @@
+{
+  "title": "Marcos de llamada",
+  "summary": "Aísla locales y direcciones de retorno.",
+  "testLabels": {
+    "capability-contract": "Valida marcos de llamada"
+  }
+}

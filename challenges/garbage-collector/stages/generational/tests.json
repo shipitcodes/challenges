@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Nursery and write barrier representative case",
+      "stdin": "{\"op\":\"minor-gc\",\"young\":[[1,1],[2,3]],\"oldRefs\":[[10,2]],\"roots\":[1]}\n",
+      "expect": {
+        "stdout_equals": "{\"promoted\":[2],\"collected\":[1],\"remembered\":[10]}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

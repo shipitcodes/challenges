@@ -1,0 +1,7 @@
+{
+  "title": "Redirección de entrada",
+  "summary": "Implementa < y combina redirecciones.",
+  "testLabels": {
+    "capability-contract": "Valida redirección de entrada"
+  }
+}

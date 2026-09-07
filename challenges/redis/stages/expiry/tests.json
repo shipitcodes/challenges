@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Lazy and active expiry representative case",
+      "stdin": "{\"op\":\"expire-cycle\",\"nowMs\":5000,\"keys\":[[\"a\",1000],[\"b\",6000],[\"c\",4000]],\"sample\":[\"a\",\"b\",\"c\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"deleted\":[\"a\",\"c\"],\"remaining\":[\"b\"]}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Funciones en el AST",
+  "summary": "Parsea parámetros, retorno y llamadas.",
+  "testLabels": {
+    "capability-contract": "Valida funciones en el ast"
+  }
+}

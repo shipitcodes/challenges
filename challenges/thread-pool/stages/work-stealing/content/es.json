@@ -1,0 +1,7 @@
+{
+  "title": "Robo de trabajo y métricas",
+  "summary": "Usa colas locales, roba del extremo opuesto y reporta contención comparable.",
+  "testLabels": {
+    "representative-case": "Comprueba robo de trabajo y métricas"
+  }
+}

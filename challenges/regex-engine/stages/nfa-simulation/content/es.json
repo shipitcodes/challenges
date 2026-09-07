@@ -1,0 +1,7 @@
+{
+  "title": "Simulación de NFA",
+  "summary": "Ejecuta estados en paralelo para evitar explosión exponencial y reporta el trabajo realizado.",
+  "testLabels": {
+    "representative-case": "Comprueba simulación de nfa"
+  }
+}

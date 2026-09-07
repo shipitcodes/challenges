@@ -1,0 +1,7 @@
+{
+  "title": "Rays and camera",
+  "summary": "Implement rays and camera as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates rays and camera"
+  }
+}

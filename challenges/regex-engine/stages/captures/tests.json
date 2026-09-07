@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Captures representative case",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"(a+)(b)\",\"text\":\"zaaab\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matched\":true,\"span\":[1,5],\"groups\":[\"aaa\",\"b\"]}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

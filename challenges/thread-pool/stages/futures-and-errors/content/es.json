@@ -1,0 +1,7 @@
+{
+  "title": "Resultados y errores",
+  "summary": "Entrega resultados futuros y propaga errores o pánicos al consumidor correcto.",
+  "testLabels": {
+    "representative-case": "Comprueba resultados y errores"
+  }
+}

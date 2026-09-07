@@ -1,0 +1,7 @@
+{
+  "title": "Expiración perezosa y activa",
+  "summary": "Descarta claves vencidas al leerlas y mediante muestreo sin bloquear el servidor.",
+  "testLabels": {
+    "representative-case": "Comprueba expiración perezosa y activa"
+  }
+}

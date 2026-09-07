@@ -1,0 +1,7 @@
+{
+  "title": "Question and UDP transport",
+  "summary": "Encode domain labels, type, and class, and prepare a complete UDP query.",
+  "testLabels": {
+    "representative-case": "Checks question and udp transport"
+  }
+}

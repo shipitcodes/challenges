@@ -1,0 +1,7 @@
+{
+  "title": "Complete digest",
+  "summary": "Chain all 64 rounds and validate the complete SHA-256 digest.",
+  "testLabels": {
+    "representative-case": "Checks complete digest"
+  }
+}

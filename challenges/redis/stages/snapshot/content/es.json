@@ -1,0 +1,7 @@
+{
+  "title": "Snapshot persistente",
+  "summary": "Serializa estado y expiraciones de forma determinista y restaura ignorando claves vencidas.",
+  "testLabels": {
+    "representative-case": "Comprueba snapshot persistente"
+  }
+}

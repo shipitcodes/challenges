@@ -1,0 +1,7 @@
+{
+  "stableKey": "memtable",
+  "slug": "memtable",
+  "position": 5,
+  "milestoneKey": "phase-02",
+  "optional": false
+}

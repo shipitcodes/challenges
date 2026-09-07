@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Request line representative case",
+      "stdin": "{\"op\":\"parse-request-line\",\"line\":\"GET /hello?x=1 HTTP/1.1\"}\n",
+      "expect": {
+        "stdout_equals": "{\"method\":\"GET\",\"target\":\"/hello?x=1\",\"version\":\"HTTP/1.1\"}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

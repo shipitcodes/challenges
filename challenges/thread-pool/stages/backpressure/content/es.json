@@ -1,0 +1,7 @@
+{
+  "title": "Capacidad y backpressure",
+  "summary": "Limita la cola y define envío bloqueante y rechazo no bloqueante.",
+  "testLabels": {
+    "representative-case": "Comprueba capacidad y backpressure"
+  }
+}

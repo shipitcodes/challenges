@@ -1,0 +1,7 @@
+{
+  "title": "POST y JSON",
+  "summary": "Valida Content-Type, decodifica el cuerpo y devuelve errores sin filtrar detalles internos.",
+  "testLabels": {
+    "representative-case": "Comprueba post y json"
+  }
+}

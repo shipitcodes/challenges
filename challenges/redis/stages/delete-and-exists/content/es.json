@@ -1,0 +1,7 @@
+{
+  "title": "DEL y EXISTS",
+  "summary": "Elimina varias claves, cuenta las existentes y mantiene semántica idempotente.",
+  "testLabels": {
+    "representative-case": "Comprueba del y exists"
+  }
+}

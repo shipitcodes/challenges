@@ -1,0 +1,7 @@
+{
+  "title": "Capturas",
+  "summary": "Registra el texto y los límites de cada grupo durante backtracking.",
+  "testLabels": {
+    "representative-case": "Comprueba capturas"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Conteo y varios archivos",
+  "summary": "Cuenta coincidencias por archivo y produce nombres en orden de entrada.",
+  "testLabels": {
+    "representative-case": "Comprueba conteo y varios archivos"
+  }
+}

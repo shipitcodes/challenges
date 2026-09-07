@@ -1,0 +1,7 @@
+{
+  "title": "Call frames",
+  "summary": "Implement call frames as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates call frames"
+  }
+}

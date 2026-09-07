@@ -1,0 +1,7 @@
+{
+  "title": "Mayúsculas y minúsculas",
+  "summary": "Implementa comparación sin distinguir mayúsculas con una bandera explícita.",
+  "testLabels": {
+    "representative-case": "Comprueba mayúsculas y minúsculas"
+  }
+}

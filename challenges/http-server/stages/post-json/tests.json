@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "POST and JSON representative case",
+      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"{\\\"name\\\":\\\"Ana\\\"}\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":{\"name\":\"Ana\"}}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

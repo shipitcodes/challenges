@@ -1,0 +1,7 @@
+{
+  "title": "Diffuse and metal",
+  "summary": "Implement diffuse and metal as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates diffuse and metal"
+  }
+}

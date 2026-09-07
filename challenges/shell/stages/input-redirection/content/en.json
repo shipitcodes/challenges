@@ -1,0 +1,7 @@
+{
+  "title": "Input redirection",
+  "summary": "Implement input redirection as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates input redirection"
+  }
+}

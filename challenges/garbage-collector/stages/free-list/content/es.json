@@ -1,0 +1,7 @@
+{
+  "title": "Lista de libres",
+  "summary": "Divide bloques al asignar y fusiona vecinos al liberar.",
+  "testLabels": {
+    "representative-case": "Comprueba lista de libres"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Normales y escena",
+  "summary": "Calcula normales y el hit más cercano.",
+  "testLabels": {
+    "capability-contract": "Valida normales y escena"
+  }
+}

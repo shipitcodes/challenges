@@ -1,0 +1,7 @@
+{
+  "title": "Filtro de Bloom",
+  "summary": "Descarta ausencias sin falsos negativos.",
+  "testLabels": {
+    "capability-contract": "Valida filtro de bloom"
+  }
+}

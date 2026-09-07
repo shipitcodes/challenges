@@ -1,0 +1,7 @@
+{
+  "title": "Message schedule",
+  "summary": "Expand sixteen initial words into the sixty-four words for each block.",
+  "testLabels": {
+    "representative-case": "Checks message schedule"
+  }
+}

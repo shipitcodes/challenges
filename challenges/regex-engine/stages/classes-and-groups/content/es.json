@@ -1,0 +1,7 @@
+{
+  "title": "Clases y grupos",
+  "summary": "Añade clases, rangos, negación y grupos para controlar precedencia.",
+  "testLabels": {
+    "representative-case": "Comprueba clases y grupos"
+  }
+}

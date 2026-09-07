@@ -1,0 +1,7 @@
+{
+  "title": "Compactación por niveles",
+  "summary": "Fusiona tablas conservando orden y atomicidad.",
+  "testLabels": {
+    "capability-contract": "Valida compactación por niveles"
+  }
+}

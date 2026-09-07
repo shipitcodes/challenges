@@ -1,0 +1,7 @@
+{
+  "title": "Asignador del heap",
+  "summary": "Alinea bloques y conserva cabeceras de tamaño y tipo.",
+  "testLabels": {
+    "representative-case": "Comprueba asignador del heap"
+  }
+}

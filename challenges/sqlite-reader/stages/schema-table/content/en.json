@@ -1,0 +1,7 @@
+{
+  "title": "sqlite_schema table",
+  "summary": "Implement sqlite_schema table as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates sqlite_schema table"
+  }
+}

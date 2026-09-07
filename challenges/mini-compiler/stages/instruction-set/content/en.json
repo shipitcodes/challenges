@@ -1,0 +1,7 @@
+{
+  "title": "Instruction set",
+  "summary": "Implement instruction set as one cumulative capability of the project.",
+  "testLabels": {
+    "capability-contract": "Validates instruction set"
+  }
+}

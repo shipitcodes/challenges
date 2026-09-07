@@ -1,0 +1,7 @@
+{
+  "title": "Esperar y devolver estado",
+  "summary": "Propaga salida y código del proceso.",
+  "testLabels": {
+    "capability-contract": "Valida esperar y devolver estado"
+  }
+}

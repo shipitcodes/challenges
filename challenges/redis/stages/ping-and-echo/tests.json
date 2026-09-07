@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "PING and ECHO representative case",
+      "stdin": "{\"op\":\"execute\",\"commands\":[[\"PING\"],[\"ECHO\",\"hola\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"replies\":[\"+PONG\\r\\n\",\"$4\\r\\nhola\\r\\n\"]}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

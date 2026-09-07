@@ -1,0 +1,7 @@
+{
+  "title": "Captures",
+  "summary": "Record the text and boundaries of every group during backtracking.",
+  "testLabels": {
+    "representative-case": "Checks captures"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Control de flujo",
+  "summary": "Representa if y while en el AST.",
+  "testLabels": {
+    "capability-contract": "Valida control de flujo"
+  }
+}
