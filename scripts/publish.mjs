@@ -13,12 +13,14 @@ const endpoint = required("SHIPCODE_CONTENT_SYNC_URL");
 const starterEndpoint = required("SHIPCODE_STARTER_SYNC_URL");
 const secret = required("SHIPCODE_CONTENT_SYNC_SECRET");
 const revision = required("GITHUB_SHA");
+// This is the stable identity accepted by the production publication contract.
+const repository = "shipitcodes/shipcode-challenges";
 const catalog = await compileCatalog();
 if (catalog.challenges.length === 0) {
   throw new Error("No se puede publicar un catálogo vacío.");
 }
 const body = JSON.stringify({
-  repository: "shipitcodes/challenges",
+  repository,
   revision,
   catalog,
 });
@@ -71,7 +73,7 @@ for (const starterPath of starterPaths) {
   };
   const prepared = await signedRequest({
     action: "prepare",
-    repository: "shipitcodes/challenges",
+    repository,
     revision,
     artifact,
   });
@@ -93,7 +95,7 @@ for (const starterPath of starterPaths) {
   }
   await signedRequest({
     action: "finalize",
-    repository: "shipitcodes/challenges",
+    repository,
     revision,
     artifact,
   });
