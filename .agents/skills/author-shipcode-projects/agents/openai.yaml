@@ -1,0 +1,4 @@
+interface:
+  display_name: "Author Shipcode Projects"
+  short_description: "Create and revise Shipcode challenge content"
+  default_prompt: "Create or revise a Shipcode project using the repository structure, editorial standards, and validation rules."

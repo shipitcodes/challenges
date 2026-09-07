@@ -1,0 +1,76 @@
+# Project structure and schemas
+
+Use this reference for additions or changes to paths, metadata, locales, milestones, or publication state. The executable source of truth is `scripts/schema.mjs` plus `scripts/compiler.mjs`; re-read them if this reference and code diverge.
+
+## Canonical tree
+
+```text
+challenges/<challenge-slug>/
+├── challenge.json
+├── content/
+│   ├── es.json
+│   └── en.json                 # when English is offered
+├── milestones/
+│   └── <milestone-stable-key>/
+│       ├── milestone.json
+│       ├── es.json
+│       └── en.json
+└── stages/                     # required in full for beta/available
+    └── <stage-stable-key>/
+        ├── stage.json
+        ├── tests.json
+        ├── content/<locale>.json
+        └── guide.<locale>.md
+```
+
+The challenge directory must equal `challenge.json.slug`. Milestone and stage directories must equal their `stableKey`. Technical identifiers are lowercase kebab-case, at most 80 characters.
+
+## `challenge.json`
+
+- `category`: `systems`, `networking`, `databases`, `languages`, `tooling`, `concurrency`, `graphics`, or `security`.
+- `difficulty`: `beginner`, `intermediate`, `advanced`, or `expert`.
+- `tags`: at least one kebab-case identifier.
+- `languages`: at least one slug declared in `technologies.json`.
+- `estimatedHours`: positive integer for the whole project.
+- `status`: `soon`, `beta`, or `available`.
+- `publishedAt`: ISO date (`YYYY-MM-DD`). Do not invent or update release dates without a content decision.
+- `defaultLocale`: must have a matching file under `content/`.
+
+The filenames in `content/*.json` define the complete locale set. Every milestone needs `<locale>.json`; every stage needs `content/<locale>.json` and `guide.<locale>.md` for every one of those locales.
+
+## Landing content
+
+Each `content/<locale>.json` is strict and contains:
+
+- `title` and `summary`;
+- `overview`: one or more paragraphs;
+- `whatYouBuild`: concrete end product and contract;
+- `whatYouLearn`: one or more specific skills;
+- `whyItMatters`: practical transfer value;
+- `prerequisites`: one or more honest prerequisites.
+
+Do not add unrecognized fields; schemas use strict objects.
+
+## Milestones
+
+`milestone.json` contains `stableKey`, globally unique positive `position` within the challenge, and nonnegative `stageCount`. The localized file contains only `title` and `description`.
+
+Milestones should represent meaningful capability boundaries, not arbitrary equal-sized buckets. `stageCount` describes stages assigned through `stage.json.milestoneKey`; for `beta` and `available`, the sum must equal the number of stage directories.
+
+## Stages
+
+`stage.json` contains:
+
+- permanent `stableKey`;
+- public kebab-case `slug`;
+- globally unique positive `position` within the challenge;
+- an existing `milestoneKey`;
+- `optional` boolean.
+
+The localized stage content contains `title`, `summary`, and `testLabels`. Stage positions are global across the project, not restarted for each milestone.
+
+## Publication implications
+
+- `soon` may declare the curriculum before all stages exist.
+- `beta` and `available` are startable: all declared stages and active starters for every language are mandatory.
+- Slugs and positions may be edited only after considering existing links and active attempts. Stable keys are permanent identities.

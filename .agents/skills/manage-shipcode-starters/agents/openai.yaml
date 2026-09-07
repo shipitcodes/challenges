@@ -1,0 +1,4 @@
+interface:
+  display_name: "Manage Shipcode Starters"
+  short_description: "Create and version Shipcode starter templates"
+  default_prompt: "Create or update a Shipcode starter safely, preserving immutable versions and validating its manifest and template."
