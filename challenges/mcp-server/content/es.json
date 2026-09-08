@@ -1,0 +1,21 @@
+{
+  "title": "Un servidor MCP",
+  "summary": "Construye un servidor Model Context Protocol desde cero con JSON-RPC, herramientas y recursos.",
+  "overview": [
+    "MCP permite que aplicaciones y agentes descubran capacidades mediante un protocolo común. En este proyecto implementarás el servidor, no una integración con un SDK.",
+    "Procesarás un mensaje JSON por línea desde stdin y emitirás respuestas JSON compactas por stdout. Avanzarás desde el handshake hasta herramientas, recursos y errores de protocolo reproducibles."
+  ],
+  "whatYouBuild": "Un servidor MCP local que negocia su versión, anuncia capacidades, enumera y ejecuta herramientas, expone recursos de texto y devuelve errores JSON-RPC bien formados.",
+  "whatYouLearn": [
+    "A implementar el ciclo petición-respuesta y los errores de JSON-RPC 2.0.",
+    "A negociar capacidades y modelar tools y resources de MCP.",
+    "A validar entradas sin acoplar el protocolo a la lógica de negocio.",
+    "A mantener stdout como un canal de protocolo limpio y determinista."
+  ],
+  "whyItMatters": "Los agentes necesitan una frontera portable para acceder a datos y acciones. Entender MCP desde el wire format facilita depurar SDKs, diseñar integraciones seguras y construir herramientas interoperables.",
+  "prerequisites": [
+    "Leer y producir JSON con la biblioteca estándar de tu lenguaje.",
+    "Conocer stdin, stdout, mapas y listas.",
+    "Entender funciones y manejo básico de errores."
+  ]
+}

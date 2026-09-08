@@ -1,0 +1,9 @@
+{
+  "title": "Publica y ejecuta herramientas",
+  "summary": "Añade descubrimiento y ejecución validada para echo y add.",
+  "testLabels": {
+    "list-tools": "Enumera herramientas en orden estable",
+    "call-add": "Suma dos números",
+    "call-echo": "Devuelve texto como contenido MCP"
+  }
+}

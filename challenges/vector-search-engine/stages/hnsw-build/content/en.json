@@ -1,0 +1,9 @@
+{
+  "title": "Build the HNSW graph",
+  "summary": "Assign reproducible levels and connect nearby neighbours per layer.",
+  "testLabels": {
+    "build-index": "Builds a reproducible index",
+    "index-stats": "Reports graph statistics",
+    "rebuild-after-change": "Invalidates and rebuilds after changes"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "list-resources",
+      "name": "list resources",
+      "stdin": "{\"jsonrpc\":\"2.0\",\"id\":6,\"method\":\"resources/list\"}\n",
+      "expect": {
+        "stdout_equals": "{\"jsonrpc\":\"2.0\",\"id\":6,\"result\":{\"resources\":[{\"uri\":\"memo://welcome\",\"name\":\"Welcome memo\",\"mimeType\":\"text/plain\"}]}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "read-resource",
+      "name": "read welcome resource",
+      "stdin": "{\"jsonrpc\":\"2.0\",\"id\":7,\"method\":\"resources/read\",\"params\":{\"uri\":\"memo://welcome\"}}\n",
+      "expect": {
+        "stdout_equals": "{\"jsonrpc\":\"2.0\",\"id\":7,\"result\":{\"contents\":[{\"uri\":\"memo://welcome\",\"mimeType\":\"text/plain\",\"text\":\"Welcome to Shipcode MCP.\"}]}}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

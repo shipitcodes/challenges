@@ -1,0 +1,9 @@
+{
+  "title": "Create the vector store",
+  "summary": "Insert, replace, and delete vectors with consistent dimensions.",
+  "testLabels": {
+    "upsert-vectors": "Inserts and replaces vectors",
+    "delete-vector": "Deletes an existing vector",
+    "dimension-error": "Rejects incompatible dimensions"
+  }
+}

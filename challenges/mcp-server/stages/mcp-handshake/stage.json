@@ -1,0 +1,7 @@
+{
+  "stableKey": "mcp-handshake",
+  "slug": "mcp-handshake",
+  "position": 2,
+  "milestoneKey": "protocol-core",
+  "optional": false
+}

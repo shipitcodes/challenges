@@ -1,0 +1,33 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "upsert-vectors",
+      "name": "upsert and replace",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[1,2],\"metadata\":{\"kind\":\"doc\"}}\n{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[3,4],\"metadata\":{}}\n",
+      "expect": {
+        "stdout_equals": "{\"ok\":true,\"id\":\"a\"}\n{\"ok\":true,\"id\":\"a\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "delete-vector",
+      "name": "delete vector",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"x\",\"vector\":[0,1]}\n{\"op\":\"delete\",\"id\":\"x\"}\n",
+      "expect": {
+        "stdout_equals": "{\"ok\":true,\"id\":\"x\"}\n{\"ok\":true,\"deleted\":true}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "dimension-error",
+      "name": "dimension mismatch",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[1,2]}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[1,2,3]}\n",
+      "expect": {
+        "stdout_equals": "{\"ok\":true,\"id\":\"a\"}\n{\"error\":\"dimension mismatch: expected 2, got 3\"}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

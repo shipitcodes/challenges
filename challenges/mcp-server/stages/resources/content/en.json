@@ -1,0 +1,8 @@
+{
+  "title": "Expose resources",
+  "summary": "List and read text resources by URI.",
+  "testLabels": {
+    "list-resources": "Lists the welcome resource",
+    "read-resource": "Reads the resource contents"
+  }
+}

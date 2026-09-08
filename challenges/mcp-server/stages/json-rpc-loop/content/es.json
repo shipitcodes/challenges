@@ -1,0 +1,8 @@
+{
+  "title": "Habla JSON-RPC",
+  "summary": "Procesa peticiones ping delimitadas por líneas y conserva sus identificadores.",
+  "testLabels": {
+    "ping-number-id": "Responde ping con un id numérico",
+    "ping-string-id": "Conserva un id de texto"
+  }
+}

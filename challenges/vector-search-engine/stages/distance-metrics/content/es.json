@@ -1,0 +1,9 @@
+{
+  "title": "Mide la cercanía",
+  "summary": "Implementa distancias euclidiana y coseno con resultados normalizados.",
+  "testLabels": {
+    "euclidean-distance": "Calcula distancia euclidiana",
+    "cosine-distance": "Calcula distancia coseno",
+    "zero-cosine-error": "Rechaza coseno con vector cero"
+  }
+}

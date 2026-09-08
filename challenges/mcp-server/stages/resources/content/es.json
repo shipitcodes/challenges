@@ -1,0 +1,8 @@
+{
+  "title": "Expone recursos",
+  "summary": "Enumera y lee recursos de texto mediante URI.",
+  "testLabels": {
+    "list-resources": "Enumera el recurso de bienvenida",
+    "read-resource": "Lee el contenido del recurso"
+  }
+}

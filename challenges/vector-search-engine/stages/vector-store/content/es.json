@@ -1,0 +1,9 @@
+{
+  "title": "Crea el almacén vectorial",
+  "summary": "Inserta, reemplaza y elimina vectores con dimensionalidad consistente.",
+  "testLabels": {
+    "upsert-vectors": "Inserta y reemplaza vectores",
+    "delete-vector": "Elimina un vector existente",
+    "dimension-error": "Rechaza dimensiones incompatibles"
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "title": "Protocol core",
+  "description": "Establish NDJSON transport, JSON-RPC, and the initial MCP negotiation."
+}

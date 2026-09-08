@@ -1,0 +1,10 @@
+{
+  "title": "Harden the protocol",
+  "summary": "Distinguish JSON-RPC errors, tool errors, and notifications.",
+  "testLabels": {
+    "parse-error": "Reports invalid JSON",
+    "method-not-found": "Rejects unknown methods",
+    "tool-error": "Returns tool errors as content",
+    "notification-no-response": "Does not answer notifications"
+  }
+}

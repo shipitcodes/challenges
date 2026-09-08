@@ -1,0 +1,9 @@
+{
+  "title": "Busca vecinos exactos",
+  "summary": "Recorre el almacén, filtra candidatos y devuelve k vecinos estables.",
+  "testLabels": {
+    "euclidean-knn": "Encuentra vecinos euclidianos",
+    "stable-ties": "Ordena empates por id",
+    "metadata-filter": "Filtra por igualdad de metadatos"
+  }
+}

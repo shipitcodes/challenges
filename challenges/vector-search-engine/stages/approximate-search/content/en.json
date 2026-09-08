@@ -1,0 +1,10 @@
+{
+  "title": "Query and evaluate the index",
+  "summary": "Navigate the graph with efSearch and compare recall against the exact baseline.",
+  "testLabels": {
+    "approximate-query": "Queries the approximate index",
+    "exact-mode-preserved": "Preserves exact mode",
+    "recall-report": "Measures recall against exact k-NN",
+    "requires-index": "Requires a current index"
+  }
+}

@@ -1,0 +1,7 @@
+# {{project_name}}
+
+Starter de Shipcode para construir **mcp-server** con {{track_slug}}.
+
+Implementa cada etapa en `main.py`. Lee un mensaje JSON por línea desde stdin, escribe únicamente respuestas JSON compactas en stdout y reserva stderr para diagnósticos.
+
+Requisito: `python3`. Prueba localmente con `python3 main.py`, usa `shipcode test` para evaluar la etapa actual y `shipcode submit` para registrar el resultado.
