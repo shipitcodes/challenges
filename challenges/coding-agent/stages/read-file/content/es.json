@@ -1,0 +1,16 @@
+{
+  "title": "Lectura de archivos con contexto de líneas",
+  "summary": "Implementa la herramienta de lectura del agente, formateando el contenido con numeración de líneas y permitiendo consultar rangos delimitados.",
+  "testLabels": {
+    "read-full-file": "Lee un archivo completo con numeración de líneas",
+    "read-range-lines": "Lee un rango específico de líneas",
+    "read-single-line": "Lee exactamente una línea del archivo",
+    "read-empty-file": "Maneja correctamente un archivo vacío",
+    "read-end-exceeds-total": "Ajusta el límite superior si supera las líneas totales",
+    "read-start-exceeds-total": "Devuelve contenido vacío si la línea inicial excede el archivo",
+    "read-nested-path": "Lee archivos ubicados en subdirectorios",
+    "reject-missing-file": "Rechaza la solicitud si el archivo no existe en el workspace",
+    "reject-unknown-op": "Rechaza operaciones distintas a read_file",
+    "reject-malformed-json": "Rechaza entradas con JSON mal formado"
+  }
+}

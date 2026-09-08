@@ -1,0 +1,27 @@
+{
+  "slug": "coding-agent-python",
+  "challengeSlug": "coding-agent",
+  "trackSlug": "python",
+  "version": 1,
+  "status": "active",
+  "formatVersion": 1,
+  "minCliVersion": "0.1.0",
+  "platforms": [
+    {
+      "os": "linux",
+      "architectures": ["x64", "arm64"]
+    },
+    {
+      "os": "macos",
+      "architectures": ["x64", "arm64"]
+    }
+  ],
+  "requirements": [
+    {
+      "kind": "executable",
+      "name": "python3"
+    }
+  ],
+  "variables": ["project_name", "challenge_slug", "track_slug"],
+  "renderPaths": ["README.md", "shipcode.yml"]
+}

@@ -1,0 +1,15 @@
+{
+  "title": "Edición quirúrgica por búsqueda y reemplazo",
+  "summary": "Implementa el mecanismo de parcheo del agente, sustituyendo fragmentos exactos y rechazando coincidencias ambiguas o inexistentes.",
+  "testLabels": {
+    "patch-single-line": "Reemplaza una línea de código específica",
+    "patch-multiline-block": "Aplica un parche a un bloque multilínea completo",
+    "patch-with-indentation": "Conserva la indentación al sustituir bloques de código",
+    "patch-at-beginning": "Permite sustituir la primera línea o cabecera del archivo",
+    "reject-old-str-not-found": "Rechaza la operación si el texto a reemplazar no existe",
+    "reject-ambiguous-match": "Rechaza si el texto coincide más de una vez para evitar ediciones ambiguas",
+    "reject-missing-file": "Rechaza si el archivo objetivo no existe en el workspace",
+    "reject-unknown-op": "Rechaza operaciones distintas a patch_file",
+    "reject-malformed-json": "Rechaza entradas con JSON mal formado"
+  }
+}

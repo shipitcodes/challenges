@@ -1,0 +1,23 @@
+{
+  "title": "Construye un Agente de Código",
+  "summary": "Aprende desde cero los fundamentos de los agentes de desarrollo asistido por IA: qué es un modelo, cómo conseguir y proteger una API key, por qué usar OpenRouter como enrutador, definición de herramientas y el ciclo autónomo ReAct.",
+  "overview": [
+    "Herramientas como Claude Code, Codex, Pi y OpenCode están transformando la programación. Para un desarrollador junior o principiante, pueden parecer cajas negras mágicas. Sin embargo, su funcionamiento descansa sobre principios claros y accesibles de ingeniería de software: comunicación con APIs de modelos mediante un enrutador universal como OpenRouter, definición de herramientas mediante esquemas JSON, e inspección y edición segura de código en un ciclo iterativo.",
+    "En este proyecto aprenderás la arquitectura de un agente de código desde los cimientos absolutos. Descubrirás qué es una API key, cómo configurarla de manera segura sin exponerla en repositorios públicos, qué ventajas ofrece un enrutador de modelos para evitar el bloqueo de proveedor, cómo estructurar herramientas con contexto de líneas y parches quirúrgicos, y cómo orquestar el ciclo autónomo de razonamiento y acción (ReAct)."
+  ],
+  "whatYouBuild": "Un motor de agente de desarrollo por línea de comandos que define herramientas compatibles con OpenRouter/OpenAI, inspecciona y edita código con parches quirúrgicos, despacha llamadas estructuradas y orquesta el ciclo de ejecución ReAct hasta resolver la tarea.",
+  "whatYouLearn": [
+    "Fundamentos de modelos de lenguaje, autenticación con API keys y variables de entorno.",
+    "El rol de un enrutador de modelos (Model Router) y las ventajas de OpenRouter sobre llamadas directas a un solo proveedor.",
+    "Diferencias entre peticiones HTTP crudas y SDKs cliente (como la biblioteca oficial de OpenAI apuntando a OpenRouter).",
+    "Definición de herramientas compatibles con el estándar de llamadas a funciones (Tool Calling / Function Calling).",
+    "Inspección de código con contexto de líneas y edición quirúrgica por búsqueda y reemplazo único.",
+    "El ciclo autónomo ReAct (Pensamiento -> Acción -> Observación -> Conclusión)."
+  ],
+  "whyItMatters": "Desmitificar la IA te convierte en un mejor programador. Al comprender cómo 'piensan' y ejecutan herramientas los agentes como Claude Code o Codex, sabrás cómo depurar sus fallos, escribir mejores prompts y diseñar tus propias herramientas automatizadas de software.",
+  "prerequisites": [
+    "Conocimientos básicos de programación en TypeScript o Python (variables, funciones, objetos/diccionarios).",
+    "Familiaridad elemental con la terminal de comandos.",
+    "Comprensión básica de lectura y escritura de JSON."
+  ]
+}
