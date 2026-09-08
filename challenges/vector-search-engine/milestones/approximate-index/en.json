@@ -1,0 +1,4 @@
+{
+  "title": "Approximate index",
+  "description": "Build and evaluate a simplified HNSW graph to accelerate retrieval."
+}

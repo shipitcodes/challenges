@@ -1,0 +1,10 @@
+{
+  "title": "Endurece el protocolo",
+  "summary": "Distingue errores JSON-RPC, errores de herramientas y notificaciones.",
+  "testLabels": {
+    "parse-error": "Reporta JSON inválido",
+    "method-not-found": "Rechaza métodos desconocidos",
+    "tool-error": "Devuelve errores de herramienta como contenido",
+    "notification-no-response": "No responde a notificaciones"
+  }
+}

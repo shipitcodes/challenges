@@ -1,0 +1,8 @@
+{
+  "title": "Negotiate the MCP session",
+  "summary": "Implement initialize and advertise server identity and capabilities.",
+  "testLabels": {
+    "initialize-supported": "Negotiates the supported version",
+    "ping-still-works": "Keeps ping after the handshake"
+  }
+}

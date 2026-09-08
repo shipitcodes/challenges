@@ -1,0 +1,24 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "initialize-supported",
+      "name": "initialize supported protocol",
+      "stdin": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-06-18\",\"capabilities\":{},\"clientInfo\":{\"name\":\"tests\",\"version\":\"1\"}}}\n",
+      "expect": {
+        "stdout_equals": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"2025-06-18\",\"capabilities\":{\"tools\":{},\"resources\":{}},\"serverInfo\":{\"name\":\"shipcode-mcp\",\"version\":\"1.0.0\"}}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "ping-still-works",
+      "name": "ping remains available",
+      "stdin": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"ping\"}\n",
+      "expect": {
+        "stdout_equals": "{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{}}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

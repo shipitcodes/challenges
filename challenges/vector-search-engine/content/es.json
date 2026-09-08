@@ -1,0 +1,21 @@
+{
+  "title": "Un motor de búsqueda vectorial",
+  "summary": "Construye un índice vectorial con búsqueda exacta, filtros y un grafo HNSW simplificado.",
+  "overview": [
+    "La búsqueda vectorial recupera elementos por cercanía matemática en vez de coincidencia textual. Aquí construirás el motor que hay debajo de muchos sistemas de recuperación semántica.",
+    "El programa recibirá comandos NDJSON, conservará vectores identificados y responderá consultas con orden determinista. Primero establecerás la referencia exacta y después construirás un índice aproximado medible."
+  ],
+  "whatYouBuild": "Un motor local que almacena vectores y metadatos, calcula distancias euclidiana y coseno, ejecuta k-NN exacto, aplica filtros y consulta un índice HNSW simplificado con resultados reproducibles.",
+  "whatYouLearn": [
+    "A representar vectores y validar su dimensionalidad y valores.",
+    "A implementar k-nearest neighbours y ordenar empates de forma estable.",
+    "A diseñar un índice basado en un grafo navegable por capas.",
+    "A medir el compromiso entre recall, memoria y trabajo de búsqueda."
+  ],
+  "whyItMatters": "Los índices vectoriales sostienen recuperación semántica, recomendaciones y RAG. Implementar uno revela por qué una consulta aproximada puede ser rápida sin devolver siempre los mismos vecinos que la búsqueda exhaustiva.",
+  "prerequisites": [
+    "Manejo cómodo de listas, mapas, ciclos y archivos o streams.",
+    "Álgebra básica: sumas, cuadrados y raíz cuadrada.",
+    "Familiaridad con grafos, colas de prioridad y análisis de complejidad."
+  ]
+}

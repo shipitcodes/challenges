@@ -1,0 +1,10 @@
+{
+  "title": "Consulta y evalúa el índice",
+  "summary": "Navega el grafo con efSearch y compara recall contra la referencia exacta.",
+  "testLabels": {
+    "approximate-query": "Consulta el índice aproximado",
+    "exact-mode-preserved": "Conserva el modo exacto",
+    "recall-report": "Mide recall contra k-NN exacto",
+    "requires-index": "Exige un índice vigente"
+  }
+}

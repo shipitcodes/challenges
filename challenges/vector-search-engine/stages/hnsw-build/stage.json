@@ -1,0 +1,7 @@
+{
+  "stableKey": "hnsw-build",
+  "slug": "hnsw-build",
+  "position": 4,
+  "milestoneKey": "approximate-index",
+  "optional": false
+}

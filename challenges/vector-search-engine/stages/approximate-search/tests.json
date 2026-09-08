@@ -1,0 +1,42 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "approximate-query",
+      "name": "approximate search",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0,0]}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[1,0]}\n{\"op\":\"upsert\",\"id\":\"c\",\"vector\":[2,0]}\n{\"op\":\"build\",\"m\":2,\"seed\":1}\n{\"op\":\"search\",\"vector\":[0.1,0],\"k\":2,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":3}\n",
+      "expect": {
+        "stdout_equals": "{\"ok\":true,\"id\":\"a\"}\n{\"ok\":true,\"id\":\"b\"}\n{\"ok\":true,\"id\":\"c\"}\n{\"built\":true,\"nodes\":3,\"m\":2,\"seed\":1}\n{\"results\":[{\"id\":\"a\",\"distance\":0.1},{\"id\":\"b\",\"distance\":0.9}],\"visited\":3}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "exact-mode-preserved",
+      "name": "exact search remains default",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0]}\n{\"op\":\"search\",\"vector\":[1],\"k\":1,\"metric\":\"euclidean\"}\n",
+      "expect": {
+        "stdout_equals": "{\"ok\":true,\"id\":\"a\"}\n{\"results\":[{\"id\":\"a\",\"distance\":1}]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "recall-report",
+      "name": "recall evaluation",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0]}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[1]}\n{\"op\":\"build\",\"m\":2,\"seed\":2}\n{\"op\":\"evaluate\",\"queries\":[[0],[1]],\"k\":1,\"metric\":\"euclidean\",\"efSearch\":2}\n",
+      "expect": {
+        "stdout_equals": "{\"ok\":true,\"id\":\"a\"}\n{\"ok\":true,\"id\":\"b\"}\n{\"built\":true,\"nodes\":2,\"m\":2,\"seed\":2}\n{\"recall\":1,\"queries\":2}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "requires-index",
+      "name": "approximate search needs current index",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0]}\n{\"op\":\"search\",\"vector\":[0],\"k\":1,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":1}\n",
+      "expect": {
+        "stdout_equals": "{\"ok\":true,\"id\":\"a\"}\n{\"error\":\"build the index before approximate search\"}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

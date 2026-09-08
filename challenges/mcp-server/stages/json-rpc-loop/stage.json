@@ -1,0 +1,7 @@
+{
+  "stableKey": "json-rpc-loop",
+  "slug": "json-rpc-loop",
+  "position": 1,
+  "milestoneKey": "protocol-core",
+  "optional": false
+}

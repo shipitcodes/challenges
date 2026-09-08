@@ -1,0 +1,9 @@
+{
+  "title": "Search exact neighbours",
+  "summary": "Scan the store, filter candidates, and return k stable neighbours.",
+  "testLabels": {
+    "euclidean-knn": "Finds Euclidean neighbours",
+    "stable-ties": "Orders ties by id",
+    "metadata-filter": "Filters by metadata equality"
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "title": "Núcleo del protocolo",
+  "description": "Establece el transporte NDJSON, JSON-RPC y la negociación inicial de MCP."
+}

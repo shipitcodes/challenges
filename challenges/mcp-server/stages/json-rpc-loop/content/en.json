@@ -1,0 +1,8 @@
+{
+  "title": "Speak JSON-RPC",
+  "summary": "Process line-delimited ping requests and preserve their identifiers.",
+  "testLabels": {
+    "ping-number-id": "Answers ping with a numeric id",
+    "ping-string-id": "Preserves a string id"
+  }
+}

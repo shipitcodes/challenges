@@ -1,0 +1,9 @@
+{
+  "title": "Construye el grafo HNSW",
+  "summary": "Asigna niveles reproducibles y conecta vecinos cercanos por capa.",
+  "testLabels": {
+    "build-index": "Construye un índice reproducible",
+    "index-stats": "Reporta estadísticas del grafo",
+    "rebuild-after-change": "Invalida y reconstruye tras cambios"
+  }
+}

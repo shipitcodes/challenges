@@ -1,0 +1,9 @@
+{
+  "title": "Measure proximity",
+  "summary": "Implement Euclidean and cosine distance with normalized results.",
+  "testLabels": {
+    "euclidean-distance": "Computes Euclidean distance",
+    "cosine-distance": "Computes cosine distance",
+    "zero-cosine-error": "Rejects cosine with a zero vector"
+  }
+}

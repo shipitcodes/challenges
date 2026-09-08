@@ -1,0 +1,11 @@
+{
+  "slug": "mcp-server",
+  "category": "networking",
+  "difficulty": "intermediate",
+  "tags": ["mcp", "json-rpc", "agentes", "protocolos"],
+  "languages": ["ts", "python", "go"],
+  "estimatedHours": 12,
+  "status": "beta",
+  "publishedAt": "2026-09-08",
+  "defaultLocale": "es"
+}

@@ -1,0 +1,24 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "ping-number-id",
+      "name": "ping with numeric id",
+      "stdin": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"ping\"}\n",
+      "expect": {
+        "stdout_equals": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "ping-string-id",
+      "name": "ping with string id",
+      "stdin": "{\"jsonrpc\":\"2.0\",\"id\":\"p-2\",\"method\":\"ping\"}\n",
+      "expect": {
+        "stdout_equals": "{\"jsonrpc\":\"2.0\",\"id\":\"p-2\",\"result\":{}}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "stableKey": "exact-search",
+  "slug": "exact-search",
+  "position": 3,
+  "milestoneKey": "query-engine",
+  "optional": false
+}

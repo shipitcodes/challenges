@@ -1,0 +1,9 @@
+{
+  "title": "Publish and invoke tools",
+  "summary": "Add discovery and validated execution for echo and add.",
+  "testLabels": {
+    "list-tools": "Lists tools in stable order",
+    "call-add": "Adds two numbers",
+    "call-echo": "Returns text as MCP content"
+  }
+}
