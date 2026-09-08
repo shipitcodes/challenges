@@ -1,0 +1,12 @@
+{
+  "title": "Convergent Training and Inference",
+  "summary": "Train weights and bias over multiple epochs to learn logical patterns and classify new unseen inputs.",
+  "testLabels": {
+    "case-01": "Learns and classifies AND logic gate",
+    "case-02": "Learns and classifies OR logic gate",
+    "case-03": "Learns one-dimensional separation threshold",
+    "case-04": "Learns logical inversion NOT gate",
+    "case-05": "Rejects empty training set",
+    "case-06": "Rejects epochs less than or equal to zero"
+  }
+}

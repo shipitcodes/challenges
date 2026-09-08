@@ -1,0 +1,4 @@
+{
+  "title": "Propagación hacia adelante y Activaciones",
+  "description": "Calcula la combinación lineal de entradas ponderadas y aplica funciones de activación no lineales."
+}

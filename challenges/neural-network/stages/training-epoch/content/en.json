@@ -1,0 +1,11 @@
+{
+  "title": "The Training Epoch and Backpropagation",
+  "summary": "Combine sigmoid forward pass, MSE cost function, and the chain rule to accumulate gradients and update parameters across a batch of samples.",
+  "testLabels": {
+    "case-01": "Calculates complete epoch with two orthogonal samples",
+    "case-02": "Calculates epoch with non-zero initial weights and positive bias",
+    "case-03": "Calculates epoch with one-dimensional feature vector",
+    "case-04": "Rejects empty samples array",
+    "case-05": "Rejects sample with incompatible feature dimension"
+  }
+}

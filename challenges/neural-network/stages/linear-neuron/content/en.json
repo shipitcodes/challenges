@@ -1,0 +1,14 @@
+{
+  "title": "The Artificial Neuron and Linear Combination",
+  "summary": "Compute the weighted sum z = Σ(w_i * x_i) + b and validate dimension consistency between inputs and weights.",
+  "testLabels": {
+    "case-01": "Computes neuron with single input",
+    "case-02": "Computes neuron with two inputs and negative weight",
+    "case-03": "Computes zero inputs and zero bias",
+    "case-04": "Computes three inputs with decimal precision",
+    "case-05": "Cancels weighted sum with negative bias",
+    "case-06": "Rejects dimension mismatch between inputs and weights",
+    "case-07": "Rejects malformed JSON payload",
+    "case-08": "Rejects unrecognized operation"
+  }
+}

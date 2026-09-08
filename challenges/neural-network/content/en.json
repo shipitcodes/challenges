@@ -1,0 +1,22 @@
+{
+  "title": "A Neural Network from Scratch",
+  "summary": "Build and train a neural network from first principles: forward pass, loss functions, and gradient descent optimization.",
+  "overview": [
+    "Modern machine learning often feels mysterious behind massive frameworks like PyTorch or TensorFlow, but its core foundations are elementary arithmetic: weighted sums, non-linear activation functions, and gradient calculation using the chain rule.",
+    "In this project, you will build the training engine of a neural network from scratch without external machine learning dependencies. You will implement the affine combination of an artificial neuron, activations like ReLU and Sigmoid, loss metrics like MSE and BCE, and the gradient descent optimization loop to classify data deterministically."
+  ],
+  "whatYouBuild": "A CLI engine for neural computation, backpropagation, and training that processes JSON payloads, executes gradient descent optimization epochs, and classifies logical patterns.",
+  "whatYouLearn": [
+    "How to compute the linear combination and bias of an artificial neuron.",
+    "The role of non-linear activation functions such as Sigmoid and ReLU in modeling complex decisions.",
+    "How to measure prediction error using Mean Squared Error (MSE) and Binary Cross-Entropy (BCE).",
+    "How to apply the chain rule and gradient descent to update weights and biases iteratively.",
+    "How to orchestrate full training epochs and perform inference on test inputs."
+  ],
+  "whyItMatters": "Training a neural network by hand completely demystifies artificial intelligence. It equips you with the deep intuition needed to debug real-world ML models, understand optimizers, and read modern AI papers with confidence.",
+  "prerequisites": [
+    "Fluency with functions, lists/arrays, and loops in your chosen language.",
+    "Basic arithmetic (multiplication, addition, and elementary exponents or logarithms).",
+    "No prior machine learning or advanced calculus background is required: every equation is explained step by step."
+  ]
+}

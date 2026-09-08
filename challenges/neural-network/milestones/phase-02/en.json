@@ -1,0 +1,4 @@
+{
+  "title": "Loss Metrics and Gradients",
+  "description": "Measure prediction error using MSE and BCE, and update parameters using gradient descent."
+}

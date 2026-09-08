@@ -1,0 +1,78 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "case-01",
+      "name": "calcula neurona con una entrada",
+      "stdin": "{\"op\":\"linear-neuron\",\"inputs\":[2.0],\"weights\":[1.5],\"bias\":0.5}\n",
+      "expect": {
+        "stdout_equals": "{\"z\":3.5}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "calcula neurona con dos entradas y peso negativo",
+      "stdin": "{\"op\":\"linear-neuron\",\"inputs\":[1.0,2.0],\"weights\":[0.5,-0.5],\"bias\":0.2}\n",
+      "expect": {
+        "stdout_equals": "{\"z\":-0.3}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "calcula entradas en cero y sesgo nulo",
+      "stdin": "{\"op\":\"linear-neuron\",\"inputs\":[0.0,0.0],\"weights\":[0.4,0.7],\"bias\":0.0}\n",
+      "expect": {
+        "stdout_equals": "{\"z\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "calcula tres entradas con precision decimal",
+      "stdin": "{\"op\":\"linear-neuron\",\"inputs\":[0.5,-1.0,2.0],\"weights\":[2.0,1.5,-0.5],\"bias\":-0.25}\n",
+      "expect": {
+        "stdout_equals": "{\"z\":-1.75}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "anula suma con sesgo negativo",
+      "stdin": "{\"op\":\"linear-neuron\",\"inputs\":[3.0,4.0],\"weights\":[1.0,2.0],\"bias\":-11.0}\n",
+      "expect": {
+        "stdout_equals": "{\"z\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "rechaza discrepancia de dimensiones",
+      "stdin": "{\"op\":\"linear-neuron\",\"inputs\":[1.0,2.0],\"weights\":[1.0],\"bias\":0.0}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "rechaza JSON malformado",
+      "stdin": "{\"op\":\"linear-neuron\",\"inputs\":\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "rechaza operacion desconocida",
+      "stdin": "{\"op\":\"unknown-op\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}

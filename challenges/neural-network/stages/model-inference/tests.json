@@ -1,0 +1,60 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "case-01",
+      "name": "aprende y clasifica compuerta logica AND",
+      "stdin": "{\"op\":\"train-and-predict\",\"epochs\":200,\"learning_rate\":2.0,\"samples\":[{\"x\":[0.0,0.0],\"y\":0.0},{\"x\":[1.0,0.0],\"y\":0.0},{\"x\":[0.0,1.0],\"y\":0.0},{\"x\":[1.0,1.0],\"y\":1.0}],\"test_inputs\":[[0.0,0.0],[1.0,0.0],[0.0,1.0],[1.0,1.0]]}\n",
+      "expect": {
+        "stdout_equals": "{\"predictions\":[0,0,0,1]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "aprende y clasifica compuerta logica OR",
+      "stdin": "{\"op\":\"train-and-predict\",\"epochs\":200,\"learning_rate\":2.0,\"samples\":[{\"x\":[0.0,0.0],\"y\":0.0},{\"x\":[1.0,0.0],\"y\":1.0},{\"x\":[0.0,1.0],\"y\":1.0},{\"x\":[1.0,1.0],\"y\":1.0}],\"test_inputs\":[[0.0,0.0],[1.0,0.0],[0.0,1.0],[1.0,1.0]]}\n",
+      "expect": {
+        "stdout_equals": "{\"predictions\":[0,1,1,1]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "aprende umbral de separacion unidimensional",
+      "stdin": "{\"op\":\"train-and-predict\",\"epochs\":150,\"learning_rate\":0.5,\"samples\":[{\"x\":[1.0],\"y\":0.0},{\"x\":[2.0],\"y\":0.0},{\"x\":[5.0],\"y\":1.0},{\"x\":[6.0],\"y\":1.0}],\"test_inputs\":[[1.5],[5.5]]}\n",
+      "expect": {
+        "stdout_equals": "{\"predictions\":[0,1]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "aprende inversion logica compuerta NOT",
+      "stdin": "{\"op\":\"train-and-predict\",\"epochs\":150,\"learning_rate\":2.0,\"samples\":[{\"x\":[0.0],\"y\":1.0},{\"x\":[1.0],\"y\":0.0}],\"test_inputs\":[[0.0],[1.0]]}\n",
+      "expect": {
+        "stdout_equals": "{\"predictions\":[1,0]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "rechaza conjunto de entrenamiento vacio",
+      "stdin": "{\"op\":\"train-and-predict\",\"epochs\":10,\"learning_rate\":0.1,\"samples\":[],\"test_inputs\":[[1.0]]}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "rechaza epocas menores o iguales a cero",
+      "stdin": "{\"op\":\"train-and-predict\",\"epochs\":0,\"learning_rate\":0.1,\"samples\":[{\"x\":[1.0],\"y\":0.0}],\"test_inputs\":[[1.0]]}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}

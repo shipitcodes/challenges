@@ -1,0 +1,12 @@
+{
+  "title": "Gradient Descent Parameter Update",
+  "summary": "Apply the optimization update rule w = w - α * ∇w and b = b - α * ∇b to take a step in the direction of steepest descent.",
+  "testLabels": {
+    "case-01": "Updates weights and bias with standard learning rate",
+    "case-02": "Updates parameters with higher learning rate and negative resulting bias",
+    "case-03": "Preserves values when gradient is zero",
+    "case-04": "Updates resulting bias to exact zero",
+    "case-05": "Rejects dimension mismatch between weights and gradient weights",
+    "case-06": "Rejects negative learning rate"
+  }
+}

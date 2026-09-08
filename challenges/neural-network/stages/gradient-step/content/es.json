@@ -1,0 +1,12 @@
+{
+  "title": "Descenso de gradiente y actualización de parámetros",
+  "summary": "Aplica la regla de optimización w = w - α * ∇w y b = b - α * ∇b para dar un paso en dirección opuesta al gradiente.",
+  "testLabels": {
+    "case-01": "Actualiza pesos y sesgo con tasa de aprendizaje estándar",
+    "case-02": "Actualiza parámetros con tasa mayor y sesgo negativo resultante",
+    "case-03": "Conserva valores cuando el gradiente es cero",
+    "case-04": "Actualiza sesgo resultante a cero exacto",
+    "case-05": "Rechaza discrepancia entre pesos y gradientes de pesos",
+    "case-06": "Rechaza tasa de aprendizaje negativa"
+  }
+}
