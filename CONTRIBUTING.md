@@ -18,6 +18,19 @@ slugs, stable keys, and test keys use lowercase words separated by hyphens.
 - `starters/<challenge>/<track>/<version>/starter.json` and `template/`:
   immutable starter version and source files.
 
+## Guide Markdown
+
+Stage guides support code, emphasis, lists, headings, ordinary links, and
+explained references. To give a technical term a concise tooltip followed by an
+official-documentation link, use the optional Markdown link title:
+
+```markdown
+[fork](https://man7.org/linux/man-pages/man2/fork.2.html "Creates a child process")
+```
+
+Localize the quoted explanation with the guide and prefer primary, official
+documentation. A link without a title renders as a regular inline link.
+
 ## Compatibility rules
 
 - Changing test inputs or expectations creates a new platform revision.

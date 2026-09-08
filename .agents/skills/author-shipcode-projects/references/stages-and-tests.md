@@ -38,6 +38,30 @@ The schema also supports optional `stderr_contains`. At least one of the output 
 
 A reading stage uses `"tests": []` and `"testLabels": {}` in every locale. State prominently in the guide that no test or submission is required and tell the learner how to mark it complete.
 
+## Explained references in guides
+
+Use Markdown's optional link title when a technical term benefits from a concise
+explanation and a reference to official documentation:
+
+```markdown
+[fork](https://man7.org/linux/man-pages/man2/fork.2.html "Creates a child process")
+```
+
+Shipcode renders the visible label as an interactive term. Hovering or focusing
+it reveals the quoted title as a tooltip and includes the URL as a “View official
+documentation” link. Write the summary in the same locale as the guide and make
+it useful even when the learner does not open the documentation.
+
+Prefer primary, official documentation. Use an ordinary Markdown link without a
+title only when a summary adds no value:
+
+```markdown
+[fork(2) manual](https://man7.org/linux/man-pages/man2/fork.2.html)
+```
+
+Only `http`, `https`, and root-relative URLs render as links. Do not use this
+syntax for general asides or hide required instructions inside a tooltip.
+
 ## Change safety
 
 Published test keys are identities; preserve them unless the behavior itself is being replaced. Any input or expectation change affects executable behavior and creates a new platform revision. Call that out before editing if the request sounds merely editorial.
