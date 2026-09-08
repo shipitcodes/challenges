@@ -2,6 +2,26 @@
   "title": "Tree format",
   "summary": "Implement tree format as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates tree format"
+    "capability-contract": "Validates tree format",
+    "case-02": "Validates Tree format with minimal fixture",
+    "case-03": "Validates Tree format with empty fixture",
+    "case-04": "Validates Tree format with default fixture",
+    "case-05": "Validates Tree format with boundary fixture",
+    "case-06": "Validates Tree format with composite fixture",
+    "case-07": "Validates Tree format with nested fixture",
+    "case-08": "Validates Tree format with sequential fixture",
+    "case-09": "Validates Tree format with concurrency and ordering fixture",
+    "case-10": "Validates Tree format with resilience fixture",
+    "case-11": "Validates Tree format with large payload fixture",
+    "case-12": "Validates Tree format with unicode fixture",
+    "case-13": "Validates Tree format with lower bound fixture",
+    "case-14": "Validates Tree format with upper bound fixture",
+    "case-15": "Validates Tree format with idempotent fixture",
+    "case-16": "Validates Tree format with isolated fixture",
+    "case-17": "Validates Tree format with warmup fixture",
+    "case-18": "Validates Tree format with teardown fixture",
+    "case-19": "Rejects malformed JSON in Tree format",
+    "case-20": "Rejects unknown operation in Tree format",
+    "case-21": "Rejects request without fixture in Tree format"
   }
 }

@@ -2,9 +2,26 @@
   "title": "The first recursive structure",
   "summary": "Parse empty, nested and heterogeneous arrays.",
   "testLabels": {
-    "case-01": "accepts a mixed array",
-    "case-02": "accepts nested arrays",
-    "case-03": "rejects a trailing comma",
-    "case-04": "rejects a missing separator"
+    "case-01": "Array with mixed elements",
+    "case-02": "Normalized nested arrays without spaces",
+    "case-03": "Rejects trailing comma in array",
+    "case-04": "Rejects elements missing comma",
+    "case-05": "Empty array []",
+    "case-06": "Array [1]",
+    "case-07": "Array [1, 2, 3]",
+    "case-08": "Array of strings",
+    "case-09": "Array [true, false]",
+    "case-10": "Array [null]",
+    "case-11": "Triply nested arrays",
+    "case-12": "Mixed nested arrays",
+    "case-13": "Array with spaces and tabs",
+    "case-14": "Array [-1, -2, -3]",
+    "case-15": "Full heterogeneous array",
+    "case-16": "Subarrays of sizes 0, 1, and 2",
+    "case-17": "Array [0, 0, 0]",
+    "case-18": "Array [\"single\"]",
+    "case-19": "Rejects [,]",
+    "case-20": "Rejects unclosed opening bracket",
+    "case-21": "Rejects close without previous open"
   }
 }

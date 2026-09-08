@@ -2,6 +2,26 @@
   "title": "B-tree de índice",
   "summary": "Busca claves y obtiene rowids candidatos.",
   "testLabels": {
-    "capability-contract": "Valida b-tree de índice"
+    "capability-contract": "Valida b-tree de índice",
+    "case-02": "Valida B-tree de índice con fixture mínimo",
+    "case-03": "Valida B-tree de índice con fixture vacío",
+    "case-04": "Valida B-tree de índice con fixture por defecto",
+    "case-05": "Valida B-tree de índice con fixture de valores límite",
+    "case-06": "Valida B-tree de índice con fixture compuesto",
+    "case-07": "Valida B-tree de índice con fixture anidado",
+    "case-08": "Valida B-tree de índice con fixture secuencial",
+    "case-09": "Valida B-tree de índice con fixture de concurrencia y orden",
+    "case-10": "Valida B-tree de índice con fixture de resiliencia",
+    "case-11": "Valida B-tree de índice con fixture de gran volumen",
+    "case-12": "Valida B-tree de índice con fixture unicode e internacionalización",
+    "case-13": "Valida B-tree de índice con fixture de límite inferior",
+    "case-14": "Valida B-tree de índice con fixture de límite superior",
+    "case-15": "Valida B-tree de índice con fixture de idempotencia",
+    "case-16": "Valida B-tree de índice con fixture en aislamiento",
+    "case-17": "Valida B-tree de índice con fixture de calentamiento",
+    "case-18": "Valida B-tree de índice con fixture de cierre y limpieza",
+    "case-19": "Rechaza JSON malformado en B-tree de índice",
+    "case-20": "Rechaza operación desconocida en B-tree de índice",
+    "case-21": "Rechaza solicitud sin fixture en B-tree de índice"
   }
 }

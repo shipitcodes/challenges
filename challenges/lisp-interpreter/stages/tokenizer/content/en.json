@@ -2,6 +2,26 @@
   "title": "Tokenizer",
   "summary": "Split parentheses, symbols, numbers, strings, and comments without losing escapes.",
   "testLabels": {
-    "representative-case": "Checks tokenizer"
+    "representative-case": "Tokenizer representative case",
+    "case-02": "Open and close parens",
+    "case-03": "Single integer",
+    "case-04": "Single symbol",
+    "case-05": "Double quoted string",
+    "case-06": "Simple expression (+ 1 2)",
+    "case-07": "Ignores redundant spaces and tabs",
+    "case-08": "Ignores semicolon comments",
+    "case-09": "Nested lists structure",
+    "case-10": "Negative integer",
+    "case-11": "Single quote prefix token",
+    "case-12": "Scheme boolean literals",
+    "case-13": "Lisp-style hyphenated identifiers",
+    "case-14": "Lisp predicate symbols with ?",
+    "case-15": "Empty newlines",
+    "case-16": "Empty source",
+    "case-17": "Pure comments",
+    "case-18": "Relational operators <= and >=",
+    "case-19": "Rejects unclosed double quote",
+    "case-20": "Rejects request missing source field",
+    "case-21": "Rejects malformed syntax"
   }
 }

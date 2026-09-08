@@ -2,6 +2,26 @@
   "title": "Anclas y búsqueda",
   "summary": "Distingue coincidencia desde el inicio de búsqueda en cualquier posición y aplica ^ y $.",
   "testLabels": {
-    "representative-case": "Comprueba anclas y búsqueda"
+    "representative-case": "Prueba representativa de anclas y búsqueda",
+    "case-02": "Ancla ^ coincide con inicio exacto de cadena",
+    "case-03": "Ancla ^ falla si no está en la posición 0",
+    "case-04": "Ancla $ coincide con final exacto de cadena",
+    "case-05": "Ancla $ falla si hay caracteres después",
+    "case-06": "Cadena idéntica con ^ y $",
+    "case-07": "Búsqueda libre encuentra subcadena intermedia",
+    "case-08": "Ancla de inicio combinada con punto",
+    "case-09": "Ancla de fin combinada con punto",
+    "case-10": "Ancla ^ seguida de cuantificador codicioso",
+    "case-11": "Ancla $ precedida de cuantificador codicioso",
+    "case-12": "Cadena vacía coincide con ^$",
+    "case-13": "Texto con contenido falla contra ^$",
+    "case-14": "^ coincide en desplazamiento 0 de texto vacío",
+    "case-15": "$ coincide en desplazamiento 0 de texto vacío",
+    "case-16": "Primera coincidencia encontrada",
+    "case-17": "Texto extenso sin subcadena buscada",
+    "case-18": "Fin de cadena tras contenido extenso",
+    "case-19": "Rechaza payload roto",
+    "case-20": "Rechaza objeto sin patrón",
+    "case-21": "Rechaza operación distinta a search"
   }
 }

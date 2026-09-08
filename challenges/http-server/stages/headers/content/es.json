@@ -2,6 +2,26 @@
   "title": "Cabeceras",
   "summary": "Normaliza nombres sin alterar valores, combina repetibles y rechaza líneas inválidas.",
   "testLabels": {
-    "representative-case": "Comprueba cabeceras"
+    "representative-case": "Prueba representativa de cabeceras HTTP",
+    "case-02": "Una sola cabecera normalizada a minúsculas",
+    "case-03": "Nombres en mayúsculas se convierten a minúsculas",
+    "case-04": "Trimming de espacios en blanco alrededor de dos puntos",
+    "case-05": "Cadena vacía produce mapa de cabeceras vacío",
+    "case-06": "Agrupa múltiples apariciones conservando el orden",
+    "case-07": "Preserva dos puntos dentro del valor",
+    "case-08": "Cabecera con valor de longitud cero",
+    "case-09": "Cabecera numérica Content-Length",
+    "case-10": "Conjunto de cabeceras HTTP habituales",
+    "case-11": "Diferentes variantes de capitalización unifican en la misma clave",
+    "case-12": "Preserva caracteres especiales en valores",
+    "case-13": "Cabecera Authorization con esquema Bearer",
+    "case-14": "Valores entrecomillados",
+    "case-15": "Múltiples claves distintas",
+    "case-16": "Soporta espacios y tabuladores tras los dos puntos",
+    "case-17": "Valores preservados en orden de aparición",
+    "case-18": "Valor de cabecera de 60 caracteres",
+    "case-19": "Rechaza formato de cabecera inválido",
+    "case-20": "Rechaza espacio entre el nombre y los dos puntos",
+    "case-21": "Rechaza sintaxis rota"
   }
 }

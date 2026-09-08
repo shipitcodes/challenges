@@ -2,6 +2,26 @@
   "title": "Disparo y métricas",
   "summary": "Dispara GC por presión del heap y registra pausa, bytes vivos y recuperados.",
   "testLabels": {
-    "representative-case": "Comprueba disparo y métricas"
+    "representative-case": "Prueba representativa de disparador de recolección",
+    "case-02": "Comprobación de límite de heap para disparo de ciclo GC y cálculo de memoria recuperada",
+    "case-03": "Comprobación de límite de heap para disparo de ciclo GC y cálculo de memoria recuperada",
+    "case-04": "Comprobación de límite de heap para disparo de ciclo GC y cálculo de memoria recuperada",
+    "case-05": "Comprobación de límite de heap para disparo de ciclo GC y cálculo de memoria recuperada",
+    "case-06": "Comprobación de límite de heap para disparo de ciclo GC y cálculo de memoria recuperada",
+    "case-07": "Comprobación de límite de heap para disparo de ciclo GC y cálculo de memoria recuperada",
+    "case-08": "Comprobación de límite de heap para disparo de ciclo GC y cálculo de memoria recuperada",
+    "case-09": "Comprobación de límite de heap para disparo de ciclo GC y cálculo de memoria recuperada",
+    "case-10": "Comprobación de límite de heap para disparo de ciclo GC y cálculo de memoria recuperada",
+    "case-11": "Comprobación de límite de heap para disparo de ciclo GC y cálculo de memoria recuperada",
+    "case-12": "Comprobación de límite de heap para disparo de ciclo GC y cálculo de memoria recuperada",
+    "case-13": "Comprobación de límite de heap para disparo de ciclo GC y cálculo de memoria recuperada",
+    "case-14": "Comprobación de límite de heap para disparo de ciclo GC y cálculo de memoria recuperada",
+    "case-15": "Comprobación de límite de heap para disparo de ciclo GC y cálculo de memoria recuperada",
+    "case-16": "Comprobación de límite de heap para disparo de ciclo GC y cálculo de memoria recuperada",
+    "case-17": "Comprobación de límite de heap para disparo de ciclo GC y cálculo de memoria recuperada",
+    "case-18": "Comprobación de límite de heap para disparo de ciclo GC y cálculo de memoria recuperada",
+    "case-19": "Rechaza capacidad no positiva",
+    "case-20": "Rechaza umbral fuera de rango",
+    "case-21": "Rechaza sintaxis inválida"
   }
 }

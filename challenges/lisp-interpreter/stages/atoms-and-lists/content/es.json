@@ -2,6 +2,26 @@
   "title": "Átomos y listas",
   "summary": "Convierte tokens en átomos y listas anidadas mediante un lector recursivo.",
   "testLabels": {
-    "representative-case": "Comprueba átomos y listas"
+    "representative-case": "Prueba representativa de átomos y listas",
+    "case-02": "Átomo numérico",
+    "case-03": "Átomo símbolo",
+    "case-04": "Lista vacía []",
+    "case-05": "Lista de tres elementos",
+    "case-06": "Lista mixta",
+    "case-07": "Tres niveles de anidación",
+    "case-08": "Entero negativo leído como número",
+    "case-09": "Forma begin con dos sentencias",
+    "case-10": "Estructura AST de lambda",
+    "case-11": "Estructura de if",
+    "case-12": "Aritmética anidada",
+    "case-13": "Lista que contiene dos sublistas",
+    "case-14": "Función llamada con cero",
+    "case-15": "AST sin influencia de comentarios",
+    "case-16": "Lista de 5 enteros",
+    "case-17": "Listas vacías anidadas",
+    "case-18": "Símbolo '-' como identificador",
+    "case-19": "Rechaza paréntesis abierto sin cerrar",
+    "case-20": "Rechaza solicitud sin source",
+    "case-21": "Rechaza sintaxis rota"
   }
 }

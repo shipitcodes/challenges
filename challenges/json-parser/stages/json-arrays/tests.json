@@ -1,42 +1,195 @@
 {
+  "format_version": 1,
+  "timeout_ms": 1000,
   "tests": [
     {
+      "key": "case-01",
       "name": "array heterogéneo",
       "stdin": "[null, true, -2, \"x\"]",
       "expect": {
-        "exit_code": 0,
-        "stdout_equals": "[null,true,-2,\"x\"]\n"
-      },
-      "key": "case-01"
+        "stdout_equals": "[null,true,-2,\"x\"]\n",
+        "exit_code": 0
+      }
     },
     {
+      "key": "case-02",
       "name": "arrays anidados",
       "stdin": " [ [1], [] ] ",
       "expect": {
-        "exit_code": 0,
-        "stdout_equals": "[[1],[]]\n"
-      },
-      "key": "case-02"
+        "stdout_equals": "[[1],[]]\n",
+        "exit_code": 0
+      }
     },
     {
+      "key": "case-03",
       "name": "rechaza coma final",
       "stdin": "[1,]",
       "expect": {
-        "exit_code": 1,
-        "stderr_contains": "error"
-      },
-      "key": "case-03"
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
     },
     {
+      "key": "case-04",
       "name": "rechaza separador ausente",
       "stdin": "[1 2]",
       "expect": {
-        "exit_code": 1,
-        "stderr_contains": "error"
-      },
-      "key": "case-04"
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "array vacío",
+      "stdin": "[]",
+      "expect": {
+        "stdout_equals": "[]\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "array de un solo entero",
+      "stdin": "[1]",
+      "expect": {
+        "stdout_equals": "[1]\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "array de tres enteros",
+      "stdin": "[1, 2, 3]",
+      "expect": {
+        "stdout_equals": "[1,2,3]\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "array de cadenas",
+      "stdin": "[\"a\", \"b\"]",
+      "expect": {
+        "stdout_equals": "[\"a\",\"b\"]\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "array de booleanos",
+      "stdin": "[true, false]",
+      "expect": {
+        "stdout_equals": "[true,false]\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "array de un solo null",
+      "stdin": "[null]",
+      "expect": {
+        "stdout_equals": "[null]\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "tres niveles de arrays anidados vacíos",
+      "stdin": "[[[]]]",
+      "expect": {
+        "stdout_equals": "[[[]]]\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "anidación asimétrica",
+      "stdin": "[1, [2, [3]]]",
+      "expect": {
+        "stdout_equals": "[1,[2,[3]]]\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "espacios internos en array",
+      "stdin": "   [   42   ]   ",
+      "expect": {
+        "stdout_equals": "[42]\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "array de números negativos",
+      "stdin": "[-1, -2, -3]",
+      "expect": {
+        "stdout_equals": "[-1,-2,-3]\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "array con 4 tipos fundamentales",
+      "stdin": "[\"hello\", 123, true, null]",
+      "expect": {
+        "stdout_equals": "[\"hello\",123,true,null]\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "array de subarrays de distintas longitudes",
+      "stdin": "[[], [1], [2, 3]]",
+      "expect": {
+        "stdout_equals": "[[],[1],[2,3]]\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "array de ceros",
+      "stdin": "[0, 0, 0]",
+      "expect": {
+        "stdout_equals": "[0,0,0]\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "array de una cadena",
+      "stdin": "[\"single\"]",
+      "expect": {
+        "stdout_equals": "[\"single\"]\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza coma solitaria en array",
+      "stdin": "[,]",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza array sin corchete de cierre",
+      "stdin": "[1, 2",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza array sin corchete de apertura",
+      "stdin": "1, 2]",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
     }
-  ],
-  "timeout_ms": 2000,
-  "format_version": 1
+  ]
 }

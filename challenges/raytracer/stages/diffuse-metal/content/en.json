@@ -2,6 +2,26 @@
   "title": "Diffuse and metal",
   "summary": "Implement diffuse and metal as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates diffuse and metal"
+    "capability-contract": "Validates diffuse and metal",
+    "case-02": "Validates Diffuse and metal with minimal fixture",
+    "case-03": "Validates Diffuse and metal with empty fixture",
+    "case-04": "Validates Diffuse and metal with default fixture",
+    "case-05": "Validates Diffuse and metal with boundary fixture",
+    "case-06": "Validates Diffuse and metal with composite fixture",
+    "case-07": "Validates Diffuse and metal with nested fixture",
+    "case-08": "Validates Diffuse and metal with sequential fixture",
+    "case-09": "Validates Diffuse and metal with concurrency and ordering fixture",
+    "case-10": "Validates Diffuse and metal with resilience fixture",
+    "case-11": "Validates Diffuse and metal with large payload fixture",
+    "case-12": "Validates Diffuse and metal with unicode fixture",
+    "case-13": "Validates Diffuse and metal with lower bound fixture",
+    "case-14": "Validates Diffuse and metal with upper bound fixture",
+    "case-15": "Validates Diffuse and metal with idempotent fixture",
+    "case-16": "Validates Diffuse and metal with isolated fixture",
+    "case-17": "Validates Diffuse and metal with warmup fixture",
+    "case-18": "Validates Diffuse and metal with teardown fixture",
+    "case-19": "Rejects malformed JSON in Diffuse and metal",
+    "case-20": "Rejects unknown operation in Diffuse and metal",
+    "case-21": "Rejects request without fixture in Diffuse and metal"
   }
 }

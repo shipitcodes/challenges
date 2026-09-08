@@ -2,6 +2,26 @@
   "title": "Root set",
   "summary": "Collect valid references from stack, registers, and globals without mistaking integers.",
   "testLabels": {
-    "representative-case": "Checks root set"
+    "representative-case": "Roots identification representative case",
+    "case-02": "Conservative pointer filtering matching valid object starts",
+    "case-03": "Conservative pointer filtering matching valid object starts",
+    "case-04": "Conservative pointer filtering matching valid object starts",
+    "case-05": "Conservative pointer filtering matching valid object starts",
+    "case-06": "Conservative pointer filtering matching valid object starts",
+    "case-07": "Conservative pointer filtering matching valid object starts",
+    "case-08": "Conservative pointer filtering matching valid object starts",
+    "case-09": "Conservative pointer filtering matching valid object starts",
+    "case-10": "Conservative pointer filtering matching valid object starts",
+    "case-11": "Conservative pointer filtering matching valid object starts",
+    "case-12": "Conservative pointer filtering matching valid object starts",
+    "case-13": "Conservative pointer filtering matching valid object starts",
+    "case-14": "Conservative pointer filtering matching valid object starts",
+    "case-15": "Conservative pointer filtering matching valid object starts",
+    "case-16": "Conservative pointer filtering matching valid object starts",
+    "case-17": "Conservative pointer filtering matching valid object starts",
+    "case-18": "Conservative pointer filtering matching valid object starts",
+    "case-19": "Rejects request missing heap",
+    "case-20": "Rejects request missing candidates",
+    "case-21": "Rejects broken syntax"
   }
 }

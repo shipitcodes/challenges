@@ -2,6 +2,26 @@
   "title": "Capacity and backpressure",
   "summary": "Bound the queue and define blocking submission and non-blocking rejection.",
   "testLabels": {
-    "representative-case": "Checks capacity and backpressure"
+    "representative-case": "Capacity and backpressure representative case",
+    "case-02": "Acceptance validation (true) for queue 0/5",
+    "case-03": "Acceptance validation (true) for queue 2/5",
+    "case-04": "Acceptance validation (true) for queue 4/5",
+    "case-05": "Acceptance validation (false) for queue 5/5",
+    "case-06": "Acceptance validation (false) for queue 6/5",
+    "case-07": "Acceptance validation (true) for queue 9/10",
+    "case-08": "Acceptance validation (false) for queue 10/10",
+    "case-09": "Acceptance validation (false) for queue 15/10",
+    "case-10": "Acceptance validation (true) for queue 0/1",
+    "case-11": "Acceptance validation (false) for queue 1/1",
+    "case-12": "Acceptance validation (true) for queue 50/100",
+    "case-13": "Acceptance validation (false) for queue 100/100",
+    "case-14": "Acceptance validation (true) for queue 19/20",
+    "case-15": "Acceptance validation (false) for queue 20/20",
+    "case-16": "Acceptance validation (true) for queue 49/50",
+    "case-17": "Acceptance validation (false) for queue 50/50",
+    "case-18": "Acceptance validation (false) for queue 0/0",
+    "case-19": "Rejects negative capacity",
+    "case-20": "Rejects negative queued count",
+    "case-21": "Rejects malformed syntax"
   }
 }

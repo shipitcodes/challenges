@@ -2,6 +2,26 @@
   "title": "Counting and multiple files",
   "summary": "Count matches per file and emit filenames in input order.",
   "testLabels": {
-    "representative-case": "Checks counting and multiple files"
+    "representative-case": "Counting and multiple files representative case",
+    "case-02": "Count in single file with matches",
+    "case-03": "Count in single file without matches",
+    "case-04": "Zero count across all files",
+    "case-05": "Count combining c and i flags",
+    "case-06": "Count non-matching lines with c and v",
+    "case-07": "Preserves original file list ordering",
+    "case-08": "Empty file in list has count 0",
+    "case-09": "Identical lines counted individually",
+    "case-10": "Count in file without trailing newline",
+    "case-11": "Multiple files with various match counts",
+    "case-12": "Count of substrings in word middle",
+    "case-13": "Combination of count, invert, and case-insensitive",
+    "case-14": "Search version numbers with count",
+    "case-15": "Filenames with relative subdirectories",
+    "case-16": "Blank lines don't count unless matching",
+    "case-17": "Empty files list returns empty list and exit 1",
+    "case-18": "Line with multiple matches counts as 1 line",
+    "case-19": "Rejects files if not list of pairs",
+    "case-20": "Rejects extraneous flag",
+    "case-21": "Rejects broken payload"
   }
 }

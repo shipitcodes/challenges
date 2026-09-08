@@ -2,6 +2,26 @@
   "title": "SET y GET",
   "summary": "Guarda bytes sin convertirlos y representa claves ausentes con bulk string nulo.",
   "testLabels": {
-    "representative-case": "Comprueba set y get"
+    "representative-case": "Prueba representativa de SET y GET",
+    "case-02": "GET de clave no establecida devuelve null bulk",
+    "case-03": "Sobrescritura del valor de una clave",
+    "case-04": "Almacena y recupera valores con espacios",
+    "case-05": "Uso de claves con dos puntos o barras",
+    "case-06": "Almacena y recupera cadena vacía",
+    "case-07": "Manejo de múltiples pares clave-valor",
+    "case-08": "Las claves distinguen mayúsculas y minúsculas",
+    "case-09": "Ejecución de set y get en minúsculas",
+    "case-10": "Valores numéricos largos",
+    "case-11": "Valores con tildes y símbolos",
+    "case-12": "Valores multilínea",
+    "case-13": "Lecturas repetidas mantienen el valor",
+    "case-14": "Valor de 64 caracteres",
+    "case-15": "Secuencia mixta de escritura y lectura",
+    "case-16": "GET sin clave produce error de aridad",
+    "case-17": "SET incompleto produce error de aridad",
+    "case-18": "SET con demasiados argumentos produce error de sintaxis",
+    "case-19": "Rechaza entrada inválida",
+    "case-20": "Rechaza solicitud sin comandos",
+    "case-21": "Rechaza comando no iterable"
   }
 }

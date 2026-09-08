@@ -4,11 +4,191 @@
   "tests": [
     {
       "key": "representative-case",
-      "name": "Creating namespaces representative case",
+      "name": "Clone namespaces representative case",
       "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[\"pid\",\"uts\",\"mount\"]}\n",
       "expect": {
         "stdout_equals": "{\"flags\":[\"CLONE_NEWPID\",\"CLONE_NEWUTS\",\"CLONE_NEWNS\"]}\n",
         "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "Flags para namespaces [pid]",
+      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[\"pid\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"flags\":[\"CLONE_NEWPID\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "Flags para namespaces [uts]",
+      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[\"uts\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"flags\":[\"CLONE_NEWUTS\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "Flags para namespaces [mount]",
+      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[\"mount\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"flags\":[\"CLONE_NEWNS\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "Flags para namespaces [net]",
+      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[\"net\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"flags\":[\"CLONE_NEWNET\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "Flags para namespaces [ipc]",
+      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[\"ipc\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"flags\":[\"CLONE_NEWIPC\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "Flags para namespaces [user]",
+      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[\"user\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"flags\":[\"CLONE_NEWUSER\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "Flags para namespaces [cgroup]",
+      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[\"cgroup\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"flags\":[\"CLONE_NEWCGROUP\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "Flags para namespaces [pid,net]",
+      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[\"pid\",\"net\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"flags\":[\"CLONE_NEWPID\",\"CLONE_NEWNET\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "Flags para namespaces [pid,mount]",
+      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[\"pid\",\"mount\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"flags\":[\"CLONE_NEWPID\",\"CLONE_NEWNS\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "Flags para namespaces [uts,net]",
+      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[\"uts\",\"net\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"flags\":[\"CLONE_NEWUTS\",\"CLONE_NEWNET\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "Flags para namespaces [pid,uts,net]",
+      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[\"pid\",\"uts\",\"net\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"flags\":[\"CLONE_NEWPID\",\"CLONE_NEWUTS\",\"CLONE_NEWNET\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "Flags para namespaces [pid,uts,mount,net]",
+      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[\"pid\",\"uts\",\"mount\",\"net\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"flags\":[\"CLONE_NEWPID\",\"CLONE_NEWUTS\",\"CLONE_NEWNS\",\"CLONE_NEWNET\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "Flags para namespaces [pid,uts,mount,net,ipc]",
+      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[\"pid\",\"uts\",\"mount\",\"net\",\"ipc\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"flags\":[\"CLONE_NEWPID\",\"CLONE_NEWUTS\",\"CLONE_NEWNS\",\"CLONE_NEWNET\",\"CLONE_NEWIPC\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "Flags para namespaces [pid,uts,mount,net,ipc,user]",
+      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[\"pid\",\"uts\",\"mount\",\"net\",\"ipc\",\"user\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"flags\":[\"CLONE_NEWPID\",\"CLONE_NEWUTS\",\"CLONE_NEWNS\",\"CLONE_NEWNET\",\"CLONE_NEWIPC\",\"CLONE_NEWUSER\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "Flags para namespaces [pid,uts,mount,net,ipc,user,cgroup]",
+      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[\"pid\",\"uts\",\"mount\",\"net\",\"ipc\",\"user\",\"cgroup\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"flags\":[\"CLONE_NEWPID\",\"CLONE_NEWUTS\",\"CLONE_NEWNS\",\"CLONE_NEWNET\",\"CLONE_NEWIPC\",\"CLONE_NEWUSER\",\"CLONE_NEWCGROUP\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "Flags para namespaces [user,pid]",
+      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[\"user\",\"pid\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"flags\":[\"CLONE_NEWUSER\",\"CLONE_NEWPID\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "Flags para namespaces []",
+      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[]}\n",
+      "expect": {
+        "stdout_equals": "{\"flags\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza namespace desconocido",
+      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[\"invalid-ns\"]}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza falta de namespaces",
+      "stdin": "{\"op\":\"clone-flags\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza JSON malformado",
+      "stdin": "{\"op\":\"clone-flags\",",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
       }
     }
   ]

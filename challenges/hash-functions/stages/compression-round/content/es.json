@@ -2,6 +2,26 @@
   "title": "Una ronda de compresión",
   "summary": "Calcula las funciones booleanas, rotaciones y suma modular de una ronda.",
   "testLabels": {
-    "representative-case": "Comprueba una ronda de compresión"
+    "representative-case": "Prueba representativa de una ronda de compresión",
+    "case-02": "Elección cuando x=0 devuelve z",
+    "case-03": "Elección cuando x=0xffffffff devuelve y",
+    "case-04": "Elección de bits alternados",
+    "case-05": "Elección de bits complementarios",
+    "case-06": "Elección cuando x, y, z son iguales",
+    "case-07": "Elección de nibbles",
+    "case-08": "Elección con todos ceros",
+    "case-09": "Elección con todos unos",
+    "case-10": "Elección con bit más significativo",
+    "case-11": "Elección con bit menos significativo",
+    "case-12": "Elección con patrones variados",
+    "case-13": "Elección de constantes",
+    "case-14": "Elección de máscaras de bytes",
+    "case-15": "Elección de mitades superior e inferior",
+    "case-16": "Elección inversa de mitades",
+    "case-17": "Elección con signo positivo",
+    "case-18": "Elección con rejilla de bits",
+    "case-19": "Rechaza entero de 32 bits negativo",
+    "case-20": "Rechaza valor superior a 2^32 - 1",
+    "case-21": "Rechaza solicitud incompleta"
   }
 }

@@ -2,6 +2,26 @@
   "title": "Listas y diccionarios bencode",
   "summary": "Decodifica contenedores anidados y exige claves de diccionario ordenadas como bytes.",
   "testLabels": {
-    "representative-case": "Comprueba listas y diccionarios bencode"
+    "representative-case": "Prueba representativa de contenedores bencode",
+    "case-02": "Lista vacía le",
+    "case-03": "Diccionario vacío de",
+    "case-04": "Lista li1ei2ei3ee",
+    "case-05": "Lista de cadenas",
+    "case-06": "Diccionario un solo par",
+    "case-07": "Diccionario dos pares",
+    "case-08": "Lista dentro de lista",
+    "case-09": "Diccionario dentro de diccionario",
+    "case-10": "Lista mixta",
+    "case-11": "Contenedores vacíos en dict",
+    "case-12": "Lista de dicts",
+    "case-13": "Subconjunto de metadatos info",
+    "case-14": "Lista de 4 enteros",
+    "case-15": "Dict con valores negativos",
+    "case-16": "Listas triplemente anidadas",
+    "case-17": "Claves a, b, c",
+    "case-18": "Lista con cadenas 0:",
+    "case-19": "Lista truncada",
+    "case-20": "Diccionario truncado",
+    "case-21": "Rechaza sintaxis inválida"
   }
 }

@@ -2,6 +2,26 @@
   "title": "Ficheros estáticos seguros",
   "summary": "Resuelve paths bajo una raíz, bloquea traversal y asigna Content-Type determinista.",
   "testLabels": {
-    "representative-case": "Comprueba ficheros estáticos seguros"
+    "representative-case": "Prueba representativa de archivos estáticos seguros",
+    "case-02": "Archivo index.html devuelve text/html",
+    "case-03": "Archivo script.js devuelve application/javascript",
+    "case-04": "Archivo data.json devuelve application/json",
+    "case-05": "Archivo image.png devuelve image/png",
+    "case-06": "Archivo photo.jpg devuelve image/jpeg",
+    "case-07": "Archivo notes.txt devuelve text/plain",
+    "case-08": "Archivo icon.svg devuelve image/svg+xml",
+    "case-09": "Archivo loader.gif devuelve image/gif",
+    "case-10": "La ruta / resuelve automáticamente a index.html",
+    "case-11": "Ruta /sub/ resuelve a /sub/index.html",
+    "case-12": "Archivo favicon.ico devuelve image/x-icon",
+    "case-13": "Extensión no mapeada devuelve application/octet-stream",
+    "case-14": "Eliminación de barras dobles // en target",
+    "case-15": "Resolución de ruta con múltiples niveles",
+    "case-16": "Root especificado con barra final",
+    "case-17": "Archivo documento.pdf devuelve application/pdf",
+    "case-18": "Parámetros de consulta no alteran la ruta del archivo",
+    "case-19": "Rechaza intento de escape fuera de la raíz con /../",
+    "case-20": "Rechaza /nested/../../etc/passwd",
+    "case-21": "Rechaza ruta relativa en target"
   }
 }

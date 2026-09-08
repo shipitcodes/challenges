@@ -2,6 +2,26 @@
   "title": "Clases y grupos",
   "summary": "Añade clases, rangos, negación y grupos para controlar precedencia.",
   "testLabels": {
-    "representative-case": "Comprueba clases y grupos"
+    "representative-case": "Prueba representativa de clases y grupos",
+    "case-02": "Clase [abc] coincide con una de las opciones",
+    "case-03": "Clase [abc] encuentra la letra b",
+    "case-04": "Rango numérico coincide con dígito",
+    "case-05": "Rango alfabético coincide con minúscula",
+    "case-06": "Rango de mayúsculas coincide con letra capital",
+    "case-07": "Clase negada omite dígitos y encuentra letra",
+    "case-08": "Clase negada encuentra dígito o puntuación",
+    "case-09": "Grupo con subcadena exacta",
+    "case-10": "Grupo repetido varias veces",
+    "case-11": "Clase con múltiples rangos",
+    "case-12": "Clase combinada de letras y números",
+    "case-13": "Grupo dentro de otro grupo",
+    "case-14": "Texto solo contiene caracteres excluidos",
+    "case-15": "Guion como literal al final de la clase",
+    "case-16": "Secuencia de dígitos",
+    "case-17": "Secuencia de caracteres que no son 'a'",
+    "case-18": "Grupo que contiene una clase repetida",
+    "case-19": "Rechaza clase de caracteres sin corchete de cierre",
+    "case-20": "Rechaza grupo sin paréntesis de cierre",
+    "case-21": "Rechaza payload inválido"
   }
 }

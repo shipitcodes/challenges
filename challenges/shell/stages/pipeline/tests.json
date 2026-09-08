@@ -10,6 +10,186 @@
         "stdout_equals": "{\"capability\":\"pipeline\",\"status\":\"ok\"}\n",
         "exit_code": 0
       }
+    },
+    {
+      "key": "case-02",
+      "name": "pipeline with minimal fixture",
+      "stdin": "{\"op\":\"pipeline\",\"fixture\":\"minimal\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"pipeline\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "pipeline with empty fixture",
+      "stdin": "{\"op\":\"pipeline\",\"fixture\":\"empty\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"pipeline\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "pipeline with default fixture",
+      "stdin": "{\"op\":\"pipeline\",\"fixture\":\"default\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"pipeline\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "pipeline with boundary fixture",
+      "stdin": "{\"op\":\"pipeline\",\"fixture\":\"boundary\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"pipeline\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "pipeline with composite fixture",
+      "stdin": "{\"op\":\"pipeline\",\"fixture\":\"composite\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"pipeline\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "pipeline with nested fixture",
+      "stdin": "{\"op\":\"pipeline\",\"fixture\":\"nested\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"pipeline\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "pipeline with sequential fixture",
+      "stdin": "{\"op\":\"pipeline\",\"fixture\":\"sequential\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"pipeline\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "pipeline with concurrency and ordering fixture",
+      "stdin": "{\"op\":\"pipeline\",\"fixture\":\"concurrency\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"pipeline\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "pipeline with resilience fixture",
+      "stdin": "{\"op\":\"pipeline\",\"fixture\":\"resilience\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"pipeline\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "pipeline with large payload fixture",
+      "stdin": "{\"op\":\"pipeline\",\"fixture\":\"large-payload\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"pipeline\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "pipeline with unicode fixture",
+      "stdin": "{\"op\":\"pipeline\",\"fixture\":\"unicode\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"pipeline\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "pipeline with lower bound fixture",
+      "stdin": "{\"op\":\"pipeline\",\"fixture\":\"edge-min\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"pipeline\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "pipeline with upper bound fixture",
+      "stdin": "{\"op\":\"pipeline\",\"fixture\":\"edge-max\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"pipeline\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "pipeline with idempotent fixture",
+      "stdin": "{\"op\":\"pipeline\",\"fixture\":\"idempotent\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"pipeline\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "pipeline with isolated fixture",
+      "stdin": "{\"op\":\"pipeline\",\"fixture\":\"isolated\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"pipeline\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "pipeline with warmup fixture",
+      "stdin": "{\"op\":\"pipeline\",\"fixture\":\"warmup\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"pipeline\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "pipeline with teardown fixture",
+      "stdin": "{\"op\":\"pipeline\",\"fixture\":\"teardown\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"pipeline\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "pipeline rejects malformed JSON",
+      "stdin": "{\"op\":\"pipeline\",\"fixture\":\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "pipeline rejects unknown op",
+      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "pipeline rejects missing fixture",
+      "stdin": "{\"op\":\"pipeline\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
     }
   ]
 }

@@ -2,6 +2,26 @@
   "title": "Headers",
   "summary": "Normalize names without changing values, combine repeatable fields, and reject invalid lines.",
   "testLabels": {
-    "representative-case": "Checks headers"
+    "representative-case": "Headers representative case",
+    "case-02": "Single header normalized to lowercase",
+    "case-03": "Uppercase names converted to lowercase",
+    "case-04": "Trimming whitespace around colon",
+    "case-05": "Empty string produces empty headers map",
+    "case-06": "Groups multiple header occurrences in order",
+    "case-07": "Preserves colons inside header value",
+    "case-08": "Header with empty value",
+    "case-09": "Numeric Content-Length header",
+    "case-10": "Set of common HTTP headers",
+    "case-11": "Different casing variants unify into same key",
+    "case-12": "Preserves semicolons and commas in values",
+    "case-13": "Authorization header with Bearer scheme",
+    "case-14": "Quoted header values",
+    "case-15": "Multiple distinct header keys",
+    "case-16": "Supports whitespace and tabs after colon",
+    "case-17": "Values preserved in order of appearance",
+    "case-18": "60-character long header value",
+    "case-19": "Rejects malformed header line missing colon",
+    "case-20": "Rejects whitespace before colon in header name",
+    "case-21": "Rejects malformed JSON syntax"
   }
 }

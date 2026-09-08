@@ -2,9 +2,26 @@
   "title": "Los tres valores literales",
   "summary": "Reconoce null, true y false sin aceptar prefijos ni basura al final.",
   "testLabels": {
-    "case-01": "acepta null",
-    "case-02": "normaliza espacios",
-    "case-03": "rechaza un literal incompleto",
-    "case-04": "rechaza contenido sobrante"
+    "case-01": "Acepta valor null canónico",
+    "case-02": "Normaliza espacios alrededor de true",
+    "case-03": "Rechaza literal incompleto fals",
+    "case-04": "Rechaza contenido sobrante tras valor",
+    "case-05": "Acepta false",
+    "case-06": "Normaliza espacios con salto de línea en false",
+    "case-07": "Normaliza tabs y retornos de carro en null",
+    "case-08": "Acepta true directo",
+    "case-09": "True con espacios iniciales",
+    "case-10": "Null con salto final",
+    "case-11": "True con tab inicial",
+    "case-12": "False con salto de línea",
+    "case-13": "Mezcla de caracteres de espacio en false",
+    "case-14": "True con espacio final",
+    "case-15": "Null precedido de CRLF",
+    "case-16": "Tabs envolventes",
+    "case-17": "Espacios envolventes",
+    "case-18": "Espacio previo a false",
+    "case-19": "Rechaza nul",
+    "case-20": "Rechaza TRUE en mayúsculas",
+    "case-21": "Rechaza palabra yes"
   }
 }

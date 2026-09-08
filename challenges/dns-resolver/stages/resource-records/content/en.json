@@ -2,6 +2,26 @@
   "title": "Resource records",
   "summary": "Walk sections and decode name, type, class, TTL, and RDATA with strict bounds.",
   "testLabels": {
-    "representative-case": "Checks resource records"
+    "representative-case": "Resource records representative case",
+    "case-02": "Loopback address 127.0.0.1",
+    "case-03": "Zero address 0.0.0.0",
+    "case-04": "Broadcast address 255.255.255.255",
+    "case-05": "Google DNS server 8.8.8.8",
+    "case-06": "Secondary DNS server 8.8.4.4",
+    "case-07": "Cloudflare DNS 1.1.1.1",
+    "case-08": "Documentation address TEST-NET-1 192.0.2.1",
+    "case-09": "Private IP 10.0.0.1",
+    "case-10": "Private router IP 192.168.1.1",
+    "case-11": "Private IP 172.16.0.1",
+    "case-12": "Quad9 server 9.9.9.9",
+    "case-13": "TEST-NET-2 address 198.51.100.1",
+    "case-14": "TEST-NET-3 address 203.0.113.1",
+    "case-15": "Multicast address 224.0.0.1",
+    "case-16": "Public IP 100.65.1.1",
+    "case-17": "OpenDNS address 208.67.222.222",
+    "case-18": "Secondary OpenDNS address 208.67.220.220",
+    "case-19": "Rejects length less than 4 bytes",
+    "case-20": "Rejects length greater than 4 bytes",
+    "case-21": "Rejects invalid hex"
   }
 }

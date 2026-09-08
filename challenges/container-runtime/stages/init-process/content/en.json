@@ -2,6 +2,26 @@
   "title": "Container init process",
   "summary": "Prepare hostname, private mount propagation, and child reaping.",
   "testLabels": {
-    "representative-case": "Checks container init process"
+    "representative-case": "Init process representative case",
+    "case-02": "Prep sequence: set hostname, mount isolation, and reaping orphan children",
+    "case-03": "Prep sequence: set hostname, mount isolation, and reaping orphan children",
+    "case-04": "Prep sequence: set hostname, mount isolation, and reaping orphan children",
+    "case-05": "Prep sequence: set hostname, mount isolation, and reaping orphan children",
+    "case-06": "Prep sequence: set hostname, mount isolation, and reaping orphan children",
+    "case-07": "Prep sequence: set hostname, mount isolation, and reaping orphan children",
+    "case-08": "Prep sequence: set hostname, mount isolation, and reaping orphan children",
+    "case-09": "Prep sequence: set hostname, mount isolation, and reaping orphan children",
+    "case-10": "Prep sequence: set hostname, mount isolation, and reaping orphan children",
+    "case-11": "Prep sequence: set hostname, mount isolation, and reaping orphan children",
+    "case-12": "Prep sequence: set hostname, mount isolation, and reaping orphan children",
+    "case-13": "Prep sequence: set hostname, mount isolation, and reaping orphan children",
+    "case-14": "Prep sequence: set hostname, mount isolation, and reaping orphan children",
+    "case-15": "Prep sequence: set hostname, mount isolation, and reaping orphan children",
+    "case-16": "Prep sequence: set hostname, mount isolation, and reaping orphan children",
+    "case-17": "Prep sequence: set hostname, mount isolation, and reaping orphan children",
+    "case-18": "Prep sequence: set hostname, mount isolation, and reaping orphan children",
+    "case-19": "Rejects empty hostname",
+    "case-20": "Rejects request missing hostname",
+    "case-21": "Rejects malformed syntax"
   }
 }

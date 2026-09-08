@@ -10,6 +10,186 @@
         "stdout_equals": "{\"capability\":\"sstable-read\",\"status\":\"ok\"}\n",
         "exit_code": 0
       }
+    },
+    {
+      "key": "case-02",
+      "name": "sstable-read with minimal fixture",
+      "stdin": "{\"op\":\"sstable-read\",\"fixture\":\"minimal\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"sstable-read\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "sstable-read with empty fixture",
+      "stdin": "{\"op\":\"sstable-read\",\"fixture\":\"empty\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"sstable-read\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "sstable-read with default fixture",
+      "stdin": "{\"op\":\"sstable-read\",\"fixture\":\"default\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"sstable-read\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "sstable-read with boundary fixture",
+      "stdin": "{\"op\":\"sstable-read\",\"fixture\":\"boundary\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"sstable-read\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "sstable-read with composite fixture",
+      "stdin": "{\"op\":\"sstable-read\",\"fixture\":\"composite\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"sstable-read\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "sstable-read with nested fixture",
+      "stdin": "{\"op\":\"sstable-read\",\"fixture\":\"nested\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"sstable-read\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "sstable-read with sequential fixture",
+      "stdin": "{\"op\":\"sstable-read\",\"fixture\":\"sequential\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"sstable-read\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "sstable-read with concurrency and ordering fixture",
+      "stdin": "{\"op\":\"sstable-read\",\"fixture\":\"concurrency\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"sstable-read\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "sstable-read with resilience fixture",
+      "stdin": "{\"op\":\"sstable-read\",\"fixture\":\"resilience\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"sstable-read\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "sstable-read with large payload fixture",
+      "stdin": "{\"op\":\"sstable-read\",\"fixture\":\"large-payload\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"sstable-read\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "sstable-read with unicode fixture",
+      "stdin": "{\"op\":\"sstable-read\",\"fixture\":\"unicode\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"sstable-read\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "sstable-read with lower bound fixture",
+      "stdin": "{\"op\":\"sstable-read\",\"fixture\":\"edge-min\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"sstable-read\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "sstable-read with upper bound fixture",
+      "stdin": "{\"op\":\"sstable-read\",\"fixture\":\"edge-max\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"sstable-read\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "sstable-read with idempotent fixture",
+      "stdin": "{\"op\":\"sstable-read\",\"fixture\":\"idempotent\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"sstable-read\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "sstable-read with isolated fixture",
+      "stdin": "{\"op\":\"sstable-read\",\"fixture\":\"isolated\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"sstable-read\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "sstable-read with warmup fixture",
+      "stdin": "{\"op\":\"sstable-read\",\"fixture\":\"warmup\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"sstable-read\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "sstable-read with teardown fixture",
+      "stdin": "{\"op\":\"sstable-read\",\"fixture\":\"teardown\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"sstable-read\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "sstable-read rejects malformed JSON",
+      "stdin": "{\"op\":\"sstable-read\",\"fixture\":\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "sstable-read rejects unknown op",
+      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "sstable-read rejects missing fixture",
+      "stdin": "{\"op\":\"sstable-read\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
     }
   ]
 }

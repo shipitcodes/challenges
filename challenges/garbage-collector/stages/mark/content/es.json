@@ -2,6 +2,26 @@
   "title": "Marcado del grafo",
   "summary": "Recorre referencias con una pila de trabajo y tolera ciclos.",
   "testLabels": {
-    "representative-case": "Comprueba marcado del grafo"
+    "representative-case": "Prueba representativa de la fase de marcado",
+    "case-02": "Marcado transitivo de grafos de objetos incluyendo ciclos",
+    "case-03": "Marcado transitivo de grafos de objetos incluyendo ciclos",
+    "case-04": "Marcado transitivo de grafos de objetos incluyendo ciclos",
+    "case-05": "Marcado transitivo de grafos de objetos incluyendo ciclos",
+    "case-06": "Marcado transitivo de grafos de objetos incluyendo ciclos",
+    "case-07": "Marcado transitivo de grafos de objetos incluyendo ciclos",
+    "case-08": "Marcado transitivo de grafos de objetos incluyendo ciclos",
+    "case-09": "Marcado transitivo de grafos de objetos incluyendo ciclos",
+    "case-10": "Marcado transitivo de grafos de objetos incluyendo ciclos",
+    "case-11": "Marcado transitivo de grafos de objetos incluyendo ciclos",
+    "case-12": "Marcado transitivo de grafos de objetos incluyendo ciclos",
+    "case-13": "Marcado transitivo de grafos de objetos incluyendo ciclos",
+    "case-14": "Marcado transitivo de grafos de objetos incluyendo ciclos",
+    "case-15": "Marcado transitivo de grafos de objetos incluyendo ciclos",
+    "case-16": "Marcado transitivo de grafos de objetos incluyendo ciclos",
+    "case-17": "Marcado transitivo de grafos de objetos incluyendo ciclos",
+    "case-18": "Marcado transitivo de grafos de objetos incluyendo ciclos",
+    "case-19": "Rechaza solicitud sin arreglo roots",
+    "case-20": "Rechaza solicitud sin arreglo objects",
+    "case-21": "Rechaza sintaxis inválida"
   }
 }

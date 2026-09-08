@@ -2,6 +2,26 @@
   "title": "PING y ECHO",
   "summary": "Despacha comandos sin distinguir mayúsculas y serializa respuestas RESP exactas.",
   "testLabels": {
-    "representative-case": "Comprueba ping y echo"
+    "representative-case": "Prueba representativa de PING y ECHO",
+    "case-02": "Comando PING básico",
+    "case-03": "PING con argumento devuelve bulk string",
+    "case-04": "ECHO con cadena vacía",
+    "case-05": "ECHO con espacios y puntuación",
+    "case-06": "Ejecución de ping y echo en minúsculas",
+    "case-07": "Ejecución con mayúsculas y minúsculas mixtas",
+    "case-08": "Secuencia de tres comandos PING",
+    "case-09": "Secuencia de múltiples comandos ECHO",
+    "case-10": "ECHO transmitiendo números",
+    "case-11": "ECHO con caracteres acentuados",
+    "case-12": "Alternancia ordenada de comandos",
+    "case-13": "ECHO con texto multilínea",
+    "case-14": "Ejecución con lista vacía de comandos",
+    "case-15": "PING con argumento de dígitos",
+    "case-16": "ECHO con cadena larga de 50 caracteres",
+    "case-17": "Comando desconocido genera error simple",
+    "case-18": "ECHO sin argumentos produce error de sintaxis",
+    "case-19": "Rechaza JSON inválido en entrada",
+    "case-20": "Rechaza operación no soportada",
+    "case-21": "Rechaza commands cuando no es lista"
   }
 }

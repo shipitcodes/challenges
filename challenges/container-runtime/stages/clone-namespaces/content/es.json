@@ -2,6 +2,26 @@
   "title": "Crear namespaces",
   "summary": "Configura clone para aislar PID, UTS y mounts.",
   "testLabels": {
-    "representative-case": "Comprueba crear namespaces"
+    "representative-case": "Prueba representativa de flags de clonación de namespaces",
+    "case-02": "Mapeo de namespaces a constantes CLONE_NEW* de Linux kernel",
+    "case-03": "Mapeo de namespaces a constantes CLONE_NEW* de Linux kernel",
+    "case-04": "Mapeo de namespaces a constantes CLONE_NEW* de Linux kernel",
+    "case-05": "Mapeo de namespaces a constantes CLONE_NEW* de Linux kernel",
+    "case-06": "Mapeo de namespaces a constantes CLONE_NEW* de Linux kernel",
+    "case-07": "Mapeo de namespaces a constantes CLONE_NEW* de Linux kernel",
+    "case-08": "Mapeo de namespaces a constantes CLONE_NEW* de Linux kernel",
+    "case-09": "Mapeo de namespaces a constantes CLONE_NEW* de Linux kernel",
+    "case-10": "Mapeo de namespaces a constantes CLONE_NEW* de Linux kernel",
+    "case-11": "Mapeo de namespaces a constantes CLONE_NEW* de Linux kernel",
+    "case-12": "Mapeo de namespaces a constantes CLONE_NEW* de Linux kernel",
+    "case-13": "Mapeo de namespaces a constantes CLONE_NEW* de Linux kernel",
+    "case-14": "Mapeo de namespaces a constantes CLONE_NEW* de Linux kernel",
+    "case-15": "Mapeo de namespaces a constantes CLONE_NEW* de Linux kernel",
+    "case-16": "Mapeo de namespaces a constantes CLONE_NEW* de Linux kernel",
+    "case-17": "Mapeo de namespaces a constantes CLONE_NEW* de Linux kernel",
+    "case-18": "Mapeo de namespaces a constantes CLONE_NEW* de Linux kernel",
+    "case-19": "Rechaza nombre de namespace no válido",
+    "case-20": "Rechaza solicitud sin namespaces",
+    "case-21": "Rechaza sintaxis inválida"
   }
 }

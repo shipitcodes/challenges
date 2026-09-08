@@ -2,6 +2,26 @@
   "title": "Asignador del heap",
   "summary": "Alinea bloques y conserva cabeceras de tamaño y tipo.",
   "testLabels": {
-    "representative-case": "Comprueba asignador del heap"
+    "representative-case": "Prueba representativa de asignación con puntero bump",
+    "case-02": "Asignación secuencial bump-pointer con requests [8,16]",
+    "case-03": "Asignación secuencial bump-pointer con requests [7,7,7]",
+    "case-04": "Asignación secuencial bump-pointer con requests [10,20,30]",
+    "case-05": "Asignación secuencial bump-pointer con requests [32]",
+    "case-06": "Asignación secuencial bump-pointer con requests [1,2,3,4]",
+    "case-07": "Asignación secuencial bump-pointer con requests [10,15,20]",
+    "case-08": "Asignación secuencial bump-pointer con requests [16,16,16,16]",
+    "case-09": "Asignación secuencial bump-pointer con requests [12,12,12]",
+    "case-10": "Asignación secuencial bump-pointer con requests [50,50,50]",
+    "case-11": "Asignación secuencial bump-pointer con requests [65]",
+    "case-12": "Asignación secuencial bump-pointer con requests [32,32]",
+    "case-13": "Asignación secuencial bump-pointer con requests [4,8,12,16]",
+    "case-14": "Asignación secuencial bump-pointer con requests [8,8]",
+    "case-15": "Asignación secuencial bump-pointer con requests [1,1,1]",
+    "case-16": "Asignación secuencial bump-pointer con requests [8,8,8,8,8]",
+    "case-17": "Asignación secuencial bump-pointer con requests [100]",
+    "case-18": "Asignación secuencial bump-pointer con requests []",
+    "case-19": "Rechaza tamaño de heap negativo",
+    "case-20": "Rechaza alineación inválida",
+    "case-21": "Rechaza sintaxis inválida"
   }
 }

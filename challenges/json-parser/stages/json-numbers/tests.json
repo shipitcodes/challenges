@@ -1,42 +1,195 @@
 {
+  "format_version": 1,
+  "timeout_ms": 1000,
   "tests": [
     {
+      "key": "case-01",
       "name": "entero negativo",
       "stdin": "-42",
       "expect": {
-        "exit_code": 0,
-        "stdout_equals": "-42\n"
-      },
-      "key": "case-01"
+        "stdout_equals": "-42\n",
+        "exit_code": 0
+      }
     },
     {
+      "key": "case-02",
       "name": "fracción y exponente",
       "stdin": "6.02e23",
       "expect": {
-        "exit_code": 0,
-        "stdout_equals": "6.02e+23\n"
-      },
-      "key": "case-02"
+        "stdout_equals": "6.02e+23\n",
+        "exit_code": 0
+      }
     },
     {
+      "key": "case-03",
       "name": "rechaza cero inicial",
       "stdin": "01",
       "expect": {
-        "exit_code": 1,
-        "stderr_contains": "error"
-      },
-      "key": "case-03"
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
     },
     {
+      "key": "case-04",
       "name": "rechaza fracción incompleta",
       "stdin": "1.",
       "expect": {
-        "exit_code": 1,
-        "stderr_contains": "error"
-      },
-      "key": "case-04"
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "cero exacto",
+      "stdin": "0",
+      "expect": {
+        "stdout_equals": "0\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "entero positivo 42",
+      "stdin": "42",
+      "expect": {
+        "stdout_equals": "42\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "entero 100",
+      "stdin": "100",
+      "expect": {
+        "stdout_equals": "100\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "entero negativo -100",
+      "stdin": "-100",
+      "expect": {
+        "stdout_equals": "-100\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "decimal simple pi",
+      "stdin": "3.14159",
+      "expect": {
+        "stdout_equals": "3.14159\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "decimal negativo -0.5",
+      "stdin": "-0.5",
+      "expect": {
+        "stdout_equals": "-0.5\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "decimal 0.1234",
+      "stdin": "0.1234",
+      "expect": {
+        "stdout_equals": "0.1234\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "exponente positivo 1e3",
+      "stdin": "1e3",
+      "expect": {
+        "stdout_equals": "1000\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "entero grande un millón",
+      "stdin": "1000000",
+      "expect": {
+        "stdout_equals": "1000000\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "entero negativo -999",
+      "stdin": "-999",
+      "expect": {
+        "stdout_equals": "-999\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "decimal con parte entera grande",
+      "stdin": "123.456",
+      "expect": {
+        "stdout_equals": "123.456\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "decimal negativo con parte entera grande",
+      "stdin": "-123.456",
+      "expect": {
+        "stdout_equals": "-123.456\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "exponente con signo positivo 1e+5",
+      "stdin": "1e+5",
+      "expect": {
+        "stdout_equals": "100000\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "exponente con signo negativo 1e-2",
+      "stdin": "1e-2",
+      "expect": {
+        "stdout_equals": "0.01\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza signo más inicial",
+      "stdin": "+42",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza punto decimal sin entero previo",
+      "stdin": ".5",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza exponente incompleto",
+      "stdin": "1e",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
     }
-  ],
-  "timeout_ms": 2000,
-  "format_version": 1
+  ]
 }

@@ -2,9 +2,26 @@
   "title": "Objetos y documentos completos",
   "summary": "Añade pares clave-valor y completa la gramática recursiva.",
   "testLabels": {
-    "case-01": "acepta un objeto completo",
-    "case-02": "acepta un objeto anidado",
-    "case-03": "rechaza una clave sin comillas",
-    "case-04": "rechaza dos puntos ausentes"
+    "case-01": "Objeto con clave-valor y lista",
+    "case-02": "Objeto con subobjeto anidado",
+    "case-03": "Rechaza clave como identificador crudo",
+    "case-04": "Rechaza falta de dos puntos entre clave y valor",
+    "case-05": "Objeto vacío {}",
+    "case-06": "Objeto {\"x\": 1}",
+    "case-07": "Propiedades name y age",
+    "case-08": "Propiedades a, b, c",
+    "case-09": "Espacios normalizados en objeto",
+    "case-10": "Subobjeto vacío",
+    "case-11": "Array vacío como propiedad",
+    "case-12": "Propiedades flag y counter",
+    "case-13": "Propiedad con valor null",
+    "case-14": "Objetos anidados a -> b -> c",
+    "case-15": "Cadena vacía como clave",
+    "case-16": "Propiedades id y active: false",
+    "case-17": "Propiedades data y meta",
+    "case-18": "Coordenadas x e y",
+    "case-19": "Rechaza trailing comma en objeto",
+    "case-20": "Rechaza llave abierta sin cerrar",
+    "case-21": "Rechaza {: 1}"
   }
 }

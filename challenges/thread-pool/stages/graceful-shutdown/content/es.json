@@ -2,6 +2,26 @@
   "title": "Apagado ordenado",
   "summary": "Deja de aceptar trabajo, drena la cola y une todos los workers.",
   "testLabels": {
-    "representative-case": "Comprueba apagado ordenado"
+    "representative-case": "Prueba representativa de parada ordenada",
+    "case-02": "Drenaje completo de tareas activas y encoladas sin pérdidas",
+    "case-03": "Drenaje completo de tareas activas y encoladas sin pérdidas",
+    "case-04": "Drenaje completo de tareas activas y encoladas sin pérdidas",
+    "case-05": "Drenaje completo de tareas activas y encoladas sin pérdidas",
+    "case-06": "Drenaje completo de tareas activas y encoladas sin pérdidas",
+    "case-07": "Drenaje completo de tareas activas y encoladas sin pérdidas",
+    "case-08": "Drenaje completo de tareas activas y encoladas sin pérdidas",
+    "case-09": "Drenaje completo de tareas activas y encoladas sin pérdidas",
+    "case-10": "Drenaje completo de tareas activas y encoladas sin pérdidas",
+    "case-11": "Drenaje completo de tareas activas y encoladas sin pérdidas",
+    "case-12": "Drenaje completo de tareas activas y encoladas sin pérdidas",
+    "case-13": "Drenaje completo de tareas activas y encoladas sin pérdidas",
+    "case-14": "Drenaje completo de tareas activas y encoladas sin pérdidas",
+    "case-15": "Drenaje completo de tareas activas y encoladas sin pérdidas",
+    "case-16": "Drenaje completo de tareas activas y encoladas sin pérdidas",
+    "case-17": "Drenaje completo de tareas activas y encoladas sin pérdidas",
+    "case-18": "Drenaje completo de tareas activas y encoladas sin pérdidas",
+    "case-19": "Rechaza solicitud sin queued",
+    "case-20": "Rechaza solicitud sin running",
+    "case-21": "Rechaza sintaxis inválida"
   }
 }

@@ -2,6 +2,26 @@
   "title": "Depth and performance",
   "summary": "Implement depth and performance as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates depth and performance"
+    "capability-contract": "Validates depth and performance",
+    "case-02": "Validates Depth and performance with minimal fixture",
+    "case-03": "Validates Depth and performance with empty fixture",
+    "case-04": "Validates Depth and performance with default fixture",
+    "case-05": "Validates Depth and performance with boundary fixture",
+    "case-06": "Validates Depth and performance with composite fixture",
+    "case-07": "Validates Depth and performance with nested fixture",
+    "case-08": "Validates Depth and performance with sequential fixture",
+    "case-09": "Validates Depth and performance with concurrency and ordering fixture",
+    "case-10": "Validates Depth and performance with resilience fixture",
+    "case-11": "Validates Depth and performance with large payload fixture",
+    "case-12": "Validates Depth and performance with unicode fixture",
+    "case-13": "Validates Depth and performance with lower bound fixture",
+    "case-14": "Validates Depth and performance with upper bound fixture",
+    "case-15": "Validates Depth and performance with idempotent fixture",
+    "case-16": "Validates Depth and performance with isolated fixture",
+    "case-17": "Validates Depth and performance with warmup fixture",
+    "case-18": "Validates Depth and performance with teardown fixture",
+    "case-19": "Rejects malformed JSON in Depth and performance",
+    "case-20": "Rejects unknown operation in Depth and performance",
+    "case-21": "Rejects request without fixture in Depth and performance"
   }
 }

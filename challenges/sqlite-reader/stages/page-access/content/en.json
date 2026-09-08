@@ -2,6 +2,26 @@
   "title": "Page access",
   "summary": "Implement page access as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates page access"
+    "capability-contract": "Validates page access",
+    "case-02": "Validates Page access with minimal fixture",
+    "case-03": "Validates Page access with empty fixture",
+    "case-04": "Validates Page access with default fixture",
+    "case-05": "Validates Page access with boundary fixture",
+    "case-06": "Validates Page access with composite fixture",
+    "case-07": "Validates Page access with nested fixture",
+    "case-08": "Validates Page access with sequential fixture",
+    "case-09": "Validates Page access with concurrency and ordering fixture",
+    "case-10": "Validates Page access with resilience fixture",
+    "case-11": "Validates Page access with large payload fixture",
+    "case-12": "Validates Page access with unicode fixture",
+    "case-13": "Validates Page access with lower bound fixture",
+    "case-14": "Validates Page access with upper bound fixture",
+    "case-15": "Validates Page access with idempotent fixture",
+    "case-16": "Validates Page access with isolated fixture",
+    "case-17": "Validates Page access with warmup fixture",
+    "case-18": "Validates Page access with teardown fixture",
+    "case-19": "Rejects malformed JSON in Page access",
+    "case-20": "Rejects unknown operation in Page access",
+    "case-21": "Rejects request without fixture in Page access"
   }
 }

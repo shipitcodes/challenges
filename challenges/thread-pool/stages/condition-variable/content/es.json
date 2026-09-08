@@ -2,6 +2,26 @@
   "title": "Variable de condición",
   "summary": "Duerme workers sin polling y revalida el predicado tras cada despertar.",
   "testLabels": {
-    "representative-case": "Comprueba variable de condición"
+    "representative-case": "Prueba representativa de variables de condición",
+    "case-02": "Cálculo de hilos reactivados (0) y restantes (0)",
+    "case-03": "Cálculo de hilos reactivados (0) y restantes (0)",
+    "case-04": "Cálculo de hilos reactivados (0) y restantes (5)",
+    "case-05": "Cálculo de hilos reactivados (1) y restantes (0)",
+    "case-06": "Cálculo de hilos reactivados (1) y restantes (0)",
+    "case-07": "Cálculo de hilos reactivados (1) y restantes (1)",
+    "case-08": "Cálculo de hilos reactivados (5) y restantes (0)",
+    "case-09": "Cálculo de hilos reactivados (3) y restantes (7)",
+    "case-10": "Cálculo de hilos reactivados (3) y restantes (0)",
+    "case-11": "Cálculo de hilos reactivados (4) y restantes (4)",
+    "case-12": "Cálculo de hilos reactivados (4) y restantes (0)",
+    "case-13": "Cálculo de hilos reactivados (7) y restantes (8)",
+    "case-14": "Cálculo de hilos reactivados (20) y restantes (0)",
+    "case-15": "Cálculo de hilos reactivados (10) y restantes (40)",
+    "case-16": "Cálculo de hilos reactivados (12) y restantes (0)",
+    "case-17": "Cálculo de hilos reactivados (25) y restantes (75)",
+    "case-18": "Cálculo de hilos reactivados (0) y restantes (1)",
+    "case-19": "Rechaza waiting negativo",
+    "case-20": "Rechaza solicitud sin enqueued",
+    "case-21": "Rechaza sintaxis inválida"
   }
 }

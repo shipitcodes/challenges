@@ -2,6 +2,26 @@
   "title": "Invertir y numerar",
   "summary": "Combina selección invertida con números de línea basados en uno.",
   "testLabels": {
-    "representative-case": "Comprueba invertir y numerar"
+    "representative-case": "Prueba representativa de inversión y numeración",
+    "case-02": "Invertir selección sin números de línea",
+    "case-03": "Numerar líneas coincidentes",
+    "case-04": "Banderas en orden n y luego v",
+    "case-05": "Inversión cuando todo coincide da vacío",
+    "case-06": "Inversión cuando nada coincide selecciona todo",
+    "case-07": "Numeración en primera y última línea",
+    "case-08": "Inversión y número en texto de 5 líneas",
+    "case-09": "Inversión insensible a mayúsculas",
+    "case-10": "Combinación de v, n e i",
+    "case-11": "Numeración de archivo de una línea",
+    "case-12": "Inversión de una línea coincidente produce salida vacía",
+    "case-13": "Inversión de una línea no coincidente",
+    "case-14": "Numeración que supera las diez líneas",
+    "case-15": "Inversión preserva líneas vacías no coincidentes",
+    "case-16": "Numeración cuando no hay coincidencias",
+    "case-17": "Inversión sobre texto completamente vacío",
+    "case-18": "Inversión con patrón de corchetes",
+    "case-19": "Rechaza bandera inválida combinada",
+    "case-20": "Rechaza sintaxis JSON rota",
+    "case-21": "Rechaza solicitud sin propiedad text"
   }
 }

@@ -2,6 +2,26 @@
   "title": "Digest completo",
   "summary": "Encadena las 64 rondas y valida el digest SHA-256 completo.",
   "testLabels": {
-    "representative-case": "Comprueba digest completo"
+    "representative-case": "Prueba representativa de digest completo SHA-256",
+    "case-02": "Hash de cadena vacía",
+    "case-03": "Hash de un solo carácter",
+    "case-04": "Hash de 'hello world'",
+    "case-05": "Hash de pangrama estándar",
+    "case-06": "Hash de pangrama con punto",
+    "case-07": "Hash de mensaje corto",
+    "case-08": "Hash de alfabeto en minúsculas",
+    "case-09": "Hash alfanumérico completo",
+    "case-10": "Hash de 80 caracteres repetidos",
+    "case-11": "Hash de 1000 caracteres 'a'",
+    "case-12": "Hash de frase técnica",
+    "case-13": "Hash de cadena Shipcode",
+    "case-14": "Hash con caracteres UTF-8 en español",
+    "case-15": "Hash con saltos de línea LF",
+    "case-16": "Hash con saltos de línea CRLF",
+    "case-17": "Hash de objeto JSON serializado",
+    "case-18": "Hash de número como cadena",
+    "case-19": "Rechaza sintaxis rota en sha256",
+    "case-20": "Rechaza operación distinta a sha256",
+    "case-21": "Rechaza petición sin propiedad text"
   }
 }

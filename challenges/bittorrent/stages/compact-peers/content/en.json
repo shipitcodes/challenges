@@ -2,6 +2,26 @@
   "title": "Compact peer list",
   "summary": "Decode six-byte groups as IPv4 plus big-endian port and remove duplicates.",
   "testLabels": {
-    "representative-case": "Checks compact peer list"
+    "representative-case": "Compact peers representative case",
+    "case-02": "Extraction of IPv4 (4 bytes) and big-endian port (2 bytes) per 6-byte pair",
+    "case-03": "Extraction of IPv4 (4 bytes) and big-endian port (2 bytes) per 6-byte pair",
+    "case-04": "Extraction of IPv4 (4 bytes) and big-endian port (2 bytes) per 6-byte pair",
+    "case-05": "Extraction of IPv4 (4 bytes) and big-endian port (2 bytes) per 6-byte pair",
+    "case-06": "Extraction of IPv4 (4 bytes) and big-endian port (2 bytes) per 6-byte pair",
+    "case-07": "Extraction of IPv4 (4 bytes) and big-endian port (2 bytes) per 6-byte pair",
+    "case-08": "Extraction of IPv4 (4 bytes) and big-endian port (2 bytes) per 6-byte pair",
+    "case-09": "Extraction of IPv4 (4 bytes) and big-endian port (2 bytes) per 6-byte pair",
+    "case-10": "Extraction of IPv4 (4 bytes) and big-endian port (2 bytes) per 6-byte pair",
+    "case-11": "Extraction of IPv4 (4 bytes) and big-endian port (2 bytes) per 6-byte pair",
+    "case-12": "Extraction of IPv4 (4 bytes) and big-endian port (2 bytes) per 6-byte pair",
+    "case-13": "Extraction of IPv4 (4 bytes) and big-endian port (2 bytes) per 6-byte pair",
+    "case-14": "Extraction of IPv4 (4 bytes) and big-endian port (2 bytes) per 6-byte pair",
+    "case-15": "Extraction of IPv4 (4 bytes) and big-endian port (2 bytes) per 6-byte pair",
+    "case-16": "Extraction of IPv4 (4 bytes) and big-endian port (2 bytes) per 6-byte pair",
+    "case-17": "Extraction of IPv4 (4 bytes) and big-endian port (2 bytes) per 6-byte pair",
+    "case-18": "Extraction of IPv4 (4 bytes) and big-endian port (2 bytes) per 6-byte pair",
+    "case-19": "Rejects peers hex not multiple of 6 bytes",
+    "case-20": "Rejects request missing hex",
+    "case-21": "Rejects malformed syntax"
   }
 }

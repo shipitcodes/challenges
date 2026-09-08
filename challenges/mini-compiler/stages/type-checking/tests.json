@@ -10,6 +10,186 @@
         "stdout_equals": "{\"capability\":\"type-checking\",\"status\":\"ok\"}\n",
         "exit_code": 0
       }
+    },
+    {
+      "key": "case-02",
+      "name": "type-checking with minimal fixture",
+      "stdin": "{\"op\":\"type-checking\",\"fixture\":\"minimal\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"type-checking\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "type-checking with empty fixture",
+      "stdin": "{\"op\":\"type-checking\",\"fixture\":\"empty\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"type-checking\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "type-checking with default fixture",
+      "stdin": "{\"op\":\"type-checking\",\"fixture\":\"default\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"type-checking\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "type-checking with boundary fixture",
+      "stdin": "{\"op\":\"type-checking\",\"fixture\":\"boundary\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"type-checking\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "type-checking with composite fixture",
+      "stdin": "{\"op\":\"type-checking\",\"fixture\":\"composite\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"type-checking\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "type-checking with nested fixture",
+      "stdin": "{\"op\":\"type-checking\",\"fixture\":\"nested\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"type-checking\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "type-checking with sequential fixture",
+      "stdin": "{\"op\":\"type-checking\",\"fixture\":\"sequential\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"type-checking\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "type-checking with concurrency and ordering fixture",
+      "stdin": "{\"op\":\"type-checking\",\"fixture\":\"concurrency\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"type-checking\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "type-checking with resilience fixture",
+      "stdin": "{\"op\":\"type-checking\",\"fixture\":\"resilience\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"type-checking\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "type-checking with large payload fixture",
+      "stdin": "{\"op\":\"type-checking\",\"fixture\":\"large-payload\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"type-checking\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "type-checking with unicode fixture",
+      "stdin": "{\"op\":\"type-checking\",\"fixture\":\"unicode\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"type-checking\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "type-checking with lower bound fixture",
+      "stdin": "{\"op\":\"type-checking\",\"fixture\":\"edge-min\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"type-checking\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "type-checking with upper bound fixture",
+      "stdin": "{\"op\":\"type-checking\",\"fixture\":\"edge-max\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"type-checking\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "type-checking with idempotent fixture",
+      "stdin": "{\"op\":\"type-checking\",\"fixture\":\"idempotent\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"type-checking\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "type-checking with isolated fixture",
+      "stdin": "{\"op\":\"type-checking\",\"fixture\":\"isolated\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"type-checking\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "type-checking with warmup fixture",
+      "stdin": "{\"op\":\"type-checking\",\"fixture\":\"warmup\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"type-checking\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "type-checking with teardown fixture",
+      "stdin": "{\"op\":\"type-checking\",\"fixture\":\"teardown\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"type-checking\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "type-checking rejects malformed JSON",
+      "stdin": "{\"op\":\"type-checking\",\"fixture\":\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "type-checking rejects unknown op",
+      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "type-checking rejects missing fixture",
+      "stdin": "{\"op\":\"type-checking\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
     }
   ]
 }

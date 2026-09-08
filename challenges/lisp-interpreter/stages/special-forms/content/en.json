@@ -2,6 +2,26 @@
   "title": "Definitions and conditionals",
   "summary": "Implement define, if, begin, and set! as special forms with controlled evaluation.",
   "testLabels": {
-    "representative-case": "Checks definitions and conditionals"
+    "representative-case": "Special forms representative case",
+    "case-02": "Simple define",
+    "case-03": "Multiple defines in sequence",
+    "case-04": "If true branch",
+    "case-05": "If false branch",
+    "case-06": "Comparison (< a b)",
+    "case-07": "Comparison (= a b)",
+    "case-08": "Return last expression in begin",
+    "case-09": "Define with compound expression",
+    "case-10": "Nested if expressions",
+    "case-11": "Redefining existing symbol",
+    "case-12": "Untaken branch must not evaluate",
+    "case-13": "Then branch must not evaluate when false",
+    "case-14": "Operator >=",
+    "case-15": "Operator <=",
+    "case-16": "Single element begin",
+    "case-17": "Variable as condition",
+    "case-18": "Dependency across sequential defines",
+    "case-19": "Rejects incomplete define form",
+    "case-20": "Rejects incomplete if",
+    "case-21": "Rejects broken syntax"
   }
 }

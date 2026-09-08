@@ -2,6 +2,26 @@
   "title": "Name compression",
   "summary": "Follow compression pointers without losing the original offset or accepting cycles.",
   "testLabels": {
-    "representative-case": "Checks name compression"
+    "representative-case": "Name compression representative case",
+    "case-02": "Uncompressed name from offset 0",
+    "case-03": "Pointer to offset 0",
+    "case-04": "Local prefix with pointer to shared domain",
+    "case-05": "Two successive pointer jumps",
+    "case-06": "Single label terminated with null byte",
+    "case-07": "Root name with zero length",
+    "case-08": "Subdomain pointing to registered domain",
+    "case-09": "Pointer to second level at offset 4",
+    "case-10": "Nested pointers resolving suffix",
+    "case-11": "Domain name with hyphen",
+    "case-12": "Pointer to name with hyphen",
+    "case-13": "Read uncompressed name in middle of packet",
+    "case-14": "10-character prefix with pointer",
+    "case-15": "Pointer with high offset",
+    "case-16": "One-letter labels a.b",
+    "case-17": "Pointer to a.b",
+    "case-18": "Pointer to null root label",
+    "case-19": "Rejects recursive pointer loop",
+    "case-20": "Rejects pointer offset beyond packet bounds",
+    "case-21": "Rejects unterminated label"
   }
 }

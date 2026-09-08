@@ -2,6 +2,26 @@
   "title": "Lambdas",
   "summary": "Crea funciones con parámetros y cuerpo, valida aridad y ejecuta llamadas.",
   "testLabels": {
-    "representative-case": "Comprueba lambdas"
+    "representative-case": "Prueba representativa de funciones lambda",
+    "case-02": "Lambda suma",
+    "case-03": "Lambda con parámetros x e y",
+    "case-04": "Lambda con 3 argumentos",
+    "case-05": "Lambda de cero argumentos",
+    "case-06": "Función con nombre",
+    "case-07": "Cuerpo implícito en función",
+    "case-08": "Función de orden superior",
+    "case-09": "Factorial con lambda recursivo",
+    "case-10": "Fibonacci con lambda recursivo",
+    "case-11": "Identidad (lambda (x) x)",
+    "case-12": "Paso de argumento compuesto",
+    "case-13": "Predicado personalizado con lambda",
+    "case-14": "Composición de dos funciones",
+    "case-15": "Generador de funciones",
+    "case-16": "Sombreado de parámetros en lambdas",
+    "case-17": "Suma de cuadrados con lambda",
+    "case-18": "Suma acumulativa recursiva",
+    "case-19": "Error de aridad en llamada lambda",
+    "case-20": "Intento de llamar un número como función",
+    "case-21": "Rechaza sintaxis inválida"
   }
 }

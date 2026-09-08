@@ -2,6 +2,26 @@
   "title": "Inicializar el repositorio",
   "summary": "Crea la estructura .git y sus referencias iniciales.",
   "testLabels": {
-    "capability-contract": "Valida inicializar el repositorio"
+    "capability-contract": "Valida inicializar el repositorio",
+    "case-02": "Valida Inicializar el repositorio con fixture mínimo",
+    "case-03": "Valida Inicializar el repositorio con fixture vacío",
+    "case-04": "Valida Inicializar el repositorio con fixture por defecto",
+    "case-05": "Valida Inicializar el repositorio con fixture de valores límite",
+    "case-06": "Valida Inicializar el repositorio con fixture compuesto",
+    "case-07": "Valida Inicializar el repositorio con fixture anidado",
+    "case-08": "Valida Inicializar el repositorio con fixture secuencial",
+    "case-09": "Valida Inicializar el repositorio con fixture de concurrencia y orden",
+    "case-10": "Valida Inicializar el repositorio con fixture de resiliencia",
+    "case-11": "Valida Inicializar el repositorio con fixture de gran volumen",
+    "case-12": "Valida Inicializar el repositorio con fixture unicode e internacionalización",
+    "case-13": "Valida Inicializar el repositorio con fixture de límite inferior",
+    "case-14": "Valida Inicializar el repositorio con fixture de límite superior",
+    "case-15": "Valida Inicializar el repositorio con fixture de idempotencia",
+    "case-16": "Valida Inicializar el repositorio con fixture en aislamiento",
+    "case-17": "Valida Inicializar el repositorio con fixture de calentamiento",
+    "case-18": "Valida Inicializar el repositorio con fixture de cierre y limpieza",
+    "case-19": "Rechaza JSON malformado en Inicializar el repositorio",
+    "case-20": "Rechaza operación desconocida en Inicializar el repositorio",
+    "case-21": "Rechaza solicitud sin fixture en Inicializar el repositorio"
   }
 }

@@ -2,6 +2,26 @@
   "title": "Closures y ámbito léxico",
   "summary": "Captura el entorno de definición para conservar variables después de salir del bloque.",
   "testLabels": {
-    "representative-case": "Comprueba closures y ámbito léxico"
+    "representative-case": "Prueba representativa de clausuras léxicas",
+    "case-02": "Retención de multiplicador en entorno léxico",
+    "case-03": "Entornos cerrados independientes",
+    "case-04": "Captura de dos variables del marco padre",
+    "case-05": "Clausura que retiene variables de 3 ámbitos superiores",
+    "case-06": "Mezcla de ámbito global y léxico",
+    "case-07": "Función compose de orden superior",
+    "case-08": "Curry de suma de dos parámetros",
+    "case-09": "Paso de clausura como argumento",
+    "case-10": "Sombreado léxico en clausura interna",
+    "case-11": "Predicado capturado en clausura",
+    "case-12": "Predicado con resultado falso",
+    "case-13": "Retención de lista en clausura",
+    "case-14": "Cuatro invocaciones sucesivas",
+    "case-15": "Función interna con recursión léxica",
+    "case-16": "Captura de constante",
+    "case-17": "Cuerpo begin dentro de clausura",
+    "case-18": "Llamada inmediata anidada",
+    "case-19": "Rechaza identificador desconocido dentro de clausura",
+    "case-20": "Aridad insuficiente",
+    "case-21": "Rechaza sintaxis inválida"
   }
 }

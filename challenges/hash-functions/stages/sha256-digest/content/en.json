@@ -2,6 +2,26 @@
   "title": "Complete digest",
   "summary": "Chain all 64 rounds and validate the complete SHA-256 digest.",
   "testLabels": {
-    "representative-case": "Checks complete digest"
+    "representative-case": "Complete digest representative case",
+    "case-02": "Hash of empty string",
+    "case-03": "Hash of single character",
+    "case-04": "Hash of 'hello world'",
+    "case-05": "Hash of standard pangram",
+    "case-06": "Hash of pangram with period",
+    "case-07": "Hash of short message",
+    "case-08": "Hash of lowercase alphabet",
+    "case-09": "Hash of full alphanumeric",
+    "case-10": "Hash of 80 repeated characters",
+    "case-11": "Hash of 1000 'a' characters",
+    "case-12": "Hash of technical sentence",
+    "case-13": "Hash of Shipcode string",
+    "case-14": "Hash with UTF-8 Spanish characters",
+    "case-15": "Hash with LF newlines",
+    "case-16": "Hash with CRLF newlines",
+    "case-17": "Hash of serialized JSON object",
+    "case-18": "Hash of number as string",
+    "case-19": "Rejects malformed JSON syntax in sha256",
+    "case-20": "Rejects operation other than sha256",
+    "case-21": "Rejects request missing text property"
   }
 }

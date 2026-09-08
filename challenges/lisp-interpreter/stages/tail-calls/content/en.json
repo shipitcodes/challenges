@@ -2,6 +2,26 @@
   "title": "Tail recursion",
   "summary": "Reuse the call frame in tail position for deep programs.",
   "testLabels": {
-    "representative-case": "Checks tail recursion"
+    "representative-case": "Tail calls representative case",
+    "case-02": "20000 iterations without stack overflow",
+    "case-03": "Gauss sum from 1 to 100",
+    "case-04": "Countdown to 0",
+    "case-05": "Recursive parity with 5000 steps",
+    "case-06": "Odd parity with 5001 steps",
+    "case-07": "Factorial of 10",
+    "case-08": "Fibonacci of 20",
+    "case-09": "Tail call in then branch",
+    "case-10": "Last expression of begin is in tail position",
+    "case-11": "Decrement in steps of 2",
+    "case-12": "Power of 2 in tail call",
+    "case-13": "GCD(48, 18) in tail call",
+    "case-14": "Final call with result retention",
+    "case-15": "Three accumulators in tail position",
+    "case-16": "Zero accumulator tail recursion",
+    "case-17": "Stop at 500",
+    "case-18": "Boolean toggle tail loop",
+    "case-19": "Error in tail argument evaluation",
+    "case-20": "Undeclared variable",
+    "case-21": "Rejects broken syntax"
   }
 }

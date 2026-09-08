@@ -2,6 +2,26 @@
   "title": "Representación de objetos",
   "summary": "Distingue campos puntero de datos escalares mediante metadatos precisos.",
   "testLabels": {
-    "representative-case": "Comprueba representación de objetos"
+    "representative-case": "Prueba representativa de diseño de objetos",
+    "case-02": "Cálculo de cabecera, payload y offsets de punteros para [int,int]",
+    "case-03": "Cálculo de cabecera, payload y offsets de punteros para [ref,ref]",
+    "case-04": "Cálculo de cabecera, payload y offsets de punteros para [int,ref]",
+    "case-05": "Cálculo de cabecera, payload y offsets de punteros para [ref,ref,ref]",
+    "case-06": "Cálculo de cabecera, payload y offsets de punteros para [int]",
+    "case-07": "Cálculo de cabecera, payload y offsets de punteros para [ref]",
+    "case-08": "Cálculo de cabecera, payload y offsets de punteros para []",
+    "case-09": "Cálculo de cabecera, payload y offsets de punteros para [ref,int,ref,int]",
+    "case-10": "Cálculo de cabecera, payload y offsets de punteros para [ref,ref]",
+    "case-11": "Cálculo de cabecera, payload y offsets de punteros para [int,ref,int]",
+    "case-12": "Cálculo de cabecera, payload y offsets de punteros para [ref]",
+    "case-13": "Cálculo de cabecera, payload y offsets de punteros para [int,int,int,int]",
+    "case-14": "Cálculo de cabecera, payload y offsets de punteros para [ref,ref,ref,ref,ref]",
+    "case-15": "Cálculo de cabecera, payload y offsets de punteros para [int,ref]",
+    "case-16": "Cálculo de cabecera, payload y offsets de punteros para [ref,int,ref]",
+    "case-17": "Cálculo de cabecera, payload y offsets de punteros para [int,int]",
+    "case-18": "Cálculo de cabecera, payload y offsets de punteros para [ref,ref,ref,ref]",
+    "case-19": "Rechaza tamaño de palabra inválido",
+    "case-20": "Rechaza solicitud sin arreglo fields",
+    "case-21": "Rechaza sintaxis rota"
   }
 }

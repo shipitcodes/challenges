@@ -2,6 +2,26 @@
   "title": "Case-insensitive matching",
   "summary": "Implement case-insensitive comparison behind an explicit flag.",
   "testLabels": {
-    "representative-case": "Checks case-insensitive matching"
+    "representative-case": "Case-insensitive matching representative case",
+    "case-02": "Uppercase pattern finds lowercase",
+    "case-03": "Mixed casing in pattern",
+    "case-04": "Insensitive search with no matches",
+    "case-05": "Empty flags list behaves case-sensitively",
+    "case-06": "Multiple casing variations in text",
+    "case-07": "Insensitive on accented words",
+    "case-08": "Case-insensitive match at start",
+    "case-09": "Case-insensitive match at end",
+    "case-10": "Entire line identical except casing",
+    "case-11": "Alphanumeric identifiers case-insensitively",
+    "case-12": "Preserves original line casing in output",
+    "case-13": "Separated words with case variation",
+    "case-14": "Single line text with flag i",
+    "case-15": "No insensitive match in single line",
+    "case-16": "Punctuation symbols alongside letters",
+    "case-17": "Insensitive search with empty text",
+    "case-18": "All lines match with differing casing",
+    "case-19": "Rejects unknown flag",
+    "case-20": "Rejects non-array flags field",
+    "case-21": "Rejects invalid JSON with flags"
   }
 }

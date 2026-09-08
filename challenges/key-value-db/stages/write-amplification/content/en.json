@@ -2,6 +2,26 @@
   "title": "Measure the cost",
   "summary": "Implement measure the cost as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates measure the cost"
+    "capability-contract": "Validates measure the cost",
+    "case-02": "Validates Measure the cost with minimal fixture",
+    "case-03": "Validates Measure the cost with empty fixture",
+    "case-04": "Validates Measure the cost with default fixture",
+    "case-05": "Validates Measure the cost with boundary fixture",
+    "case-06": "Validates Measure the cost with composite fixture",
+    "case-07": "Validates Measure the cost with nested fixture",
+    "case-08": "Validates Measure the cost with sequential fixture",
+    "case-09": "Validates Measure the cost with concurrency and ordering fixture",
+    "case-10": "Validates Measure the cost with resilience fixture",
+    "case-11": "Validates Measure the cost with large payload fixture",
+    "case-12": "Validates Measure the cost with unicode fixture",
+    "case-13": "Validates Measure the cost with lower bound fixture",
+    "case-14": "Validates Measure the cost with upper bound fixture",
+    "case-15": "Validates Measure the cost with idempotent fixture",
+    "case-16": "Validates Measure the cost with isolated fixture",
+    "case-17": "Validates Measure the cost with warmup fixture",
+    "case-18": "Validates Measure the cost with teardown fixture",
+    "case-19": "Rejects malformed JSON in Measure the cost",
+    "case-20": "Rejects unknown operation in Measure the cost",
+    "case-21": "Rejects request without fixture in Measure the cost"
   }
 }

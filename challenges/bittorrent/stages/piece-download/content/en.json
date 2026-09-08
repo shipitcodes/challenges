@@ -2,6 +2,26 @@
   "title": "Single-piece download",
   "summary": "Schedule blocks, associate replies with offsets, and verify SHA-1 before accepting a piece.",
   "testLabels": {
-    "representative-case": "Checks single-piece download"
+    "representative-case": "Piece download representative case",
+    "case-02": "Out-of-order block assembly and SHA-1 integrity verification",
+    "case-03": "Out-of-order block assembly and SHA-1 integrity verification",
+    "case-04": "Out-of-order block assembly and SHA-1 integrity verification",
+    "case-05": "Out-of-order block assembly and SHA-1 integrity verification",
+    "case-06": "Out-of-order block assembly and SHA-1 integrity verification",
+    "case-07": "Out-of-order block assembly and SHA-1 integrity verification",
+    "case-08": "Out-of-order block assembly and SHA-1 integrity verification",
+    "case-09": "Out-of-order block assembly and SHA-1 integrity verification",
+    "case-10": "Out-of-order block assembly and SHA-1 integrity verification",
+    "case-11": "Out-of-order block assembly and SHA-1 integrity verification",
+    "case-12": "Out-of-order block assembly and SHA-1 integrity verification",
+    "case-13": "Out-of-order block assembly and SHA-1 integrity verification",
+    "case-14": "Out-of-order block assembly and SHA-1 integrity verification",
+    "case-15": "Out-of-order block assembly and SHA-1 integrity verification",
+    "case-16": "Out-of-order block assembly and SHA-1 integrity verification",
+    "case-17": "Out-of-order block assembly and SHA-1 integrity verification",
+    "case-18": "Out-of-order block assembly and SHA-1 integrity verification",
+    "case-19": "Rejects non-positive piece length",
+    "case-20": "Rejects sha1 not 40 hex",
+    "case-21": "Rejects broken syntax"
   }
 }

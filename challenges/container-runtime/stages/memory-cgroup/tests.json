@@ -4,11 +4,191 @@
   "tests": [
     {
       "key": "representative-case",
-      "name": "Memory limit representative case",
+      "name": "Memory cgroup limit representative case",
       "stdin": "{\"op\":\"memory-limit\",\"name\":\"demo\",\"pid\":42,\"bytes\":67108864}\n",
       "expect": {
         "stdout_equals": "{\"writes\":[[\"demo/memory.max\",\"67108864\"],[\"demo/cgroup.procs\",\"42\"]]}\n",
         "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "Límite de memoria cgroup v2: 33554432 bytes para PID 100",
+      "stdin": "{\"op\":\"memory-limit\",\"name\":\"c1\",\"pid\":100,\"bytes\":33554432}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"c1/memory.max\",\"33554432\"],[\"c1/cgroup.procs\",\"100\"]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "Límite de memoria cgroup v2: 134217728 bytes para PID 200",
+      "stdin": "{\"op\":\"memory-limit\",\"name\":\"c2\",\"pid\":200,\"bytes\":134217728}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"c2/memory.max\",\"134217728\"],[\"c2/cgroup.procs\",\"200\"]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "Límite de memoria cgroup v2: 268435456 bytes para PID 300",
+      "stdin": "{\"op\":\"memory-limit\",\"name\":\"c3\",\"pid\":300,\"bytes\":268435456}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"c3/memory.max\",\"268435456\"],[\"c3/cgroup.procs\",\"300\"]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "Límite de memoria cgroup v2: 536870912 bytes para PID 400",
+      "stdin": "{\"op\":\"memory-limit\",\"name\":\"app\",\"pid\":400,\"bytes\":536870912}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"app/memory.max\",\"536870912\"],[\"app/cgroup.procs\",\"400\"]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "Límite de memoria cgroup v2: 1073741824 bytes para PID 500",
+      "stdin": "{\"op\":\"memory-limit\",\"name\":\"worker\",\"pid\":500,\"bytes\":1073741824}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"worker/memory.max\",\"1073741824\"],[\"worker/cgroup.procs\",\"500\"]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "Límite de memoria cgroup v2: 16777216 bytes para PID 1001",
+      "stdin": "{\"op\":\"memory-limit\",\"name\":\"sandbox\",\"pid\":1001,\"bytes\":16777216}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"sandbox/memory.max\",\"16777216\"],[\"sandbox/cgroup.procs\",\"1001\"]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "Límite de memoria cgroup v2: 8388608 bytes para PID 1234",
+      "stdin": "{\"op\":\"memory-limit\",\"name\":\"box\",\"pid\":1234,\"bytes\":8388608}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"box/memory.max\",\"8388608\"],[\"box/cgroup.procs\",\"1234\"]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "Límite de memoria cgroup v2: 4194304 bytes para PID 50",
+      "stdin": "{\"op\":\"memory-limit\",\"name\":\"limit1\",\"pid\":50,\"bytes\":4194304}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"limit1/memory.max\",\"4194304\"],[\"limit1/cgroup.procs\",\"50\"]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "Límite de memoria cgroup v2: 2147483648 bytes para PID 60",
+      "stdin": "{\"op\":\"memory-limit\",\"name\":\"limit2\",\"pid\":60,\"bytes\":2147483648}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"limit2/memory.max\",\"2147483648\"],[\"limit2/cgroup.procs\",\"60\"]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "Límite de memoria cgroup v2: 65536 bytes para PID 8888",
+      "stdin": "{\"op\":\"memory-limit\",\"name\":\"dev\",\"pid\":8888,\"bytes\":65536}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"dev/memory.max\",\"65536\"],[\"dev/cgroup.procs\",\"8888\"]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "Límite de memoria cgroup v2: 1048576 bytes para PID 9999",
+      "stdin": "{\"op\":\"memory-limit\",\"name\":\"test\",\"pid\":9999,\"bytes\":1048576}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"test/memory.max\",\"1048576\"],[\"test/cgroup.procs\",\"9999\"]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "Límite de memoria cgroup v2: 524288000 bytes para PID 2026",
+      "stdin": "{\"op\":\"memory-limit\",\"name\":\"ci\",\"pid\":2026,\"bytes\":524288000}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"ci/memory.max\",\"524288000\"],[\"ci/cgroup.procs\",\"2026\"]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "Límite de memoria cgroup v2: 209715200 bytes para PID 3000",
+      "stdin": "{\"op\":\"memory-limit\",\"name\":\"node\",\"pid\":3000,\"bytes\":209715200}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"node/memory.max\",\"209715200\"],[\"node/cgroup.procs\",\"3000\"]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "Límite de memoria cgroup v2: 1000000000 bytes para PID 4242",
+      "stdin": "{\"op\":\"memory-limit\",\"name\":\"runner\",\"pid\":4242,\"bytes\":1000000000}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"runner/memory.max\",\"1000000000\"],[\"runner/cgroup.procs\",\"4242\"]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "Límite de memoria cgroup v2: 128000000 bytes para PID 777",
+      "stdin": "{\"op\":\"memory-limit\",\"name\":\"pod\",\"pid\":777,\"bytes\":128000000}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"pod/memory.max\",\"128000000\"],[\"pod/cgroup.procs\",\"777\"]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "Límite de memoria cgroup v2: 32000000 bytes para PID 1",
+      "stdin": "{\"op\":\"memory-limit\",\"name\":\"isolated\",\"pid\":1,\"bytes\":32000000}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"isolated/memory.max\",\"32000000\"],[\"isolated/cgroup.procs\",\"1\"]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "Límite de memoria cgroup v2: 1024000 bytes para PID 2",
+      "stdin": "{\"op\":\"memory-limit\",\"name\":\"mini\",\"pid\":2,\"bytes\":1024000}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"mini/memory.max\",\"1024000\"],[\"mini/cgroup.procs\",\"2\"]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza bytes negativo",
+      "stdin": "{\"op\":\"memory-limit\",\"name\":\"bad\",\"pid\":1,\"bytes\":-100}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza falta de bytes",
+      "stdin": "{\"op\":\"memory-limit\",\"name\":\"bad\",\"pid\":1}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza JSON malformado",
+      "stdin": "{\"op\":\"memory-limit\",",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
       }
     }
   ]

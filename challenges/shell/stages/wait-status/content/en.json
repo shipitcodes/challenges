@@ -2,6 +2,26 @@
   "title": "Wait and return status",
   "summary": "Implement wait and return status as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates wait and return status"
+    "capability-contract": "Validates wait and return status",
+    "case-02": "Validates Wait and return status with minimal fixture",
+    "case-03": "Validates Wait and return status with empty fixture",
+    "case-04": "Validates Wait and return status with default fixture",
+    "case-05": "Validates Wait and return status with boundary fixture",
+    "case-06": "Validates Wait and return status with composite fixture",
+    "case-07": "Validates Wait and return status with nested fixture",
+    "case-08": "Validates Wait and return status with sequential fixture",
+    "case-09": "Validates Wait and return status with concurrency and ordering fixture",
+    "case-10": "Validates Wait and return status with resilience fixture",
+    "case-11": "Validates Wait and return status with large payload fixture",
+    "case-12": "Validates Wait and return status with unicode fixture",
+    "case-13": "Validates Wait and return status with lower bound fixture",
+    "case-14": "Validates Wait and return status with upper bound fixture",
+    "case-15": "Validates Wait and return status with idempotent fixture",
+    "case-16": "Validates Wait and return status with isolated fixture",
+    "case-17": "Validates Wait and return status with warmup fixture",
+    "case-18": "Validates Wait and return status with teardown fixture",
+    "case-19": "Rejects malformed JSON in Wait and return status",
+    "case-20": "Rejects unknown operation in Wait and return status",
+    "case-21": "Rejects request without fixture in Wait and return status"
   }
 }

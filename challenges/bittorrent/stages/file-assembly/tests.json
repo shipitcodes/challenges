@@ -4,11 +4,191 @@
   "tests": [
     {
       "key": "representative-case",
-      "name": "Final assembly representative case",
+      "name": "File assembly representative case",
       "stdin": "{\"op\":\"assemble-file\",\"length\":8,\"pieceLength\":3,\"pieces\":[[2,\"6768\"],[0,\"616263\"],[1,\"646566\"]]}\n",
       "expect": {
         "stdout_equals": "{\"hex\":\"6162636465666768\",\"completed\":3,\"total\":3}\n",
         "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "Ensamblado de archivo de 6B a partir de 2 piezas",
+      "stdin": "{\"op\":\"assemble-file\",\"length\":6,\"pieceLength\":3,\"pieces\":[[1,\"646566\"],[0,\"616263\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"616263646566\",\"completed\":2,\"total\":2}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "Ensamblado de archivo de 9B a partir de 3 piezas",
+      "stdin": "{\"op\":\"assemble-file\",\"length\":9,\"pieceLength\":3,\"pieces\":[[2,\"676869\"],[0,\"616263\"],[1,\"646566\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"616263646566676869\",\"completed\":3,\"total\":3}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "Ensamblado de archivo de 4B a partir de 1 piezas",
+      "stdin": "{\"op\":\"assemble-file\",\"length\":4,\"pieceLength\":4,\"pieces\":[[0,\"deadbeef\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"deadbeef\",\"completed\":1,\"total\":1}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "Ensamblado de archivo de 10B a partir de 2 piezas",
+      "stdin": "{\"op\":\"assemble-file\",\"length\":10,\"pieceLength\":5,\"pieces\":[[1,\"3536373839\"],[0,\"3031323334\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"30313233343536373839\",\"completed\":2,\"total\":2}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "Ensamblado de archivo de 7B a partir de 2 piezas",
+      "stdin": "{\"op\":\"assemble-file\",\"length\":7,\"pieceLength\":4,\"pieces\":[[1,\"343536\"],[0,\"30313233\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"30313233343536\",\"completed\":2,\"total\":2}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "Ensamblado de archivo de 12B a partir de 3 piezas",
+      "stdin": "{\"op\":\"assemble-file\",\"length\":12,\"pieceLength\":4,\"pieces\":[[0,\"00112233\"],[2,\"8899aabb\"],[1,\"44556677\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"00112233445566778899aabb\",\"completed\":3,\"total\":3}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "Ensamblado de archivo de 2B a partir de 2 piezas",
+      "stdin": "{\"op\":\"assemble-file\",\"length\":2,\"pieceLength\":1,\"pieces\":[[1,\"02\"],[0,\"01\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"0102\",\"completed\":2,\"total\":2}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "Ensamblado de archivo de 5B a partir de 3 piezas",
+      "stdin": "{\"op\":\"assemble-file\",\"length\":5,\"pieceLength\":2,\"pieces\":[[2,\"05\"],[0,\"0102\"],[1,\"0304\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"0102030405\",\"completed\":3,\"total\":3}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "Ensamblado de archivo de 8B a partir de 4 piezas",
+      "stdin": "{\"op\":\"assemble-file\",\"length\":8,\"pieceLength\":2,\"pieces\":[[3,\"0708\"],[1,\"0304\"],[0,\"0102\"],[2,\"0506\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"0102030405060708\",\"completed\":4,\"total\":4}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "Ensamblado de archivo de 3B a partir de 1 piezas",
+      "stdin": "{\"op\":\"assemble-file\",\"length\":3,\"pieceLength\":3,\"pieces\":[[0,\"aabbcc\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"aabbcc\",\"completed\":1,\"total\":1}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "Ensamblado de archivo de 10B a partir de 3 piezas",
+      "stdin": "{\"op\":\"assemble-file\",\"length\":10,\"pieceLength\":4,\"pieces\":[[2,\"aabb\"],[0,\"11223344\"],[1,\"55667788\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"1122334455667788aabb\",\"completed\":3,\"total\":3}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "Ensamblado de archivo de 6B a partir de 3 piezas",
+      "stdin": "{\"op\":\"assemble-file\",\"length\":6,\"pieceLength\":2,\"pieces\":[[1,\"3344\"],[2,\"5566\"],[0,\"1122\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"112233445566\",\"completed\":3,\"total\":3}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "Ensamblado de archivo de 4B a partir de 2 piezas",
+      "stdin": "{\"op\":\"assemble-file\",\"length\":4,\"pieceLength\":2,\"pieces\":[[1,\"ffff\"],[0,\"0000\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"0000ffff\",\"completed\":2,\"total\":2}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "Ensamblado de archivo de 8B a partir de 2 piezas",
+      "stdin": "{\"op\":\"assemble-file\",\"length\":8,\"pieceLength\":4,\"pieces\":[[1,\"cafebabe\"],[0,\"deadbeef\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"deadbeefcafebabe\",\"completed\":2,\"total\":2}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "Ensamblado de archivo de 15B a partir de 3 piezas",
+      "stdin": "{\"op\":\"assemble-file\",\"length\":15,\"pieceLength\":5,\"pieces\":[[2,\"3031323334\"],[0,\"6162636465\"],[1,\"666768696a\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"6162636465666768696a3031323334\",\"completed\":3,\"total\":3}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "Ensamblado de archivo de 1B a partir de 1 piezas",
+      "stdin": "{\"op\":\"assemble-file\",\"length\":1,\"pieceLength\":1,\"pieces\":[[0,\"ff\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"ff\",\"completed\":1,\"total\":1}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "Ensamblado de archivo de 16B a partir de 2 piezas",
+      "stdin": "{\"op\":\"assemble-file\",\"length\":16,\"pieceLength\":8,\"pieces\":[[1,\"08090a0b0c0d0e0f\"],[0,\"0001020304050607\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"000102030405060708090a0b0c0d0e0f\",\"completed\":2,\"total\":2}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza length negativo o cero",
+      "stdin": "{\"op\":\"assemble-file\",\"length\":0,\"pieceLength\":3,\"pieces\":[]}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza falta de pieces",
+      "stdin": "{\"op\":\"assemble-file\",\"length\":8,\"pieceLength\":3}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza JSON malformado",
+      "stdin": "{\"op\":\"assemble-file\",",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
       }
     }
   ]

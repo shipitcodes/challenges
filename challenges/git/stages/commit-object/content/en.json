@@ -2,6 +2,26 @@
   "title": "Create commits",
   "summary": "Implement create commits as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates create commits"
+    "capability-contract": "Validates create commits",
+    "case-02": "Validates Create commits with minimal fixture",
+    "case-03": "Validates Create commits with empty fixture",
+    "case-04": "Validates Create commits with default fixture",
+    "case-05": "Validates Create commits with boundary fixture",
+    "case-06": "Validates Create commits with composite fixture",
+    "case-07": "Validates Create commits with nested fixture",
+    "case-08": "Validates Create commits with sequential fixture",
+    "case-09": "Validates Create commits with concurrency and ordering fixture",
+    "case-10": "Validates Create commits with resilience fixture",
+    "case-11": "Validates Create commits with large payload fixture",
+    "case-12": "Validates Create commits with unicode fixture",
+    "case-13": "Validates Create commits with lower bound fixture",
+    "case-14": "Validates Create commits with upper bound fixture",
+    "case-15": "Validates Create commits with idempotent fixture",
+    "case-16": "Validates Create commits with isolated fixture",
+    "case-17": "Validates Create commits with warmup fixture",
+    "case-18": "Validates Create commits with teardown fixture",
+    "case-19": "Rejects malformed JSON in Create commits",
+    "case-20": "Rejects unknown operation in Create commits",
+    "case-21": "Rejects request without fixture in Create commits"
   }
 }

@@ -2,6 +2,26 @@
   "title": "Classes and groups",
   "summary": "Add classes, ranges, negation, and groups to control precedence.",
   "testLabels": {
-    "representative-case": "Checks classes and groups"
+    "representative-case": "Classes and groups representative case",
+    "case-02": "Character class [abc] matches one option",
+    "case-03": "Character class [abc] finds letter b",
+    "case-04": "Numeric range matches digit",
+    "case-05": "Alphabetical range matches lowercase",
+    "case-06": "Uppercase range matches capital letter",
+    "case-07": "Negated class skips digits and finds letter",
+    "case-08": "Negated class finds digit or punctuation",
+    "case-09": "Group with exact substring",
+    "case-10": "Group repeated multiple times",
+    "case-11": "Class with multiple ranges",
+    "case-12": "Combined letters and digits class",
+    "case-13": "Nested groups",
+    "case-14": "Text only contains excluded characters",
+    "case-15": "Hyphen as literal at end of class",
+    "case-16": "Digit sequence",
+    "case-17": "Sequence of non-'a' characters",
+    "case-18": "Group containing repeated class",
+    "case-19": "Rejects unclosed character class",
+    "case-20": "Rejects unclosed group",
+    "case-21": "Rejects malformed JSON payload"
   }
 }

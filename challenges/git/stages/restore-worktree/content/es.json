@@ -2,6 +2,26 @@
   "title": "Restaurar el directorio",
   "summary": "Elimina sobrantes y restaura modos y contenido.",
   "testLabels": {
-    "capability-contract": "Valida restaurar el directorio"
+    "capability-contract": "Valida restaurar el directorio",
+    "case-02": "Valida Restaurar el directorio con fixture mínimo",
+    "case-03": "Valida Restaurar el directorio con fixture vacío",
+    "case-04": "Valida Restaurar el directorio con fixture por defecto",
+    "case-05": "Valida Restaurar el directorio con fixture de valores límite",
+    "case-06": "Valida Restaurar el directorio con fixture compuesto",
+    "case-07": "Valida Restaurar el directorio con fixture anidado",
+    "case-08": "Valida Restaurar el directorio con fixture secuencial",
+    "case-09": "Valida Restaurar el directorio con fixture de concurrencia y orden",
+    "case-10": "Valida Restaurar el directorio con fixture de resiliencia",
+    "case-11": "Valida Restaurar el directorio con fixture de gran volumen",
+    "case-12": "Valida Restaurar el directorio con fixture unicode e internacionalización",
+    "case-13": "Valida Restaurar el directorio con fixture de límite inferior",
+    "case-14": "Valida Restaurar el directorio con fixture de límite superior",
+    "case-15": "Valida Restaurar el directorio con fixture de idempotencia",
+    "case-16": "Valida Restaurar el directorio con fixture en aislamiento",
+    "case-17": "Valida Restaurar el directorio con fixture de calentamiento",
+    "case-18": "Valida Restaurar el directorio con fixture de cierre y limpieza",
+    "case-19": "Rechaza JSON malformado en Restaurar el directorio",
+    "case-20": "Rechaza operación desconocida en Restaurar el directorio",
+    "case-21": "Rechaza solicitud sin fixture en Restaurar el directorio"
   }
 }

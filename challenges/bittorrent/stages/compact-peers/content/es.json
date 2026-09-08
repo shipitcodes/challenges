@@ -2,6 +2,26 @@
   "title": "Lista compacta de pares",
   "summary": "Decodifica grupos de seis bytes como IPv4 y puerto big-endian, eliminando duplicados.",
   "testLabels": {
-    "representative-case": "Comprueba lista compacta de pares"
+    "representative-case": "Prueba representativa de decodificación de peers compactos",
+    "case-02": "Extracción de IPv4 (4 bytes) y puerto big-endian (2 bytes) por cada par de 6 bytes",
+    "case-03": "Extracción de IPv4 (4 bytes) y puerto big-endian (2 bytes) por cada par de 6 bytes",
+    "case-04": "Extracción de IPv4 (4 bytes) y puerto big-endian (2 bytes) por cada par de 6 bytes",
+    "case-05": "Extracción de IPv4 (4 bytes) y puerto big-endian (2 bytes) por cada par de 6 bytes",
+    "case-06": "Extracción de IPv4 (4 bytes) y puerto big-endian (2 bytes) por cada par de 6 bytes",
+    "case-07": "Extracción de IPv4 (4 bytes) y puerto big-endian (2 bytes) por cada par de 6 bytes",
+    "case-08": "Extracción de IPv4 (4 bytes) y puerto big-endian (2 bytes) por cada par de 6 bytes",
+    "case-09": "Extracción de IPv4 (4 bytes) y puerto big-endian (2 bytes) por cada par de 6 bytes",
+    "case-10": "Extracción de IPv4 (4 bytes) y puerto big-endian (2 bytes) por cada par de 6 bytes",
+    "case-11": "Extracción de IPv4 (4 bytes) y puerto big-endian (2 bytes) por cada par de 6 bytes",
+    "case-12": "Extracción de IPv4 (4 bytes) y puerto big-endian (2 bytes) por cada par de 6 bytes",
+    "case-13": "Extracción de IPv4 (4 bytes) y puerto big-endian (2 bytes) por cada par de 6 bytes",
+    "case-14": "Extracción de IPv4 (4 bytes) y puerto big-endian (2 bytes) por cada par de 6 bytes",
+    "case-15": "Extracción de IPv4 (4 bytes) y puerto big-endian (2 bytes) por cada par de 6 bytes",
+    "case-16": "Extracción de IPv4 (4 bytes) y puerto big-endian (2 bytes) por cada par de 6 bytes",
+    "case-17": "Extracción de IPv4 (4 bytes) y puerto big-endian (2 bytes) por cada par de 6 bytes",
+    "case-18": "Extracción de IPv4 (4 bytes) y puerto big-endian (2 bytes) por cada par de 6 bytes",
+    "case-19": "Rechaza hex de peers no múltiplo de 6 bytes",
+    "case-20": "Rechaza solicitud sin hex",
+    "case-21": "Rechaza sintaxis inválida"
   }
 }

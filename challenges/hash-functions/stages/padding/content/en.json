@@ -2,6 +2,26 @@
   "title": "SHA-256 padding",
   "summary": "Append the one bit, zeroes, and the 64-bit length to complete 512-bit blocks.",
   "testLabels": {
-    "representative-case": "Checks sha-256 padding"
+    "representative-case": "SHA-256 padding representative case",
+    "case-02": "Padding empty message",
+    "case-03": "Padding 1-byte message",
+    "case-04": "Padding 2-byte message",
+    "case-05": "Padding 4-byte message",
+    "case-06": "Padding 8-byte message",
+    "case-07": "Padding 16-byte message",
+    "case-08": "Padding 32-byte message",
+    "case-09": "Padding at 55-byte boundary",
+    "case-10": "Padding at 56-byte boundary (triggers second block)",
+    "case-11": "Padding at 63-byte boundary",
+    "case-12": "Padding exactly 64-byte block",
+    "case-13": "Padding with 65 bytes",
+    "case-14": "Padding with varied hex pattern",
+    "case-15": "Padding at two-block boundary (119 bytes)",
+    "case-16": "Padding at two-block boundary (120 bytes)",
+    "case-17": "Padding exactly two 64-byte blocks",
+    "case-18": "Padding deadbeef constant",
+    "case-19": "Rejects odd length hex",
+    "case-20": "Rejects non-hex characters",
+    "case-21": "Rejects malformed JSON"
   }
 }

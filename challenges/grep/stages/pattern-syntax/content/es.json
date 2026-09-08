@@ -2,6 +2,26 @@
   "title": "Clases y anclas",
   "summary": "Añade clases simples, punto y anclas sin delegar al motor regex del lenguaje.",
   "testLabels": {
-    "representative-case": "Comprueba clases y anclas"
+    "representative-case": "Prueba representativa de clases y anclas",
+    "case-02": "Coincidencia estricta al inicio de línea",
+    "case-03": "Coincidencia estricta al final de línea",
+    "case-04": "Línea completa exactamente coincidente",
+    "case-05": "Punto coincide con cualquier carácter",
+    "case-06": "Múltiples comodines consecutivos",
+    "case-07": "Clase de conjunto explícito de caracteres",
+    "case-08": "Clase con rango de dígitos",
+    "case-09": "Clase con rango de letras minúsculas",
+    "case-10": "Clase negada que excluye dígitos",
+    "case-11": "Clase de caracteres anclada al inicio",
+    "case-12": "Clase negada anclada al fin",
+    "case-13": "Comodín punto anclado al inicio",
+    "case-14": "Patrón complejo que no coincide",
+    "case-15": "Clase con múltiples rangos",
+    "case-16": "Prefijo literal seguido de clase",
+    "case-17": "Línea vacía coincide con ^$",
+    "case-18": "Clase negada de vocales básicas",
+    "case-19": "Rechaza clase de caracteres sin corchete de cierre",
+    "case-20": "Rechaza JSON inválido",
+    "case-21": "Rechaza payload sin propiedad de operación"
   }
 }

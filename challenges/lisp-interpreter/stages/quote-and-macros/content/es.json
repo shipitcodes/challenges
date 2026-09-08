@@ -2,6 +2,26 @@
   "title": "Quote y macros",
   "summary": "Representa código como datos y expande macros antes de evaluar el resultado.",
   "testLabels": {
-    "representative-case": "Comprueba quote y macros"
+    "representative-case": "Prueba representativa de quote y macros",
+    "case-02": "Quote de un símbolo devuelve el símbolo como texto",
+    "case-03": "Abreviatura ' de quote",
+    "case-04": "Quote de lista de números",
+    "case-05": "Quote preserva anidación",
+    "case-06": "Definición y expansión de macro when",
+    "case-07": "When con condición falsa",
+    "case-08": "Macro de duplicación",
+    "case-09": "Transformación sintáctica de operandos",
+    "case-10": "Macro que genera forma define",
+    "case-11": "Quote de ()",
+    "case-12": "Quote preserva operaciones como datos",
+    "case-13": "Macro de incremento",
+    "case-14": "Macro generadora de función",
+    "case-15": "Macro envolvente en begin",
+    "case-16": "Quote de literal devuelve el valor",
+    "case-17": "Quote de #t",
+    "case-18": "Expansión combinada de macros",
+    "case-19": "Macro sin cuerpo",
+    "case-20": "Quote sin argumento",
+    "case-21": "Rechaza sintaxis inválida"
   }
 }

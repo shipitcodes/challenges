@@ -2,6 +2,26 @@
   "title": "Bloques y palabras",
   "summary": "Divide el mensaje preparado en bloques y lee palabras de 32 bits big-endian.",
   "testLabels": {
-    "representative-case": "Comprueba bloques y palabras"
+    "representative-case": "Prueba representativa de bloques y palabras",
+    "case-02": "Palabra cero",
+    "case-03": "Palabra máxima 0xffffffff",
+    "case-04": "Palabra con bytes secuenciales",
+    "case-05": "Dos palabras de 32 bits",
+    "case-06": "Tres palabras sucesivas",
+    "case-07": "Cuatro palabras cero",
+    "case-08": "Cuatro palabras máximas",
+    "case-09": "Dieciséis bytes en cuatro palabras",
+    "case-10": "Ocho palabras idénticas",
+    "case-11": "Ocho palabras crecientes",
+    "case-12": "Bloque completo de 16 palabras (512 bits)",
+    "case-13": "Palabras con bit de signo alto",
+    "case-14": "Palabras en frontera de signo",
+    "case-15": "Palabra con valor decimal 66",
+    "case-16": "Palabras con patrones de bits alternados",
+    "case-17": "Bloque SHA-256 de 16 palabras con longitud",
+    "case-18": "Cuatro palabras repetidas",
+    "case-19": "Rechaza longitud no divisible por 4 bytes",
+    "case-20": "Rechaza caracteres inválidos",
+    "case-21": "Rechaza operación incorrecta"
   }
 }

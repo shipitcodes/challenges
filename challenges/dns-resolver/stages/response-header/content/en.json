@@ -2,6 +2,26 @@
   "title": "Response validation",
   "summary": "Validate the identifier, QR bit, response code, and truncation before reading sections.",
   "testLabels": {
-    "representative-case": "Checks response validation"
+    "representative-case": "Response header representative case",
+    "case-02": "Header all zeros",
+    "case-03": "Standard query without answer",
+    "case-04": "Standard response with 0xffff ID",
+    "case-05": "Truncated response with TC bit",
+    "case-06": "NXDOMAIN response with rcode 3",
+    "case-07": "Format Error response with rcode 1",
+    "case-08": "Server Failure response with rcode 2",
+    "case-09": "Refused response with rcode 5",
+    "case-10": "Response with multiple record counts",
+    "case-11": "Decimal ID 66 with 2 answers",
+    "case-12": "QR response without recursion",
+    "case-13": "Response with AA authoritative bit",
+    "case-14": "Response with 1 additional record",
+    "case-15": "Empty response without sections",
+    "case-16": "Truncated query",
+    "case-17": "Two records in every section",
+    "case-18": "Ten answers in answer section",
+    "case-19": "Rejects truncated header",
+    "case-20": "Rejects odd length hex",
+    "case-21": "Rejects malformed JSON payload"
   }
 }

@@ -2,6 +2,26 @@
   "title": "Entornos y símbolos",
   "summary": "Resuelve símbolos en una cadena de entornos con sombreado léxico.",
   "testLabels": {
-    "representative-case": "Comprueba entornos y símbolos"
+    "representative-case": "Prueba representativa de entorno y resolución de ámbitos",
+    "case-02": "Ámbito único",
+    "case-03": "Resolución hacia ámbito padre",
+    "case-04": "Resolución en el tercer ámbito",
+    "case-05": "El valor más local tiene prioridad sobre los exteriores",
+    "case-06": "Valor booleano devuelto intacto",
+    "case-07": "Valor booleano false devuelto intacto",
+    "case-08": "El número 0 es un valor válido",
+    "case-09": "Cadena retornada del entorno",
+    "case-10": "Lista como valor en el entorno",
+    "case-11": "Nombre de variable estilo lisp",
+    "case-12": "Múltiples variables en un marco",
+    "case-13": "Tercera clave en el mismo marco",
+    "case-14": "Marco vacío en la cadena de entornos",
+    "case-15": "Cuatro marcos jerárquicos",
+    "case-16": "Entero negativo almacenado",
+    "case-17": "Valor nulo explícito",
+    "case-18": "Variable de una letra",
+    "case-19": "Fallo al no encontrar el nombre solicitado",
+    "case-20": "Rechaza solicitud sin arreglo env",
+    "case-21": "Rechaza sintaxis inválida"
   }
 }

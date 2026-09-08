@@ -2,6 +2,26 @@
   "title": "Trigger and metrics",
   "summary": "Trigger GC under heap pressure and record pause, live bytes, and reclaimed bytes.",
   "testLabels": {
-    "representative-case": "Checks trigger and metrics"
+    "representative-case": "Collection trigger representative case",
+    "case-02": "Heap limit check for GC triggering and reclaimed bytes calculation",
+    "case-03": "Heap limit check for GC triggering and reclaimed bytes calculation",
+    "case-04": "Heap limit check for GC triggering and reclaimed bytes calculation",
+    "case-05": "Heap limit check for GC triggering and reclaimed bytes calculation",
+    "case-06": "Heap limit check for GC triggering and reclaimed bytes calculation",
+    "case-07": "Heap limit check for GC triggering and reclaimed bytes calculation",
+    "case-08": "Heap limit check for GC triggering and reclaimed bytes calculation",
+    "case-09": "Heap limit check for GC triggering and reclaimed bytes calculation",
+    "case-10": "Heap limit check for GC triggering and reclaimed bytes calculation",
+    "case-11": "Heap limit check for GC triggering and reclaimed bytes calculation",
+    "case-12": "Heap limit check for GC triggering and reclaimed bytes calculation",
+    "case-13": "Heap limit check for GC triggering and reclaimed bytes calculation",
+    "case-14": "Heap limit check for GC triggering and reclaimed bytes calculation",
+    "case-15": "Heap limit check for GC triggering and reclaimed bytes calculation",
+    "case-16": "Heap limit check for GC triggering and reclaimed bytes calculation",
+    "case-17": "Heap limit check for GC triggering and reclaimed bytes calculation",
+    "case-18": "Heap limit check for GC triggering and reclaimed bytes calculation",
+    "case-19": "Rejects non-positive capacity",
+    "case-20": "Rejects out-of-range threshold",
+    "case-21": "Rejects malformed syntax"
   }
 }

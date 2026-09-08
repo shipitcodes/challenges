@@ -2,6 +2,26 @@
   "title": "Medir el costo",
   "summary": "Reporta bytes escritos y amplificación.",
   "testLabels": {
-    "capability-contract": "Valida medir el costo"
+    "capability-contract": "Valida medir el costo",
+    "case-02": "Valida Medir el costo con fixture mínimo",
+    "case-03": "Valida Medir el costo con fixture vacío",
+    "case-04": "Valida Medir el costo con fixture por defecto",
+    "case-05": "Valida Medir el costo con fixture de valores límite",
+    "case-06": "Valida Medir el costo con fixture compuesto",
+    "case-07": "Valida Medir el costo con fixture anidado",
+    "case-08": "Valida Medir el costo con fixture secuencial",
+    "case-09": "Valida Medir el costo con fixture de concurrencia y orden",
+    "case-10": "Valida Medir el costo con fixture de resiliencia",
+    "case-11": "Valida Medir el costo con fixture de gran volumen",
+    "case-12": "Valida Medir el costo con fixture unicode e internacionalización",
+    "case-13": "Valida Medir el costo con fixture de límite inferior",
+    "case-14": "Valida Medir el costo con fixture de límite superior",
+    "case-15": "Valida Medir el costo con fixture de idempotencia",
+    "case-16": "Valida Medir el costo con fixture en aislamiento",
+    "case-17": "Valida Medir el costo con fixture de calentamiento",
+    "case-18": "Valida Medir el costo con fixture de cierre y limpieza",
+    "case-19": "Rechaza JSON malformado en Medir el costo",
+    "case-20": "Rechaza operación desconocida en Medir el costo",
+    "case-21": "Rechaza solicitud sin fixture en Medir el costo"
   }
 }

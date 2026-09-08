@@ -2,6 +2,26 @@
   "title": "Body and errors",
   "summary": "Read Content-Length exactly and generate well-formed 400, 404, and 405 responses.",
   "testLabels": {
-    "representative-case": "Checks body and errors"
+    "representative-case": "Body and errors representative case",
+    "case-02": "Content-Length 0 extracts empty body",
+    "case-03": "Exact body with no remaining data",
+    "case-04": "Body containing spaces and punctuation",
+    "case-05": "Body containing JSON string",
+    "case-06": "Body with CRLF newlines",
+    "case-07": "Single byte body",
+    "case-08": "Case-insensitive content-length header",
+    "case-09": "Multiple headers before double CRLF",
+    "case-10": "30-byte exact body length",
+    "case-11": "Whitespace trimmed in Content-Length value",
+    "case-12": "Exact byte measurement for unicode body",
+    "case-13": "Empty body and empty remaining",
+    "case-14": "Pipelined HTTP request in remaining",
+    "case-15": "Numeric body digits",
+    "case-16": "Body with slashes and quotes",
+    "case-17": "50-character body",
+    "case-18": "Request without Content-Length assumes 0 length",
+    "case-19": "Rejects incomplete request without double CRLF",
+    "case-20": "Rejects when available bytes less than Content-Length",
+    "case-21": "Rejects non-integer Content-Length"
   }
 }

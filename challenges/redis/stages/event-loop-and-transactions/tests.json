@@ -10,6 +10,186 @@
         "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\"+QUEUED\\r\\n\",\"+QUEUED\\r\\n\",\"*2\\r\\n+OK\\r\\n$1\\r\\n1\\r\\n\"]}\n",
         "exit_code": 0
       }
+    },
+    {
+      "key": "case-02",
+      "name": "transacción vacía",
+      "stdin": "{\"op\":\"transaction\",\"initial\":{},\"commands\":[[\"MULTI\"],[\"EXEC\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\"*0\\r\\n\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "descarte de transacción con discard",
+      "stdin": "{\"op\":\"transaction\",\"initial\":{\"a\":\"10\"},\"commands\":[[\"MULTI\"],[\"SET\",\"a\",\"20\"],[\"DISCARD\"],[\"GET\",\"a\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\"+QUEUED\\r\\n\",\"+OK\\r\\n\",\"$2\\r\\n10\\r\\n\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "exec sin multi produce error",
+      "stdin": "{\"op\":\"transaction\",\"initial\":{},\"commands\":[[\"EXEC\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"replies\":[\"-ERR EXEC without MULTI\\r\\n\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "discard sin multi produce error",
+      "stdin": "{\"op\":\"transaction\",\"initial\":{},\"commands\":[[\"DISCARD\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"replies\":[\"-ERR DISCARD without MULTI\\r\\n\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "multi anidado produce error",
+      "stdin": "{\"op\":\"transaction\",\"initial\":{},\"commands\":[[\"MULTI\"],[\"MULTI\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\"-ERR MULTI calls can not be nested\\r\\n\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "múltiples lecturas y escrituras atómicas",
+      "stdin": "{\"op\":\"transaction\",\"initial\":{},\"commands\":[[\"MULTI\"],[\"SET\",\"k1\",\"v1\"],[\"SET\",\"k2\",\"v2\"],[\"GET\",\"k1\"],[\"GET\",\"k2\"],[\"EXEC\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\"+QUEUED\\r\\n\",\"+QUEUED\\r\\n\",\"+QUEUED\\r\\n\",\"+QUEUED\\r\\n\",\"*4\\r\\n+OK\\r\\n+OK\\r\\n$2\\r\\nv1\\r\\n$2\\r\\nv2\\r\\n\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "comandos antes y después de transacción",
+      "stdin": "{\"op\":\"transaction\",\"initial\":{\"x\":\"start\"},\"commands\":[[\"GET\",\"x\"],[\"MULTI\"],[\"SET\",\"x\",\"middle\"],[\"EXEC\"],[\"GET\",\"x\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"replies\":[\"$5\\r\\nstart\\r\\n\",\"+OK\\r\\n\",\"+QUEUED\\r\\n\",\"*1\\r\\n+OK\\r\\n\",\"$6\\r\\nmiddle\\r\\n\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "error de comando en ejecución no aborta el resto de la transacción",
+      "stdin": "{\"op\":\"transaction\",\"initial\":{\"s\":\"str\"},\"commands\":[[\"MULTI\"],[\"LPUSH\",\"s\",\"val\"],[\"SET\",\"s\",\"nuevo\"],[\"GET\",\"s\"],[\"EXEC\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\"+QUEUED\\r\\n\",\"+QUEUED\\r\\n\",\"+QUEUED\\r\\n\",\"*3\\r\\n-WRONGTYPE Operation against a key holding the wrong kind of value\\r\\n+OK\\r\\n$5\\r\\nnuevo\\r\\n\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "transacción con borrado de claves",
+      "stdin": "{\"op\":\"transaction\",\"initial\":{\"delme\":\"yes\"},\"commands\":[[\"MULTI\"],[\"DEL\",\"delme\"],[\"EXISTS\",\"delme\"],[\"EXEC\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\"+QUEUED\\r\\n\",\"+QUEUED\\r\\n\",\"*2\\r\\n:1\\r\\n:0\\r\\n\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "dos transacciones sucesivas",
+      "stdin": "{\"op\":\"transaction\",\"initial\":{},\"commands\":[[\"MULTI\"],[\"SET\",\"a\",\"1\"],[\"EXEC\"],[\"MULTI\"],[\"SET\",\"b\",\"2\"],[\"EXEC\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\"*1\\r\\n+OK\\r\\n\",\"+OK\\r\\n\",\"*1\\r\\n+OK\\r\\n\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "transacción con comandos de lista",
+      "stdin": "{\"op\":\"transaction\",\"initial\":{},\"commands\":[[\"MULTI\"],[\"RPUSH\",\"items\",\"a\",\"b\"],[\"LRANGE\",\"items\",\"0\",\"-1\"],[\"EXEC\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\"+QUEUED\\r\\n\",\"+QUEUED\\r\\n\",\"*2\\r\\n:2\\r\\n*2\\r\\n$1\\r\\na\\r\\n$1\\r\\nb\\r\\n\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "comandos de transacción en minúsculas",
+      "stdin": "{\"op\":\"transaction\",\"initial\":{},\"commands\":[[\"multi\"],[\"set\",\"k\",\"v\"],[\"exec\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\"+QUEUED\\r\\n\",\"*1\\r\\n+OK\\r\\n\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "discard en minúsculas",
+      "stdin": "{\"op\":\"transaction\",\"initial\":{},\"commands\":[[\"multi\"],[\"set\",\"k\",\"v\"],[\"discard\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\"+QUEUED\\r\\n\",\"+OK\\r\\n\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "ping y echo en transacción",
+      "stdin": "{\"op\":\"transaction\",\"initial\":{},\"commands\":[[\"MULTI\"],[\"PING\"],[\"ECHO\",\"test\"],[\"EXEC\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\"+QUEUED\\r\\n\",\"+QUEUED\\r\\n\",\"*2\\r\\n+PONG\\r\\n$4\\r\\ntest\\r\\n\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "estado inicial vacío",
+      "stdin": "{\"op\":\"transaction\",\"initial\":{},\"commands\":[[\"GET\",\"missing\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"replies\":[\"$-1\\r\\n\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "estado inicial con múltiples claves",
+      "stdin": "{\"op\":\"transaction\",\"initial\":{\"a\":\"1\",\"b\":\"2\",\"c\":\"3\"},\"commands\":[[\"GET\",\"a\"],[\"GET\",\"b\"],[\"GET\",\"c\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"replies\":[\"$1\\r\\n1\\r\\n\",\"$1\\r\\n2\\r\\n\",\"$1\\r\\n3\\r\\n\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "transacción sin comandos dentro",
+      "stdin": "{\"op\":\"transaction\",\"initial\":{\"x\":\"99\"},\"commands\":[[\"MULTI\"],[\"EXEC\"],[\"GET\",\"x\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\"*0\\r\\n\",\"$2\\r\\n99\\r\\n\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza JSON malformado",
+      "stdin": "{\"op\":\"transaction\",\"initial\":{,",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza initial si no es objeto",
+      "stdin": "{\"op\":\"transaction\",\"initial\":[\"x\",\"1\"],\"commands\":[]}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza falta de commands",
+      "stdin": "{\"op\":\"transaction\",\"initial\":{}}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
     }
   ]
 }

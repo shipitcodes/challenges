@@ -2,6 +2,26 @@
   "title": "Nursery and write barrier",
   "summary": "Promote survivors and record old-to-young references.",
   "testLabels": {
-    "representative-case": "Checks nursery and write barrier"
+    "representative-case": "Generational collection representative case",
+    "case-02": "Generational promotion based on age threshold and remembered set",
+    "case-03": "Generational promotion based on age threshold and remembered set",
+    "case-04": "Generational promotion based on age threshold and remembered set",
+    "case-05": "Generational promotion based on age threshold and remembered set",
+    "case-06": "Generational promotion based on age threshold and remembered set",
+    "case-07": "Generational promotion based on age threshold and remembered set",
+    "case-08": "Generational promotion based on age threshold and remembered set",
+    "case-09": "Generational promotion based on age threshold and remembered set",
+    "case-10": "Generational promotion based on age threshold and remembered set",
+    "case-11": "Generational promotion based on age threshold and remembered set",
+    "case-12": "Generational promotion based on age threshold and remembered set",
+    "case-13": "Generational promotion based on age threshold and remembered set",
+    "case-14": "Generational promotion based on age threshold and remembered set",
+    "case-15": "Generational promotion based on age threshold and remembered set",
+    "case-16": "Generational promotion based on age threshold and remembered set",
+    "case-17": "Generational promotion based on age threshold and remembered set",
+    "case-18": "Generational promotion based on age threshold and remembered set",
+    "case-19": "Rejects request missing young",
+    "case-20": "Rejects request missing oldRefs",
+    "case-21": "Rejects broken syntax"
   }
 }

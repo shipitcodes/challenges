@@ -2,6 +2,26 @@
   "title": "Bencode lists and dictionaries",
   "summary": "Decode nested containers and require dictionary keys to be byte-sorted.",
   "testLabels": {
-    "representative-case": "Checks bencode lists and dictionaries"
+    "representative-case": "Bencode containers representative case",
+    "case-02": "Empty list le",
+    "case-03": "Empty dictionary de",
+    "case-04": "Integer list li1ei2ei3ee",
+    "case-05": "String list",
+    "case-06": "Single pair dict",
+    "case-07": "Two pair dict",
+    "case-08": "Nested list",
+    "case-09": "Nested dict",
+    "case-10": "Mixed list",
+    "case-11": "Empty containers in dict",
+    "case-12": "List of dicts",
+    "case-13": "Subset of info metadata",
+    "case-14": "List of 4 integers",
+    "case-15": "Dict with negative values",
+    "case-16": "Triply nested lists",
+    "case-17": "Sorted keys a, b, c",
+    "case-18": "List with 0: strings",
+    "case-19": "Truncated list",
+    "case-20": "Truncated dict",
+    "case-21": "Rejects malformed syntax"
   }
 }

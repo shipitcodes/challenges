@@ -2,6 +2,26 @@
   "title": "Usuarios y capabilities",
   "summary": "Mapea un usuario sin privilegios y conserva solo las capabilities requeridas.",
   "testLabels": {
-    "representative-case": "Comprueba usuarios y capabilities"
+    "representative-case": "Prueba representativa de plan de seguridad y capacidades",
+    "case-02": "Configuración de mapeo de namespaces de usuario y revocación de privilegios",
+    "case-03": "Configuración de mapeo de namespaces de usuario y revocación de privilegios",
+    "case-04": "Configuración de mapeo de namespaces de usuario y revocación de privilegios",
+    "case-05": "Configuración de mapeo de namespaces de usuario y revocación de privilegios",
+    "case-06": "Configuración de mapeo de namespaces de usuario y revocación de privilegios",
+    "case-07": "Configuración de mapeo de namespaces de usuario y revocación de privilegios",
+    "case-08": "Configuración de mapeo de namespaces de usuario y revocación de privilegios",
+    "case-09": "Configuración de mapeo de namespaces de usuario y revocación de privilegios",
+    "case-10": "Configuración de mapeo de namespaces de usuario y revocación de privilegios",
+    "case-11": "Configuración de mapeo de namespaces de usuario y revocación de privilegios",
+    "case-12": "Configuración de mapeo de namespaces de usuario y revocación de privilegios",
+    "case-13": "Configuración de mapeo de namespaces de usuario y revocación de privilegios",
+    "case-14": "Configuración de mapeo de namespaces de usuario y revocación de privilegios",
+    "case-15": "Configuración de mapeo de namespaces de usuario y revocación de privilegios",
+    "case-16": "Configuración de mapeo de namespaces de usuario y revocación de privilegios",
+    "case-17": "Configuración de mapeo de namespaces de usuario y revocación de privilegios",
+    "case-18": "Configuración de mapeo de namespaces de usuario y revocación de privilegios",
+    "case-19": "Rechaza UID negativo",
+    "case-20": "Rechaza solicitud sin arreglo keep",
+    "case-21": "Rechaza sintaxis inválida"
   }
 }

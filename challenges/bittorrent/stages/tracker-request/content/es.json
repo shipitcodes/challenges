@@ -2,6 +2,26 @@
   "title": "Solicitud al tracker",
   "summary": "Construye parámetros percent-encoded sin alterar bytes del infohash ni peer id.",
   "testLabels": {
-    "representative-case": "Comprueba solicitud al tracker"
+    "representative-case": "Prueba representativa de URL de petición al tracker",
+    "case-02": "Codificación porcentual estricta de info_hash binario y parámetros estándar",
+    "case-03": "Codificación porcentual estricta de info_hash binario y parámetros estándar",
+    "case-04": "Codificación porcentual estricta de info_hash binario y parámetros estándar",
+    "case-05": "Codificación porcentual estricta de info_hash binario y parámetros estándar",
+    "case-06": "Codificación porcentual estricta de info_hash binario y parámetros estándar",
+    "case-07": "Codificación porcentual estricta de info_hash binario y parámetros estándar",
+    "case-08": "Codificación porcentual estricta de info_hash binario y parámetros estándar",
+    "case-09": "Codificación porcentual estricta de info_hash binario y parámetros estándar",
+    "case-10": "Codificación porcentual estricta de info_hash binario y parámetros estándar",
+    "case-11": "Codificación porcentual estricta de info_hash binario y parámetros estándar",
+    "case-12": "Codificación porcentual estricta de info_hash binario y parámetros estándar",
+    "case-13": "Codificación porcentual estricta de info_hash binario y parámetros estándar",
+    "case-14": "Codificación porcentual estricta de info_hash binario y parámetros estándar",
+    "case-15": "Codificación porcentual estricta de info_hash binario y parámetros estándar",
+    "case-16": "Codificación porcentual estricta de info_hash binario y parámetros estándar",
+    "case-17": "Codificación porcentual estricta de info_hash binario y parámetros estándar",
+    "case-18": "Codificación porcentual estricta de info_hash binario y parámetros estándar",
+    "case-19": "Rechaza puerto fuera de rango",
+    "case-20": "Rechaza hex impar",
+    "case-21": "Rechaza sintaxis inválida"
   }
 }

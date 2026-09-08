@@ -2,6 +2,26 @@
   "title": "Measured compaction",
   "summary": "Compute new addresses, move objects, and update all references.",
   "testLabels": {
-    "representative-case": "Checks measured compaction"
+    "representative-case": "Compaction representative case",
+    "case-02": "Contiguous relocation to start and pointer update",
+    "case-03": "Contiguous relocation to start and pointer update",
+    "case-04": "Contiguous relocation to start and pointer update",
+    "case-05": "Contiguous relocation to start and pointer update",
+    "case-06": "Contiguous relocation to start and pointer update",
+    "case-07": "Contiguous relocation to start and pointer update",
+    "case-08": "Contiguous relocation to start and pointer update",
+    "case-09": "Contiguous relocation to start and pointer update",
+    "case-10": "Contiguous relocation to start and pointer update",
+    "case-11": "Contiguous relocation to start and pointer update",
+    "case-12": "Contiguous relocation to start and pointer update",
+    "case-13": "Contiguous relocation to start and pointer update",
+    "case-14": "Contiguous relocation to start and pointer update",
+    "case-15": "Contiguous relocation to start and pointer update",
+    "case-16": "Contiguous relocation to start and pointer update",
+    "case-17": "Contiguous relocation to start and pointer update",
+    "case-18": "Contiguous relocation to start and pointer update",
+    "case-19": "Rejects request missing objects array",
+    "case-20": "Rejects negative size",
+    "case-21": "Rejects malformed syntax"
   }
 }

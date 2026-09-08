@@ -2,6 +2,26 @@
   "title": "Escalares bencode",
   "summary": "Decodifica enteros y cadenas de bytes con longitudes canónicas y offsets seguros.",
   "testLabels": {
-    "representative-case": "Comprueba escalares bencode"
+    "representative-case": "Prueba representativa de escalares bencode",
+    "case-02": "Entero cero",
+    "case-03": "Entero positivo 42",
+    "case-04": "Entero de 6 cifras",
+    "case-05": "Cadena vacía 0:",
+    "case-06": "Cadena spam",
+    "case-07": "Cadena de un carácter",
+    "case-08": "Cadena con espacio hello world",
+    "case-09": "Entero -1",
+    "case-10": "Cadena de dígitos",
+    "case-11": "Entero 1000",
+    "case-12": "Cadena bittorrent",
+    "case-13": "Entero negativo -987654",
+    "case-14": "Cadena con signos",
+    "case-15": "Entero unidad 1",
+    "case-16": "Cadena de 20 caracteres",
+    "case-17": "Entero de 9 dígitos",
+    "case-18": "Cadena peer-id",
+    "case-19": "Entero sin terminador e",
+    "case-20": "Cadena truncada",
+    "case-21": "Rechaza sintaxis inválida"
   }
 }

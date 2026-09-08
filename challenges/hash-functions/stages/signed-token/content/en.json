@@ -2,6 +2,26 @@
   "title": "Signed tokens",
   "summary": "Sign an encoded payload and verify its tag with constant-time comparison.",
   "testLabels": {
-    "representative-case": "Checks signed tokens"
+    "representative-case": "Signed tokens representative case",
+    "case-02": "Valid tag for user=8",
+    "case-03": "Tampered tag at last character fails",
+    "case-04": "Incorrect key invalidates token",
+    "case-05": "Altered payload invalidates signature",
+    "case-06": "Valid token for read action",
+    "case-07": "Valid token for write action",
+    "case-08": "Admin token with expiration date",
+    "case-09": "Admin token with corrupted signature",
+    "case-10": "Minimal 1-char key and payload",
+    "case-11": "Empty payload with valid signature",
+    "case-12": "Incorrect signature on empty payload",
+    "case-13": "OAuth token with scopes",
+    "case-14": "Unsigned privilege escalation fails",
+    "case-15": "Correctly signed unicode payload",
+    "case-16": "Incomplete length signature",
+    "case-17": "Signed data block",
+    "case-18": "Second signed data block",
+    "case-19": "Rejects malformed JSON payload",
+    "case-20": "Rejects request missing tagHex",
+    "case-21": "Rejects operation other than verify"
   }
 }

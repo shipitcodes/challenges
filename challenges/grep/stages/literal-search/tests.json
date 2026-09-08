@@ -10,6 +10,186 @@
         "stdout_equals": "{\"matches\":[\"sol\",\"girasol\"],\"exit\":0}\n",
         "exit_code": 0
       }
+    },
+    {
+      "key": "case-02",
+      "name": "búsqueda con caracteres especiales como literales",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"[test]\",\"text\":\"[test] pass\\ntest fail\\n[test] ok\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"[test] pass\",\"[test] ok\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "búsqueda con punto literal",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"a.b\",\"text\":\"a.b\\naxb\\na.b.c\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"a.b\",\"a.b.c\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "búsqueda con signo de interrogación literal",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"¿Por qué?\",\"text\":\"¿Por qué?\\nPorque sí\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"¿Por qué?\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "búsqueda con barras diagonales",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"/usr/bin\",\"text\":\"/usr/bin/node\\n/var/log\\n/usr/bin/grep\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"/usr/bin/node\",\"/usr/bin/grep\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "preserva orden de líneas",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"k\",\"text\":\"k3\\nk1\\nk2\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"k3\",\"k1\",\"k2\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "búsqueda al final de línea",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"log\",\"text\":\"app.log\\nlog.txt\\nother\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"app.log\",\"log.txt\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "búsqueda de subcadena repetida",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"ana\",\"text\":\"banana\\nmanzana\\nsol\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"banana\",\"manzana\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "sin coincidencia",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"xyz\",\"text\":\"abc\\ndef\\nghi\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[],\"exit\":1}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "búsqueda de espacio en blanco",
+      "stdin": "{\"op\":\"search\",\"pattern\":\" \",\"text\":\"palabra\\ndos palabras\\notra frase mas\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"dos palabras\",\"otra frase mas\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "búsqueda con guiones y subrayados",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"user_id\",\"text\":\"const user_id = 1;\\nconst user = 2;\\nuser_id_alt\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"const user_id = 1;\",\"user_id_alt\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "búsqueda con comillas dobles",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"\\\"quoted\\\"\",\"text\":\"text with \\\"quoted\\\" word\\nnormal text\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"text with \\\"quoted\\\" word\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "coincidencia en línea con caracteres unicode",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"canción\",\"text\":\"esta canción es buena\\notra cancion\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"esta canción es buena\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "búsqueda de dígitos exactos",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"123\",\"text\":\"abc123def\\n124\\n123\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"abc123def\",\"123\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "patrón más largo que algunas líneas",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"patron-muy-largo\",\"text\":\"corto\\nmedio\\npatron-muy-largo-coincide\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"patron-muy-largo-coincide\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "líneas consecutivas coincidentes",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"item\",\"text\":\"item 1\\nitem 2\\nitem 3\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"item 1\",\"item 2\",\"item 3\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "búsqueda insensible rechazada sin bandera",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"Sol\",\"text\":\"sol\\nLuna\\nSol naciente\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"Sol naciente\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "línea que consiste solo del patrón",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"match\",\"text\":\"match\\nnomatch\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"match\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza JSON truncado",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"sol",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza tipo de texto inválido",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"a\",\"text\":12345}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza patrón vacío no permitido",
+      "stdin": "{\"op\":\"search\",\"text\":\"hola\\n\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
     }
   ]
 }

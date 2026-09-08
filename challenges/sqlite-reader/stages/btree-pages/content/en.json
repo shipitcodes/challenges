@@ -2,6 +2,26 @@
   "title": "B-tree pages",
   "summary": "Implement b-tree pages as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates b-tree pages"
+    "capability-contract": "Validates b-tree pages",
+    "case-02": "Validates B-tree pages with minimal fixture",
+    "case-03": "Validates B-tree pages with empty fixture",
+    "case-04": "Validates B-tree pages with default fixture",
+    "case-05": "Validates B-tree pages with boundary fixture",
+    "case-06": "Validates B-tree pages with composite fixture",
+    "case-07": "Validates B-tree pages with nested fixture",
+    "case-08": "Validates B-tree pages with sequential fixture",
+    "case-09": "Validates B-tree pages with concurrency and ordering fixture",
+    "case-10": "Validates B-tree pages with resilience fixture",
+    "case-11": "Validates B-tree pages with large payload fixture",
+    "case-12": "Validates B-tree pages with unicode fixture",
+    "case-13": "Validates B-tree pages with lower bound fixture",
+    "case-14": "Validates B-tree pages with upper bound fixture",
+    "case-15": "Validates B-tree pages with idempotent fixture",
+    "case-16": "Validates B-tree pages with isolated fixture",
+    "case-17": "Validates B-tree pages with warmup fixture",
+    "case-18": "Validates B-tree pages with teardown fixture",
+    "case-19": "Rejects malformed JSON in B-tree pages",
+    "case-20": "Rejects unknown operation in B-tree pages",
+    "case-21": "Rejects request without fixture in B-tree pages"
   }
 }

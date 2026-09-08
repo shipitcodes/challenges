@@ -2,6 +2,26 @@
   "title": "Resultados y errores",
   "summary": "Entrega resultados futuros y propaga errores o pánicos al consumidor correcto.",
   "testLabels": {
-    "representative-case": "Comprueba resultados y errores"
+    "representative-case": "Prueba representativa de futuros y errores",
+    "case-02": "Separación correcta de éxitos y fallos en 1 resultados",
+    "case-03": "Separación correcta de éxitos y fallos en 1 resultados",
+    "case-04": "Separación correcta de éxitos y fallos en 2 resultados",
+    "case-05": "Separación correcta de éxitos y fallos en 2 resultados",
+    "case-06": "Separación correcta de éxitos y fallos en 3 resultados",
+    "case-07": "Separación correcta de éxitos y fallos en 3 resultados",
+    "case-08": "Separación correcta de éxitos y fallos en 3 resultados",
+    "case-09": "Separación correcta de éxitos y fallos en 4 resultados",
+    "case-10": "Separación correcta de éxitos y fallos en 4 resultados",
+    "case-11": "Separación correcta de éxitos y fallos en 2 resultados",
+    "case-12": "Separación correcta de éxitos y fallos en 2 resultados",
+    "case-13": "Separación correcta de éxitos y fallos en 2 resultados",
+    "case-14": "Separación correcta de éxitos y fallos en 3 resultados",
+    "case-15": "Separación correcta de éxitos y fallos en 2 resultados",
+    "case-16": "Separación correcta de éxitos y fallos en 3 resultados",
+    "case-17": "Separación correcta de éxitos y fallos en 1 resultados",
+    "case-18": "Separación correcta de éxitos y fallos en 0 resultados",
+    "case-19": "Rechaza solicitud sin arreglo outcomes",
+    "case-20": "Rechaza tupla inválida",
+    "case-21": "Rechaza sintaxis inválida"
   }
 }

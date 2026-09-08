@@ -2,6 +2,26 @@
   "title": "Cristal y sombras",
   "summary": "Combina refracción, reflexión y oclusión.",
   "testLabels": {
-    "capability-contract": "Valida cristal y sombras"
+    "capability-contract": "Valida cristal y sombras",
+    "case-02": "Valida Cristal y sombras con fixture mínimo",
+    "case-03": "Valida Cristal y sombras con fixture vacío",
+    "case-04": "Valida Cristal y sombras con fixture por defecto",
+    "case-05": "Valida Cristal y sombras con fixture de valores límite",
+    "case-06": "Valida Cristal y sombras con fixture compuesto",
+    "case-07": "Valida Cristal y sombras con fixture anidado",
+    "case-08": "Valida Cristal y sombras con fixture secuencial",
+    "case-09": "Valida Cristal y sombras con fixture de concurrencia y orden",
+    "case-10": "Valida Cristal y sombras con fixture de resiliencia",
+    "case-11": "Valida Cristal y sombras con fixture de gran volumen",
+    "case-12": "Valida Cristal y sombras con fixture unicode e internacionalización",
+    "case-13": "Valida Cristal y sombras con fixture de límite inferior",
+    "case-14": "Valida Cristal y sombras con fixture de límite superior",
+    "case-15": "Valida Cristal y sombras con fixture de idempotencia",
+    "case-16": "Valida Cristal y sombras con fixture en aislamiento",
+    "case-17": "Valida Cristal y sombras con fixture de calentamiento",
+    "case-18": "Valida Cristal y sombras con fixture de cierre y limpieza",
+    "case-19": "Rechaza JSON malformado en Cristal y sombras",
+    "case-20": "Rechaza operación desconocida en Cristal y sombras",
+    "case-21": "Rechaza solicitud sin fixture en Cristal y sombras"
   }
 }

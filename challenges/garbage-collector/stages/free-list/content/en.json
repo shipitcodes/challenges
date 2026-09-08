@@ -2,6 +2,26 @@
   "title": "Free list",
   "summary": "Split blocks on allocation and coalesce neighbours on free.",
   "testLabels": {
-    "representative-case": "Checks free list"
+    "representative-case": "Free list coalescing representative case",
+    "case-02": "Coalescing adjacent contiguous free memory blocks",
+    "case-03": "Coalescing adjacent contiguous free memory blocks",
+    "case-04": "Coalescing adjacent contiguous free memory blocks",
+    "case-05": "Coalescing adjacent contiguous free memory blocks",
+    "case-06": "Coalescing adjacent contiguous free memory blocks",
+    "case-07": "Coalescing adjacent contiguous free memory blocks",
+    "case-08": "Coalescing adjacent contiguous free memory blocks",
+    "case-09": "Coalescing adjacent contiguous free memory blocks",
+    "case-10": "Coalescing adjacent contiguous free memory blocks",
+    "case-11": "Coalescing adjacent contiguous free memory blocks",
+    "case-12": "Coalescing adjacent contiguous free memory blocks",
+    "case-13": "Coalescing adjacent contiguous free memory blocks",
+    "case-14": "Coalescing adjacent contiguous free memory blocks",
+    "case-15": "Coalescing adjacent contiguous free memory blocks",
+    "case-16": "Coalescing adjacent contiguous free memory blocks",
+    "case-17": "Coalescing adjacent contiguous free memory blocks",
+    "case-18": "Coalescing adjacent contiguous free memory blocks",
+    "case-19": "Rejects request missing free array",
+    "case-20": "Rejects negative block size",
+    "case-21": "Rejects malformed syntax"
   }
 }

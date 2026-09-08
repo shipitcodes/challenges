@@ -2,6 +2,26 @@
   "title": "Tipos y errores",
   "summary": "Separa strings y listas y devuelve WRONGTYPE sin modificar el dato.",
   "testLabels": {
-    "representative-case": "Comprueba tipos y errores"
+    "representative-case": "Prueba representativa de tipos y errores",
+    "case-02": "GET aplicado a una lista falla con WRONGTYPE",
+    "case-03": "LPOP aplicado a una cadena falla con WRONGTYPE",
+    "case-04": "RPOP aplicado a una cadena falla con WRONGTYPE",
+    "case-05": "LLEN aplicado a una cadena falla con WRONGTYPE",
+    "case-06": "LRANGE aplicado a una cadena falla con WRONGTYPE",
+    "case-07": "SET reemplaza lista existente por cadena",
+    "case-08": "DEL elimina claves de tipo lista",
+    "case-09": "Comando TYPE en clave ausente devuelve none",
+    "case-10": "Comando TYPE en clave de tipo string",
+    "case-11": "Comando TYPE en clave de tipo list",
+    "case-12": "La lista conserva sus datos tras comando erróneo",
+    "case-13": "RPUSH sobre cadena falla con WRONGTYPE",
+    "case-14": "DEL borra cadenas y listas a la vez",
+    "case-15": "EXISTS verifica tanto cadenas como listas",
+    "case-16": "Ejecución de TYPE en minúsculas",
+    "case-17": "TYPE sin clave devuelve error de aridad",
+    "case-18": "TYPE con más de un argumento devuelve error",
+    "case-19": "Rechaza sintaxis rota",
+    "case-20": "Rechaza operación inválida",
+    "case-21": "Rechaza lista con comando sin nombre"
   }
 }

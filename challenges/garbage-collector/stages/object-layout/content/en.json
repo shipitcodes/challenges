@@ -2,6 +2,26 @@
   "title": "Object layout",
   "summary": "Distinguish pointer fields from scalar data using precise metadata.",
   "testLabels": {
-    "representative-case": "Checks object layout"
+    "representative-case": "Object layout representative case",
+    "case-02": "Header, payload, and pointer offsets computation for [int,int]",
+    "case-03": "Header, payload, and pointer offsets computation for [ref,ref]",
+    "case-04": "Header, payload, and pointer offsets computation for [int,ref]",
+    "case-05": "Header, payload, and pointer offsets computation for [ref,ref,ref]",
+    "case-06": "Header, payload, and pointer offsets computation for [int]",
+    "case-07": "Header, payload, and pointer offsets computation for [ref]",
+    "case-08": "Header, payload, and pointer offsets computation for []",
+    "case-09": "Header, payload, and pointer offsets computation for [ref,int,ref,int]",
+    "case-10": "Header, payload, and pointer offsets computation for [ref,ref]",
+    "case-11": "Header, payload, and pointer offsets computation for [int,ref,int]",
+    "case-12": "Header, payload, and pointer offsets computation for [ref]",
+    "case-13": "Header, payload, and pointer offsets computation for [int,int,int,int]",
+    "case-14": "Header, payload, and pointer offsets computation for [ref,ref,ref,ref,ref]",
+    "case-15": "Header, payload, and pointer offsets computation for [int,ref]",
+    "case-16": "Header, payload, and pointer offsets computation for [ref,int,ref]",
+    "case-17": "Header, payload, and pointer offsets computation for [int,int]",
+    "case-18": "Header, payload, and pointer offsets computation for [ref,ref,ref,ref]",
+    "case-19": "Rejects invalid word size",
+    "case-20": "Rejects request missing fields array",
+    "case-21": "Rejects broken JSON syntax"
   }
 }

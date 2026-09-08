@@ -2,6 +2,26 @@
   "title": "Expiración perezosa y activa",
   "summary": "Descarta claves vencidas al leerlas y mediante muestreo sin bloquear el servidor.",
   "testLabels": {
-    "representative-case": "Comprueba expiración perezosa y activa"
+    "representative-case": "Prueba representativa de expiración perezosa y activa",
+    "case-02": "Muestreo donde todas las claves expiran",
+    "case-03": "Muestreo donde ninguna clave ha expirado aún",
+    "case-04": "Claves persistentes sin TTL nunca expiran",
+    "case-05": "Clave con tiempo de expiración igual a nowMs",
+    "case-06": "Muestreo que solo inspecciona una parte de las claves",
+    "case-07": "Muestra vacía no elimina ninguna clave",
+    "case-08": "Sin claves registradas en el ciclo",
+    "case-09": "Varias claves sin expiración",
+    "case-10": "Preserva ordenamiento alfabético en resultados",
+    "case-11": "Preserva ordenamiento en claves no expiradas",
+    "case-12": "Reloj fijado en 0 ms",
+    "case-13": "Claves fuera del sample no son procesadas",
+    "case-14": "Tiempos de expiración de 64 bits",
+    "case-15": "Elemento de muestra no existe en la base",
+    "case-16": "Muestra diversa de cinco claves",
+    "case-17": "Prueba atómica de expiración unitaria",
+    "case-18": "Prueba atómica de retención unitaria",
+    "case-19": "Rechaza tiempo actual negativo",
+    "case-20": "Rechaza tupla de clave sin formato correcto",
+    "case-21": "Rechaza payload roto"
   }
 }

@@ -2,6 +2,26 @@
   "title": "Tokens firmados",
   "summary": "Firma un payload codificado y verifica la etiqueta con comparación de tiempo constante.",
   "testLabels": {
-    "representative-case": "Comprueba tokens firmados"
+    "representative-case": "Prueba representativa de tokens firmados",
+    "case-02": "Firma válida para user=8",
+    "case-03": "Firma manipulada en el último carácter falla",
+    "case-04": "Clave incorrecta invalida el token",
+    "case-05": "Payload alterado invalida la firma",
+    "case-06": "Token válido para acción de lectura",
+    "case-07": "Token válido para acción de escritura",
+    "case-08": "Token de administración con fecha de expiración",
+    "case-09": "Token de administración con firma corrompida",
+    "case-10": "Clave y payload mínimos de 1 carácter",
+    "case-11": "Payload vacío con firma válida",
+    "case-12": "Firma incorrecta sobre payload vacío",
+    "case-13": "Token OAuth con scopes",
+    "case-14": "Elevación de privilegios no firmada falla",
+    "case-15": "Payload con unicode firmado correctamente",
+    "case-16": "Firma de longitud incompleta",
+    "case-17": "Bloque de datos firmado",
+    "case-18": "Segundo bloque firmado",
+    "case-19": "Rechaza payload inválido",
+    "case-20": "Rechaza solicitud sin etiqueta de firma",
+    "case-21": "Rechaza operación distinta a verify"
   }
 }

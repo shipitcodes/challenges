@@ -2,6 +2,26 @@
   "title": "Final assembly",
   "summary": "Place verified pieces at exact offsets, trim the last one, and report stable progress.",
   "testLabels": {
-    "representative-case": "Checks final assembly"
+    "representative-case": "File assembly representative case",
+    "case-02": "Ordered concatenation by piece index and completion tracking",
+    "case-03": "Ordered concatenation by piece index and completion tracking",
+    "case-04": "Ordered concatenation by piece index and completion tracking",
+    "case-05": "Ordered concatenation by piece index and completion tracking",
+    "case-06": "Ordered concatenation by piece index and completion tracking",
+    "case-07": "Ordered concatenation by piece index and completion tracking",
+    "case-08": "Ordered concatenation by piece index and completion tracking",
+    "case-09": "Ordered concatenation by piece index and completion tracking",
+    "case-10": "Ordered concatenation by piece index and completion tracking",
+    "case-11": "Ordered concatenation by piece index and completion tracking",
+    "case-12": "Ordered concatenation by piece index and completion tracking",
+    "case-13": "Ordered concatenation by piece index and completion tracking",
+    "case-14": "Ordered concatenation by piece index and completion tracking",
+    "case-15": "Ordered concatenation by piece index and completion tracking",
+    "case-16": "Ordered concatenation by piece index and completion tracking",
+    "case-17": "Ordered concatenation by piece index and completion tracking",
+    "case-18": "Ordered concatenation by piece index and completion tracking",
+    "case-19": "Rejects invalid file length",
+    "case-20": "Rejects request missing pieces",
+    "case-21": "Rejects malformed syntax"
   }
 }

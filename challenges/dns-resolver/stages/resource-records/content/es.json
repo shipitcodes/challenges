@@ -2,6 +2,26 @@
   "title": "Registros de recursos",
   "summary": "Recorre secciones y decodifica nombre, tipo, clase, TTL y RDATA con límites estrictos.",
   "testLabels": {
-    "representative-case": "Comprueba registros de recursos"
+    "representative-case": "Prueba representativa de decodificación de registros de recursos",
+    "case-02": "Dirección loopback 127.0.0.1",
+    "case-03": "Dirección 0.0.0.0",
+    "case-04": "Dirección broadcast 255.255.255.255",
+    "case-05": "Servidor DNS de Google 8.8.8.8",
+    "case-06": "Servidor DNS secundario 8.8.4.4",
+    "case-07": "Servidor Cloudflare 1.1.1.1",
+    "case-08": "Dirección de documentación TEST-NET-1 192.0.2.1",
+    "case-09": "IP privada 10.0.0.1",
+    "case-10": "IP privada de router 192.168.1.1",
+    "case-11": "IP privada 172.16.0.1",
+    "case-12": "Servidor Quad9 9.9.9.9",
+    "case-13": "Dirección TEST-NET-2 198.51.100.1",
+    "case-14": "Dirección TEST-NET-3 203.0.113.1",
+    "case-15": "Dirección multicast 224.0.0.1",
+    "case-16": "IP pública 100.65.1.1",
+    "case-17": "Dirección OpenDNS 208.67.222.222",
+    "case-18": "Dirección OpenDNS secundaria 208.67.220.220",
+    "case-19": "Rechaza longitud inferior a 4 bytes",
+    "case-20": "Rechaza longitud superior a 4 bytes",
+    "case-21": "Rechaza hex inválido"
   }
 }

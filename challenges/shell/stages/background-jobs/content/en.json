@@ -2,6 +2,26 @@
   "title": "Background jobs",
   "summary": "Implement background jobs as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates background jobs"
+    "capability-contract": "Validates background jobs",
+    "case-02": "Validates Background jobs with minimal fixture",
+    "case-03": "Validates Background jobs with empty fixture",
+    "case-04": "Validates Background jobs with default fixture",
+    "case-05": "Validates Background jobs with boundary fixture",
+    "case-06": "Validates Background jobs with composite fixture",
+    "case-07": "Validates Background jobs with nested fixture",
+    "case-08": "Validates Background jobs with sequential fixture",
+    "case-09": "Validates Background jobs with concurrency and ordering fixture",
+    "case-10": "Validates Background jobs with resilience fixture",
+    "case-11": "Validates Background jobs with large payload fixture",
+    "case-12": "Validates Background jobs with unicode fixture",
+    "case-13": "Validates Background jobs with lower bound fixture",
+    "case-14": "Validates Background jobs with upper bound fixture",
+    "case-15": "Validates Background jobs with idempotent fixture",
+    "case-16": "Validates Background jobs with isolated fixture",
+    "case-17": "Validates Background jobs with warmup fixture",
+    "case-18": "Validates Background jobs with teardown fixture",
+    "case-19": "Rejects malformed JSON in Background jobs",
+    "case-20": "Rejects unknown operation in Background jobs",
+    "case-21": "Rejects request without fixture in Background jobs"
   }
 }

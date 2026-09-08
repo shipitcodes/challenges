@@ -2,6 +2,26 @@
   "title": "Control flow",
   "summary": "Implement control flow as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates control flow"
+    "capability-contract": "Validates control flow",
+    "case-02": "Validates Control flow with minimal fixture",
+    "case-03": "Validates Control flow with empty fixture",
+    "case-04": "Validates Control flow with default fixture",
+    "case-05": "Validates Control flow with boundary fixture",
+    "case-06": "Validates Control flow with composite fixture",
+    "case-07": "Validates Control flow with nested fixture",
+    "case-08": "Validates Control flow with sequential fixture",
+    "case-09": "Validates Control flow with concurrency and ordering fixture",
+    "case-10": "Validates Control flow with resilience fixture",
+    "case-11": "Validates Control flow with large payload fixture",
+    "case-12": "Validates Control flow with unicode fixture",
+    "case-13": "Validates Control flow with lower bound fixture",
+    "case-14": "Validates Control flow with upper bound fixture",
+    "case-15": "Validates Control flow with idempotent fixture",
+    "case-16": "Validates Control flow with isolated fixture",
+    "case-17": "Validates Control flow with warmup fixture",
+    "case-18": "Validates Control flow with teardown fixture",
+    "case-19": "Rejects malformed JSON in Control flow",
+    "case-20": "Rejects unknown operation in Control flow",
+    "case-21": "Rejects request without fixture in Control flow"
   }
 }

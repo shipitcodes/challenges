@@ -2,6 +2,26 @@
   "title": "Padding de SHA-256",
   "summary": "Añade el bit uno, ceros y la longitud de 64 bits hasta completar bloques de 512 bits.",
   "testLabels": {
-    "representative-case": "Comprueba padding de sha-256"
+    "representative-case": "Prueba representativa de relleno SHA-256",
+    "case-02": "Relleno de mensaje vacío",
+    "case-03": "Relleno de mensaje de 1 byte",
+    "case-04": "Relleno de mensaje de 2 bytes",
+    "case-05": "Relleno de mensaje de 4 bytes",
+    "case-06": "Relleno de mensaje de 8 bytes",
+    "case-07": "Relleno de mensaje de 16 bytes",
+    "case-08": "Relleno de mensaje de 32 bytes",
+    "case-09": "Relleno en límite de bloque de 55 bytes",
+    "case-10": "Relleno en límite exacto de 56 bytes (genera segundo bloque)",
+    "case-11": "Relleno en límite de 63 bytes",
+    "case-12": "Relleno de bloque completo de 64 bytes",
+    "case-13": "Relleno con 65 bytes",
+    "case-14": "Relleno con patrón hexadecimal variado",
+    "case-15": "Relleno en límite de dos bloques (119 bytes)",
+    "case-16": "Relleno en límite de dos bloques (120 bytes)",
+    "case-17": "Relleno de exactamente dos bloques de 64 bytes",
+    "case-18": "Relleno de constante deadbeef",
+    "case-19": "Rechaza longitud hex impar",
+    "case-20": "Rechaza caracteres hex inválidos",
+    "case-21": "Rechaza JSON inválido"
   }
 }

@@ -2,6 +2,26 @@
   "title": "Quote and macros",
   "summary": "Represent code as data and expand macros before evaluating the result.",
   "testLabels": {
-    "representative-case": "Checks quote and macros"
+    "representative-case": "Quote and macros representative case",
+    "case-02": "Quote of symbol returns symbol name",
+    "case-03": "Quote shorthand '",
+    "case-04": "Quote of numeric list",
+    "case-05": "Quote preserves nesting",
+    "case-06": "When macro definition and expansion",
+    "case-07": "When with false condition",
+    "case-08": "Expression duplication macro",
+    "case-09": "Syntactic operand swap",
+    "case-10": "Macro generating define form",
+    "case-11": "Quote of ()",
+    "case-12": "Quote preserves operations as data",
+    "case-13": "Increment macro",
+    "case-14": "Function generator macro",
+    "case-15": "Begin wrapping macro",
+    "case-16": "Quote of literal returns value",
+    "case-17": "Quote of #t",
+    "case-18": "Combined macro expansion",
+    "case-19": "Macro without body",
+    "case-20": "Quote without argument",
+    "case-21": "Rejects malformed syntax"
   }
 }

@@ -2,6 +2,26 @@
   "title": "Write blobs",
   "summary": "Implement write blobs as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates write blobs"
+    "capability-contract": "Validates write blobs",
+    "case-02": "Validates Write blobs with minimal fixture",
+    "case-03": "Validates Write blobs with empty fixture",
+    "case-04": "Validates Write blobs with default fixture",
+    "case-05": "Validates Write blobs with boundary fixture",
+    "case-06": "Validates Write blobs with composite fixture",
+    "case-07": "Validates Write blobs with nested fixture",
+    "case-08": "Validates Write blobs with sequential fixture",
+    "case-09": "Validates Write blobs with concurrency and ordering fixture",
+    "case-10": "Validates Write blobs with resilience fixture",
+    "case-11": "Validates Write blobs with large payload fixture",
+    "case-12": "Validates Write blobs with unicode fixture",
+    "case-13": "Validates Write blobs with lower bound fixture",
+    "case-14": "Validates Write blobs with upper bound fixture",
+    "case-15": "Validates Write blobs with idempotent fixture",
+    "case-16": "Validates Write blobs with isolated fixture",
+    "case-17": "Validates Write blobs with warmup fixture",
+    "case-18": "Validates Write blobs with teardown fixture",
+    "case-19": "Rejects malformed JSON in Write blobs",
+    "case-20": "Rejects unknown operation in Write blobs",
+    "case-21": "Rejects request without fixture in Write blobs"
   }
 }

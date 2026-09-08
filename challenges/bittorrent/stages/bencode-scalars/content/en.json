@@ -2,6 +2,26 @@
   "title": "Bencode scalars",
   "summary": "Decode integers and byte strings with canonical lengths and safe offsets.",
   "testLabels": {
-    "representative-case": "Checks bencode scalars"
+    "representative-case": "Bencode scalars representative case",
+    "case-02": "Integer zero",
+    "case-03": "Positive integer 42",
+    "case-04": "6-digit integer",
+    "case-05": "Empty string 0:",
+    "case-06": "Spam string",
+    "case-07": "Single char string",
+    "case-08": "String with space hello world",
+    "case-09": "Integer -1",
+    "case-10": "Digit string",
+    "case-11": "Integer 1000",
+    "case-12": "Bittorrent string",
+    "case-13": "Negative integer -987654",
+    "case-14": "Punctuation string",
+    "case-15": "Unit integer 1",
+    "case-16": "20-char string",
+    "case-17": "9-digit integer",
+    "case-18": "Peer-id string",
+    "case-19": "Integer without e terminator",
+    "case-20": "Truncated string data",
+    "case-21": "Rejects malformed syntax"
   }
 }

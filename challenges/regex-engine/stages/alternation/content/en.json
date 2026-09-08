@@ -2,6 +2,26 @@
   "title": "Alternation",
   "summary": "Build alternatives with lower precedence than concatenation.",
   "testLabels": {
-    "representative-case": "Checks alternation"
+    "representative-case": "Alternation representative case",
+    "case-02": "First alternative branch matches",
+    "case-03": "Fails when neither option is present",
+    "case-04": "Alternation with three options",
+    "case-05": "Matches last option",
+    "case-06": "Alternation precedence inside group",
+    "case-07": "Common prefix before alternation group",
+    "case-08": "Repetition over alternating options",
+    "case-09": "Empty branch matches 0 characters",
+    "case-10": "Start anchor within each alternative",
+    "case-11": "End anchor within alternation",
+    "case-12": "Dot wildcard in alternative branches",
+    "case-13": "Branches with different character counts",
+    "case-14": "Priority to earlier match offset",
+    "case-15": "Nested alternations",
+    "case-16": "Alternative between digits or letters",
+    "case-17": "Matching alternative class",
+    "case-18": "Multiple single-character options",
+    "case-19": "Rejects invalid syntax",
+    "case-20": "Rejects incorrect operation",
+    "case-21": "Rejects payload without text"
   }
 }

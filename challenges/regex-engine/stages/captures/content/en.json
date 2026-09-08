@@ -2,6 +2,26 @@
   "title": "Captures",
   "summary": "Record the text and boundaries of every group during backtracking.",
   "testLabels": {
-    "representative-case": "Checks captures"
+    "representative-case": "Captures representative case",
+    "case-02": "Single capture group",
+    "case-03": "Two separate words capture",
+    "case-04": "Outer and inner groups captured in order",
+    "case-05": "Three-group date extraction",
+    "case-06": "Group captured when present",
+    "case-07": "Omitted group returns null",
+    "case-08": "Pattern without groups returns empty groups list",
+    "case-09": "Pattern with no match",
+    "case-10": "Dot wildcard inside capture group",
+    "case-11": "Repeated group retains last match",
+    "case-12": "Group capturing chosen alternative",
+    "case-13": "Four captured components",
+    "case-14": "Group matching empty string",
+    "case-15": "Capture of accented words",
+    "case-16": "Group located at text suffix",
+    "case-17": "Two adjacent groups without gap",
+    "case-18": "Parentheses wrapping complete pattern",
+    "case-19": "Rejects unclosed group",
+    "case-20": "Rejects malformed JSON payload",
+    "case-21": "Rejects unknown operation"
   }
 }

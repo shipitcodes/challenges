@@ -2,6 +2,26 @@
   "title": "Blocks and words",
   "summary": "Split the padded message into blocks and read big-endian 32-bit words.",
   "testLabels": {
-    "representative-case": "Checks blocks and words"
+    "representative-case": "Blocks and words representative case",
+    "case-02": "Single zero word",
+    "case-03": "Maximum word 0xffffffff",
+    "case-04": "Sequential bytes word",
+    "case-05": "Two 32-bit words",
+    "case-06": "Three successive words",
+    "case-07": "Four zero words",
+    "case-08": "Four max words",
+    "case-09": "Sixteen bytes in four words",
+    "case-10": "Eight identical words",
+    "case-11": "Eight increasing words",
+    "case-12": "Full 16-word block (512 bits)",
+    "case-13": "Words with high sign bit",
+    "case-14": "Words at sign boundary",
+    "case-15": "Word with decimal value 66",
+    "case-16": "Words with alternating bit patterns",
+    "case-17": "16-word SHA-256 block with length",
+    "case-18": "Four repeated words",
+    "case-19": "Rejects length not multiple of 4 bytes",
+    "case-20": "Rejects non-hex characters",
+    "case-21": "Rejects incorrect operation"
   }
 }

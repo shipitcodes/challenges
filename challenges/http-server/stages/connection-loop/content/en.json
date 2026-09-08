@@ -2,6 +2,26 @@
   "title": "Connection reading",
   "summary": "Accumulate partial reads until the end of headers without confusing fragments.",
   "testLabels": {
-    "representative-case": "Checks connection reading"
+    "representative-case": "Connection reading representative case",
+    "case-02": "Single chunk containing complete request",
+    "case-03": "Critical fragmentation splitting the CRLF CRLF delimiter",
+    "case-04": "Frames headers and leaves trailing pipelined bytes",
+    "case-05": "Three small chunks accumulated",
+    "case-06": "Incremental reconstruction from tiny fragments",
+    "case-07": "Second request data spanning after delimiter",
+    "case-08": "Long headers divided across irregular chunks",
+    "case-09": "Minimal single-line HTTP request",
+    "case-10": "Zero-length chunks handled gracefully",
+    "case-11": "Single CRLF inside headers does not stop framing",
+    "case-12": "Strict byte preservation in remaining data",
+    "case-13": "Split delimiter \\r\\n\\r and \\n",
+    "case-14": "Delimiter split exactly in two",
+    "case-15": "Preserves line spaces intact",
+    "case-16": "DELETE method framing",
+    "case-17": "HEAD method framing",
+    "case-18": "Ignores interleaved empty chunks",
+    "case-19": "Rejects stream closed before double CRLF found",
+    "case-20": "Rejects request without chunks",
+    "case-21": "Rejects invalid non-string chunks"
   }
 }

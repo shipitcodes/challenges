@@ -2,6 +2,26 @@
   "title": "Type checking",
   "summary": "Implement type checking as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates type checking"
+    "capability-contract": "Validates type checking",
+    "case-02": "Validates Type checking with minimal fixture",
+    "case-03": "Validates Type checking with empty fixture",
+    "case-04": "Validates Type checking with default fixture",
+    "case-05": "Validates Type checking with boundary fixture",
+    "case-06": "Validates Type checking with composite fixture",
+    "case-07": "Validates Type checking with nested fixture",
+    "case-08": "Validates Type checking with sequential fixture",
+    "case-09": "Validates Type checking with concurrency and ordering fixture",
+    "case-10": "Validates Type checking with resilience fixture",
+    "case-11": "Validates Type checking with large payload fixture",
+    "case-12": "Validates Type checking with unicode fixture",
+    "case-13": "Validates Type checking with lower bound fixture",
+    "case-14": "Validates Type checking with upper bound fixture",
+    "case-15": "Validates Type checking with idempotent fixture",
+    "case-16": "Validates Type checking with isolated fixture",
+    "case-17": "Validates Type checking with warmup fixture",
+    "case-18": "Validates Type checking with teardown fixture",
+    "case-19": "Rejects malformed JSON in Type checking",
+    "case-20": "Rejects unknown operation in Type checking",
+    "case-21": "Rejects request without fixture in Type checking"
   }
 }

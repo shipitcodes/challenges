@@ -2,6 +2,26 @@
   "title": "Búsqueda literal",
   "summary": "Busca una cadena literal y conserva el orden de las líneas coincidentes.",
   "testLabels": {
-    "representative-case": "Comprueba búsqueda literal"
+    "representative-case": "Prueba representativa de búsqueda literal",
+    "case-02": "Trata corchetes y asteriscos como literales",
+    "case-03": "Trata el punto como carácter literal",
+    "case-04": "Trata el signo de interrogación como literal",
+    "case-05": "Busca rutas con barras diagonales",
+    "case-06": "Preserva el orden original de las líneas",
+    "case-07": "Coincidencia de subcadena al final de línea",
+    "case-08": "Subcadena repetida en la línea",
+    "case-09": "Búsqueda literal sin coincidencias",
+    "case-10": "Busca espacios dentro del texto",
+    "case-11": "Busca identificadores con guiones",
+    "case-12": "Busca cadenas que contienen comillas",
+    "case-13": "Búsqueda en texto con acentos y unicode",
+    "case-14": "Busca secuencia de dígitos exacta",
+    "case-15": "Patrón más largo que líneas del texto",
+    "case-16": "Secuencia continua de líneas coincidentes",
+    "case-17": "Sensible a mayúsculas estricto",
+    "case-18": "Línea que consiste exactamente del patrón",
+    "case-19": "Rechaza payload truncado",
+    "case-20": "Rechaza texto no numérico/string",
+    "case-21": "Rechaza patrón ausente"
   }
 }

@@ -10,6 +10,186 @@
         "stdout_equals": "{\"matches\":[\"2:fail\"],\"exit\":0}\n",
         "exit_code": 0
       }
+    },
+    {
+      "key": "case-02",
+      "name": "solo bandera de inversión v",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"error\",\"text\":\"info\\nerror\\ndebug\\n\",\"flags\":[\"v\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"info\",\"debug\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "solo bandera de número n",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"item\",\"text\":\"header\\nitem a\\nfooter\\nitem b\\n\",\"flags\":[\"n\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"2:item a\",\"4:item b\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "orden inverso de banderas n y v",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"skip\",\"text\":\"run\\nskip\\nrun\\n\",\"flags\":[\"n\",\"v\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"1:run\",\"3:run\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "inversión donde todas las líneas coinciden",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"a\",\"text\":\"a\\na\\na\\n\",\"flags\":[\"v\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[],\"exit\":1}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "inversión donde ninguna coincide",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"z\",\"text\":\"a\\nb\\nc\\n\",\"flags\":[\"v\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"a\",\"b\",\"c\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "numeración de primera y última línea",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"tag\",\"text\":\"tag start\\nbody\\ntag end\\n\",\"flags\":[\"n\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"1:tag start\",\"3:tag end\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "inversión con numeración sobre texto multilínea",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"x\",\"text\":\"x\\na\\nx\\nb\\nx\\n\",\"flags\":[\"v\",\"n\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"2:a\",\"4:b\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "inversión combinada con bandera i",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"drop\",\"text\":\"keep\\nDROP\\nKeep 2\\ndrop\\n\",\"flags\":[\"v\",\"i\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"keep\",\"Keep 2\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "inversión, numeración e indiferencia de mayúsculas",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"test\",\"text\":\"TEST 1\\nproduction\\nTest 2\\n\",\"flags\":[\"v\",\"n\",\"i\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"2:production\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "numeración de una sola línea",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"single\",\"text\":\"single line\\n\",\"flags\":[\"n\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"1:single line\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "inversión de una sola línea coincidente",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"single\",\"text\":\"single line\\n\",\"flags\":[\"v\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[],\"exit\":1}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "inversión de una sola línea no coincidente",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"other\",\"text\":\"single line\\n\",\"flags\":[\"v\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"single line\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "numeración con números de línea de 2 dígitos",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"target\",\"text\":\"1\\n2\\n3\\n4\\n5\\n6\\n7\\n8\\n9\\n10\\ntarget 11\\n12\\n\",\"flags\":[\"n\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"11:target 11\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "inversión de líneas vacías",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"content\",\"text\":\"content\\n\\nother\\n\",\"flags\":[\"v\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"\",\"other\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "numeración sin coincidencias",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"missing\",\"text\":\"line 1\\nline 2\\n\",\"flags\":[\"n\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[],\"exit\":1}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "inversión con texto vacío",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"any\",\"text\":\"\",\"flags\":[\"v\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[],\"exit\":1}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "inversión con caracteres especiales",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"[skip]\",\"text\":\"[skip] line\\nkeep line\\n\",\"flags\":[\"v\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"keep line\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza banderas repetidas o inválidas",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"a\",\"text\":\"a\\n\",\"flags\":[\"v\",\"bad\"]}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza JSON malformado",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"a\",\"flags\":[\"v\",",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza falta de texto",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"a\",\"flags\":[\"v\"]}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
     }
   ]
 }

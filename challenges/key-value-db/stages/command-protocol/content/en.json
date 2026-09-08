@@ -2,6 +2,26 @@
   "title": "Command protocol",
   "summary": "Implement command protocol as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates command protocol"
+    "capability-contract": "Validates command protocol",
+    "case-02": "Validates Command protocol with minimal fixture",
+    "case-03": "Validates Command protocol with empty fixture",
+    "case-04": "Validates Command protocol with default fixture",
+    "case-05": "Validates Command protocol with boundary fixture",
+    "case-06": "Validates Command protocol with composite fixture",
+    "case-07": "Validates Command protocol with nested fixture",
+    "case-08": "Validates Command protocol with sequential fixture",
+    "case-09": "Validates Command protocol with concurrency and ordering fixture",
+    "case-10": "Validates Command protocol with resilience fixture",
+    "case-11": "Validates Command protocol with large payload fixture",
+    "case-12": "Validates Command protocol with unicode fixture",
+    "case-13": "Validates Command protocol with lower bound fixture",
+    "case-14": "Validates Command protocol with upper bound fixture",
+    "case-15": "Validates Command protocol with idempotent fixture",
+    "case-16": "Validates Command protocol with isolated fixture",
+    "case-17": "Validates Command protocol with warmup fixture",
+    "case-18": "Validates Command protocol with teardown fixture",
+    "case-19": "Rejects malformed JSON in Command protocol",
+    "case-20": "Rejects unknown operation in Command protocol",
+    "case-21": "Rejects request without fixture in Command protocol"
   }
 }

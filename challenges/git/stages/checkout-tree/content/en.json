@@ -2,6 +2,26 @@
   "title": "Safe checkout",
   "summary": "Implement safe checkout as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates safe checkout"
+    "capability-contract": "Validates safe checkout",
+    "case-02": "Validates Safe checkout with minimal fixture",
+    "case-03": "Validates Safe checkout with empty fixture",
+    "case-04": "Validates Safe checkout with default fixture",
+    "case-05": "Validates Safe checkout with boundary fixture",
+    "case-06": "Validates Safe checkout with composite fixture",
+    "case-07": "Validates Safe checkout with nested fixture",
+    "case-08": "Validates Safe checkout with sequential fixture",
+    "case-09": "Validates Safe checkout with concurrency and ordering fixture",
+    "case-10": "Validates Safe checkout with resilience fixture",
+    "case-11": "Validates Safe checkout with large payload fixture",
+    "case-12": "Validates Safe checkout with unicode fixture",
+    "case-13": "Validates Safe checkout with lower bound fixture",
+    "case-14": "Validates Safe checkout with upper bound fixture",
+    "case-15": "Validates Safe checkout with idempotent fixture",
+    "case-16": "Validates Safe checkout with isolated fixture",
+    "case-17": "Validates Safe checkout with warmup fixture",
+    "case-18": "Validates Safe checkout with teardown fixture",
+    "case-19": "Rejects malformed JSON in Safe checkout",
+    "case-20": "Rejects unknown operation in Safe checkout",
+    "case-21": "Rejects request without fixture in Safe checkout"
   }
 }

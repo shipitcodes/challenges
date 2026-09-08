@@ -2,6 +2,26 @@
   "title": "Sentencias",
   "summary": "Añade declaraciones, asignaciones y bloques.",
   "testLabels": {
-    "capability-contract": "Valida sentencias"
+    "capability-contract": "Valida sentencias",
+    "case-02": "Valida Sentencias con fixture mínimo",
+    "case-03": "Valida Sentencias con fixture vacío",
+    "case-04": "Valida Sentencias con fixture por defecto",
+    "case-05": "Valida Sentencias con fixture de valores límite",
+    "case-06": "Valida Sentencias con fixture compuesto",
+    "case-07": "Valida Sentencias con fixture anidado",
+    "case-08": "Valida Sentencias con fixture secuencial",
+    "case-09": "Valida Sentencias con fixture de concurrencia y orden",
+    "case-10": "Valida Sentencias con fixture de resiliencia",
+    "case-11": "Valida Sentencias con fixture de gran volumen",
+    "case-12": "Valida Sentencias con fixture unicode e internacionalización",
+    "case-13": "Valida Sentencias con fixture de límite inferior",
+    "case-14": "Valida Sentencias con fixture de límite superior",
+    "case-15": "Valida Sentencias con fixture de idempotencia",
+    "case-16": "Valida Sentencias con fixture en aislamiento",
+    "case-17": "Valida Sentencias con fixture de calentamiento",
+    "case-18": "Valida Sentencias con fixture de cierre y limpieza",
+    "case-19": "Rechaza JSON malformado en Sentencias",
+    "case-20": "Rechaza operación desconocida en Sentencias",
+    "case-21": "Rechaza solicitud sin fixture en Sentencias"
   }
 }

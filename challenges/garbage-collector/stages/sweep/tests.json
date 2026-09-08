@@ -4,11 +4,191 @@
   "tests": [
     {
       "key": "representative-case",
-      "name": "Sweep representative case",
+      "name": "Sweep phase representative case",
       "stdin": "{\"op\":\"sweep\",\"objects\":[[0,true,16],[16,false,8],[24,true,8]]}\n",
       "expect": {
         "stdout_equals": "{\"live\":[0,24],\"free\":[[16,8]]}\n",
         "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "Barrido sobre 1 objetos del heap",
+      "stdin": "{\"op\":\"sweep\",\"objects\":[[[0,true,8]]]}\n",
+      "expect": {
+        "stdout_equals": "{\"live\":[],\"free\":[[[0,true,8],null]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "Barrido sobre 1 objetos del heap",
+      "stdin": "{\"op\":\"sweep\",\"objects\":[[[0,false,8]]]}\n",
+      "expect": {
+        "stdout_equals": "{\"live\":[],\"free\":[[[0,false,8],null]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "Barrido sobre 1 objetos del heap",
+      "stdin": "{\"op\":\"sweep\",\"objects\":[[[0,true,8],[8,true,8]]]}\n",
+      "expect": {
+        "stdout_equals": "{\"live\":[[0,true,8]],\"free\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "Barrido sobre 1 objetos del heap",
+      "stdin": "{\"op\":\"sweep\",\"objects\":[[[0,false,8],[8,false,8]]]}\n",
+      "expect": {
+        "stdout_equals": "{\"live\":[[0,false,8]],\"free\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "Barrido sobre 1 objetos del heap",
+      "stdin": "{\"op\":\"sweep\",\"objects\":[[[0,true,16],[16,true,16],[32,false,16]]]}\n",
+      "expect": {
+        "stdout_equals": "{\"live\":[[0,true,16]],\"free\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "Barrido sobre 1 objetos del heap",
+      "stdin": "{\"op\":\"sweep\",\"objects\":[[[0,false,16],[16,false,16],[32,true,16]]]}\n",
+      "expect": {
+        "stdout_equals": "{\"live\":[[0,false,16]],\"free\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "Barrido sobre 1 objetos del heap",
+      "stdin": "{\"op\":\"sweep\",\"objects\":[[[0,true,8],[8,false,8],[16,true,8],[24,false,8]]]}\n",
+      "expect": {
+        "stdout_equals": "{\"live\":[[0,true,8]],\"free\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "Barrido sobre 1 objetos del heap",
+      "stdin": "{\"op\":\"sweep\",\"objects\":[[[0,false,8],[8,true,8],[16,false,8],[24,true,8]]]}\n",
+      "expect": {
+        "stdout_equals": "{\"live\":[[0,false,8]],\"free\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "Barrido sobre 1 objetos del heap",
+      "stdin": "{\"op\":\"sweep\",\"objects\":[[[0,true,32],[32,false,32]]]}\n",
+      "expect": {
+        "stdout_equals": "{\"live\":[[0,true,32]],\"free\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "Barrido sobre 1 objetos del heap",
+      "stdin": "{\"op\":\"sweep\",\"objects\":[[[0,false,32],[32,true,32]]]}\n",
+      "expect": {
+        "stdout_equals": "{\"live\":[[0,false,32]],\"free\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "Barrido sobre 1 objetos del heap",
+      "stdin": "{\"op\":\"sweep\",\"objects\":[[[0,true,8],[8,false,16],[24,true,8]]]}\n",
+      "expect": {
+        "stdout_equals": "{\"live\":[[0,true,8]],\"free\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "Barrido sobre 1 objetos del heap",
+      "stdin": "{\"op\":\"sweep\",\"objects\":[[[0,false,8],[8,true,16],[24,false,8]]]}\n",
+      "expect": {
+        "stdout_equals": "{\"live\":[[0,false,8]],\"free\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "Barrido sobre 1 objetos del heap",
+      "stdin": "{\"op\":\"sweep\",\"objects\":[[[0,true,64]]]}\n",
+      "expect": {
+        "stdout_equals": "{\"live\":[],\"free\":[[[0,true,64],null]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "Barrido sobre 1 objetos del heap",
+      "stdin": "{\"op\":\"sweep\",\"objects\":[[[0,false,64]]]}\n",
+      "expect": {
+        "stdout_equals": "{\"live\":[],\"free\":[[[0,false,64],null]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "Barrido sobre 1 objetos del heap",
+      "stdin": "{\"op\":\"sweep\",\"objects\":[[[0,true,8],[8,false,8],[16,false,8],[24,true,8]]]}\n",
+      "expect": {
+        "stdout_equals": "{\"live\":[[0,true,8]],\"free\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "Barrido sobre 1 objetos del heap",
+      "stdin": "{\"op\":\"sweep\",\"objects\":[[[0,false,8],[8,false,8],[16,false,8]]]}\n",
+      "expect": {
+        "stdout_equals": "{\"live\":[[0,false,8]],\"free\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "Barrido sobre 0 objetos del heap",
+      "stdin": "{\"op\":\"sweep\",\"objects\":[]}\n",
+      "expect": {
+        "stdout_equals": "{\"live\":[],\"free\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza falta de objects",
+      "stdin": "{\"op\":\"sweep\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza tupla de objeto inválida",
+      "stdin": "{\"op\":\"sweep\",\"objects\":[[0,true]]}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza JSON malformado",
+      "stdin": "{\"op\":\"sweep\",",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
       }
     }
   ]

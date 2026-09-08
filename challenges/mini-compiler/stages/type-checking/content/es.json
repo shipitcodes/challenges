@@ -2,6 +2,26 @@
   "title": "Comprobación de tipos",
   "summary": "Valida operadores, asignaciones y retornos.",
   "testLabels": {
-    "capability-contract": "Valida comprobación de tipos"
+    "capability-contract": "Valida comprobación de tipos",
+    "case-02": "Valida Comprobación de tipos con fixture mínimo",
+    "case-03": "Valida Comprobación de tipos con fixture vacío",
+    "case-04": "Valida Comprobación de tipos con fixture por defecto",
+    "case-05": "Valida Comprobación de tipos con fixture de valores límite",
+    "case-06": "Valida Comprobación de tipos con fixture compuesto",
+    "case-07": "Valida Comprobación de tipos con fixture anidado",
+    "case-08": "Valida Comprobación de tipos con fixture secuencial",
+    "case-09": "Valida Comprobación de tipos con fixture de concurrencia y orden",
+    "case-10": "Valida Comprobación de tipos con fixture de resiliencia",
+    "case-11": "Valida Comprobación de tipos con fixture de gran volumen",
+    "case-12": "Valida Comprobación de tipos con fixture unicode e internacionalización",
+    "case-13": "Valida Comprobación de tipos con fixture de límite inferior",
+    "case-14": "Valida Comprobación de tipos con fixture de límite superior",
+    "case-15": "Valida Comprobación de tipos con fixture de idempotencia",
+    "case-16": "Valida Comprobación de tipos con fixture en aislamiento",
+    "case-17": "Valida Comprobación de tipos con fixture de calentamiento",
+    "case-18": "Valida Comprobación de tipos con fixture de cierre y limpieza",
+    "case-19": "Rechaza JSON malformado en Comprobación de tipos",
+    "case-20": "Rechaza operación desconocida en Comprobación de tipos",
+    "case-21": "Rechaza solicitud sin fixture en Comprobación de tipos"
   }
 }

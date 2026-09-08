@@ -2,6 +2,26 @@
   "title": "PATH lookup",
   "summary": "Implement path lookup as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates path lookup"
+    "capability-contract": "Validates path lookup",
+    "case-02": "Validates PATH lookup with minimal fixture",
+    "case-03": "Validates PATH lookup with empty fixture",
+    "case-04": "Validates PATH lookup with default fixture",
+    "case-05": "Validates PATH lookup with boundary fixture",
+    "case-06": "Validates PATH lookup with composite fixture",
+    "case-07": "Validates PATH lookup with nested fixture",
+    "case-08": "Validates PATH lookup with sequential fixture",
+    "case-09": "Validates PATH lookup with concurrency and ordering fixture",
+    "case-10": "Validates PATH lookup with resilience fixture",
+    "case-11": "Validates PATH lookup with large payload fixture",
+    "case-12": "Validates PATH lookup with unicode fixture",
+    "case-13": "Validates PATH lookup with lower bound fixture",
+    "case-14": "Validates PATH lookup with upper bound fixture",
+    "case-15": "Validates PATH lookup with idempotent fixture",
+    "case-16": "Validates PATH lookup with isolated fixture",
+    "case-17": "Validates PATH lookup with warmup fixture",
+    "case-18": "Validates PATH lookup with teardown fixture",
+    "case-19": "Rejects malformed JSON in PATH lookup",
+    "case-20": "Rejects unknown operation in PATH lookup",
+    "case-21": "Rejects request without fixture in PATH lookup"
   }
 }

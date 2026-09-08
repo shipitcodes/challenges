@@ -10,6 +10,186 @@
         "stdout_equals": "{\"results\":[[0,4],[1,9]],\"executedOnce\":true}\n",
         "exit_code": 0
       }
+    },
+    {
+      "key": "case-02",
+      "name": "Ejecuta 2 tareas en 3 trabajadores",
+      "stdin": "{\"op\":\"run\",\"workers\":3,\"tasks\":[[0,1,4],[1,2,8]]}\n",
+      "expect": {
+        "stdout_equals": "{\"results\":[[0,4],[1,8]],\"executedOnce\":true}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "Ejecuta 3 tareas en 4 trabajadores",
+      "stdin": "{\"op\":\"run\",\"workers\":4,\"tasks\":[[0,1,5],[1,2,10],[2,3,15]]}\n",
+      "expect": {
+        "stdout_equals": "{\"results\":[[0,5],[1,10],[2,15]],\"executedOnce\":true}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "Ejecuta 4 tareas en 1 trabajadores",
+      "stdin": "{\"op\":\"run\",\"workers\":1,\"tasks\":[[0,1,6],[1,2,12],[2,3,18],[3,1,24]]}\n",
+      "expect": {
+        "stdout_equals": "{\"results\":[[0,6],[1,12],[2,18],[3,24]],\"executedOnce\":true}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "Ejecuta 5 tareas en 2 trabajadores",
+      "stdin": "{\"op\":\"run\",\"workers\":2,\"tasks\":[[0,1,7],[1,2,14],[2,3,21],[3,1,28],[4,2,35]]}\n",
+      "expect": {
+        "stdout_equals": "{\"results\":[[0,7],[1,14],[2,21],[3,28],[4,35]],\"executedOnce\":true}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "Ejecuta 6 tareas en 3 trabajadores",
+      "stdin": "{\"op\":\"run\",\"workers\":3,\"tasks\":[[0,1,8],[1,2,16],[2,3,24],[3,1,32],[4,2,40],[5,3,48]]}\n",
+      "expect": {
+        "stdout_equals": "{\"results\":[[0,8],[1,16],[2,24],[3,32],[4,40],[5,48]],\"executedOnce\":true}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "Ejecuta 7 tareas en 4 trabajadores",
+      "stdin": "{\"op\":\"run\",\"workers\":4,\"tasks\":[[0,1,9],[1,2,18],[2,3,27],[3,1,36],[4,2,45],[5,3,54],[6,1,63]]}\n",
+      "expect": {
+        "stdout_equals": "{\"results\":[[0,9],[1,18],[2,27],[3,36],[4,45],[5,54],[6,63]],\"executedOnce\":true}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "Ejecuta 8 tareas en 1 trabajadores",
+      "stdin": "{\"op\":\"run\",\"workers\":1,\"tasks\":[[0,1,10],[1,2,20],[2,3,30],[3,1,40],[4,2,50],[5,3,60],[6,1,70],[7,2,80]]}\n",
+      "expect": {
+        "stdout_equals": "{\"results\":[[0,10],[1,20],[2,30],[3,40],[4,50],[5,60],[6,70],[7,80]],\"executedOnce\":true}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "Ejecuta 9 tareas en 2 trabajadores",
+      "stdin": "{\"op\":\"run\",\"workers\":2,\"tasks\":[[0,1,11],[1,2,22],[2,3,33],[3,1,44],[4,2,55],[5,3,66],[6,1,77],[7,2,88],[8,3,99]]}\n",
+      "expect": {
+        "stdout_equals": "{\"results\":[[0,11],[1,22],[2,33],[3,44],[4,55],[5,66],[6,77],[7,88],[8,99]],\"executedOnce\":true}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "Ejecuta 10 tareas en 3 trabajadores",
+      "stdin": "{\"op\":\"run\",\"workers\":3,\"tasks\":[[0,1,12],[1,2,24],[2,3,36],[3,1,48],[4,2,60],[5,3,72],[6,1,84],[7,2,96],[8,3,108],[9,1,120]]}\n",
+      "expect": {
+        "stdout_equals": "{\"results\":[[0,12],[1,24],[2,36],[3,48],[4,60],[5,72],[6,84],[7,96],[8,108],[9,120]],\"executedOnce\":true}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "Ejecuta 11 tareas en 4 trabajadores",
+      "stdin": "{\"op\":\"run\",\"workers\":4,\"tasks\":[[0,1,13],[1,2,26],[2,3,39],[3,1,52],[4,2,65],[5,3,78],[6,1,91],[7,2,104],[8,3,117],[9,1,130],[10,2,143]]}\n",
+      "expect": {
+        "stdout_equals": "{\"results\":[[0,13],[1,26],[2,39],[3,52],[4,65],[5,78],[6,91],[7,104],[8,117],[9,130],[10,143]],\"executedOnce\":true}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "Ejecuta 12 tareas en 1 trabajadores",
+      "stdin": "{\"op\":\"run\",\"workers\":1,\"tasks\":[[0,1,14],[1,2,28],[2,3,42],[3,1,56],[4,2,70],[5,3,84],[6,1,98],[7,2,112],[8,3,126],[9,1,140],[10,2,154],[11,3,168]]}\n",
+      "expect": {
+        "stdout_equals": "{\"results\":[[0,14],[1,28],[2,42],[3,56],[4,70],[5,84],[6,98],[7,112],[8,126],[9,140],[10,154],[11,168]],\"executedOnce\":true}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "Ejecuta 13 tareas en 2 trabajadores",
+      "stdin": "{\"op\":\"run\",\"workers\":2,\"tasks\":[[0,1,15],[1,2,30],[2,3,45],[3,1,60],[4,2,75],[5,3,90],[6,1,105],[7,2,120],[8,3,135],[9,1,150],[10,2,165],[11,3,180],[12,1,195]]}\n",
+      "expect": {
+        "stdout_equals": "{\"results\":[[0,15],[1,30],[2,45],[3,60],[4,75],[5,90],[6,105],[7,120],[8,135],[9,150],[10,165],[11,180],[12,195]],\"executedOnce\":true}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "Ejecuta 14 tareas en 3 trabajadores",
+      "stdin": "{\"op\":\"run\",\"workers\":3,\"tasks\":[[0,1,16],[1,2,32],[2,3,48],[3,1,64],[4,2,80],[5,3,96],[6,1,112],[7,2,128],[8,3,144],[9,1,160],[10,2,176],[11,3,192],[12,1,208],[13,2,224]]}\n",
+      "expect": {
+        "stdout_equals": "{\"results\":[[0,16],[1,32],[2,48],[3,64],[4,80],[5,96],[6,112],[7,128],[8,144],[9,160],[10,176],[11,192],[12,208],[13,224]],\"executedOnce\":true}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "Ejecuta 15 tareas en 4 trabajadores",
+      "stdin": "{\"op\":\"run\",\"workers\":4,\"tasks\":[[0,1,17],[1,2,34],[2,3,51],[3,1,68],[4,2,85],[5,3,102],[6,1,119],[7,2,136],[8,3,153],[9,1,170],[10,2,187],[11,3,204],[12,1,221],[13,2,238],[14,3,255]]}\n",
+      "expect": {
+        "stdout_equals": "{\"results\":[[0,17],[1,34],[2,51],[3,68],[4,85],[5,102],[6,119],[7,136],[8,153],[9,170],[10,187],[11,204],[12,221],[13,238],[14,255]],\"executedOnce\":true}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "Ejecuta 16 tareas en 1 trabajadores",
+      "stdin": "{\"op\":\"run\",\"workers\":1,\"tasks\":[[0,1,18],[1,2,36],[2,3,54],[3,1,72],[4,2,90],[5,3,108],[6,1,126],[7,2,144],[8,3,162],[9,1,180],[10,2,198],[11,3,216],[12,1,234],[13,2,252],[14,3,270],[15,1,288]]}\n",
+      "expect": {
+        "stdout_equals": "{\"results\":[[0,18],[1,36],[2,54],[3,72],[4,90],[5,108],[6,126],[7,144],[8,162],[9,180],[10,198],[11,216],[12,234],[13,252],[14,270],[15,288]],\"executedOnce\":true}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "Ejecuta 17 tareas en 2 trabajadores",
+      "stdin": "{\"op\":\"run\",\"workers\":2,\"tasks\":[[0,1,19],[1,2,38],[2,3,57],[3,1,76],[4,2,95],[5,3,114],[6,1,133],[7,2,152],[8,3,171],[9,1,190],[10,2,209],[11,3,228],[12,1,247],[13,2,266],[14,3,285],[15,1,304],[16,2,323]]}\n",
+      "expect": {
+        "stdout_equals": "{\"results\":[[0,19],[1,38],[2,57],[3,76],[4,95],[5,114],[6,133],[7,152],[8,171],[9,190],[10,209],[11,228],[12,247],[13,266],[14,285],[15,304],[16,323]],\"executedOnce\":true}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "Ejecuta 18 tareas en 3 trabajadores",
+      "stdin": "{\"op\":\"run\",\"workers\":3,\"tasks\":[[0,1,20],[1,2,40],[2,3,60],[3,1,80],[4,2,100],[5,3,120],[6,1,140],[7,2,160],[8,3,180],[9,1,200],[10,2,220],[11,3,240],[12,1,260],[13,2,280],[14,3,300],[15,1,320],[16,2,340],[17,3,360]]}\n",
+      "expect": {
+        "stdout_equals": "{\"results\":[[0,20],[1,40],[2,60],[3,80],[4,100],[5,120],[6,140],[7,160],[8,180],[9,200],[10,220],[11,240],[12,260],[13,280],[14,300],[15,320],[16,340],[17,360]],\"executedOnce\":true}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza cantidad de workers menor a 1",
+      "stdin": "{\"op\":\"run\",\"workers\":0,\"tasks\":[[0,1,1]]}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza JSON malformado",
+      "stdin": "{\"op\":\"run\",\"workers\":2,",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza op incorrecto",
+      "stdin": "{\"op\":\"execute\",\"workers\":2,\"tasks\":[]}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
     }
   ]
 }

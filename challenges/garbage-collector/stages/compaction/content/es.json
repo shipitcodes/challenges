@@ -2,6 +2,26 @@
   "title": "Compactación medida",
   "summary": "Calcula nuevas direcciones, mueve objetos y actualiza todas las referencias.",
   "testLabels": {
-    "representative-case": "Comprueba compactación medida"
+    "representative-case": "Prueba representativa de compactación de memoria",
+    "case-02": "Reubicación contigua al inicio y actualización de referencias",
+    "case-03": "Reubicación contigua al inicio y actualización de referencias",
+    "case-04": "Reubicación contigua al inicio y actualización de referencias",
+    "case-05": "Reubicación contigua al inicio y actualización de referencias",
+    "case-06": "Reubicación contigua al inicio y actualización de referencias",
+    "case-07": "Reubicación contigua al inicio y actualización de referencias",
+    "case-08": "Reubicación contigua al inicio y actualización de referencias",
+    "case-09": "Reubicación contigua al inicio y actualización de referencias",
+    "case-10": "Reubicación contigua al inicio y actualización de referencias",
+    "case-11": "Reubicación contigua al inicio y actualización de referencias",
+    "case-12": "Reubicación contigua al inicio y actualización de referencias",
+    "case-13": "Reubicación contigua al inicio y actualización de referencias",
+    "case-14": "Reubicación contigua al inicio y actualización de referencias",
+    "case-15": "Reubicación contigua al inicio y actualización de referencias",
+    "case-16": "Reubicación contigua al inicio y actualización de referencias",
+    "case-17": "Reubicación contigua al inicio y actualización de referencias",
+    "case-18": "Reubicación contigua al inicio y actualización de referencias",
+    "case-19": "Rechaza solicitud sin arreglo objects",
+    "case-20": "Rechaza size negativo",
+    "case-21": "Rechaza sintaxis inválida"
   }
 }

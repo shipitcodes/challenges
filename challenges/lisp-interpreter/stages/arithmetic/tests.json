@@ -4,11 +4,191 @@
   "tests": [
     {
       "key": "representative-case",
-      "name": "Arithmetic and comparison representative case",
+      "name": "Arithmetic representative case",
       "stdin": "{\"op\":\"eval\",\"source\":\"(+ 1 (* 2 3))\"}\n",
       "expect": {
         "stdout_equals": "{\"value\":7}\n",
         "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "suma simple de dos números",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(+ 10 20)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":30}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "resta simple de dos números",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(- 50 15)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":35}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "multiplicación simple de dos números",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(* 6 7)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":42}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "división entera de dos números",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(/ 100 4)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":25}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "suma con más de dos operandos",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(+ 1 2 3 4 5)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":15}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "multiplicación con más de dos operandos",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(* 2 3 4)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":24}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "resta con más de dos operandos (resta acumulativa hacia la izquierda)",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(- 100 20 10 5)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":65}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "negación unaria con operador resta",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(- 42)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":-42}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "evaluación de átomo numérico directo",
+      "stdin": "{\"op\":\"eval\",\"source\":\"123\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":123}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "expresión compuesta con suma, resta y multiplicación",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(+ (* 2 5) (- 20 8))\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":22}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "expresión anidada profunda",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(* (+ 1 1) (+ 2 (* 3 2)))\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":16}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "suma con números negativos",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(+ -10 25)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":15}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "multiplicación con cero",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(* 999 0)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "suma sin argumentos devuelve identidad 0",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(+)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "multiplicación sin argumentos devuelve identidad 1",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(*)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":1}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "suma con un solo argumento",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(+ 77)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":77}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "expresión aritmética con espacios y saltos de línea",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(+\\n  (* 3 3)\\n  (* 4 4)\\n)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":25}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza división por cero",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(/ 10 0)\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza símbolo no definido",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(+ 1 unknown)\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza JSON malformado",
+      "stdin": "{\"op\":\"eval\",",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
       }
     }
   ]

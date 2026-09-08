@@ -2,6 +2,26 @@
   "title": "Lazy quantifiers and replacement",
   "summary": "Implement lazy repetition and capture expansion in replacements.",
   "testLabels": {
-    "representative-case": "Checks lazy quantifiers and replacement"
+    "representative-case": "Lazy quantifiers and replacement representative case",
+    "case-02": "Replaces all occurrences of literal",
+    "case-03": "Replaces only first occurrence",
+    "case-04": "Lazy *? takes minimal characters",
+    "case-05": "Lazy +? matches non-empty minimum",
+    "case-06": "Expands group 1 in replacement text",
+    "case-07": "Swap two captured groups",
+    "case-08": "Original text untouched when no match",
+    "case-09": "Deletes matches by replacing with empty string",
+    "case-10": "Replacement on empty string",
+    "case-11": "Replacement text with dashes and brackets",
+    "case-12": "Replacement at line start ^",
+    "case-13": "Replacement of suffix with anchor $",
+    "case-14": "Four successive replacements",
+    "case-15": "Replacement with Spanish unicode text",
+    "case-16": "Use full match in replacement",
+    "case-17": "Nonexistent $9 reference stays literal",
+    "case-18": "Lazy ?? prefers zero repetitions",
+    "case-19": "Rejects malformed JSON syntax in replace",
+    "case-20": "Rejects request without replacement property",
+    "case-21": "Rejects operation other than replace"
   }
 }

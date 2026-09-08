@@ -2,6 +2,26 @@
   "title": "DNS header",
   "summary": "Pack the identifier, flags, and section counters in network byte order.",
   "testLabels": {
-    "representative-case": "Checks dns header"
+    "representative-case": "DNS header representative case",
+    "case-02": "Header with all fields zero",
+    "case-03": "Simple standard query",
+    "case-04": "Successful response with max ID",
+    "case-05": "Query with two questions",
+    "case-06": "Response with two answers",
+    "case-07": "Complete response with all counts at 1",
+    "case-08": "NXDOMAIN response (rcode 3)",
+    "case-09": "Truncated response (TC bit set)",
+    "case-10": "Query with zero questions",
+    "case-11": "Response with QR flag isolated",
+    "case-12": "Header with AA authoritative flag",
+    "case-13": "Header with RA recursion available flag",
+    "case-14": "Server failure response (rcode 2)",
+    "case-15": "Refused response (rcode 5)",
+    "case-16": "Response with multiple authority and additional records",
+    "case-17": "All fields with 16-bit max value",
+    "case-18": "Query with EDNS0 additional record",
+    "case-19": "Rejects ID out of 16-bit range",
+    "case-20": "Rejects malformed JSON syntax",
+    "case-21": "Rejects incorrect operation"
   }
 }

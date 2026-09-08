@@ -2,6 +2,26 @@
   "title": "Commit command",
   "summary": "Implement commit command as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates commit command"
+    "capability-contract": "Validates commit command",
+    "case-02": "Validates Commit command with minimal fixture",
+    "case-03": "Validates Commit command with empty fixture",
+    "case-04": "Validates Commit command with default fixture",
+    "case-05": "Validates Commit command with boundary fixture",
+    "case-06": "Validates Commit command with composite fixture",
+    "case-07": "Validates Commit command with nested fixture",
+    "case-08": "Validates Commit command with sequential fixture",
+    "case-09": "Validates Commit command with concurrency and ordering fixture",
+    "case-10": "Validates Commit command with resilience fixture",
+    "case-11": "Validates Commit command with large payload fixture",
+    "case-12": "Validates Commit command with unicode fixture",
+    "case-13": "Validates Commit command with lower bound fixture",
+    "case-14": "Validates Commit command with upper bound fixture",
+    "case-15": "Validates Commit command with idempotent fixture",
+    "case-16": "Validates Commit command with isolated fixture",
+    "case-17": "Validates Commit command with warmup fixture",
+    "case-18": "Validates Commit command with teardown fixture",
+    "case-19": "Rejects malformed JSON in Commit command",
+    "case-20": "Rejects unknown operation in Commit command",
+    "case-21": "Rejects request without fixture in Commit command"
   }
 }

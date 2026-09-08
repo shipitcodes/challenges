@@ -2,6 +2,26 @@
   "title": "Máquina virtual",
   "summary": "Ejecuta bytecode con pila y puntero de instrucción.",
   "testLabels": {
-    "capability-contract": "Valida máquina virtual"
+    "capability-contract": "Valida máquina virtual",
+    "case-02": "Valida Máquina virtual con fixture mínimo",
+    "case-03": "Valida Máquina virtual con fixture vacío",
+    "case-04": "Valida Máquina virtual con fixture por defecto",
+    "case-05": "Valida Máquina virtual con fixture de valores límite",
+    "case-06": "Valida Máquina virtual con fixture compuesto",
+    "case-07": "Valida Máquina virtual con fixture anidado",
+    "case-08": "Valida Máquina virtual con fixture secuencial",
+    "case-09": "Valida Máquina virtual con fixture de concurrencia y orden",
+    "case-10": "Valida Máquina virtual con fixture de resiliencia",
+    "case-11": "Valida Máquina virtual con fixture de gran volumen",
+    "case-12": "Valida Máquina virtual con fixture unicode e internacionalización",
+    "case-13": "Valida Máquina virtual con fixture de límite inferior",
+    "case-14": "Valida Máquina virtual con fixture de límite superior",
+    "case-15": "Valida Máquina virtual con fixture de idempotencia",
+    "case-16": "Valida Máquina virtual con fixture en aislamiento",
+    "case-17": "Valida Máquina virtual con fixture de calentamiento",
+    "case-18": "Valida Máquina virtual con fixture de cierre y limpieza",
+    "case-19": "Rechaza JSON malformado en Máquina virtual",
+    "case-20": "Rechaza operación desconocida en Máquina virtual",
+    "case-21": "Rechaza solicitud sin fixture en Máquina virtual"
   }
 }

@@ -2,6 +2,26 @@
   "title": "Vivero y barrera",
   "summary": "Promueve supervivientes y registra referencias de objetos viejos hacia jóvenes.",
   "testLabels": {
-    "representative-case": "Comprueba vivero y barrera"
+    "representative-case": "Prueba representativa de recolección generacional",
+    "case-02": "Promoción generacional a partir de edad umbral y conjunto recordado",
+    "case-03": "Promoción generacional a partir de edad umbral y conjunto recordado",
+    "case-04": "Promoción generacional a partir de edad umbral y conjunto recordado",
+    "case-05": "Promoción generacional a partir de edad umbral y conjunto recordado",
+    "case-06": "Promoción generacional a partir de edad umbral y conjunto recordado",
+    "case-07": "Promoción generacional a partir de edad umbral y conjunto recordado",
+    "case-08": "Promoción generacional a partir de edad umbral y conjunto recordado",
+    "case-09": "Promoción generacional a partir de edad umbral y conjunto recordado",
+    "case-10": "Promoción generacional a partir de edad umbral y conjunto recordado",
+    "case-11": "Promoción generacional a partir de edad umbral y conjunto recordado",
+    "case-12": "Promoción generacional a partir de edad umbral y conjunto recordado",
+    "case-13": "Promoción generacional a partir de edad umbral y conjunto recordado",
+    "case-14": "Promoción generacional a partir de edad umbral y conjunto recordado",
+    "case-15": "Promoción generacional a partir de edad umbral y conjunto recordado",
+    "case-16": "Promoción generacional a partir de edad umbral y conjunto recordado",
+    "case-17": "Promoción generacional a partir de edad umbral y conjunto recordado",
+    "case-18": "Promoción generacional a partir de edad umbral y conjunto recordado",
+    "case-19": "Rechaza solicitud sin young",
+    "case-20": "Rechaza solicitud sin oldRefs",
+    "case-21": "Rechaza sintaxis rota"
   }
 }

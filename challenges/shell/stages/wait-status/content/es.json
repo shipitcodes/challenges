@@ -2,6 +2,26 @@
   "title": "Esperar y devolver estado",
   "summary": "Propaga salida y código del proceso.",
   "testLabels": {
-    "capability-contract": "Valida esperar y devolver estado"
+    "capability-contract": "Valida esperar y devolver estado",
+    "case-02": "Valida Esperar y devolver estado con fixture mínimo",
+    "case-03": "Valida Esperar y devolver estado con fixture vacío",
+    "case-04": "Valida Esperar y devolver estado con fixture por defecto",
+    "case-05": "Valida Esperar y devolver estado con fixture de valores límite",
+    "case-06": "Valida Esperar y devolver estado con fixture compuesto",
+    "case-07": "Valida Esperar y devolver estado con fixture anidado",
+    "case-08": "Valida Esperar y devolver estado con fixture secuencial",
+    "case-09": "Valida Esperar y devolver estado con fixture de concurrencia y orden",
+    "case-10": "Valida Esperar y devolver estado con fixture de resiliencia",
+    "case-11": "Valida Esperar y devolver estado con fixture de gran volumen",
+    "case-12": "Valida Esperar y devolver estado con fixture unicode e internacionalización",
+    "case-13": "Valida Esperar y devolver estado con fixture de límite inferior",
+    "case-14": "Valida Esperar y devolver estado con fixture de límite superior",
+    "case-15": "Valida Esperar y devolver estado con fixture de idempotencia",
+    "case-16": "Valida Esperar y devolver estado con fixture en aislamiento",
+    "case-17": "Valida Esperar y devolver estado con fixture de calentamiento",
+    "case-18": "Valida Esperar y devolver estado con fixture de cierre y limpieza",
+    "case-19": "Rechaza JSON malformado en Esperar y devolver estado",
+    "case-20": "Rechaza operación desconocida en Esperar y devolver estado",
+    "case-21": "Rechaza solicitud sin fixture en Esperar y devolver estado"
   }
 }

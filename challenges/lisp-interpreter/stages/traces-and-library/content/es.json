@@ -2,6 +2,26 @@
   "title": "Trazas y biblioteca",
   "summary": "Produce errores con marcos Lisp y carga una biblioteca mínima escrita en el propio lenguaje.",
   "testLabels": {
-    "representative-case": "Comprueba trazas y biblioteca"
+    "representative-case": "Prueba representativa de biblioteca estándar y map",
+    "case-02": "Mapeo con suma 1",
+    "case-03": "Map con lista vacía",
+    "case-04": "Filtrado con predicado",
+    "case-05": "Filter sin elementos coincidentes",
+    "case-06": "Filter coincidente total",
+    "case-07": "Construcción de lista con list",
+    "case-08": "Construcción de par con cons",
+    "case-09": "Extracción del primer elemento con car",
+    "case-10": "Extracción del resto de la lista con cdr",
+    "case-11": "Longitud de lista con 4 elementos",
+    "case-12": "Longitud de lista vacía",
+    "case-13": "Predicado null? sobre lista vacía",
+    "case-14": "Predicado null? sobre lista no vacía",
+    "case-15": "Concatenación de listas con append",
+    "case-16": "Inversión de lista con reverse",
+    "case-17": "Tubería funcional map tras filter",
+    "case-18": "Reducción acumulativa de lista",
+    "case-19": "Error al aplicar car a lista vacía",
+    "case-20": "Error al aplicar cdr a lista vacía",
+    "case-21": "Rechaza sintaxis inválida"
   }
 }

@@ -2,6 +2,26 @@
   "title": "Heap allocator",
   "summary": "Align blocks and preserve size and type headers.",
   "testLabels": {
-    "representative-case": "Checks heap allocator"
+    "representative-case": "Bump pointer allocation representative case",
+    "case-02": "Sequential bump-pointer allocation with requests [8,16]",
+    "case-03": "Sequential bump-pointer allocation with requests [7,7,7]",
+    "case-04": "Sequential bump-pointer allocation with requests [10,20,30]",
+    "case-05": "Sequential bump-pointer allocation with requests [32]",
+    "case-06": "Sequential bump-pointer allocation with requests [1,2,3,4]",
+    "case-07": "Sequential bump-pointer allocation with requests [10,15,20]",
+    "case-08": "Sequential bump-pointer allocation with requests [16,16,16,16]",
+    "case-09": "Sequential bump-pointer allocation with requests [12,12,12]",
+    "case-10": "Sequential bump-pointer allocation with requests [50,50,50]",
+    "case-11": "Sequential bump-pointer allocation with requests [65]",
+    "case-12": "Sequential bump-pointer allocation with requests [32,32]",
+    "case-13": "Sequential bump-pointer allocation with requests [4,8,12,16]",
+    "case-14": "Sequential bump-pointer allocation with requests [8,8]",
+    "case-15": "Sequential bump-pointer allocation with requests [1,1,1]",
+    "case-16": "Sequential bump-pointer allocation with requests [8,8,8,8,8]",
+    "case-17": "Sequential bump-pointer allocation with requests [100]",
+    "case-18": "Sequential bump-pointer allocation with requests []",
+    "case-19": "Rejects negative heapBytes",
+    "case-20": "Rejects invalid alignment",
+    "case-21": "Rejects malformed syntax"
   }
 }

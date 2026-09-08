@@ -2,6 +2,26 @@
   "title": "Statements",
   "summary": "Implement statements as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates statements"
+    "capability-contract": "Validates statements",
+    "case-02": "Validates Statements with minimal fixture",
+    "case-03": "Validates Statements with empty fixture",
+    "case-04": "Validates Statements with default fixture",
+    "case-05": "Validates Statements with boundary fixture",
+    "case-06": "Validates Statements with composite fixture",
+    "case-07": "Validates Statements with nested fixture",
+    "case-08": "Validates Statements with sequential fixture",
+    "case-09": "Validates Statements with concurrency and ordering fixture",
+    "case-10": "Validates Statements with resilience fixture",
+    "case-11": "Validates Statements with large payload fixture",
+    "case-12": "Validates Statements with unicode fixture",
+    "case-13": "Validates Statements with lower bound fixture",
+    "case-14": "Validates Statements with upper bound fixture",
+    "case-15": "Validates Statements with idempotent fixture",
+    "case-16": "Validates Statements with isolated fixture",
+    "case-17": "Validates Statements with warmup fixture",
+    "case-18": "Validates Statements with teardown fixture",
+    "case-19": "Rejects malformed JSON in Statements",
+    "case-20": "Rejects unknown operation in Statements",
+    "case-21": "Rejects request without fixture in Statements"
   }
 }

@@ -2,6 +2,26 @@
   "title": "Difusos y metales",
   "summary": "Dispersa rayos y limita energía.",
   "testLabels": {
-    "capability-contract": "Valida difusos y metales"
+    "capability-contract": "Valida difusos y metales",
+    "case-02": "Valida Difusos y metales con fixture mínimo",
+    "case-03": "Valida Difusos y metales con fixture vacío",
+    "case-04": "Valida Difusos y metales con fixture por defecto",
+    "case-05": "Valida Difusos y metales con fixture de valores límite",
+    "case-06": "Valida Difusos y metales con fixture compuesto",
+    "case-07": "Valida Difusos y metales con fixture anidado",
+    "case-08": "Valida Difusos y metales con fixture secuencial",
+    "case-09": "Valida Difusos y metales con fixture de concurrencia y orden",
+    "case-10": "Valida Difusos y metales con fixture de resiliencia",
+    "case-11": "Valida Difusos y metales con fixture de gran volumen",
+    "case-12": "Valida Difusos y metales con fixture unicode e internacionalización",
+    "case-13": "Valida Difusos y metales con fixture de límite inferior",
+    "case-14": "Valida Difusos y metales con fixture de límite superior",
+    "case-15": "Valida Difusos y metales con fixture de idempotencia",
+    "case-16": "Valida Difusos y metales con fixture en aislamiento",
+    "case-17": "Valida Difusos y metales con fixture de calentamiento",
+    "case-18": "Valida Difusos y metales con fixture de cierre y limpieza",
+    "case-19": "Rechaza JSON malformado en Difusos y metales",
+    "case-20": "Rechaza operación desconocida en Difusos y metales",
+    "case-21": "Rechaza solicitud sin fixture en Difusos y metales"
   }
 }

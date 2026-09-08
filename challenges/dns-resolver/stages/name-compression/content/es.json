@@ -2,6 +2,26 @@
   "title": "Compresión de nombres",
   "summary": "Sigue punteros de compresión sin perder el offset original ni aceptar ciclos.",
   "testLabels": {
-    "representative-case": "Comprueba compresión de nombres"
+    "representative-case": "Prueba representativa de compresión de nombres",
+    "case-02": "Nombre decodificado sin punteros desde offset 0",
+    "case-03": "Puntero apuntando al offset 0",
+    "case-04": "Prefijo local con puntero a dominio compartido",
+    "case-05": "Dos saltos de punteros sucesivos",
+    "case-06": "Etiqueta única terminada en byte nulo",
+    "case-07": "Nombre raíz de longitud cero",
+    "case-08": "Subdominio apuntando a dominio ya registrado",
+    "case-09": "Puntero apuntando al segundo nivel",
+    "case-10": "Punteros anidados resolviendo sufijo",
+    "case-11": "Nombre de dominio con guion medio",
+    "case-12": "Puntero hacia nombre con guion",
+    "case-13": "Lectura de nombre en medio del paquete",
+    "case-14": "Prefijo de 10 caracteres con puntero",
+    "case-15": "Puntero con desplazamiento alto",
+    "case-16": "Etiquetas de una letra a.b",
+    "case-17": "Puntero hacia a.b",
+    "case-18": "Puntero hacia etiqueta nula",
+    "case-19": "Rechaza ciclo de compresión recursivo",
+    "case-20": "Rechaza desplazamiento de puntero mayor que el paquete",
+    "case-21": "Rechaza etiqueta sin terminar"
   }
 }

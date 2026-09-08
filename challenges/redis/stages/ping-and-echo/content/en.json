@@ -2,6 +2,26 @@
   "title": "PING and ECHO",
   "summary": "Dispatch commands case-insensitively and serialize exact RESP replies.",
   "testLabels": {
-    "representative-case": "Checks ping and echo"
+    "representative-case": "PING and ECHO representative case",
+    "case-02": "Basic PING command",
+    "case-03": "PING with custom message returns bulk string",
+    "case-04": "ECHO with empty string",
+    "case-05": "ECHO with whitespace and punctuation",
+    "case-06": "Lowercase ping and echo execution",
+    "case-07": "Mixed case command execution",
+    "case-08": "Sequence of three PING commands",
+    "case-09": "Sequence of multiple ECHO commands",
+    "case-10": "ECHO transmitting numeric strings",
+    "case-11": "ECHO with unicode characters",
+    "case-12": "Interleaved ping and echo commands",
+    "case-13": "ECHO with embedded newlines",
+    "case-14": "Execution with empty command list",
+    "case-15": "PING with numeric argument",
+    "case-16": "ECHO with 50-character string",
+    "case-17": "Unknown command generates simple error",
+    "case-18": "ECHO without arguments returns syntax error",
+    "case-19": "Rejects malformed JSON on stdin",
+    "case-20": "Rejects unsupported operation",
+    "case-21": "Rejects commands when not a list"
   }
 }

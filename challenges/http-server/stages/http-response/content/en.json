@@ -2,6 +2,26 @@
   "title": "Minimal HTTP response",
   "summary": "Build an HTTP/1.1 200 response with exact length and CRLF separation.",
   "testLabels": {
-    "representative-case": "Checks minimal http response"
+    "representative-case": "Minimal HTTP response representative case",
+    "case-02": "200 response with empty body",
+    "case-03": "404 response with body",
+    "case-04": "201 Created response",
+    "case-05": "204 No Content response",
+    "case-06": "400 Bad Request response",
+    "case-07": "403 Forbidden response",
+    "case-08": "405 Method Not Allowed response",
+    "case-09": "500 Internal Server Error response",
+    "case-10": "Response with multiple custom headers",
+    "case-11": "Response with unicode characters",
+    "case-12": "Response with text/html content type",
+    "case-13": "301 Moved Permanently response",
+    "case-14": "302 Found response",
+    "case-15": "Body of exactly 20 bytes",
+    "case-16": "Preserves CRLF inside body",
+    "case-17": "Explicit Connection header override",
+    "case-18": "503 Service Unavailable response",
+    "case-19": "Rejects malformed JSON syntax",
+    "case-20": "Rejects non-numeric or invalid HTTP status",
+    "case-21": "Rejects operation other than respond"
   }
 }

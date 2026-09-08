@@ -2,6 +2,26 @@
   "title": "Users and capabilities",
   "summary": "Map an unprivileged user and retain only required capabilities.",
   "testLabels": {
-    "representative-case": "Checks users and capabilities"
+    "representative-case": "Security plan and capabilities representative case",
+    "case-02": "User namespace UID mapping and capability dropping",
+    "case-03": "User namespace UID mapping and capability dropping",
+    "case-04": "User namespace UID mapping and capability dropping",
+    "case-05": "User namespace UID mapping and capability dropping",
+    "case-06": "User namespace UID mapping and capability dropping",
+    "case-07": "User namespace UID mapping and capability dropping",
+    "case-08": "User namespace UID mapping and capability dropping",
+    "case-09": "User namespace UID mapping and capability dropping",
+    "case-10": "User namespace UID mapping and capability dropping",
+    "case-11": "User namespace UID mapping and capability dropping",
+    "case-12": "User namespace UID mapping and capability dropping",
+    "case-13": "User namespace UID mapping and capability dropping",
+    "case-14": "User namespace UID mapping and capability dropping",
+    "case-15": "User namespace UID mapping and capability dropping",
+    "case-16": "User namespace UID mapping and capability dropping",
+    "case-17": "User namespace UID mapping and capability dropping",
+    "case-18": "User namespace UID mapping and capability dropping",
+    "case-19": "Rejects negative UID",
+    "case-20": "Rejects request missing keep",
+    "case-21": "Rejects malformed syntax"
   }
 }

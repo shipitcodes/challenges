@@ -2,6 +2,26 @@
   "title": "SELECT parser",
   "summary": "Implement select parser as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates select parser"
+    "capability-contract": "Validates select parser",
+    "case-02": "Validates SELECT parser with minimal fixture",
+    "case-03": "Validates SELECT parser with empty fixture",
+    "case-04": "Validates SELECT parser with default fixture",
+    "case-05": "Validates SELECT parser with boundary fixture",
+    "case-06": "Validates SELECT parser with composite fixture",
+    "case-07": "Validates SELECT parser with nested fixture",
+    "case-08": "Validates SELECT parser with sequential fixture",
+    "case-09": "Validates SELECT parser with concurrency and ordering fixture",
+    "case-10": "Validates SELECT parser with resilience fixture",
+    "case-11": "Validates SELECT parser with large payload fixture",
+    "case-12": "Validates SELECT parser with unicode fixture",
+    "case-13": "Validates SELECT parser with lower bound fixture",
+    "case-14": "Validates SELECT parser with upper bound fixture",
+    "case-15": "Validates SELECT parser with idempotent fixture",
+    "case-16": "Validates SELECT parser with isolated fixture",
+    "case-17": "Validates SELECT parser with warmup fixture",
+    "case-18": "Validates SELECT parser with teardown fixture",
+    "case-19": "Rejects malformed JSON in SELECT parser",
+    "case-20": "Rejects unknown operation in SELECT parser",
+    "case-21": "Rejects request without fixture in SELECT parser"
   }
 }

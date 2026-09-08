@@ -2,6 +2,26 @@
   "title": "Recorrer el historial",
   "summary": "Sigue padres y presenta un log determinista.",
   "testLabels": {
-    "capability-contract": "Valida recorrer el historial"
+    "capability-contract": "Valida recorrer el historial",
+    "case-02": "Valida Recorrer el historial con fixture mínimo",
+    "case-03": "Valida Recorrer el historial con fixture vacío",
+    "case-04": "Valida Recorrer el historial con fixture por defecto",
+    "case-05": "Valida Recorrer el historial con fixture de valores límite",
+    "case-06": "Valida Recorrer el historial con fixture compuesto",
+    "case-07": "Valida Recorrer el historial con fixture anidado",
+    "case-08": "Valida Recorrer el historial con fixture secuencial",
+    "case-09": "Valida Recorrer el historial con fixture de concurrencia y orden",
+    "case-10": "Valida Recorrer el historial con fixture de resiliencia",
+    "case-11": "Valida Recorrer el historial con fixture de gran volumen",
+    "case-12": "Valida Recorrer el historial con fixture unicode e internacionalización",
+    "case-13": "Valida Recorrer el historial con fixture de límite inferior",
+    "case-14": "Valida Recorrer el historial con fixture de límite superior",
+    "case-15": "Valida Recorrer el historial con fixture de idempotencia",
+    "case-16": "Valida Recorrer el historial con fixture en aislamiento",
+    "case-17": "Valida Recorrer el historial con fixture de calentamiento",
+    "case-18": "Valida Recorrer el historial con fixture de cierre y limpieza",
+    "case-19": "Rechaza JSON malformado en Recorrer el historial",
+    "case-20": "Rechaza operación desconocida en Recorrer el historial",
+    "case-21": "Rechaza solicitud sin fixture en Recorrer el historial"
   }
 }

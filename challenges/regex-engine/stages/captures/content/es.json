@@ -2,6 +2,26 @@
   "title": "Capturas",
   "summary": "Registra el texto y los límites de cada grupo durante backtracking.",
   "testLabels": {
-    "representative-case": "Comprueba capturas"
+    "representative-case": "Prueba representativa de grupos de captura",
+    "case-02": "Captura de una sola subcadena",
+    "case-03": "Captura de dos palabras separadas",
+    "case-04": "Grupo exterior e interior capturados en orden",
+    "case-05": "Extracción de fecha con tres grupos",
+    "case-06": "Grupo capturado cuando está presente",
+    "case-07": "Grupo omitido devuelve null",
+    "case-08": "Patrón sin paréntesis devuelve groups vacío",
+    "case-09": "Patrón que no coincide",
+    "case-10": "Punto dentro del grupo de captura",
+    "case-11": "Captura en repetición conserva el último valor",
+    "case-12": "Grupo que captura la alternativa elegida",
+    "case-13": "Cuatro componentes capturados",
+    "case-14": "Grupo que coincide con cadena vacía",
+    "case-15": "Captura de palabras acentuadas",
+    "case-16": "Grupo ubicado al final del texto",
+    "case-17": "Dos grupos pegados sin espacio intermedio",
+    "case-18": "Paréntesis envolviendo el patrón completo",
+    "case-19": "Rechaza grupo abierto sin cerrar",
+    "case-20": "Rechaza payload inválido en captures",
+    "case-21": "Rechaza operación desconocida"
   }
 }

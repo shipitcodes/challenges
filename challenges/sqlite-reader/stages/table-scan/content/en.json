@@ -2,6 +2,26 @@
   "title": "Scan and filter",
   "summary": "Implement scan and filter as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates scan and filter"
+    "capability-contract": "Validates scan and filter",
+    "case-02": "Validates Scan and filter with minimal fixture",
+    "case-03": "Validates Scan and filter with empty fixture",
+    "case-04": "Validates Scan and filter with default fixture",
+    "case-05": "Validates Scan and filter with boundary fixture",
+    "case-06": "Validates Scan and filter with composite fixture",
+    "case-07": "Validates Scan and filter with nested fixture",
+    "case-08": "Validates Scan and filter with sequential fixture",
+    "case-09": "Validates Scan and filter with concurrency and ordering fixture",
+    "case-10": "Validates Scan and filter with resilience fixture",
+    "case-11": "Validates Scan and filter with large payload fixture",
+    "case-12": "Validates Scan and filter with unicode fixture",
+    "case-13": "Validates Scan and filter with lower bound fixture",
+    "case-14": "Validates Scan and filter with upper bound fixture",
+    "case-15": "Validates Scan and filter with idempotent fixture",
+    "case-16": "Validates Scan and filter with isolated fixture",
+    "case-17": "Validates Scan and filter with warmup fixture",
+    "case-18": "Validates Scan and filter with teardown fixture",
+    "case-19": "Rejects malformed JSON in Scan and filter",
+    "case-20": "Rejects unknown operation in Scan and filter",
+    "case-21": "Rejects request without fixture in Scan and filter"
   }
 }

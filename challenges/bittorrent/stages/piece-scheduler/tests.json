@@ -4,11 +4,191 @@
   "tests": [
     {
       "key": "representative-case",
-      "name": "Peer-aware scheduler representative case",
+      "name": "Piece scheduler representative case",
       "stdin": "{\"op\":\"schedule\",\"pieces\":[0,1,2],\"peers\":[[\"a\",[0,2]],[\"b\",[1,2]]],\"maxPerPeer\":1}\n",
       "expect": {
         "stdout_equals": "{\"assignments\":[[\"a\",0],[\"b\",1]],\"pending\":[2]}\n",
         "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "Planificación de 2 piezas entre 2 peers (máx 1 por peer)",
+      "stdin": "{\"op\":\"schedule\",\"pieces\":[0,1],\"peers\":[[\"a\",[0]],[\"b\",[1]]],\"maxPerPeer\":1}\n",
+      "expect": {
+        "stdout_equals": "{\"assignments\":[[\"a\",0],[\"b\",1]],\"pending\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "Planificación de 3 piezas entre 1 peers (máx 2 por peer)",
+      "stdin": "{\"op\":\"schedule\",\"pieces\":[0,1,2],\"peers\":[[\"a\",[0,1,2]]],\"maxPerPeer\":2}\n",
+      "expect": {
+        "stdout_equals": "{\"assignments\":[[\"a\",0],[\"a\",1]],\"pending\":[2]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "Planificación de 3 piezas entre 1 peers (máx 3 por peer)",
+      "stdin": "{\"op\":\"schedule\",\"pieces\":[0,1,2],\"peers\":[[\"a\",[0,1,2]]],\"maxPerPeer\":3}\n",
+      "expect": {
+        "stdout_equals": "{\"assignments\":[[\"a\",0],[\"a\",1],[\"a\",2]],\"pending\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "Planificación de 2 piezas entre 2 peers (máx 1 por peer)",
+      "stdin": "{\"op\":\"schedule\",\"pieces\":[0,1],\"peers\":[[\"a\",[2]],[\"b\",[3]]],\"maxPerPeer\":1}\n",
+      "expect": {
+        "stdout_equals": "{\"assignments\":[],\"pending\":[0,1]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "Planificación de 1 piezas entre 1 peers (máx 1 por peer)",
+      "stdin": "{\"op\":\"schedule\",\"pieces\":[0],\"peers\":[[\"a\",[0]]],\"maxPerPeer\":1}\n",
+      "expect": {
+        "stdout_equals": "{\"assignments\":[[\"a\",0]],\"pending\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "Planificación de 4 piezas entre 4 peers (máx 1 por peer)",
+      "stdin": "{\"op\":\"schedule\",\"pieces\":[0,1,2,3],\"peers\":[[\"a\",[0]],[\"b\",[1]],[\"c\",[2]],[\"d\",[3]]],\"maxPerPeer\":1}\n",
+      "expect": {
+        "stdout_equals": "{\"assignments\":[[\"a\",0],[\"b\",1],[\"c\",2],[\"d\",3]],\"pending\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "Planificación de 4 piezas entre 2 peers (máx 2 por peer)",
+      "stdin": "{\"op\":\"schedule\",\"pieces\":[0,1,2,3],\"peers\":[[\"a\",[0,1]],[\"b\",[2,3]]],\"maxPerPeer\":2}\n",
+      "expect": {
+        "stdout_equals": "{\"assignments\":[[\"a\",0],[\"a\",1],[\"b\",2],[\"b\",3]],\"pending\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "Planificación de 3 piezas entre 2 peers (máx 1 por peer)",
+      "stdin": "{\"op\":\"schedule\",\"pieces\":[0,1,2],\"peers\":[[\"a\",[0]],[\"b\",[0]]],\"maxPerPeer\":1}\n",
+      "expect": {
+        "stdout_equals": "{\"assignments\":[[\"a\",0]],\"pending\":[1,2]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "Planificación de 4 piezas entre 1 peers (máx 1 por peer)",
+      "stdin": "{\"op\":\"schedule\",\"pieces\":[0,1,2,3],\"peers\":[[\"a\",[0,1,2,3]]],\"maxPerPeer\":1}\n",
+      "expect": {
+        "stdout_equals": "{\"assignments\":[[\"a\",0]],\"pending\":[1,2,3]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "Planificación de 3 piezas entre 2 peers (máx 1 por peer)",
+      "stdin": "{\"op\":\"schedule\",\"pieces\":[5,6,7],\"peers\":[[\"p1\",[5,6]],[\"p2\",[6,7]]],\"maxPerPeer\":1}\n",
+      "expect": {
+        "stdout_equals": "{\"assignments\":[[\"p1\",5],[\"p2\",6]],\"pending\":[7]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "Planificación de 2 piezas entre 2 peers (máx 2 por peer)",
+      "stdin": "{\"op\":\"schedule\",\"pieces\":[10,20],\"peers\":[[\"a\",[10]],[\"b\",[20]]],\"maxPerPeer\":2}\n",
+      "expect": {
+        "stdout_equals": "{\"assignments\":[[\"a\",10],[\"b\",20]],\"pending\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "Planificación de 5 piezas entre 3 peers (máx 1 por peer)",
+      "stdin": "{\"op\":\"schedule\",\"pieces\":[1,2,3,4,5],\"peers\":[[\"a\",[1,2]],[\"b\",[3,4]],[\"c\",[5]]],\"maxPerPeer\":1}\n",
+      "expect": {
+        "stdout_equals": "{\"assignments\":[[\"a\",1],[\"b\",3],[\"c\",5]],\"pending\":[2,4]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "Planificación de 1 piezas entre 0 peers (máx 1 por peer)",
+      "stdin": "{\"op\":\"schedule\",\"pieces\":[0],\"peers\":[],\"maxPerPeer\":1}\n",
+      "expect": {
+        "stdout_equals": "{\"assignments\":[],\"pending\":[0]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "Planificación de 2 piezas entre 1 peers (máx 0 por peer)",
+      "stdin": "{\"op\":\"schedule\",\"pieces\":[0,1],\"peers\":[[\"a\",[0,1]]],\"maxPerPeer\":0}\n",
+      "expect": {
+        "stdout_equals": "{\"assignments\":[],\"pending\":[0,1]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "Planificación de 3 piezas entre 3 peers (máx 1 por peer)",
+      "stdin": "{\"op\":\"schedule\",\"pieces\":[0,1,2],\"peers\":[[\"a\",[1]],[\"b\",[0]],[\"c\",[2]]],\"maxPerPeer\":1}\n",
+      "expect": {
+        "stdout_equals": "{\"assignments\":[[\"b\",0],[\"a\",1],[\"c\",2]],\"pending\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "Planificación de 5 piezas entre 2 peers (máx 2 por peer)",
+      "stdin": "{\"op\":\"schedule\",\"pieces\":[0,1,2,3,4],\"peers\":[[\"a\",[0,2]],[\"b\",[1,3]]],\"maxPerPeer\":2}\n",
+      "expect": {
+        "stdout_equals": "{\"assignments\":[[\"a\",0],[\"b\",1],[\"a\",2],[\"b\",3]],\"pending\":[4]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "Planificación de 0 piezas entre 1 peers (máx 1 por peer)",
+      "stdin": "{\"op\":\"schedule\",\"pieces\":[],\"peers\":[[\"a\",[0]]],\"maxPerPeer\":1}\n",
+      "expect": {
+        "stdout_equals": "{\"assignments\":[],\"pending\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza maxPerPeer negativo",
+      "stdin": "{\"op\":\"schedule\",\"pieces\":[0],\"peers\":[],\"maxPerPeer\":-1}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza falta de pieces",
+      "stdin": "{\"op\":\"schedule\",\"peers\":[],\"maxPerPeer\":1}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza JSON malformado",
+      "stdin": "{\"op\":\"schedule\",",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
       }
     }
   ]

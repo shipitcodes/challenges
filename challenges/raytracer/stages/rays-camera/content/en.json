@@ -2,6 +2,26 @@
   "title": "Rays and camera",
   "summary": "Implement rays and camera as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates rays and camera"
+    "capability-contract": "Validates rays and camera",
+    "case-02": "Validates Rays and camera with minimal fixture",
+    "case-03": "Validates Rays and camera with empty fixture",
+    "case-04": "Validates Rays and camera with default fixture",
+    "case-05": "Validates Rays and camera with boundary fixture",
+    "case-06": "Validates Rays and camera with composite fixture",
+    "case-07": "Validates Rays and camera with nested fixture",
+    "case-08": "Validates Rays and camera with sequential fixture",
+    "case-09": "Validates Rays and camera with concurrency and ordering fixture",
+    "case-10": "Validates Rays and camera with resilience fixture",
+    "case-11": "Validates Rays and camera with large payload fixture",
+    "case-12": "Validates Rays and camera with unicode fixture",
+    "case-13": "Validates Rays and camera with lower bound fixture",
+    "case-14": "Validates Rays and camera with upper bound fixture",
+    "case-15": "Validates Rays and camera with idempotent fixture",
+    "case-16": "Validates Rays and camera with isolated fixture",
+    "case-17": "Validates Rays and camera with warmup fixture",
+    "case-18": "Validates Rays and camera with teardown fixture",
+    "case-19": "Rejects malformed JSON in Rays and camera",
+    "case-20": "Rejects unknown operation in Rays and camera",
+    "case-21": "Rejects request without fixture in Rays and camera"
   }
 }

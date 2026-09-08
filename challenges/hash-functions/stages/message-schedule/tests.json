@@ -10,6 +10,186 @@
         "stdout_equals": "{\"word\":0}\n",
         "exit_code": 0
       }
+    },
+    {
+      "key": "case-02",
+      "name": "Schedule index 17 with zeros",
+      "stdin": "{\"op\":\"schedule-word\",\"words\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,24],\"index\":17}\n",
+      "expect": {
+        "stdout_equals": "{\"word\":983040}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "Schedule index 18",
+      "stdin": "{\"op\":\"schedule-word\",\"words\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,24],\"index\":18}\n",
+      "expect": {
+        "stdout_equals": "{\"word\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "Schedule index 31",
+      "stdin": "{\"op\":\"schedule-word\",\"words\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,24],\"index\":31}\n",
+      "expect": {
+        "stdout_equals": "{\"word\":3100054060}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "Schedule index 63",
+      "stdin": "{\"op\":\"schedule-word\",\"words\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,24],\"index\":63}\n",
+      "expect": {
+        "stdout_equals": "{\"word\":3690276212}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "Schedule index 16 sequential words",
+      "stdin": "{\"op\":\"schedule-word\",\"words\":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],\"index\":16}\n",
+      "expect": {
+        "stdout_equals": "{\"word\":67559435}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "Schedule index 17 sequential words",
+      "stdin": "{\"op\":\"schedule-word\",\"words\":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],\"index\":17}\n",
+      "expect": {
+        "stdout_equals": "{\"word\":101367821}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "Schedule index 20",
+      "stdin": "{\"op\":\"schedule-word\",\"words\":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],\"index\":20}\n",
+      "expect": {
+        "stdout_equals": "{\"word\":3118632270}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "Schedule index 32",
+      "stdin": "{\"op\":\"schedule-word\",\"words\":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],\"index\":32}\n",
+      "expect": {
+        "stdout_equals": "{\"word\":3279611694}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "Schedule index 48",
+      "stdin": "{\"op\":\"schedule-word\",\"words\":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],\"index\":48}\n",
+      "expect": {
+        "stdout_equals": "{\"word\":236667340}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "Schedule index 63 sequential words",
+      "stdin": "{\"op\":\"schedule-word\",\"words\":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],\"index\":63}\n",
+      "expect": {
+        "stdout_equals": "{\"word\":113257106}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "Schedule index 16 for 'abc' message",
+      "stdin": "{\"op\":\"schedule-word\",\"words\":[1633837952,0,0,0,0,0,0,0,0,0,0,0,0,0,0,24],\"index\":16}\n",
+      "expect": {
+        "stdout_equals": "{\"word\":1633837952}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "Schedule index 17 for 'abc' message",
+      "stdin": "{\"op\":\"schedule-word\",\"words\":[1633837952,0,0,0,0,0,0,0,0,0,0,0,0,0,0,24],\"index\":17}\n",
+      "expect": {
+        "stdout_equals": "{\"word\":983040}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "Schedule index 30 for 'abc' message",
+      "stdin": "{\"op\":\"schedule-word\",\"words\":[1633837952,0,0,0,0,0,0,0,0,0,0,0,0,0,0,24],\"index\":30}\n",
+      "expect": {
+        "stdout_equals": "{\"word\":1881225380}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "Schedule index 63 for 'abc' message",
+      "stdin": "{\"op\":\"schedule-word\",\"words\":[1633837952,0,0,0,0,0,0,0,0,0,0,0,0,0,0,24],\"index\":63}\n",
+      "expect": {
+        "stdout_equals": "{\"word\":313650667}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "Schedule index 16 with 0xffffffff words",
+      "stdin": "{\"op\":\"schedule-word\",\"words\":[4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295],\"index\":16}\n",
+      "expect": {
+        "stdout_equals": "{\"word\":541065212}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "Schedule index 17 with 0xffffffff words",
+      "stdin": "{\"op\":\"schedule-word\",\"words\":[4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295],\"index\":17}\n",
+      "expect": {
+        "stdout_equals": "{\"word\":541065212}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "Schedule index 63 with 0xffffffff words",
+      "stdin": "{\"op\":\"schedule-word\",\"words\":[4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295],\"index\":63}\n",
+      "expect": {
+        "stdout_equals": "{\"word\":1271836425}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza arreglo de palabras con longitud distinta a 16",
+      "stdin": "{\"op\":\"schedule-word\",\"words\":[1,2,3],\"index\":16}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza índice fuera de rango menor a 16",
+      "stdin": "{\"op\":\"schedule-word\",\"words\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,24],\"index\":15}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza índice mayor a 63",
+      "stdin": "{\"op\":\"schedule-word\",\"words\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,24],\"index\":64}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
     }
   ]
 }

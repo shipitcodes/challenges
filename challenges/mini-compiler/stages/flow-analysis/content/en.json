@@ -2,6 +2,26 @@
   "title": "Flow analysis",
   "summary": "Implement flow analysis as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates flow analysis"
+    "capability-contract": "Validates flow analysis",
+    "case-02": "Validates Flow analysis with minimal fixture",
+    "case-03": "Validates Flow analysis with empty fixture",
+    "case-04": "Validates Flow analysis with default fixture",
+    "case-05": "Validates Flow analysis with boundary fixture",
+    "case-06": "Validates Flow analysis with composite fixture",
+    "case-07": "Validates Flow analysis with nested fixture",
+    "case-08": "Validates Flow analysis with sequential fixture",
+    "case-09": "Validates Flow analysis with concurrency and ordering fixture",
+    "case-10": "Validates Flow analysis with resilience fixture",
+    "case-11": "Validates Flow analysis with large payload fixture",
+    "case-12": "Validates Flow analysis with unicode fixture",
+    "case-13": "Validates Flow analysis with lower bound fixture",
+    "case-14": "Validates Flow analysis with upper bound fixture",
+    "case-15": "Validates Flow analysis with idempotent fixture",
+    "case-16": "Validates Flow analysis with isolated fixture",
+    "case-17": "Validates Flow analysis with warmup fixture",
+    "case-18": "Validates Flow analysis with teardown fixture",
+    "case-19": "Rejects malformed JSON in Flow analysis",
+    "case-20": "Rejects unknown operation in Flow analysis",
+    "case-21": "Rejects request without fixture in Flow analysis"
   }
 }

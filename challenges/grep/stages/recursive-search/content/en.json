@@ -2,6 +2,26 @@
   "title": "Recursive traversal",
   "summary": "Search a deterministic file tree, skip binary files, and sort paths.",
   "testLabels": {
-    "representative-case": "Checks recursive traversal"
+    "representative-case": "Recursive traversal representative case",
+    "case-02": "Search in tree with single file",
+    "case-03": "Strict alphabetical order of matched paths",
+    "case-04": "Consecutive line numbering in file",
+    "case-05": "Tree with no matches returns empty and exit 1",
+    "case-06": "Skips all files containing null byte",
+    "case-07": "Deeply nested file paths",
+    "case-08": "Empty tree object returns exit 1",
+    "case-09": "Match on first line of each file",
+    "case-10": "Match on last line of file",
+    "case-11": "Empty files in tree handled gracefully",
+    "case-12": "Search status codes in log files",
+    "case-13": "File in tree without trailing newline",
+    "case-14": "Matches in files with unicode text",
+    "case-15": "Tree with .md, .js, .json files",
+    "case-16": "Line numbers beyond ten formatted properly",
+    "case-17": "Indented lines preserved in formatted match",
+    "case-18": "Tree where all files are binary",
+    "case-19": "Rejects tree if not map object",
+    "case-20": "Rejects malformed payload in search-tree",
+    "case-21": "Rejects search-tree missing pattern"
   }
 }

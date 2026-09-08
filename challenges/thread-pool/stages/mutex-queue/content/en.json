@@ -2,6 +2,26 @@
   "title": "Protected queue",
   "summary": "Protect minimal state with a mutex without executing tasks while holding it.",
   "testLabels": {
-    "representative-case": "Checks protected queue"
+    "representative-case": "Critical sections and mutex representative case",
+    "case-02": "Invariant identification of mutex-protected operations with 10 tasks",
+    "case-03": "Invariant identification of mutex-protected operations with 15 tasks",
+    "case-04": "Invariant identification of mutex-protected operations with 20 tasks",
+    "case-05": "Invariant identification of mutex-protected operations with 25 tasks",
+    "case-06": "Invariant identification of mutex-protected operations with 30 tasks",
+    "case-07": "Invariant identification of mutex-protected operations with 35 tasks",
+    "case-08": "Invariant identification of mutex-protected operations with 40 tasks",
+    "case-09": "Invariant identification of mutex-protected operations with 45 tasks",
+    "case-10": "Invariant identification of mutex-protected operations with 50 tasks",
+    "case-11": "Invariant identification of mutex-protected operations with 55 tasks",
+    "case-12": "Invariant identification of mutex-protected operations with 60 tasks",
+    "case-13": "Invariant identification of mutex-protected operations with 65 tasks",
+    "case-14": "Invariant identification of mutex-protected operations with 70 tasks",
+    "case-15": "Invariant identification of mutex-protected operations with 75 tasks",
+    "case-16": "Invariant identification of mutex-protected operations with 80 tasks",
+    "case-17": "Invariant identification of mutex-protected operations with 85 tasks",
+    "case-18": "Invariant identification of mutex-protected operations with 90 tasks",
+    "case-19": "Rejects negative task count",
+    "case-20": "Rejects request missing tasks",
+    "case-21": "Rejects broken JSON syntax"
   }
 }

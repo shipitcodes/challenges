@@ -2,6 +2,26 @@
   "title": "HMAC-SHA256",
   "summary": "Combina claves normalizadas con los pads interior y exterior de HMAC.",
   "testLabels": {
-    "representative-case": "Comprueba hmac-sha256"
+    "representative-case": "Prueba representativa de HMAC-SHA256",
+    "case-02": "RFC 4231 caso 2 (clave 'Jefe')",
+    "case-03": "RFC 4231 caso 3",
+    "case-04": "RFC 4231 caso 4",
+    "case-05": "RFC 4231 caso 5 con clave 0x0c",
+    "case-06": "RFC 4231 caso 6 con clave mayor a 64 bytes",
+    "case-07": "RFC 4231 caso 7 datos y clave grandes",
+    "case-08": "HMAC con clave de 32 bytes cero",
+    "case-09": "HMAC con clave de 32 bytes unos",
+    "case-10": "HMAC con clave de 4 bytes",
+    "case-11": "HMAC con clave de 8 bytes",
+    "case-12": "HMAC con clave de exactamente 64 bytes",
+    "case-13": "HMAC con mensaje vacío",
+    "case-14": "HMAC para token de autenticación",
+    "case-15": "HMAC para sesión",
+    "case-16": "HMAC con clave corta y números",
+    "case-17": "HMAC con caracteres UTF-8",
+    "case-18": "HMAC con saltos de línea",
+    "case-19": "Rechaza clave hex impar",
+    "case-20": "Rechaza caracteres no hex en keyHex",
+    "case-21": "Rechaza sintaxis inválida"
   }
 }

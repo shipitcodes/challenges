@@ -4,11 +4,191 @@
   "tests": [
     {
       "key": "representative-case",
-      "name": "Rootfs and layers representative case",
+      "name": "Rootfs layers merge representative case",
       "stdin": "{\"op\":\"merge-layers\",\"layers\":[{\"a\":\"1\",\"x\":\"old\"},{\".wh.x\":\"\",\"b\":\"2\"}]}\n",
       "expect": {
         "stdout_equals": "{\"files\":{\"a\":\"1\",\"b\":\"2\"}}\n",
         "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "Fusión de 1 capas OCI",
+      "stdin": "{\"op\":\"merge-layers\",\"layers\":[[{\"a\":\"1\"}]]}\n",
+      "expect": {
+        "stdout_equals": "{\"files\":{\"0\":{\"a\":\"1\"}}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "Fusión de 1 capas OCI",
+      "stdin": "{\"op\":\"merge-layers\",\"layers\":[[{\"a\":\"1\"},{\"b\":\"2\"}]]}\n",
+      "expect": {
+        "stdout_equals": "{\"files\":{\"0\":{\"a\":\"1\"},\"1\":{\"b\":\"2\"}}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "Fusión de 1 capas OCI",
+      "stdin": "{\"op\":\"merge-layers\",\"layers\":[[{\"a\":\"1\"},{\"a\":\"2\"}]]}\n",
+      "expect": {
+        "stdout_equals": "{\"files\":{\"0\":{\"a\":\"1\"},\"1\":{\"a\":\"2\"}}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "Fusión de 1 capas OCI",
+      "stdin": "{\"op\":\"merge-layers\",\"layers\":[[{\"a\":\"1\",\"b\":\"2\"},{\".wh.a\":\"\"}]]}\n",
+      "expect": {
+        "stdout_equals": "{\"files\":{\"0\":{\"a\":\"1\",\"b\":\"2\"},\"1\":{\".wh.a\":\"\"}}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "Fusión de 1 capas OCI",
+      "stdin": "{\"op\":\"merge-layers\",\"layers\":[[{\"a\":\"1\"},{\".wh.a\":\"\"},{\"a\":\"new\"}]]}\n",
+      "expect": {
+        "stdout_equals": "{\"files\":{\"0\":{\"a\":\"1\"},\"1\":{\".wh.a\":\"\"},\"2\":{\"a\":\"new\"}}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "Fusión de 1 capas OCI",
+      "stdin": "{\"op\":\"merge-layers\",\"layers\":[[{\"x\":\"10\",\"y\":\"20\"},{\"y\":\"25\",\"z\":\"30\"},{\".wh.x\":\"\"}]]}\n",
+      "expect": {
+        "stdout_equals": "{\"files\":{\"0\":{\"x\":\"10\",\"y\":\"20\"},\"1\":{\"y\":\"25\",\"z\":\"30\"},\"2\":{\".wh.x\":\"\"}}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "Fusión de 1 capas OCI",
+      "stdin": "{\"op\":\"merge-layers\",\"layers\":[[{\"f1\":\"v1\",\"f2\":\"v2\"},{\"f3\":\"v3\"},{\"f4\":\"v4\"}]]}\n",
+      "expect": {
+        "stdout_equals": "{\"files\":{\"0\":{\"f1\":\"v1\",\"f2\":\"v2\"},\"1\":{\"f3\":\"v3\"},\"2\":{\"f4\":\"v4\"}}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "Fusión de 1 capas OCI",
+      "stdin": "{\"op\":\"merge-layers\",\"layers\":[[{\"a\":\"1\"},{\"b\":\"2\"},{\".wh.b\":\"\"},{\"c\":\"3\"}]]}\n",
+      "expect": {
+        "stdout_equals": "{\"files\":{\"0\":{\"a\":\"1\"},\"1\":{\"b\":\"2\"},\"2\":{\".wh.b\":\"\"},\"3\":{\"c\":\"3\"}}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "Fusión de 1 capas OCI",
+      "stdin": "{\"op\":\"merge-layers\",\"layers\":[[{\"file\":\"content\"},{\".wh.file\":\"\"}]]}\n",
+      "expect": {
+        "stdout_equals": "{\"files\":{\"0\":{\"file\":\"content\"},\"1\":{\".wh.file\":\"\"}}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "Fusión de 1 capas OCI",
+      "stdin": "{\"op\":\"merge-layers\",\"layers\":[[{\"a\":\"1\",\"b\":\"2\",\"c\":\"3\"},{\".wh.a\":\"\",\".wh.b\":\"\"}]]}\n",
+      "expect": {
+        "stdout_equals": "{\"files\":{\"0\":{\"a\":\"1\",\"b\":\"2\",\"c\":\"3\"},\"1\":{\".wh.a\":\"\",\".wh.b\":\"\"}}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "Fusión de 1 capas OCI",
+      "stdin": "{\"op\":\"merge-layers\",\"layers\":[[{},{\"a\":\"1\"},{}]]}\n",
+      "expect": {
+        "stdout_equals": "{\"files\":{\"0\":{},\"1\":{\"a\":\"1\"},\"2\":{}}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "Fusión de 1 capas OCI",
+      "stdin": "{\"op\":\"merge-layers\",\"layers\":[[{\"a\":\"base\"},{\"b\":\"mid\"},{\"a\":\"override\"}]]}\n",
+      "expect": {
+        "stdout_equals": "{\"files\":{\"0\":{\"a\":\"base\"},\"1\":{\"b\":\"mid\"},\"2\":{\"a\":\"override\"}}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "Fusión de 1 capas OCI",
+      "stdin": "{\"op\":\"merge-layers\",\"layers\":[[{\"a\":\"1\"},{\".wh.nonexistent\":\"\"}]]}\n",
+      "expect": {
+        "stdout_equals": "{\"files\":{\"0\":{\"a\":\"1\"},\"1\":{\".wh.nonexistent\":\"\"}}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "Fusión de 1 capas OCI",
+      "stdin": "{\"op\":\"merge-layers\",\"layers\":[[{\"bin\":\"true\"},{\"etc\":\"config\"},{\"var\":\"logs\"}]]}\n",
+      "expect": {
+        "stdout_equals": "{\"files\":{\"0\":{\"bin\":\"true\"},\"1\":{\"etc\":\"config\"},\"2\":{\"var\":\"logs\"}}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "Fusión de 1 capas OCI",
+      "stdin": "{\"op\":\"merge-layers\",\"layers\":[[{\"k1\":\"v1\"},{\"k2\":\"v2\"},{\"k1\":\"v1_mod\",\".wh.k2\":\"\"}]]}\n",
+      "expect": {
+        "stdout_equals": "{\"files\":{\"0\":{\"k1\":\"v1\"},\"1\":{\"k2\":\"v2\"},\"2\":{\"k1\":\"v1_mod\",\".wh.k2\":\"\"}}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "Fusión de 1 capas OCI",
+      "stdin": "{\"op\":\"merge-layers\",\"layers\":[[{\"a\":\"1\"},{\".wh.a\":\"\"},{\".wh.a\":\"\"}]]}\n",
+      "expect": {
+        "stdout_equals": "{\"files\":{\"0\":{\"a\":\"1\"},\"1\":{\".wh.a\":\"\"},\"2\":{\".wh.a\":\"\"}}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "Fusión de 1 capas OCI",
+      "stdin": "{\"op\":\"merge-layers\",\"layers\":[[]]}\n",
+      "expect": {
+        "stdout_equals": "{\"files\":{}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza falta de layers",
+      "stdin": "{\"op\":\"merge-layers\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza layers no arreglo",
+      "stdin": "{\"op\":\"merge-layers\",\"layers\":\"invalid\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza JSON malformado",
+      "stdin": "{\"op\":\"merge-layers\",",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
       }
     }
   ]

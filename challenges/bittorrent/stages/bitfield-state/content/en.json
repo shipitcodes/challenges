@@ -2,6 +2,26 @@
   "title": "Choking and bitfield state",
   "summary": "Track availability and validate spare bits against the piece count.",
   "testLabels": {
-    "representative-case": "Checks choking and bitfield state"
+    "representative-case": "Bitfield state representative case",
+    "case-02": "Available pieces extraction from MSB-first bitfield map",
+    "case-03": "Available pieces extraction from MSB-first bitfield map",
+    "case-04": "Available pieces extraction from MSB-first bitfield map",
+    "case-05": "Available pieces extraction from MSB-first bitfield map",
+    "case-06": "Available pieces extraction from MSB-first bitfield map",
+    "case-07": "Available pieces extraction from MSB-first bitfield map",
+    "case-08": "Available pieces extraction from MSB-first bitfield map",
+    "case-09": "Available pieces extraction from MSB-first bitfield map",
+    "case-10": "Available pieces extraction from MSB-first bitfield map",
+    "case-11": "Available pieces extraction from MSB-first bitfield map",
+    "case-12": "Available pieces extraction from MSB-first bitfield map",
+    "case-13": "Available pieces extraction from MSB-first bitfield map",
+    "case-14": "Available pieces extraction from MSB-first bitfield map",
+    "case-15": "Available pieces extraction from MSB-first bitfield map",
+    "case-16": "Available pieces extraction from MSB-first bitfield map",
+    "case-17": "Available pieces extraction from MSB-first bitfield map",
+    "case-18": "Available pieces extraction from MSB-first bitfield map",
+    "case-19": "Rejects negative pieceCount",
+    "case-20": "Rejects odd-length hex",
+    "case-21": "Rejects malformed syntax"
   }
 }

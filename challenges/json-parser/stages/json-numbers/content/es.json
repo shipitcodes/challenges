@@ -2,9 +2,26 @@
   "title": "Números sin atajos",
   "summary": "Implementa la gramática de enteros, fracciones y exponentes de JSON.",
   "testLabels": {
-    "case-01": "acepta un entero negativo",
-    "case-02": "acepta una fracción con exponente",
-    "case-03": "rechaza un cero inicial",
-    "case-04": "rechaza una fracción incompleta"
+    "case-01": "Entero negativo canónico",
+    "case-02": "Formato científico con fracción y exponente",
+    "case-03": "Rechaza cero a la izquierda en entero",
+    "case-04": "Rechaza punto decimal sin dígitos posteriores",
+    "case-05": "Número cero",
+    "case-06": "Entero positivo 42",
+    "case-07": "Entero 100",
+    "case-08": "Entero negativo -100",
+    "case-09": "Decimal 3.14159",
+    "case-10": "Decimal negativo -0.5",
+    "case-11": "Decimal con cero inicial 0.1234",
+    "case-12": "Notación científica 1e3 normalizada a 1000",
+    "case-13": "Entero un millón",
+    "case-14": "Entero -999",
+    "case-15": "Decimal 123.456",
+    "case-16": "Decimal -123.456",
+    "case-17": "1e+5 normalizado",
+    "case-18": "1e-2 normalizado a 0.01",
+    "case-19": "Rechaza +42",
+    "case-20": "Rechaza .5",
+    "case-21": "Rechaza 1e sin dígitos"
   }
 }

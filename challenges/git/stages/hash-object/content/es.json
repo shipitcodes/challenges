@@ -2,6 +2,26 @@
   "title": "Escribir blobs",
   "summary": "Calcula el id Git y guarda blobs con zlib.",
   "testLabels": {
-    "capability-contract": "Valida escribir blobs"
+    "capability-contract": "Valida escribir blobs",
+    "case-02": "Valida Escribir blobs con fixture mínimo",
+    "case-03": "Valida Escribir blobs con fixture vacío",
+    "case-04": "Valida Escribir blobs con fixture por defecto",
+    "case-05": "Valida Escribir blobs con fixture de valores límite",
+    "case-06": "Valida Escribir blobs con fixture compuesto",
+    "case-07": "Valida Escribir blobs con fixture anidado",
+    "case-08": "Valida Escribir blobs con fixture secuencial",
+    "case-09": "Valida Escribir blobs con fixture de concurrencia y orden",
+    "case-10": "Valida Escribir blobs con fixture de resiliencia",
+    "case-11": "Valida Escribir blobs con fixture de gran volumen",
+    "case-12": "Valida Escribir blobs con fixture unicode e internacionalización",
+    "case-13": "Valida Escribir blobs con fixture de límite inferior",
+    "case-14": "Valida Escribir blobs con fixture de límite superior",
+    "case-15": "Valida Escribir blobs con fixture de idempotencia",
+    "case-16": "Valida Escribir blobs con fixture en aislamiento",
+    "case-17": "Valida Escribir blobs con fixture de calentamiento",
+    "case-18": "Valida Escribir blobs con fixture de cierre y limpieza",
+    "case-19": "Rechaza JSON malformado en Escribir blobs",
+    "case-20": "Rechaza operación desconocida en Escribir blobs",
+    "case-21": "Rechaza solicitud sin fixture en Escribir blobs"
   }
 }

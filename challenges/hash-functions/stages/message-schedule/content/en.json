@@ -2,6 +2,26 @@
   "title": "Message schedule",
   "summary": "Expand sixteen initial words into the sixty-four words for each block.",
   "testLabels": {
-    "representative-case": "Checks message schedule"
+    "representative-case": "Message schedule representative case",
+    "case-02": "Schedule index 17 with zeros",
+    "case-03": "Schedule index 18",
+    "case-04": "Schedule index 31",
+    "case-05": "Schedule index 63",
+    "case-06": "Schedule index 16 sequential words",
+    "case-07": "Schedule index 17 sequential words",
+    "case-08": "Schedule index 20",
+    "case-09": "Schedule index 32",
+    "case-10": "Schedule index 48",
+    "case-11": "Schedule index 63 sequential words",
+    "case-12": "Schedule index 16 for 'abc' message",
+    "case-13": "Schedule index 17 for 'abc' message",
+    "case-14": "Schedule index 30 for 'abc' message",
+    "case-15": "Schedule index 63 for 'abc' message",
+    "case-16": "Schedule index 16 with 0xffffffff words",
+    "case-17": "Schedule index 17 with 0xffffffff words",
+    "case-18": "Schedule index 63 with 0xffffffff words",
+    "case-19": "Rejects words array length not equal to 16",
+    "case-20": "Rejects index less than 16",
+    "case-21": "Rejects index greater than 63"
   }
 }

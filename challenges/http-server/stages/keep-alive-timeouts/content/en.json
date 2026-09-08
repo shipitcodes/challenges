@@ -2,6 +2,26 @@
   "title": "Keep-alive and timeouts",
   "summary": "Process several requests per connection and close slow clients according to explicit limits.",
   "testLabels": {
-    "representative-case": "Checks keep-alive and timeouts"
+    "representative-case": "Keep-alive and timeouts representative case",
+    "case-02": "Keeps alive when idleMs is below timeoutMs",
+    "case-03": "Explicit close via client header",
+    "case-04": "HTTP/1.0 defaults to closing",
+    "case-05": "HTTP/1.0 supports keep-alive if explicit",
+    "case-06": "HTTP/1.0 with keep-alive times out",
+    "case-07": "Exact timeout boundary is considered expired",
+    "case-08": "Zero idle time keeps connection active",
+    "case-09": "Recognizes capitalized Close",
+    "case-10": "Recognizes lowercase connection key",
+    "case-11": "Active connection with generous timeout",
+    "case-12": "Short timeout exceeded",
+    "case-13": "HTTP/1.1 defaults to active keep-alive",
+    "case-14": "HTTP/1.0 with explicit close",
+    "case-15": "Recognizes KEEP-ALIVE uppercase value",
+    "case-16": "HTTP/2.0 active under timeout",
+    "case-17": "Zero timeout expires any idle connection",
+    "case-18": "Closes if close is included among options",
+    "case-19": "Rejects negative idleMs",
+    "case-20": "Rejects negative timeoutMs",
+    "case-21": "Rejects malformed JSON payload"
   }
 }

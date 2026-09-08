@@ -2,6 +2,26 @@
   "title": "Signals and foreground",
   "summary": "Implement signals and foreground as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates signals and foreground"
+    "capability-contract": "Validates signals and foreground",
+    "case-02": "Validates Signals and foreground with minimal fixture",
+    "case-03": "Validates Signals and foreground with empty fixture",
+    "case-04": "Validates Signals and foreground with default fixture",
+    "case-05": "Validates Signals and foreground with boundary fixture",
+    "case-06": "Validates Signals and foreground with composite fixture",
+    "case-07": "Validates Signals and foreground with nested fixture",
+    "case-08": "Validates Signals and foreground with sequential fixture",
+    "case-09": "Validates Signals and foreground with concurrency and ordering fixture",
+    "case-10": "Validates Signals and foreground with resilience fixture",
+    "case-11": "Validates Signals and foreground with large payload fixture",
+    "case-12": "Validates Signals and foreground with unicode fixture",
+    "case-13": "Validates Signals and foreground with lower bound fixture",
+    "case-14": "Validates Signals and foreground with upper bound fixture",
+    "case-15": "Validates Signals and foreground with idempotent fixture",
+    "case-16": "Validates Signals and foreground with isolated fixture",
+    "case-17": "Validates Signals and foreground with warmup fixture",
+    "case-18": "Validates Signals and foreground with teardown fixture",
+    "case-19": "Rejects malformed JSON in Signals and foreground",
+    "case-20": "Rejects unknown operation in Signals and foreground",
+    "case-21": "Rejects request without fixture in Signals and foreground"
   }
 }

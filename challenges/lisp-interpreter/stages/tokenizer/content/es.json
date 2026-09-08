@@ -2,6 +2,26 @@
   "title": "Tokenizador",
   "summary": "Separa paréntesis, símbolos, números, cadenas y comentarios sin perder escapes.",
   "testLabels": {
-    "representative-case": "Comprueba tokenizador"
+    "representative-case": "Prueba representativa del tokenizador",
+    "case-02": "Paréntesis de apertura y cierre",
+    "case-03": "Un solo entero",
+    "case-04": "Un solo símbolo",
+    "case-05": "Cadena con comillas dobles",
+    "case-06": "Expresión (+ 1 2)",
+    "case-07": "Ignora espacios y tabs extra",
+    "case-08": "Ignora comentarios tras punto y coma",
+    "case-09": "Estructura de listas anidadas",
+    "case-10": "Entero negativo",
+    "case-11": "Carácter de comilla simple '",
+    "case-12": "Literales booleanos de Scheme",
+    "case-13": "Nombres de identificadores estilo lisp",
+    "case-14": "Predicados lisp con ?",
+    "case-15": "Líneas vacías",
+    "case-16": "Sin contenido fuente",
+    "case-17": "Comentarios puros",
+    "case-18": "Operadores relacionales <= y >=",
+    "case-19": "Rechaza comilla doble abierta sin cierre",
+    "case-20": "Rechaza petición sin campo source",
+    "case-21": "Rechaza sintaxis inválida"
   }
 }

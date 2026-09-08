@@ -4,11 +4,191 @@
   "tests": [
     {
       "key": "representative-case",
-      "name": "Definitions and conditionals representative case",
+      "name": "Special forms representative case",
       "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define x 4) (if (> x 3) x 0))\"}\n",
       "expect": {
         "stdout_equals": "{\"value\":4}\n",
         "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "definición de variable y lectura",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define a 10) a)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":10}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "múltiples definiciones en un bloque begin",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define a 10) (define b 20) (+ a b))\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":30}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "condicional if tomando rama then",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(if #t 100 200)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":100}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "condicional if tomando rama else",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(if #f 100 200)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":200}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "condicional if con comparación menor que",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(if (< 5 10) 1 0)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":1}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "condicional if con comparación igual",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(if (= 7 7) 42 -1)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":42}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "bloque begin devuelve el resultado de la última expresión",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(begin 1 2 3 4 5)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":5}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "definición usando resultado de expresión aritmética",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define r (* 3 4)) (+ r 1))\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":13}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "if anidado evaluando rama interna",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(if (> 10 5) (if (< 2 3) 99 0) -1)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":99}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "redefinición de variable existente",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define x 1) (define x 2) x)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":2}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "evaluación perezosa de ramas de if (cortocircuito)",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(if #t 42 (/ 1 0))\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":42}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "cortocircuito en rama else de if",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(if #f (/ 1 0) 99)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":99}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "comparación mayor o igual >=",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(if (>= 5 5) 10 0)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":10}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "comparación menor o igual <=",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(if (<= 5 4) 10 20)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":20}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "bloque begin con un solo elemento",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(begin 42)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":42}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "variable definida usada en la condición del if",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define cond #t) (if cond 1 2))\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":1}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "tres definiciones encadenadas",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define a 2) (define b (* a 3)) (define c (+ b 4)) c)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":10}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza define sin valor",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(define x)\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza if sin ramas",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(if #t)\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza JSON malformado",
+      "stdin": "{\"op\":\"eval\",",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
       }
     }
   ]

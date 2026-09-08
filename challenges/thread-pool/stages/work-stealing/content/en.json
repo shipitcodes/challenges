@@ -2,6 +2,26 @@
   "title": "Work stealing and metrics",
   "summary": "Use local queues, steal from the opposite end, and report comparable contention.",
   "testLabels": {
-    "representative-case": "Checks work stealing and metrics"
+    "representative-case": "Work stealing representative case",
+    "case-02": "Work stealing from fullest queue towards idle worker 1",
+    "case-03": "Work stealing from fullest queue towards idle worker 0",
+    "case-04": "Work stealing from fullest queue towards idle worker 2",
+    "case-05": "Work stealing from fullest queue towards idle worker 2",
+    "case-06": "Work stealing from fullest queue towards idle worker 0",
+    "case-07": "Work stealing from fullest queue towards idle worker 2",
+    "case-08": "Work stealing from fullest queue towards idle worker 1",
+    "case-09": "Work stealing from fullest queue towards idle worker 0",
+    "case-10": "Work stealing from fullest queue towards idle worker 1",
+    "case-11": "Work stealing from fullest queue towards idle worker 2",
+    "case-12": "Work stealing from fullest queue towards idle worker 0",
+    "case-13": "Work stealing from fullest queue towards idle worker 3",
+    "case-14": "Work stealing from fullest queue towards idle worker 1",
+    "case-15": "Work stealing from fullest queue towards idle worker 2",
+    "case-16": "Work stealing from fullest queue towards idle worker 3",
+    "case-17": "Work stealing from fullest queue towards idle worker 1",
+    "case-18": "Work stealing from fullest queue towards idle worker 2",
+    "case-19": "Rejects out-of-range idleWorker index",
+    "case-20": "Rejects request missing queues",
+    "case-21": "Rejects malformed syntax"
   }
 }

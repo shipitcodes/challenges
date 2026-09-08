@@ -2,6 +2,26 @@
   "title": "Workers and tasks",
   "summary": "Run tasks on multiple workers and return every result exactly once.",
   "testLabels": {
-    "representative-case": "Checks workers and tasks"
+    "representative-case": "Workers and tasks representative case",
+    "case-02": "Concurrent processing of 2 tasks with 3 workers",
+    "case-03": "Concurrent processing of 3 tasks with 4 workers",
+    "case-04": "Concurrent processing of 4 tasks with 1 workers",
+    "case-05": "Concurrent processing of 5 tasks with 2 workers",
+    "case-06": "Concurrent processing of 6 tasks with 3 workers",
+    "case-07": "Concurrent processing of 7 tasks with 4 workers",
+    "case-08": "Concurrent processing of 8 tasks with 1 workers",
+    "case-09": "Concurrent processing of 9 tasks with 2 workers",
+    "case-10": "Concurrent processing of 10 tasks with 3 workers",
+    "case-11": "Concurrent processing of 11 tasks with 4 workers",
+    "case-12": "Concurrent processing of 12 tasks with 1 workers",
+    "case-13": "Concurrent processing of 13 tasks with 2 workers",
+    "case-14": "Concurrent processing of 14 tasks with 3 workers",
+    "case-15": "Concurrent processing of 15 tasks with 4 workers",
+    "case-16": "Concurrent processing of 16 tasks with 1 workers",
+    "case-17": "Concurrent processing of 17 tasks with 2 workers",
+    "case-18": "Concurrent processing of 18 tasks with 3 workers",
+    "case-19": "Rejects 0 workers",
+    "case-20": "Rejects invalid syntax",
+    "case-21": "Rejects incorrect operation"
   }
 }

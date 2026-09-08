@@ -2,6 +2,26 @@
   "title": "Classes and anchors",
   "summary": "Add simple classes, dot, and anchors without delegating to the language regex engine.",
   "testLabels": {
-    "representative-case": "Checks classes and anchors"
+    "representative-case": "Classes and anchors representative case",
+    "case-02": "Strict match at line start",
+    "case-03": "Strict match at line end",
+    "case-04": "Line matching start and end anchors exactly",
+    "case-05": "Dot wildcard matches any character",
+    "case-06": "Multiple consecutive dot wildcards",
+    "case-07": "Explicit character set class",
+    "case-08": "Digit range class",
+    "case-09": "Lowercase range class",
+    "case-10": "Negated class excluding digits",
+    "case-11": "Character class anchored at start",
+    "case-12": "Negated class anchored at end",
+    "case-13": "Dot wildcard anchored at start",
+    "case-14": "Complex pattern with no matches",
+    "case-15": "Multiple ranges within character class",
+    "case-16": "Literal prefix followed by class",
+    "case-17": "Empty line matches ^$",
+    "case-18": "Negated vowel character class",
+    "case-19": "Rejects unclosed character class",
+    "case-20": "Rejects invalid JSON payload",
+    "case-21": "Rejects payload missing operation property"
   }
 }

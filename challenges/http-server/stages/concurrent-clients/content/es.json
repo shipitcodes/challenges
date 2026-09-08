@@ -2,6 +2,26 @@
   "title": "Clientes concurrentes",
   "summary": "Limita trabajo simultáneo y conserva una respuesta independiente por conexión.",
   "testLabels": {
-    "representative-case": "Comprueba clientes concurrentes"
+    "representative-case": "Prueba representativa de clientes concurrentes",
+    "case-02": "Planificación de tarea única",
+    "case-03": "Dos clientes que terminan en orden simultáneo",
+    "case-04": "Procesamiento estrictamente secuencial",
+    "case-05": "Límite 5 para 3 clientes permite máxima concurrencia",
+    "case-06": "Cola de 4 clientes alternando puestos de trabajo",
+    "case-07": "Tareas de duración mínima uniforme",
+    "case-08": "Planificación de 5 tareas",
+    "case-09": "Finalizaciones escalonadas en orden inverso de inicio",
+    "case-10": "Lista vacía de clientes produce órdenes vacíos y maxActive 0",
+    "case-11": "Una tarea larga monopoliza un hilo mientras las demás rotan",
+    "case-12": "Tareas con duraciones 4, 3, 2, 1",
+    "case-13": "Exactamente limit clientes en curso",
+    "case-14": "Simulación amplia de 6 conexiones con límite 3",
+    "case-15": "Tareas que terminan al mismo tiempo mantienen orden por id",
+    "case-16": "Límite 100 para un cliente",
+    "case-17": "Tareas ordenadas de menor a mayor duración",
+    "case-18": "Mezcla de duraciones largas y cortas",
+    "case-19": "Rechaza concurrencia cero o negativa",
+    "case-20": "Rechaza duración de cliente negativa",
+    "case-21": "Rechaza payload inválido en schedule"
   }
 }

@@ -2,6 +2,26 @@
   "title": "DEL and EXISTS",
   "summary": "Delete multiple keys, count existing ones, and preserve idempotent semantics.",
   "testLabels": {
-    "representative-case": "Checks del and exists"
+    "representative-case": "DEL and EXISTS representative case",
+    "case-02": "EXISTS of existing key returns 1",
+    "case-03": "EXISTS of missing key returns 0",
+    "case-04": "EXISTS counting multiple existing keys",
+    "case-05": "DEL deletes key and returns 1",
+    "case-06": "DEL of missing key returns 0",
+    "case-07": "DEL deletes three keys simultaneously",
+    "case-08": "DEL counts only keys that existed",
+    "case-09": "Repeated DEL returns 0 second time",
+    "case-10": "EXISTS returns 0 after successful DEL",
+    "case-11": "SET can recreate previously deleted key",
+    "case-12": "EXISTS counts duplicate key arguments",
+    "case-13": "DEL on duplicate keys deletes once",
+    "case-14": "Lowercase del and exists execution",
+    "case-15": "DEL with 4 absent keys",
+    "case-16": "EXISTS without args returns error",
+    "case-17": "DEL without args returns error",
+    "case-18": "Selective delete preserves remaining keys",
+    "case-19": "Rejects malformed JSON",
+    "case-20": "Rejects non-string key parameter",
+    "case-21": "Rejects payload without commands list"
   }
 }

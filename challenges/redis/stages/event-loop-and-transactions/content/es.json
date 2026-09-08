@@ -2,6 +2,26 @@
   "title": "Bucle de eventos y transacciones",
   "summary": "Aísla buffers por cliente y ejecuta MULTI/EXEC sin intercalar otras operaciones.",
   "testLabels": {
-    "representative-case": "Comprueba bucle de eventos y transacciones"
+    "representative-case": "Prueba representativa de bucle de eventos y transacciones",
+    "case-02": "MULTI seguido inmediatamente de EXEC",
+    "case-03": "DISCARD cancela la transacción encolada",
+    "case-04": "EXEC sin previo MULTI devuelve error",
+    "case-05": "DISCARD sin previo MULTI devuelve error",
+    "case-06": "MULTI dentro de MULTI no está permitido",
+    "case-07": "Transacción con múltiples operaciones de escritura",
+    "case-08": "Comandos ejecutados fuera del bloque transaccional",
+    "case-09": "Fallo de ejecución individual contenido en respuesta de EXEC",
+    "case-10": "DEL dentro de transacción MULTI/EXEC",
+    "case-11": "Ejecutar dos bloques MULTI/EXEC consecutivos",
+    "case-12": "RPUSH y LRANGE atómicos",
+    "case-13": "multi y exec en minúsculas",
+    "case-14": "discard en minúsculas cancela correctamente",
+    "case-15": "PING y ECHO encolados en MULTI",
+    "case-16": "Transacción con initial vacío",
+    "case-17": "Inicialización previa de tres claves",
+    "case-18": "MULTI y EXEC continuos preservan estado",
+    "case-19": "Rechaza payload inválido en transacción",
+    "case-20": "Rechaza mapa inicial no válido",
+    "case-21": "Rechaza payload sin array de comandos"
   }
 }
