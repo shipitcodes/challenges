@@ -2,6 +2,26 @@
   "title": "Listas",
   "summary": "Añade LPUSH, RPUSH, LPOP y LRANGE con índices negativos.",
   "testLabels": {
-    "representative-case": "Comprueba listas"
+    "representative-case": "Prueba representativa de operaciones con listas",
+    "case-02": "RPUSH crea lista y devuelve longitud 1",
+    "case-03": "LPUSH inserta al principio en orden",
+    "case-04": "LPOP extrae y devuelve el primer elemento",
+    "case-05": "RPOP extrae y devuelve el último elemento",
+    "case-06": "LPOP sobre lista inexistente devuelve nil",
+    "case-07": "RPOP sobre clave inexistente devuelve nil",
+    "case-08": "LLEN devuelve la cantidad de elementos",
+    "case-09": "LLEN de lista inexistente devuelve 0",
+    "case-10": "LRANGE con índices positivos de inicio y fin",
+    "case-11": "LRANGE con start mayor que stop devuelve vacío",
+    "case-12": "LRANGE sobre lista inexistente devuelve lista vacía",
+    "case-13": "La clave se elimina al vaciarse la lista",
+    "case-14": "LRANGE usando índices relativos al final",
+    "case-15": "LRANGE con stop mayor que la longitud",
+    "case-16": "Ejecución de rpush y lpop en minúsculas",
+    "case-17": "RPUSH sin argumentos suficientes devuelve error",
+    "case-18": "LRANGE sin argumentos de rango devuelve error",
+    "case-19": "Rechaza payload inválido en listas",
+    "case-20": "Rechaza operación distinta a execute",
+    "case-21": "Rechaza lista de comandos vacía o nula"
   }
 }

@@ -2,6 +2,26 @@
   "title": "Jumps and patching",
   "summary": "Implement jumps and patching as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates jumps and patching"
+    "capability-contract": "Validates jumps and patching",
+    "case-02": "Validates Jumps and patching with minimal fixture",
+    "case-03": "Validates Jumps and patching with empty fixture",
+    "case-04": "Validates Jumps and patching with default fixture",
+    "case-05": "Validates Jumps and patching with boundary fixture",
+    "case-06": "Validates Jumps and patching with composite fixture",
+    "case-07": "Validates Jumps and patching with nested fixture",
+    "case-08": "Validates Jumps and patching with sequential fixture",
+    "case-09": "Validates Jumps and patching with concurrency and ordering fixture",
+    "case-10": "Validates Jumps and patching with resilience fixture",
+    "case-11": "Validates Jumps and patching with large payload fixture",
+    "case-12": "Validates Jumps and patching with unicode fixture",
+    "case-13": "Validates Jumps and patching with lower bound fixture",
+    "case-14": "Validates Jumps and patching with upper bound fixture",
+    "case-15": "Validates Jumps and patching with idempotent fixture",
+    "case-16": "Validates Jumps and patching with isolated fixture",
+    "case-17": "Validates Jumps and patching with warmup fixture",
+    "case-18": "Validates Jumps and patching with teardown fixture",
+    "case-19": "Rejects malformed JSON in Jumps and patching",
+    "case-20": "Rejects unknown operation in Jumps and patching",
+    "case-21": "Rejects request without fixture in Jumps and patching"
   }
 }

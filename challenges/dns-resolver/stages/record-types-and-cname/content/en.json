@@ -2,6 +2,26 @@
   "title": "CNAME and common types",
   "summary": "Decode A, AAAA, NS, MX, and TXT, and follow CNAME with a hop limit.",
   "testLabels": {
-    "representative-case": "Checks cname and common types"
+    "representative-case": "Record types and CNAME representative case",
+    "case-02": "Direct A record without alias",
+    "case-03": "Multiple IP addresses for same host",
+    "case-04": "Two chained aliases before final IP",
+    "case-05": "Three alias hops to A record",
+    "case-06": "Canonical alias with multi-IP balancing",
+    "case-07": "Filters out records of unrelated domain names",
+    "case-08": "Host not found in answer section",
+    "case-09": "Alias without final IP resolution",
+    "case-10": "Addresses maintain original answer order",
+    "case-11": "Uppercase domain names resolved correctly",
+    "case-12": "A record appears before CNAME in answers",
+    "case-13": "Set of four replica servers",
+    "case-14": "Empty answers returns canonical equal to name and empty list",
+    "case-15": "CNAME cycle terminates without infinite loop",
+    "case-16": "Multi-level alias resolution",
+    "case-17": "Appropriate precedence for matching records",
+    "case-18": "Alias chain filtering spurious answers",
+    "case-19": "Rejects malformed JSON payload in resolve-chain",
+    "case-20": "Rejects request missing answers field",
+    "case-21": "Rejects unknown operation"
   }
 }

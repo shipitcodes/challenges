@@ -2,6 +2,26 @@
   "title": "Lists",
   "summary": "Add LPUSH, RPUSH, LPOP, and LRANGE with negative indices.",
   "testLabels": {
-    "representative-case": "Checks lists"
+    "representative-case": "Lists representative case",
+    "case-02": "RPUSH creates list and returns length 1",
+    "case-03": "LPUSH prepends elements in order",
+    "case-04": "LPOP extracts and returns first element",
+    "case-05": "RPOP extracts and returns last element",
+    "case-06": "LPOP on nonexistent list returns nil",
+    "case-07": "RPOP on nonexistent key returns nil",
+    "case-08": "LLEN returns number of elements",
+    "case-09": "LLEN of nonexistent list returns 0",
+    "case-10": "LRANGE with positive start and stop indices",
+    "case-11": "LRANGE with start greater than stop returns empty",
+    "case-12": "LRANGE on missing list returns empty array",
+    "case-13": "Key is removed once list becomes empty",
+    "case-14": "LRANGE using negative offsets",
+    "case-15": "LRANGE with stop beyond length",
+    "case-16": "Lowercase list operations",
+    "case-17": "RPUSH with missing arguments returns error",
+    "case-18": "LRANGE without range args returns error",
+    "case-19": "Rejects malformed JSON payload in lists",
+    "case-20": "Rejects operation other than execute",
+    "case-21": "Rejects malformed command item"
   }
 }

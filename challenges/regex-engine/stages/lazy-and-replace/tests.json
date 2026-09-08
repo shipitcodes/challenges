@@ -10,6 +10,186 @@
         "stdout_equals": "{\"text\":\"[a][b]\"}\n",
         "exit_code": 0
       }
+    },
+    {
+      "key": "case-02",
+      "name": "reemplazo simple sin grupos con all=true",
+      "stdin": "{\"op\":\"replace\",\"pattern\":\"cat\",\"text\":\"cat and cat\",\"replacement\":\"dog\",\"all\":true}\n",
+      "expect": {
+        "stdout_equals": "{\"text\":\"dog and dog\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "reemplazo con all=false solo altera la primera coincidencia",
+      "stdin": "{\"op\":\"replace\",\"pattern\":\"cat\",\"text\":\"cat and cat\",\"replacement\":\"dog\",\"all\":false}\n",
+      "expect": {
+        "stdout_equals": "{\"text\":\"dog and cat\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "cuantificador perezoso estrella *?",
+      "stdin": "{\"op\":\"replace\",\"pattern\":\"\\\".*?\\\"\",\"text\":\"\\\"one\\\" and \\\"two\\\"\",\"replacement\":\"X\",\"all\":true}\n",
+      "expect": {
+        "stdout_equals": "{\"text\":\"X and X\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "cuantificador perezoso más +?",
+      "stdin": "{\"op\":\"replace\",\"pattern\":\"a.+?b\",\"text\":\"axbayb\",\"replacement\":\"Z\",\"all\":true}\n",
+      "expect": {
+        "stdout_equals": "{\"text\":\"ZZ\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "reemplazo con retroreferencia $1",
+      "stdin": "{\"op\":\"replace\",\"pattern\":\"hello (\\\\w+)\",\"text\":\"hello world\",\"replacement\":\"hi $1\",\"all\":false}\n",
+      "expect": {
+        "stdout_equals": "{\"text\":\"hi world\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "reemplazo con múltiples retroreferencias $1 y $2",
+      "stdin": "{\"op\":\"replace\",\"pattern\":\"(\\\\w+) (\\\\w+)\",\"text\":\"first second\",\"replacement\":\"$2 $1\",\"all\":false}\n",
+      "expect": {
+        "stdout_equals": "{\"text\":\"second first\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "reemplazo que no coincide deja el texto intacto",
+      "stdin": "{\"op\":\"replace\",\"pattern\":\"notfound\",\"text\":\"original text\",\"replacement\":\"new\",\"all\":true}\n",
+      "expect": {
+        "stdout_equals": "{\"text\":\"original text\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "reemplazo con cadena vacía (eliminación)",
+      "stdin": "{\"op\":\"replace\",\"pattern\":\"[0-9]+\",\"text\":\"a1b2c3\",\"replacement\":\"\",\"all\":true}\n",
+      "expect": {
+        "stdout_equals": "{\"text\":\"abc\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "reemplazo en texto vacío",
+      "stdin": "{\"op\":\"replace\",\"pattern\":\"abc\",\"text\":\"\",\"replacement\":\"def\",\"all\":true}\n",
+      "expect": {
+        "stdout_equals": "{\"text\":\"\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "reemplazo con caracteres especiales en el reemplazo",
+      "stdin": "{\"op\":\"replace\",\"pattern\":\"item\",\"text\":\"item\",\"replacement\":\"[--item--]\",\"all\":false}\n",
+      "expect": {
+        "stdout_equals": "{\"text\":\"[--item--]\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "reemplazo de patrón con anclas",
+      "stdin": "{\"op\":\"replace\",\"pattern\":\"^prefix:\",\"text\":\"prefix:data\",\"replacement\":\"\",\"all\":false}\n",
+      "expect": {
+        "stdout_equals": "{\"text\":\"data\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "reemplazo de fin de línea $",
+      "stdin": "{\"op\":\"replace\",\"pattern\":\":suffix$\",\"text\":\"data:suffix\",\"replacement\":\"\",\"all\":false}\n",
+      "expect": {
+        "stdout_equals": "{\"text\":\"data\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "reemplazo múltiple en texto con muchas repeticiones",
+      "stdin": "{\"op\":\"replace\",\"pattern\":\"x\",\"text\":\"axbxcxd\",\"replacement\":\"y\",\"all\":true}\n",
+      "expect": {
+        "stdout_equals": "{\"text\":\"aybycyd\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "reemplazo con caracteres unicode",
+      "stdin": "{\"op\":\"replace\",\"pattern\":\"hello\",\"text\":\"hello señor\",\"replacement\":\"hola\",\"all\":false}\n",
+      "expect": {
+        "stdout_equals": "{\"text\":\"hola señor\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "reemplazo de coincidencia completa $0",
+      "stdin": "{\"op\":\"replace\",\"pattern\":\"[0-9]+\",\"text\":\"item 42\",\"replacement\":\"#$0\",\"all\":false}\n",
+      "expect": {
+        "stdout_equals": "{\"text\":\"item #42\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "reemplazo con retroreferencia fuera de rango se mantiene literal",
+      "stdin": "{\"op\":\"replace\",\"pattern\":\"(a)\",\"text\":\"a\",\"replacement\":\"$1-$9\",\"all\":false}\n",
+      "expect": {
+        "stdout_equals": "{\"text\":\"a-$9\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "cuantificador perezoso interrogación ??",
+      "stdin": "{\"op\":\"replace\",\"pattern\":\"a??b\",\"text\":\"ab\",\"replacement\":\"X\",\"all\":false}\n",
+      "expect": {
+        "stdout_equals": "{\"text\":\"X\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza JSON malformado",
+      "stdin": "{\"op\":\"replace\",\"pattern\":\"<.*?>\",",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza falta de reemplazo",
+      "stdin": "{\"op\":\"replace\",\"pattern\":\"a\",\"text\":\"a\",\"all\":true}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza op incorrecto",
+      "stdin": "{\"op\":\"substitute\",\"pattern\":\"a\",\"text\":\"a\",\"replacement\":\"b\",\"all\":true}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
     }
   ]
 }

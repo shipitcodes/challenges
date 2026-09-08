@@ -2,6 +2,26 @@
   "title": "Robo de trabajo y métricas",
   "summary": "Usa colas locales, roba del extremo opuesto y reporta contención comparable.",
   "testLabels": {
-    "representative-case": "Comprueba robo de trabajo y métricas"
+    "representative-case": "Prueba representativa de robo de trabajo",
+    "case-02": "Robo de trabajo desde la cola más cargada hacia worker 1",
+    "case-03": "Robo de trabajo desde la cola más cargada hacia worker 0",
+    "case-04": "Robo de trabajo desde la cola más cargada hacia worker 2",
+    "case-05": "Robo de trabajo desde la cola más cargada hacia worker 2",
+    "case-06": "Robo de trabajo desde la cola más cargada hacia worker 0",
+    "case-07": "Robo de trabajo desde la cola más cargada hacia worker 2",
+    "case-08": "Robo de trabajo desde la cola más cargada hacia worker 1",
+    "case-09": "Robo de trabajo desde la cola más cargada hacia worker 0",
+    "case-10": "Robo de trabajo desde la cola más cargada hacia worker 1",
+    "case-11": "Robo de trabajo desde la cola más cargada hacia worker 2",
+    "case-12": "Robo de trabajo desde la cola más cargada hacia worker 0",
+    "case-13": "Robo de trabajo desde la cola más cargada hacia worker 3",
+    "case-14": "Robo de trabajo desde la cola más cargada hacia worker 1",
+    "case-15": "Robo de trabajo desde la cola más cargada hacia worker 2",
+    "case-16": "Robo de trabajo desde la cola más cargada hacia worker 3",
+    "case-17": "Robo de trabajo desde la cola más cargada hacia worker 1",
+    "case-18": "Robo de trabajo desde la cola más cargada hacia worker 2",
+    "case-19": "Rechaza índice de trabajador ocioso inválido",
+    "case-20": "Rechaza solicitud sin colas",
+    "case-21": "Rechaza sintaxis inválida"
   }
 }

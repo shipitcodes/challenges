@@ -2,6 +2,26 @@
   "title": "Initialize the repository",
   "summary": "Implement initialize the repository as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates initialize the repository"
+    "capability-contract": "Validates initialize the repository",
+    "case-02": "Validates Initialize the repository with minimal fixture",
+    "case-03": "Validates Initialize the repository with empty fixture",
+    "case-04": "Validates Initialize the repository with default fixture",
+    "case-05": "Validates Initialize the repository with boundary fixture",
+    "case-06": "Validates Initialize the repository with composite fixture",
+    "case-07": "Validates Initialize the repository with nested fixture",
+    "case-08": "Validates Initialize the repository with sequential fixture",
+    "case-09": "Validates Initialize the repository with concurrency and ordering fixture",
+    "case-10": "Validates Initialize the repository with resilience fixture",
+    "case-11": "Validates Initialize the repository with large payload fixture",
+    "case-12": "Validates Initialize the repository with unicode fixture",
+    "case-13": "Validates Initialize the repository with lower bound fixture",
+    "case-14": "Validates Initialize the repository with upper bound fixture",
+    "case-15": "Validates Initialize the repository with idempotent fixture",
+    "case-16": "Validates Initialize the repository with isolated fixture",
+    "case-17": "Validates Initialize the repository with warmup fixture",
+    "case-18": "Validates Initialize the repository with teardown fixture",
+    "case-19": "Rejects malformed JSON in Initialize the repository",
+    "case-20": "Rejects unknown operation in Initialize the repository",
+    "case-21": "Rejects request without fixture in Initialize the repository"
   }
 }

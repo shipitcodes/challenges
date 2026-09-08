@@ -2,6 +2,26 @@
   "title": "Invert and number",
   "summary": "Combine inverted selection with one-based line numbers.",
   "testLabels": {
-    "representative-case": "Checks invert and number"
+    "representative-case": "Invert and number representative case",
+    "case-02": "Invert match without line numbers",
+    "case-03": "Number matching lines only",
+    "case-04": "Flags in order n followed by v",
+    "case-05": "Inversion when everything matches yields empty",
+    "case-06": "Inversion when nothing matches selects all",
+    "case-07": "Line numbering on first and last line",
+    "case-08": "Invert and number over 5-line text",
+    "case-09": "Inversion combined with case-insensitivity",
+    "case-10": "Combination of v, n, and i",
+    "case-11": "Line numbering on single-line input",
+    "case-12": "Invert single matching line produces empty",
+    "case-13": "Invert single non-matching line",
+    "case-14": "Line numbering exceeding ten lines",
+    "case-15": "Invert preserves empty lines if not matching",
+    "case-16": "Line numbering when there are no matches",
+    "case-17": "Inversion over completely empty text",
+    "case-18": "Inversion with bracket pattern",
+    "case-19": "Rejects invalid flag combined",
+    "case-20": "Rejects broken JSON syntax",
+    "case-21": "Rejects request missing text property"
   }
 }

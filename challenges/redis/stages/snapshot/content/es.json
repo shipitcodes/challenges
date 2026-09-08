@@ -2,6 +2,26 @@
   "title": "Snapshot persistente",
   "summary": "Serializa estado y expiraciones de forma determinista y restaura ignorando claves vencidas.",
   "testLabels": {
-    "representative-case": "Comprueba snapshot persistente"
+    "representative-case": "Prueba representativa de instantánea persistente",
+    "case-02": "Omite claves cuya expiración es menor o igual a nowMs",
+    "case-03": "Clave que expira exactamente en nowMs se excluye",
+    "case-04": "Ordena los registros alfabéticamente por clave",
+    "case-05": "Instantánea queda vacía si todo ha expirado",
+    "case-06": "Instantánea sobre entradas vacías devuelve lista vacía",
+    "case-07": "Registros persistentes se conservan intactos",
+    "case-08": "Preservación exacta del valor de la clave",
+    "case-09": "Preservación de valores con longitud cero",
+    "case-10": "Ordenación natural lexicográfica de claves numéricas",
+    "case-11": "Marcas de tiempo de expiración estándar UNIX ms",
+    "case-12": "Instantánea con un único registro vigente",
+    "case-13": "Orden lexicográfico ASCII estricto (mayúsculas primero)",
+    "case-14": "Instantánea con diversos estados de expiración",
+    "case-15": "Estructura de clave redis típica",
+    "case-16": "Valores numéricos guardados como strings",
+    "case-17": "nowMs en 0 evalúa correctamente",
+    "case-18": "Preservación de caracteres unicode y emojis",
+    "case-19": "Rechaza entrada inválida",
+    "case-20": "Rechaza entries si no es arreglo",
+    "case-21": "Rechaza entrada de registro sin 3 elementos"
   }
 }

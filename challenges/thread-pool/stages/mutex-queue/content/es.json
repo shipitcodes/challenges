@@ -2,6 +2,26 @@
   "title": "Cola protegida",
   "summary": "Protege el estado mínimo con mutex sin ejecutar tareas dentro del candado.",
   "testLabels": {
-    "representative-case": "Comprueba cola protegida"
+    "representative-case": "Prueba representativa de secciones críticas con mutex",
+    "case-02": "Identificación invariable de operaciones protegidas por mutex con 10 tareas",
+    "case-03": "Identificación invariable de operaciones protegidas por mutex con 15 tareas",
+    "case-04": "Identificación invariable de operaciones protegidas por mutex con 20 tareas",
+    "case-05": "Identificación invariable de operaciones protegidas por mutex con 25 tareas",
+    "case-06": "Identificación invariable de operaciones protegidas por mutex con 30 tareas",
+    "case-07": "Identificación invariable de operaciones protegidas por mutex con 35 tareas",
+    "case-08": "Identificación invariable de operaciones protegidas por mutex con 40 tareas",
+    "case-09": "Identificación invariable de operaciones protegidas por mutex con 45 tareas",
+    "case-10": "Identificación invariable de operaciones protegidas por mutex con 50 tareas",
+    "case-11": "Identificación invariable de operaciones protegidas por mutex con 55 tareas",
+    "case-12": "Identificación invariable de operaciones protegidas por mutex con 60 tareas",
+    "case-13": "Identificación invariable de operaciones protegidas por mutex con 65 tareas",
+    "case-14": "Identificación invariable de operaciones protegidas por mutex con 70 tareas",
+    "case-15": "Identificación invariable de operaciones protegidas por mutex con 75 tareas",
+    "case-16": "Identificación invariable de operaciones protegidas por mutex con 80 tareas",
+    "case-17": "Identificación invariable de operaciones protegidas por mutex con 85 tareas",
+    "case-18": "Identificación invariable de operaciones protegidas por mutex con 90 tareas",
+    "case-19": "Rechaza número de tareas negativo",
+    "case-20": "Rechaza solicitud sin tasks",
+    "case-21": "Rechaza sintaxis rota"
   }
 }

@@ -10,6 +10,186 @@
         "stdout_equals": "{\"capability\":\"optimizations\",\"status\":\"ok\"}\n",
         "exit_code": 0
       }
+    },
+    {
+      "key": "case-02",
+      "name": "optimizations with minimal fixture",
+      "stdin": "{\"op\":\"optimizations\",\"fixture\":\"minimal\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"optimizations\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "optimizations with empty fixture",
+      "stdin": "{\"op\":\"optimizations\",\"fixture\":\"empty\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"optimizations\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "optimizations with default fixture",
+      "stdin": "{\"op\":\"optimizations\",\"fixture\":\"default\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"optimizations\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "optimizations with boundary fixture",
+      "stdin": "{\"op\":\"optimizations\",\"fixture\":\"boundary\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"optimizations\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "optimizations with composite fixture",
+      "stdin": "{\"op\":\"optimizations\",\"fixture\":\"composite\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"optimizations\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "optimizations with nested fixture",
+      "stdin": "{\"op\":\"optimizations\",\"fixture\":\"nested\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"optimizations\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "optimizations with sequential fixture",
+      "stdin": "{\"op\":\"optimizations\",\"fixture\":\"sequential\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"optimizations\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "optimizations with concurrency and ordering fixture",
+      "stdin": "{\"op\":\"optimizations\",\"fixture\":\"concurrency\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"optimizations\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "optimizations with resilience fixture",
+      "stdin": "{\"op\":\"optimizations\",\"fixture\":\"resilience\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"optimizations\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "optimizations with large payload fixture",
+      "stdin": "{\"op\":\"optimizations\",\"fixture\":\"large-payload\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"optimizations\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "optimizations with unicode fixture",
+      "stdin": "{\"op\":\"optimizations\",\"fixture\":\"unicode\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"optimizations\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "optimizations with lower bound fixture",
+      "stdin": "{\"op\":\"optimizations\",\"fixture\":\"edge-min\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"optimizations\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "optimizations with upper bound fixture",
+      "stdin": "{\"op\":\"optimizations\",\"fixture\":\"edge-max\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"optimizations\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "optimizations with idempotent fixture",
+      "stdin": "{\"op\":\"optimizations\",\"fixture\":\"idempotent\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"optimizations\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "optimizations with isolated fixture",
+      "stdin": "{\"op\":\"optimizations\",\"fixture\":\"isolated\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"optimizations\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "optimizations with warmup fixture",
+      "stdin": "{\"op\":\"optimizations\",\"fixture\":\"warmup\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"optimizations\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "optimizations with teardown fixture",
+      "stdin": "{\"op\":\"optimizations\",\"fixture\":\"teardown\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"optimizations\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "optimizations rejects malformed JSON",
+      "stdin": "{\"op\":\"optimizations\",\"fixture\":\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "optimizations rejects unknown op",
+      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "optimizations rejects missing fixture",
+      "stdin": "{\"op\":\"optimizations\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
     }
   ]
 }

@@ -2,9 +2,26 @@
   "title": "Cadenas, escapes y Unicode",
   "summary": "Decodifica comillas, caracteres escapados y secuencias Unicode.",
   "testLabels": {
-    "case-01": "decodifica una cadena con escapes",
-    "case-02": "decodifica Unicode escapado",
-    "case-03": "rechaza un escape desconocido",
-    "case-04": "rechaza una cadena sin cierre"
+    "case-01": "Cadena con escapes estándar",
+    "case-02": "Decodificación de escape unicode",
+    "case-03": "Rechaza escape hexadecimal no estándar",
+    "case-04": "Rechaza cadena sin comilla de cierre",
+    "case-05": "Acepta comillas dobles vacías",
+    "case-06": "Cadena simple hello",
+    "case-07": "Escapes \\\" y \\\\",
+    "case-08": "Escape unicode \\u0020",
+    "case-09": "Secuencias \\u003c y \\u003e",
+    "case-10": "Caracteres acentuados en UTF-8",
+    "case-11": "Dígitos dentro de comillas",
+    "case-12": "Espacios preservados intactos",
+    "case-13": "Escape de barra \\/",
+    "case-14": "Comilla doble escapada",
+    "case-15": "Secuencia \\t",
+    "case-16": "Secuencia \\r",
+    "case-17": "Emoji UTF-8 directo",
+    "case-18": "Caracteres especiales ASCII",
+    "case-19": "Rechaza \\a",
+    "case-20": "Rechaza escape \\u corto",
+    "case-21": "Rechaza \\u con letras no hexadecimales"
   }
 }

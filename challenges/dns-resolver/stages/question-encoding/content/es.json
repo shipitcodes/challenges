@@ -2,6 +2,26 @@
   "title": "Pregunta y transporte UDP",
   "summary": "Codifica etiquetas de dominio, tipo y clase, y prepara una consulta UDP completa.",
   "testLabels": {
-    "representative-case": "Comprueba pregunta y transporte udp"
+    "representative-case": "Prueba representativa de codificación de pregunta DNS",
+    "case-02": "Codificación de nombre de dos etiquetas para tipo A",
+    "case-03": "Etiqueta única localhost",
+    "case-04": "Múltiples subdominios",
+    "case-05": "Consulta de servidores NS",
+    "case-06": "Consulta de registro de correo MX",
+    "case-07": "Consulta de alias CNAME",
+    "case-08": "Consulta de dirección IPv6 AAAA",
+    "case-09": "Consulta de registro de texto TXT",
+    "case-10": "Dominio de una sola letra",
+    "case-11": "Cinco niveles de dominio",
+    "case-12": "Etiqueta con guion medio",
+    "case-13": "Ruta de API compleja",
+    "case-14": "Etiqueta con números y guiones",
+    "case-15": "Nombre de servidor DNS",
+    "case-16": "Consulta NS de root servers",
+    "case-17": "Consulta CNAME de red CDN",
+    "case-18": "Consulta MX de host de correo",
+    "case-19": "Rechaza tipo desconocido",
+    "case-20": "Rechaza nombre de dominio en blanco",
+    "case-21": "Rechaza sintaxis inválida"
   }
 }

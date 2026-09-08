@@ -2,6 +2,26 @@
   "title": "Sorted memtable",
   "summary": "Implement sorted memtable as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates sorted memtable"
+    "capability-contract": "Validates sorted memtable",
+    "case-02": "Validates Sorted memtable with minimal fixture",
+    "case-03": "Validates Sorted memtable with empty fixture",
+    "case-04": "Validates Sorted memtable with default fixture",
+    "case-05": "Validates Sorted memtable with boundary fixture",
+    "case-06": "Validates Sorted memtable with composite fixture",
+    "case-07": "Validates Sorted memtable with nested fixture",
+    "case-08": "Validates Sorted memtable with sequential fixture",
+    "case-09": "Validates Sorted memtable with concurrency and ordering fixture",
+    "case-10": "Validates Sorted memtable with resilience fixture",
+    "case-11": "Validates Sorted memtable with large payload fixture",
+    "case-12": "Validates Sorted memtable with unicode fixture",
+    "case-13": "Validates Sorted memtable with lower bound fixture",
+    "case-14": "Validates Sorted memtable with upper bound fixture",
+    "case-15": "Validates Sorted memtable with idempotent fixture",
+    "case-16": "Validates Sorted memtable with isolated fixture",
+    "case-17": "Validates Sorted memtable with warmup fixture",
+    "case-18": "Validates Sorted memtable with teardown fixture",
+    "case-19": "Rejects malformed JSON in Sorted memtable",
+    "case-20": "Rejects unknown operation in Sorted memtable",
+    "case-21": "Rejects request without fixture in Sorted memtable"
   }
 }

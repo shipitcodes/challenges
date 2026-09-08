@@ -2,6 +2,26 @@
   "title": "pivot_root y proc",
   "summary": "Cambia la raíz, desmonta la anterior y monta proc dentro del namespace.",
   "testLabels": {
-    "representative-case": "Comprueba pivot_root y proc"
+    "representative-case": "Prueba representativa de pivot_root",
+    "case-02": "Montaje bind, intercambio de raíz con pivot_root, desmontaje de raíz antigua y montaje de proc",
+    "case-03": "Montaje bind, intercambio de raíz con pivot_root, desmontaje de raíz antigua y montaje de proc",
+    "case-04": "Montaje bind, intercambio de raíz con pivot_root, desmontaje de raíz antigua y montaje de proc",
+    "case-05": "Montaje bind, intercambio de raíz con pivot_root, desmontaje de raíz antigua y montaje de proc",
+    "case-06": "Montaje bind, intercambio de raíz con pivot_root, desmontaje de raíz antigua y montaje de proc",
+    "case-07": "Montaje bind, intercambio de raíz con pivot_root, desmontaje de raíz antigua y montaje de proc",
+    "case-08": "Montaje bind, intercambio de raíz con pivot_root, desmontaje de raíz antigua y montaje de proc",
+    "case-09": "Montaje bind, intercambio de raíz con pivot_root, desmontaje de raíz antigua y montaje de proc",
+    "case-10": "Montaje bind, intercambio de raíz con pivot_root, desmontaje de raíz antigua y montaje de proc",
+    "case-11": "Montaje bind, intercambio de raíz con pivot_root, desmontaje de raíz antigua y montaje de proc",
+    "case-12": "Montaje bind, intercambio de raíz con pivot_root, desmontaje de raíz antigua y montaje de proc",
+    "case-13": "Montaje bind, intercambio de raíz con pivot_root, desmontaje de raíz antigua y montaje de proc",
+    "case-14": "Montaje bind, intercambio de raíz con pivot_root, desmontaje de raíz antigua y montaje de proc",
+    "case-15": "Montaje bind, intercambio de raíz con pivot_root, desmontaje de raíz antigua y montaje de proc",
+    "case-16": "Montaje bind, intercambio de raíz con pivot_root, desmontaje de raíz antigua y montaje de proc",
+    "case-17": "Montaje bind, intercambio de raíz con pivot_root, desmontaje de raíz antigua y montaje de proc",
+    "case-18": "Montaje bind, intercambio de raíz con pivot_root, desmontaje de raíz antigua y montaje de proc",
+    "case-19": "Rechaza ruta relativa en rootfs",
+    "case-20": "Rechaza solicitud sin rootfs",
+    "case-21": "Rechaza sintaxis inválida"
   }
 }

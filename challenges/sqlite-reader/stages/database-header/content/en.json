@@ -2,6 +2,26 @@
   "title": "SQLite header",
   "summary": "Implement sqlite header as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates sqlite header"
+    "capability-contract": "Validates sqlite header",
+    "case-02": "Validates SQLite header with minimal fixture",
+    "case-03": "Validates SQLite header with empty fixture",
+    "case-04": "Validates SQLite header with default fixture",
+    "case-05": "Validates SQLite header with boundary fixture",
+    "case-06": "Validates SQLite header with composite fixture",
+    "case-07": "Validates SQLite header with nested fixture",
+    "case-08": "Validates SQLite header with sequential fixture",
+    "case-09": "Validates SQLite header with concurrency and ordering fixture",
+    "case-10": "Validates SQLite header with resilience fixture",
+    "case-11": "Validates SQLite header with large payload fixture",
+    "case-12": "Validates SQLite header with unicode fixture",
+    "case-13": "Validates SQLite header with lower bound fixture",
+    "case-14": "Validates SQLite header with upper bound fixture",
+    "case-15": "Validates SQLite header with idempotent fixture",
+    "case-16": "Validates SQLite header with isolated fixture",
+    "case-17": "Validates SQLite header with warmup fixture",
+    "case-18": "Validates SQLite header with teardown fixture",
+    "case-19": "Rejects malformed JSON in SQLite header",
+    "case-20": "Rejects unknown operation in SQLite header",
+    "case-21": "Rejects request without fixture in SQLite header"
   }
 }

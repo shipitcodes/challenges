@@ -2,6 +2,26 @@
   "title": "Useful diagnostics",
   "summary": "Implement useful diagnostics as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates useful diagnostics"
+    "capability-contract": "Validates useful diagnostics",
+    "case-02": "Validates Useful diagnostics with minimal fixture",
+    "case-03": "Validates Useful diagnostics with empty fixture",
+    "case-04": "Validates Useful diagnostics with default fixture",
+    "case-05": "Validates Useful diagnostics with boundary fixture",
+    "case-06": "Validates Useful diagnostics with composite fixture",
+    "case-07": "Validates Useful diagnostics with nested fixture",
+    "case-08": "Validates Useful diagnostics with sequential fixture",
+    "case-09": "Validates Useful diagnostics with concurrency and ordering fixture",
+    "case-10": "Validates Useful diagnostics with resilience fixture",
+    "case-11": "Validates Useful diagnostics with large payload fixture",
+    "case-12": "Validates Useful diagnostics with unicode fixture",
+    "case-13": "Validates Useful diagnostics with lower bound fixture",
+    "case-14": "Validates Useful diagnostics with upper bound fixture",
+    "case-15": "Validates Useful diagnostics with idempotent fixture",
+    "case-16": "Validates Useful diagnostics with isolated fixture",
+    "case-17": "Validates Useful diagnostics with warmup fixture",
+    "case-18": "Validates Useful diagnostics with teardown fixture",
+    "case-19": "Rejects malformed JSON in Useful diagnostics",
+    "case-20": "Rejects unknown operation in Useful diagnostics",
+    "case-21": "Rejects request without fixture in Useful diagnostics"
   }
 }

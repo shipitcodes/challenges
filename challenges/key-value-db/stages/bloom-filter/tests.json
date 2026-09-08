@@ -10,6 +10,186 @@
         "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
         "exit_code": 0
       }
+    },
+    {
+      "key": "case-02",
+      "name": "bloom-filter with minimal fixture",
+      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\"minimal\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "bloom-filter with empty fixture",
+      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\"empty\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "bloom-filter with default fixture",
+      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\"default\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "bloom-filter with boundary fixture",
+      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\"boundary\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "bloom-filter with composite fixture",
+      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\"composite\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "bloom-filter with nested fixture",
+      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\"nested\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "bloom-filter with sequential fixture",
+      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\"sequential\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "bloom-filter with concurrency and ordering fixture",
+      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\"concurrency\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "bloom-filter with resilience fixture",
+      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\"resilience\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "bloom-filter with large payload fixture",
+      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\"large-payload\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "bloom-filter with unicode fixture",
+      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\"unicode\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "bloom-filter with lower bound fixture",
+      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\"edge-min\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "bloom-filter with upper bound fixture",
+      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\"edge-max\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "bloom-filter with idempotent fixture",
+      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\"idempotent\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "bloom-filter with isolated fixture",
+      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\"isolated\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "bloom-filter with warmup fixture",
+      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\"warmup\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "bloom-filter with teardown fixture",
+      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\"teardown\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "bloom-filter rejects malformed JSON",
+      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "bloom-filter rejects unknown op",
+      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "bloom-filter rejects missing fixture",
+      "stdin": "{\"op\":\"bloom-filter\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
     }
   ]
 }

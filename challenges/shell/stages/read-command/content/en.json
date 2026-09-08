@@ -2,6 +2,26 @@
   "title": "Read commands",
   "summary": "Implement read commands as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates read commands"
+    "capability-contract": "Validates read commands",
+    "case-02": "Validates Read commands with minimal fixture",
+    "case-03": "Validates Read commands with empty fixture",
+    "case-04": "Validates Read commands with default fixture",
+    "case-05": "Validates Read commands with boundary fixture",
+    "case-06": "Validates Read commands with composite fixture",
+    "case-07": "Validates Read commands with nested fixture",
+    "case-08": "Validates Read commands with sequential fixture",
+    "case-09": "Validates Read commands with concurrency and ordering fixture",
+    "case-10": "Validates Read commands with resilience fixture",
+    "case-11": "Validates Read commands with large payload fixture",
+    "case-12": "Validates Read commands with unicode fixture",
+    "case-13": "Validates Read commands with lower bound fixture",
+    "case-14": "Validates Read commands with upper bound fixture",
+    "case-15": "Validates Read commands with idempotent fixture",
+    "case-16": "Validates Read commands with isolated fixture",
+    "case-17": "Validates Read commands with warmup fixture",
+    "case-18": "Validates Read commands with teardown fixture",
+    "case-19": "Rejects malformed JSON in Read commands",
+    "case-20": "Rejects unknown operation in Read commands",
+    "case-21": "Rejects request without fixture in Read commands"
   }
 }

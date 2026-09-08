@@ -2,6 +2,26 @@
   "title": "Conteo y varios archivos",
   "summary": "Cuenta coincidencias por archivo y produce nombres en orden de entrada.",
   "testLabels": {
-    "representative-case": "Comprueba conteo y varios archivos"
+    "representative-case": "Prueba representativa de conteo y múltiples archivos",
+    "case-02": "Conteo en un único archivo con coincidencias",
+    "case-03": "Conteo en un único archivo sin coincidencias",
+    "case-04": "Conteo cero en todos los archivos",
+    "case-05": "Conteo combinando banderas c e i",
+    "case-06": "Conteo de líneas que no coinciden con c y v",
+    "case-07": "Preserva el orden original de la lista de archivos",
+    "case-08": "Archivo con contenido vacío tiene conteo 0",
+    "case-09": "Líneas idénticas contabilizadas individualmente",
+    "case-10": "Conteo en archivo sin salto de línea final",
+    "case-11": "Varios archivos con diferentes cantidades de coincidencias",
+    "case-12": "Conteo de subcadenas en medio de palabras",
+    "case-13": "Combinación de conteo, inversión e indiferencia de caja",
+    "case-14": "Búsqueda de números de versión",
+    "case-15": "Nombres de archivos con subdirectorios relativos",
+    "case-16": "Líneas en blanco no cuentan si no coinciden",
+    "case-17": "Lista de archivos vacía devuelve lista vacía y exit 1",
+    "case-18": "Una línea con múltiples coincidencias cuenta como 1",
+    "case-19": "Rechaza files si no es lista de pares",
+    "case-20": "Rechaza bandera extraña",
+    "case-21": "Rechaza payload roto"
   }
 }

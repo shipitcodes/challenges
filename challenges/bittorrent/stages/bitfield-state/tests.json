@@ -4,11 +4,191 @@
   "tests": [
     {
       "key": "representative-case",
-      "name": "Choking and bitfield state representative case",
+      "name": "Bitfield state representative case",
       "stdin": "{\"op\":\"bitfield\",\"pieceCount\":10,\"hex\":\"a040\"}\n",
       "expect": {
         "stdout_equals": "{\"pieces\":[0,2,9]}\n",
         "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "Bitfield de 8 piezas con hex '80'",
+      "stdin": "{\"op\":\"bitfield\",\"pieceCount\":8,\"hex\":\"80\"}\n",
+      "expect": {
+        "stdout_equals": "{\"pieces\":[0]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "Bitfield de 8 piezas con hex 'ff'",
+      "stdin": "{\"op\":\"bitfield\",\"pieceCount\":8,\"hex\":\"ff\"}\n",
+      "expect": {
+        "stdout_equals": "{\"pieces\":[0,1,2,3,4,5,6,7]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "Bitfield de 8 piezas con hex '00'",
+      "stdin": "{\"op\":\"bitfield\",\"pieceCount\":8,\"hex\":\"00\"}\n",
+      "expect": {
+        "stdout_equals": "{\"pieces\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "Bitfield de 8 piezas con hex 'aa'",
+      "stdin": "{\"op\":\"bitfield\",\"pieceCount\":8,\"hex\":\"aa\"}\n",
+      "expect": {
+        "stdout_equals": "{\"pieces\":[0,2,4,6]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "Bitfield de 8 piezas con hex '55'",
+      "stdin": "{\"op\":\"bitfield\",\"pieceCount\":8,\"hex\":\"55\"}\n",
+      "expect": {
+        "stdout_equals": "{\"pieces\":[1,3,5,7]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "Bitfield de 16 piezas con hex 'ffff'",
+      "stdin": "{\"op\":\"bitfield\",\"pieceCount\":16,\"hex\":\"ffff\"}\n",
+      "expect": {
+        "stdout_equals": "{\"pieces\":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "Bitfield de 16 piezas con hex '8001'",
+      "stdin": "{\"op\":\"bitfield\",\"pieceCount\":16,\"hex\":\"8001\"}\n",
+      "expect": {
+        "stdout_equals": "{\"pieces\":[0,15]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "Bitfield de 16 piezas con hex '0000'",
+      "stdin": "{\"op\":\"bitfield\",\"pieceCount\":16,\"hex\":\"0000\"}\n",
+      "expect": {
+        "stdout_equals": "{\"pieces\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "Bitfield de 10 piezas con hex 'ffc0'",
+      "stdin": "{\"op\":\"bitfield\",\"pieceCount\":10,\"hex\":\"ffc0\"}\n",
+      "expect": {
+        "stdout_equals": "{\"pieces\":[0,1,2,3,4,5,6,7,8,9]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "Bitfield de 12 piezas con hex 'f00f'",
+      "stdin": "{\"op\":\"bitfield\",\"pieceCount\":12,\"hex\":\"f00f\"}\n",
+      "expect": {
+        "stdout_equals": "{\"pieces\":[0,1,2,3]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "Bitfield de 24 piezas con hex '800001'",
+      "stdin": "{\"op\":\"bitfield\",\"pieceCount\":24,\"hex\":\"800001\"}\n",
+      "expect": {
+        "stdout_equals": "{\"pieces\":[0,23]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "Bitfield de 5 piezas con hex 'f8'",
+      "stdin": "{\"op\":\"bitfield\",\"pieceCount\":5,\"hex\":\"f8\"}\n",
+      "expect": {
+        "stdout_equals": "{\"pieces\":[0,1,2,3,4]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "Bitfield de 4 piezas con hex 'a0'",
+      "stdin": "{\"op\":\"bitfield\",\"pieceCount\":4,\"hex\":\"a0\"}\n",
+      "expect": {
+        "stdout_equals": "{\"pieces\":[0,2]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "Bitfield de 1 piezas con hex '80'",
+      "stdin": "{\"op\":\"bitfield\",\"pieceCount\":1,\"hex\":\"80\"}\n",
+      "expect": {
+        "stdout_equals": "{\"pieces\":[0]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "Bitfield de 1 piezas con hex '00'",
+      "stdin": "{\"op\":\"bitfield\",\"pieceCount\":1,\"hex\":\"00\"}\n",
+      "expect": {
+        "stdout_equals": "{\"pieces\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "Bitfield de 20 piezas con hex 'a0b0c0'",
+      "stdin": "{\"op\":\"bitfield\",\"pieceCount\":20,\"hex\":\"a0b0c0\"}\n",
+      "expect": {
+        "stdout_equals": "{\"pieces\":[0,2,8,10,11,16,17]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "Bitfield de 16 piezas con hex '0180'",
+      "stdin": "{\"op\":\"bitfield\",\"pieceCount\":16,\"hex\":\"0180\"}\n",
+      "expect": {
+        "stdout_equals": "{\"pieces\":[7,8]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza pieceCount negativo",
+      "stdin": "{\"op\":\"bitfield\",\"pieceCount\":-1,\"hex\":\"ff\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza hex impar",
+      "stdin": "{\"op\":\"bitfield\",\"pieceCount\":8,\"hex\":\"f\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza JSON malformado",
+      "stdin": "{\"op\":\"bitfield\",",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
       }
     }
   ]

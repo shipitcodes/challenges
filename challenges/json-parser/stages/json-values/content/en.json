@@ -2,9 +2,26 @@
   "title": "The three literal values",
   "summary": "Recognize null, true and false without accepting prefixes or trailing junk.",
   "testLabels": {
-    "case-01": "accepts null",
-    "case-02": "normalizes whitespace",
-    "case-03": "rejects an incomplete literal",
-    "case-04": "rejects trailing content"
+    "case-01": "Accepts canonical null value",
+    "case-02": "Normalizes whitespace around true",
+    "case-03": "Rejects incomplete literal fals",
+    "case-04": "Rejects trailing content after value",
+    "case-05": "Accepts false",
+    "case-06": "Normalizes whitespace with newline on false",
+    "case-07": "Normalizes tabs and returns on null",
+    "case-08": "Accepts direct true",
+    "case-09": "True with leading spaces",
+    "case-10": "Null with trailing newline",
+    "case-11": "True with leading tab",
+    "case-12": "False with newline",
+    "case-13": "Mixed whitespace chars in false",
+    "case-14": "True with trailing space",
+    "case-15": "Null preceded by CRLF",
+    "case-16": "Enclosing tabs",
+    "case-17": "Enclosing spaces",
+    "case-18": "Space preceding false",
+    "case-19": "Rejects truncated nul",
+    "case-20": "Rejects uppercase TRUE",
+    "case-21": "Rejects unknown word yes"
   }
 }

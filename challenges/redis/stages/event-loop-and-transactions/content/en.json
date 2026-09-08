@@ -2,6 +2,26 @@
   "title": "Event loop and transactions",
   "summary": "Keep per-client buffers isolated and execute MULTI/EXEC without interleaving other operations.",
   "testLabels": {
-    "representative-case": "Checks event loop and transactions"
+    "representative-case": "Event loop and transactions representative case",
+    "case-02": "MULTI followed immediately by EXEC",
+    "case-03": "DISCARD cancels queued transaction",
+    "case-04": "EXEC without MULTI returns error",
+    "case-05": "DISCARD without MULTI returns error",
+    "case-06": "MULTI inside MULTI not allowed",
+    "case-07": "Transaction with multiple write operations",
+    "case-08": "Commands executed outside transaction block",
+    "case-09": "Runtime error inside EXEC returned in array",
+    "case-10": "DEL inside MULTI/EXEC transaction",
+    "case-11": "Execute two consecutive MULTI/EXEC blocks",
+    "case-12": "Atomic RPUSH and LRANGE",
+    "case-13": "Lowercase multi and exec",
+    "case-14": "Lowercase discard cancels properly",
+    "case-15": "PING and ECHO queued in MULTI",
+    "case-16": "Transaction with empty initial state",
+    "case-17": "Three keys in initial map",
+    "case-18": "Immediate MULTI and EXEC preserve state",
+    "case-19": "Rejects malformed transaction payload",
+    "case-20": "Rejects non-object initial state",
+    "case-21": "Rejects transaction payload without commands"
   }
 }

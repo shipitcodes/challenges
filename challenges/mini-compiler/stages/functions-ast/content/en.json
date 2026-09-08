@@ -2,6 +2,26 @@
   "title": "Functions in the AST",
   "summary": "Implement functions in the ast as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates functions in the ast"
+    "capability-contract": "Validates functions in the ast",
+    "case-02": "Validates Functions in the AST with minimal fixture",
+    "case-03": "Validates Functions in the AST with empty fixture",
+    "case-04": "Validates Functions in the AST with default fixture",
+    "case-05": "Validates Functions in the AST with boundary fixture",
+    "case-06": "Validates Functions in the AST with composite fixture",
+    "case-07": "Validates Functions in the AST with nested fixture",
+    "case-08": "Validates Functions in the AST with sequential fixture",
+    "case-09": "Validates Functions in the AST with concurrency and ordering fixture",
+    "case-10": "Validates Functions in the AST with resilience fixture",
+    "case-11": "Validates Functions in the AST with large payload fixture",
+    "case-12": "Validates Functions in the AST with unicode fixture",
+    "case-13": "Validates Functions in the AST with lower bound fixture",
+    "case-14": "Validates Functions in the AST with upper bound fixture",
+    "case-15": "Validates Functions in the AST with idempotent fixture",
+    "case-16": "Validates Functions in the AST with isolated fixture",
+    "case-17": "Validates Functions in the AST with warmup fixture",
+    "case-18": "Validates Functions in the AST with teardown fixture",
+    "case-19": "Rejects malformed JSON in Functions in the AST",
+    "case-20": "Rejects unknown operation in Functions in the AST",
+    "case-21": "Rejects request without fixture in Functions in the AST"
   }
 }

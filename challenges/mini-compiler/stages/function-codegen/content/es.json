@@ -2,6 +2,26 @@
   "title": "Compilar funciones",
   "summary": "Crea chunks, locales y llamadas.",
   "testLabels": {
-    "capability-contract": "Valida compilar funciones"
+    "capability-contract": "Valida compilar funciones",
+    "case-02": "Valida Compilar funciones con fixture mínimo",
+    "case-03": "Valida Compilar funciones con fixture vacío",
+    "case-04": "Valida Compilar funciones con fixture por defecto",
+    "case-05": "Valida Compilar funciones con fixture de valores límite",
+    "case-06": "Valida Compilar funciones con fixture compuesto",
+    "case-07": "Valida Compilar funciones con fixture anidado",
+    "case-08": "Valida Compilar funciones con fixture secuencial",
+    "case-09": "Valida Compilar funciones con fixture de concurrencia y orden",
+    "case-10": "Valida Compilar funciones con fixture de resiliencia",
+    "case-11": "Valida Compilar funciones con fixture de gran volumen",
+    "case-12": "Valida Compilar funciones con fixture unicode e internacionalización",
+    "case-13": "Valida Compilar funciones con fixture de límite inferior",
+    "case-14": "Valida Compilar funciones con fixture de límite superior",
+    "case-15": "Valida Compilar funciones con fixture de idempotencia",
+    "case-16": "Valida Compilar funciones con fixture en aislamiento",
+    "case-17": "Valida Compilar funciones con fixture de calentamiento",
+    "case-18": "Valida Compilar funciones con fixture de cierre y limpieza",
+    "case-19": "Rechaza JSON malformado en Compilar funciones",
+    "case-20": "Rechaza operación desconocida en Compilar funciones",
+    "case-21": "Rechaza solicitud sin fixture en Compilar funciones"
   }
 }

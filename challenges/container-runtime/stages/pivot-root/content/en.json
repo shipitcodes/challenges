@@ -2,6 +2,26 @@
   "title": "pivot_root and proc",
   "summary": "Change root, unmount the old root, and mount proc inside the namespace.",
   "testLabels": {
-    "representative-case": "Checks pivot_root and proc"
+    "representative-case": "Pivot root representative case",
+    "case-02": "Bind mount, pivot_root exchange, unmounting old root, and proc mounting",
+    "case-03": "Bind mount, pivot_root exchange, unmounting old root, and proc mounting",
+    "case-04": "Bind mount, pivot_root exchange, unmounting old root, and proc mounting",
+    "case-05": "Bind mount, pivot_root exchange, unmounting old root, and proc mounting",
+    "case-06": "Bind mount, pivot_root exchange, unmounting old root, and proc mounting",
+    "case-07": "Bind mount, pivot_root exchange, unmounting old root, and proc mounting",
+    "case-08": "Bind mount, pivot_root exchange, unmounting old root, and proc mounting",
+    "case-09": "Bind mount, pivot_root exchange, unmounting old root, and proc mounting",
+    "case-10": "Bind mount, pivot_root exchange, unmounting old root, and proc mounting",
+    "case-11": "Bind mount, pivot_root exchange, unmounting old root, and proc mounting",
+    "case-12": "Bind mount, pivot_root exchange, unmounting old root, and proc mounting",
+    "case-13": "Bind mount, pivot_root exchange, unmounting old root, and proc mounting",
+    "case-14": "Bind mount, pivot_root exchange, unmounting old root, and proc mounting",
+    "case-15": "Bind mount, pivot_root exchange, unmounting old root, and proc mounting",
+    "case-16": "Bind mount, pivot_root exchange, unmounting old root, and proc mounting",
+    "case-17": "Bind mount, pivot_root exchange, unmounting old root, and proc mounting",
+    "case-18": "Bind mount, pivot_root exchange, unmounting old root, and proc mounting",
+    "case-19": "Rejects relative path in rootfs",
+    "case-20": "Rejects request missing rootfs",
+    "case-21": "Rejects malformed syntax"
   }
 }

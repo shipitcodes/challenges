@@ -2,6 +2,26 @@
   "title": "Control de flujo",
   "summary": "Representa if y while en el AST.",
   "testLabels": {
-    "capability-contract": "Valida control de flujo"
+    "capability-contract": "Valida control de flujo",
+    "case-02": "Valida Control de flujo con fixture mínimo",
+    "case-03": "Valida Control de flujo con fixture vacío",
+    "case-04": "Valida Control de flujo con fixture por defecto",
+    "case-05": "Valida Control de flujo con fixture de valores límite",
+    "case-06": "Valida Control de flujo con fixture compuesto",
+    "case-07": "Valida Control de flujo con fixture anidado",
+    "case-08": "Valida Control de flujo con fixture secuencial",
+    "case-09": "Valida Control de flujo con fixture de concurrencia y orden",
+    "case-10": "Valida Control de flujo con fixture de resiliencia",
+    "case-11": "Valida Control de flujo con fixture de gran volumen",
+    "case-12": "Valida Control de flujo con fixture unicode e internacionalización",
+    "case-13": "Valida Control de flujo con fixture de límite inferior",
+    "case-14": "Valida Control de flujo con fixture de límite superior",
+    "case-15": "Valida Control de flujo con fixture de idempotencia",
+    "case-16": "Valida Control de flujo con fixture en aislamiento",
+    "case-17": "Valida Control de flujo con fixture de calentamiento",
+    "case-18": "Valida Control de flujo con fixture de cierre y limpieza",
+    "case-19": "Rechaza JSON malformado en Control de flujo",
+    "case-20": "Rechaza operación desconocida en Control de flujo",
+    "case-21": "Rechaza solicitud sin fixture en Control de flujo"
   }
 }

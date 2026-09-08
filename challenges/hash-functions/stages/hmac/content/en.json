@@ -2,6 +2,26 @@
   "title": "HMAC-SHA256",
   "summary": "Combine normalized keys with HMAC inner and outer pads.",
   "testLabels": {
-    "representative-case": "Checks hmac-sha256"
+    "representative-case": "HMAC-SHA256 representative case",
+    "case-02": "RFC 4231 case 2 (key 'Jefe')",
+    "case-03": "RFC 4231 case 3",
+    "case-04": "RFC 4231 case 4",
+    "case-05": "RFC 4231 case 5 with 0x0c key",
+    "case-06": "RFC 4231 case 6 with key larger than 64 bytes",
+    "case-07": "RFC 4231 case 7 large key and data",
+    "case-08": "HMAC with 32-byte zero key",
+    "case-09": "HMAC with 32-byte all ones key",
+    "case-10": "HMAC with 4-byte key",
+    "case-11": "HMAC with 8-byte key",
+    "case-12": "HMAC with exactly 64-byte key",
+    "case-13": "HMAC with empty message text",
+    "case-14": "HMAC for authentication token",
+    "case-15": "HMAC for session",
+    "case-16": "HMAC with short key and digits",
+    "case-17": "HMAC with UTF-8 text",
+    "case-18": "HMAC with multiline payload",
+    "case-19": "Rejects odd length hex key",
+    "case-20": "Rejects non-hex characters in keyHex",
+    "case-21": "Rejects invalid syntax"
   }
 }

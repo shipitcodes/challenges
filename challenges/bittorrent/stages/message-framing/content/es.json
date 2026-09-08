@@ -2,6 +2,26 @@
   "title": "Framing de mensajes",
   "summary": "Lee prefijos de longitud, keep-alive e identificadores aun cuando llegan fragmentados.",
   "testLabels": {
-    "representative-case": "Comprueba framing de mensajes"
+    "representative-case": "Prueba representativa de encuadre de mensajes",
+    "case-02": "Ensamblado de tramas con prefijo de 4 bytes, mensaje keep-alive e ID con payload",
+    "case-03": "Ensamblado de tramas con prefijo de 4 bytes, mensaje keep-alive e ID con payload",
+    "case-04": "Ensamblado de tramas con prefijo de 4 bytes, mensaje keep-alive e ID con payload",
+    "case-05": "Ensamblado de tramas con prefijo de 4 bytes, mensaje keep-alive e ID con payload",
+    "case-06": "Ensamblado de tramas con prefijo de 4 bytes, mensaje keep-alive e ID con payload",
+    "case-07": "Ensamblado de tramas con prefijo de 4 bytes, mensaje keep-alive e ID con payload",
+    "case-08": "Ensamblado de tramas con prefijo de 4 bytes, mensaje keep-alive e ID con payload",
+    "case-09": "Ensamblado de tramas con prefijo de 4 bytes, mensaje keep-alive e ID con payload",
+    "case-10": "Ensamblado de tramas con prefijo de 4 bytes, mensaje keep-alive e ID con payload",
+    "case-11": "Ensamblado de tramas con prefijo de 4 bytes, mensaje keep-alive e ID con payload",
+    "case-12": "Ensamblado de tramas con prefijo de 4 bytes, mensaje keep-alive e ID con payload",
+    "case-13": "Ensamblado de tramas con prefijo de 4 bytes, mensaje keep-alive e ID con payload",
+    "case-14": "Ensamblado de tramas con prefijo de 4 bytes, mensaje keep-alive e ID con payload",
+    "case-15": "Ensamblado de tramas con prefijo de 4 bytes, mensaje keep-alive e ID con payload",
+    "case-16": "Ensamblado de tramas con prefijo de 4 bytes, mensaje keep-alive e ID con payload",
+    "case-17": "Ensamblado de tramas con prefijo de 4 bytes, mensaje keep-alive e ID con payload",
+    "case-18": "Ensamblado de tramas con prefijo de 4 bytes, mensaje keep-alive e ID con payload",
+    "case-19": "Rechaza solicitud sin chunksHex",
+    "case-20": "Rechaza chunksHex no array",
+    "case-21": "Rechaza sintaxis rota"
   }
 }

@@ -2,6 +2,26 @@
   "title": "Lambdas",
   "summary": "Create functions with parameters and a body, validate arity, and execute calls.",
   "testLabels": {
-    "representative-case": "Checks lambdas"
+    "representative-case": "Lambdas representative case",
+    "case-02": "Lambda addition",
+    "case-03": "Lambda with x and y params",
+    "case-04": "Lambda with 3 arguments",
+    "case-05": "Zero argument lambda",
+    "case-06": "Named function via define",
+    "case-07": "Multi-expression function body",
+    "case-08": "Higher order function argument",
+    "case-09": "Recursive factorial with lambda",
+    "case-10": "Recursive fibonacci with lambda",
+    "case-11": "Identity function (lambda (x) x)",
+    "case-12": "Passing compound argument",
+    "case-13": "Custom predicate with lambda",
+    "case-14": "Two functions composition",
+    "case-15": "Function generator",
+    "case-16": "Parameter shadowing in lambdas",
+    "case-17": "Sum of squares with lambda",
+    "case-18": "Cumulative sum recursion",
+    "case-19": "Arity error on lambda call",
+    "case-20": "Attempting to invoke a number",
+    "case-21": "Rejects malformed syntax"
   }
 }

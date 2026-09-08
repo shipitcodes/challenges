@@ -2,6 +2,26 @@
   "title": "stdin y código de salida",
   "summary": "Distingue entre coincidencia, ausencia de resultados y error de uso.",
   "testLabels": {
-    "representative-case": "Comprueba stdin y código de salida"
+    "representative-case": "Prueba representativa de stdin y código de salida",
+    "case-02": "Coincidencia simple de una línea",
+    "case-03": "Múltiples líneas coincidentes",
+    "case-04": "Coincidencia en la primera línea",
+    "case-05": "Coincidencia en la última línea",
+    "case-06": "Texto vacío sin coincidencias",
+    "case-07": "Patrón idéntico a toda la línea",
+    "case-08": "Sin coincidencias en texto multilínea",
+    "case-09": "Subcadena en medio de una palabra",
+    "case-10": "Líneas con espacios y tabuladores",
+    "case-11": "Todas las líneas del texto coinciden",
+    "case-12": "Texto de una sola línea sin salto final",
+    "case-13": "Sin coincidencia en texto sin salto final",
+    "case-14": "Patrón numérico en texto mixto",
+    "case-15": "Patrón con signos de puntuación",
+    "case-16": "Preservación de líneas vacías no coincidentes",
+    "case-17": "Múltiples apariciones del patrón en una misma línea",
+    "case-18": "Distingue mayúsculas y minúsculas por defecto",
+    "case-19": "Rechaza JSON de entrada malformado",
+    "case-20": "Rechaza operación desconocida",
+    "case-21": "Rechaza solicitud sin patrón"
   }
 }

@@ -2,6 +2,26 @@
   "title": "Leer objetos",
   "summary": "Valida y muestra objetos por hash.",
   "testLabels": {
-    "capability-contract": "Valida leer objetos"
+    "capability-contract": "Valida leer objetos",
+    "case-02": "Valida Leer objetos con fixture mínimo",
+    "case-03": "Valida Leer objetos con fixture vacío",
+    "case-04": "Valida Leer objetos con fixture por defecto",
+    "case-05": "Valida Leer objetos con fixture de valores límite",
+    "case-06": "Valida Leer objetos con fixture compuesto",
+    "case-07": "Valida Leer objetos con fixture anidado",
+    "case-08": "Valida Leer objetos con fixture secuencial",
+    "case-09": "Valida Leer objetos con fixture de concurrencia y orden",
+    "case-10": "Valida Leer objetos con fixture de resiliencia",
+    "case-11": "Valida Leer objetos con fixture de gran volumen",
+    "case-12": "Valida Leer objetos con fixture unicode e internacionalización",
+    "case-13": "Valida Leer objetos con fixture de límite inferior",
+    "case-14": "Valida Leer objetos con fixture de límite superior",
+    "case-15": "Valida Leer objetos con fixture de idempotencia",
+    "case-16": "Valida Leer objetos con fixture en aislamiento",
+    "case-17": "Valida Leer objetos con fixture de calentamiento",
+    "case-18": "Valida Leer objetos con fixture de cierre y limpieza",
+    "case-19": "Rechaza JSON malformado en Leer objetos",
+    "case-20": "Rechaza operación desconocida en Leer objetos",
+    "case-21": "Rechaza solicitud sin fixture en Leer objetos"
   }
 }

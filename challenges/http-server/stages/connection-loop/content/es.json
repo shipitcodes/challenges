@@ -2,6 +2,26 @@
   "title": "Lectura de conexión",
   "summary": "Acumula lecturas parciales hasta encontrar el final de cabeceras sin confundir fragmentos.",
   "testLabels": {
-    "representative-case": "Comprueba lectura de conexión"
+    "representative-case": "Prueba representativa de lectura de conexión",
+    "case-02": "Fragmento único con petición completa",
+    "case-03": "Fragmentación crítica en medio de los retornos de carro",
+    "case-04": "Acumula cabeceras y preserva bytes siguientes en remaining",
+    "case-05": "Tres fragmentos combinados secuencialmente",
+    "case-06": "Reconstrucción incremental desde fragmentos diminutos",
+    "case-07": "Datos de segunda petición repartidos tras el delimitador",
+    "case-08": "Cabeceras largas divididas de forma irregular",
+    "case-09": "Petición HTTP básica sin cabeceras adicionales",
+    "case-10": "Manejo de fragmentos de longitud cero sin error",
+    "case-11": "Solo el doble CRLF finaliza el encuadre de cabeceras",
+    "case-12": "Preservación íntegra de bytes posteriores al doble CRLF",
+    "case-13": "División del delimitador \\r\\n\\r y \\n",
+    "case-14": "Delimitador repartido exactamente en dos",
+    "case-15": "Preserva los espacios de las líneas",
+    "case-16": "Encuadre de método DELETE",
+    "case-17": "Encuadre de método HEAD",
+    "case-18": "Ignora chunks vacíos intercalados",
+    "case-19": "Rechaza stream cerrado sin encontrar doble CRLF",
+    "case-20": "Rechaza solicitud sin fragmentos",
+    "case-21": "Rechaza chunks no válidos"
   }
 }

@@ -2,6 +2,26 @@
   "title": "Planificador entre pares",
   "summary": "Asigna piezas solo a peers que las tienen y limita solicitudes en vuelo.",
   "testLabels": {
-    "representative-case": "Comprueba planificador entre pares"
+    "representative-case": "Prueba representativa de planificador de piezas",
+    "case-02": "Asignación greedy según disponibilidad de piezas respetando límites de concurrencia",
+    "case-03": "Asignación greedy según disponibilidad de piezas respetando límites de concurrencia",
+    "case-04": "Asignación greedy según disponibilidad de piezas respetando límites de concurrencia",
+    "case-05": "Asignación greedy según disponibilidad de piezas respetando límites de concurrencia",
+    "case-06": "Asignación greedy según disponibilidad de piezas respetando límites de concurrencia",
+    "case-07": "Asignación greedy según disponibilidad de piezas respetando límites de concurrencia",
+    "case-08": "Asignación greedy según disponibilidad de piezas respetando límites de concurrencia",
+    "case-09": "Asignación greedy según disponibilidad de piezas respetando límites de concurrencia",
+    "case-10": "Asignación greedy según disponibilidad de piezas respetando límites de concurrencia",
+    "case-11": "Asignación greedy según disponibilidad de piezas respetando límites de concurrencia",
+    "case-12": "Asignación greedy según disponibilidad de piezas respetando límites de concurrencia",
+    "case-13": "Asignación greedy según disponibilidad de piezas respetando límites de concurrencia",
+    "case-14": "Asignación greedy según disponibilidad de piezas respetando límites de concurrencia",
+    "case-15": "Asignación greedy según disponibilidad de piezas respetando límites de concurrencia",
+    "case-16": "Asignación greedy según disponibilidad de piezas respetando límites de concurrencia",
+    "case-17": "Asignación greedy según disponibilidad de piezas respetando límites de concurrencia",
+    "case-18": "Asignación greedy según disponibilidad de piezas respetando límites de concurrencia",
+    "case-19": "Rechaza límite de tareas negativo",
+    "case-20": "Rechaza solicitud sin pieces",
+    "case-21": "Rechaza sintaxis inválida"
   }
 }

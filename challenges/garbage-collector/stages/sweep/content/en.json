@@ -2,6 +2,26 @@
   "title": "Sweep",
   "summary": "Free unmarked objects and clear marks on survivors.",
   "testLabels": {
-    "representative-case": "Checks sweep"
+    "representative-case": "Sweep phase representative case",
+    "case-02": "Separation of surviving blocks and reclamation of dead ones",
+    "case-03": "Separation of surviving blocks and reclamation of dead ones",
+    "case-04": "Separation of surviving blocks and reclamation of dead ones",
+    "case-05": "Separation of surviving blocks and reclamation of dead ones",
+    "case-06": "Separation of surviving blocks and reclamation of dead ones",
+    "case-07": "Separation of surviving blocks and reclamation of dead ones",
+    "case-08": "Separation of surviving blocks and reclamation of dead ones",
+    "case-09": "Separation of surviving blocks and reclamation of dead ones",
+    "case-10": "Separation of surviving blocks and reclamation of dead ones",
+    "case-11": "Separation of surviving blocks and reclamation of dead ones",
+    "case-12": "Separation of surviving blocks and reclamation of dead ones",
+    "case-13": "Separation of surviving blocks and reclamation of dead ones",
+    "case-14": "Separation of surviving blocks and reclamation of dead ones",
+    "case-15": "Separation of surviving blocks and reclamation of dead ones",
+    "case-16": "Separation of surviving blocks and reclamation of dead ones",
+    "case-17": "Separation of surviving blocks and reclamation of dead ones",
+    "case-18": "Separation of surviving blocks and reclamation of dead ones",
+    "case-19": "Rejects request missing objects",
+    "case-20": "Rejects tuple with size other than 3",
+    "case-21": "Rejects malformed syntax"
   }
 }

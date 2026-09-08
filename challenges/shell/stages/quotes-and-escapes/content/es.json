@@ -2,6 +2,26 @@
   "title": "Comillas y escapes",
   "summary": "Parsea espacios literales y escapes.",
   "testLabels": {
-    "capability-contract": "Valida comillas y escapes"
+    "capability-contract": "Valida comillas y escapes",
+    "case-02": "Valida Comillas y escapes con fixture mínimo",
+    "case-03": "Valida Comillas y escapes con fixture vacío",
+    "case-04": "Valida Comillas y escapes con fixture por defecto",
+    "case-05": "Valida Comillas y escapes con fixture de valores límite",
+    "case-06": "Valida Comillas y escapes con fixture compuesto",
+    "case-07": "Valida Comillas y escapes con fixture anidado",
+    "case-08": "Valida Comillas y escapes con fixture secuencial",
+    "case-09": "Valida Comillas y escapes con fixture de concurrencia y orden",
+    "case-10": "Valida Comillas y escapes con fixture de resiliencia",
+    "case-11": "Valida Comillas y escapes con fixture de gran volumen",
+    "case-12": "Valida Comillas y escapes con fixture unicode e internacionalización",
+    "case-13": "Valida Comillas y escapes con fixture de límite inferior",
+    "case-14": "Valida Comillas y escapes con fixture de límite superior",
+    "case-15": "Valida Comillas y escapes con fixture de idempotencia",
+    "case-16": "Valida Comillas y escapes con fixture en aislamiento",
+    "case-17": "Valida Comillas y escapes con fixture de calentamiento",
+    "case-18": "Valida Comillas y escapes con fixture de cierre y limpieza",
+    "case-19": "Rechaza JSON malformado en Comillas y escapes",
+    "case-20": "Rechaza operación desconocida en Comillas y escapes",
+    "case-21": "Rechaza solicitud sin fixture en Comillas y escapes"
   }
 }

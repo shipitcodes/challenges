@@ -4,11 +4,191 @@
   "tests": [
     {
       "key": "representative-case",
-      "name": "Container init process representative case",
+      "name": "Init process representative case",
       "stdin": "{\"op\":\"init-plan\",\"hostname\":\"box\"}\n",
       "expect": {
         "stdout_equals": "{\"steps\":[\"sethostname:box\",\"mount-propagation:private\",\"reap-children\"]}\n",
         "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "Plan de inicialización para contenedor con hostname 'container-1'",
+      "stdin": "{\"op\":\"init-plan\",\"hostname\":\"container-1\"}\n",
+      "expect": {
+        "stdout_equals": "{\"steps\":[\"sethostname:container-1\",\"mount-propagation:private\",\"reap-children\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "Plan de inicialización para contenedor con hostname 'alpine-dev'",
+      "stdin": "{\"op\":\"init-plan\",\"hostname\":\"alpine-dev\"}\n",
+      "expect": {
+        "stdout_equals": "{\"steps\":[\"sethostname:alpine-dev\",\"mount-propagation:private\",\"reap-children\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "Plan de inicialización para contenedor con hostname 'ubuntu-node'",
+      "stdin": "{\"op\":\"init-plan\",\"hostname\":\"ubuntu-node\"}\n",
+      "expect": {
+        "stdout_equals": "{\"steps\":[\"sethostname:ubuntu-node\",\"mount-propagation:private\",\"reap-children\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "Plan de inicialización para contenedor con hostname 'redis-worker'",
+      "stdin": "{\"op\":\"init-plan\",\"hostname\":\"redis-worker\"}\n",
+      "expect": {
+        "stdout_equals": "{\"steps\":[\"sethostname:redis-worker\",\"mount-propagation:private\",\"reap-children\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "Plan de inicialización para contenedor con hostname 'web-frontend'",
+      "stdin": "{\"op\":\"init-plan\",\"hostname\":\"web-frontend\"}\n",
+      "expect": {
+        "stdout_equals": "{\"steps\":[\"sethostname:web-frontend\",\"mount-propagation:private\",\"reap-children\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "Plan de inicialización para contenedor con hostname 'db-postgres'",
+      "stdin": "{\"op\":\"init-plan\",\"hostname\":\"db-postgres\"}\n",
+      "expect": {
+        "stdout_equals": "{\"steps\":[\"sethostname:db-postgres\",\"mount-propagation:private\",\"reap-children\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "Plan de inicialización para contenedor con hostname 'sandbox'",
+      "stdin": "{\"op\":\"init-plan\",\"hostname\":\"sandbox\"}\n",
+      "expect": {
+        "stdout_equals": "{\"steps\":[\"sethostname:sandbox\",\"mount-propagation:private\",\"reap-children\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "Plan de inicialización para contenedor con hostname 'isolated-env'",
+      "stdin": "{\"op\":\"init-plan\",\"hostname\":\"isolated-env\"}\n",
+      "expect": {
+        "stdout_equals": "{\"steps\":[\"sethostname:isolated-env\",\"mount-propagation:private\",\"reap-children\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "Plan de inicialización para contenedor con hostname 'my-container'",
+      "stdin": "{\"op\":\"init-plan\",\"hostname\":\"my-container\"}\n",
+      "expect": {
+        "stdout_equals": "{\"steps\":[\"sethostname:my-container\",\"mount-propagation:private\",\"reap-children\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "Plan de inicialización para contenedor con hostname 'ci-runner-42'",
+      "stdin": "{\"op\":\"init-plan\",\"hostname\":\"ci-runner-42\"}\n",
+      "expect": {
+        "stdout_equals": "{\"steps\":[\"sethostname:ci-runner-42\",\"mount-propagation:private\",\"reap-children\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "Plan de inicialización para contenedor con hostname 'agent-box'",
+      "stdin": "{\"op\":\"init-plan\",\"hostname\":\"agent-box\"}\n",
+      "expect": {
+        "stdout_equals": "{\"steps\":[\"sethostname:agent-box\",\"mount-propagation:private\",\"reap-children\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "Plan de inicialización para contenedor con hostname 't3-runtime'",
+      "stdin": "{\"op\":\"init-plan\",\"hostname\":\"t3-runtime\"}\n",
+      "expect": {
+        "stdout_equals": "{\"steps\":[\"sethostname:t3-runtime\",\"mount-propagation:private\",\"reap-children\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "Plan de inicialización para contenedor con hostname 'c1'",
+      "stdin": "{\"op\":\"init-plan\",\"hostname\":\"c1\"}\n",
+      "expect": {
+        "stdout_equals": "{\"steps\":[\"sethostname:c1\",\"mount-propagation:private\",\"reap-children\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "Plan de inicialización para contenedor con hostname 'host-001'",
+      "stdin": "{\"op\":\"init-plan\",\"hostname\":\"host-001\"}\n",
+      "expect": {
+        "stdout_equals": "{\"steps\":[\"sethostname:host-001\",\"mount-propagation:private\",\"reap-children\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "Plan de inicialización para contenedor con hostname 'k8s-pod-test'",
+      "stdin": "{\"op\":\"init-plan\",\"hostname\":\"k8s-pod-test\"}\n",
+      "expect": {
+        "stdout_equals": "{\"steps\":[\"sethostname:k8s-pod-test\",\"mount-propagation:private\",\"reap-children\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "Plan de inicialización para contenedor con hostname 'srv'",
+      "stdin": "{\"op\":\"init-plan\",\"hostname\":\"srv\"}\n",
+      "expect": {
+        "stdout_equals": "{\"steps\":[\"sethostname:srv\",\"mount-propagation:private\",\"reap-children\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "Plan de inicialización para contenedor con hostname 'a'",
+      "stdin": "{\"op\":\"init-plan\",\"hostname\":\"a\"}\n",
+      "expect": {
+        "stdout_equals": "{\"steps\":[\"sethostname:a\",\"mount-propagation:private\",\"reap-children\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza hostname vacío",
+      "stdin": "{\"op\":\"init-plan\",\"hostname\":\"\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza falta de hostname",
+      "stdin": "{\"op\":\"init-plan\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza JSON malformado",
+      "stdin": "{\"op\":\"init-plan\",",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
       }
     }
   ]

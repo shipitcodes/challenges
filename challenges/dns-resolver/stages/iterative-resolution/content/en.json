@@ -2,6 +2,26 @@
   "title": "Iterative resolution",
   "summary": "Choose delegations and glue records until reaching an authoritative answer.",
   "testLabels": {
-    "representative-case": "Checks iterative resolution"
+    "representative-case": "Iterative resolution representative case",
+    "case-02": "Takes IP address of corresponding NS server",
+    "case-03": "Picks NS with available glue IP",
+    "case-04": "When no glue in additional, query switches to NS target",
+    "case-05": "Next hop to TLD servers",
+    "case-06": "Next hop with subdomain prefix",
+    "case-07": "Filters out IPs not belonging to authoritative servers",
+    "case-08": "First glue selected from list",
+    "case-09": "Case-insensitive match between authority and additional",
+    "case-10": "First valid authoritative server",
+    "case-11": "Empty authority section",
+    "case-12": "Direct delegation to queried name",
+    "case-13": "Original query string preserved",
+    "case-14": "Next query to delegated NS server",
+    "case-15": "Ignores non-A records in additional",
+    "case-16": "Next hop from root server",
+    "case-17": "Sequential search for first NS with known IP",
+    "case-18": "Standard format with 4 octets",
+    "case-19": "Rejects malformed JSON payload in next-hop",
+    "case-20": "Rejects unknown operation",
+    "case-21": "Rejects request missing authority"
   }
 }

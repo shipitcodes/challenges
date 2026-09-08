@@ -2,6 +2,26 @@
   "title": "Message framing",
   "summary": "Read length prefixes, keep-alives, and message IDs even when fragmented.",
   "testLabels": {
-    "representative-case": "Checks message framing"
+    "representative-case": "Message framing representative case",
+    "case-02": "Frame assembly with 4-byte prefix, keep-alive message, and ID with payload",
+    "case-03": "Frame assembly with 4-byte prefix, keep-alive message, and ID with payload",
+    "case-04": "Frame assembly with 4-byte prefix, keep-alive message, and ID with payload",
+    "case-05": "Frame assembly with 4-byte prefix, keep-alive message, and ID with payload",
+    "case-06": "Frame assembly with 4-byte prefix, keep-alive message, and ID with payload",
+    "case-07": "Frame assembly with 4-byte prefix, keep-alive message, and ID with payload",
+    "case-08": "Frame assembly with 4-byte prefix, keep-alive message, and ID with payload",
+    "case-09": "Frame assembly with 4-byte prefix, keep-alive message, and ID with payload",
+    "case-10": "Frame assembly with 4-byte prefix, keep-alive message, and ID with payload",
+    "case-11": "Frame assembly with 4-byte prefix, keep-alive message, and ID with payload",
+    "case-12": "Frame assembly with 4-byte prefix, keep-alive message, and ID with payload",
+    "case-13": "Frame assembly with 4-byte prefix, keep-alive message, and ID with payload",
+    "case-14": "Frame assembly with 4-byte prefix, keep-alive message, and ID with payload",
+    "case-15": "Frame assembly with 4-byte prefix, keep-alive message, and ID with payload",
+    "case-16": "Frame assembly with 4-byte prefix, keep-alive message, and ID with payload",
+    "case-17": "Frame assembly with 4-byte prefix, keep-alive message, and ID with payload",
+    "case-18": "Frame assembly with 4-byte prefix, keep-alive message, and ID with payload",
+    "case-19": "Rejects request missing chunksHex",
+    "case-20": "Rejects chunksHex not an array",
+    "case-21": "Rejects broken syntax"
   }
 }

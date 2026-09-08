@@ -2,6 +2,26 @@
   "title": "Literals and dot",
   "summary": "Match concatenated literals and the single-character wildcard.",
   "testLabels": {
-    "representative-case": "Checks literals and dot"
+    "representative-case": "Literals and dot representative case",
+    "case-02": "Exact literal match",
+    "case-03": "No match when characters differ",
+    "case-04": "Dot matches any letter",
+    "case-05": "Dot matches numeric digit",
+    "case-06": "Dot matches whitespace",
+    "case-07": "Three consecutive dots",
+    "case-08": "Fails if text is shorter than pattern",
+    "case-09": "Empty pattern matches at start",
+    "case-10": "Empty pattern with empty text",
+    "case-11": "Matches as prefix of longer text",
+    "case-12": "Case-sensitive matching",
+    "case-13": "Dot at start of pattern",
+    "case-14": "Dot at end of pattern",
+    "case-15": "Dot matches punctuation symbol",
+    "case-16": "20-character literal string",
+    "case-17": "Single literal character match",
+    "case-18": "Single mismatching character",
+    "case-19": "Rejects malformed JSON",
+    "case-20": "Rejects unknown operation",
+    "case-21": "Rejects request missing text property"
   }
 }

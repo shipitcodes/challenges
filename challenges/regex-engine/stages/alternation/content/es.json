@@ -2,6 +2,26 @@
   "title": "Alternancia",
   "summary": "Construye alternativas con precedencia menor que la concatenación.",
   "testLabels": {
-    "representative-case": "Comprueba alternancia"
+    "representative-case": "Prueba representativa de alternancia",
+    "case-02": "Coincide con la primera rama de la alternancia",
+    "case-03": "Falla cuando ninguna opción está presente",
+    "case-04": "Alternancia con tres opciones",
+    "case-05": "Coincide con la última opción",
+    "case-06": "Precedencia de alternancia dentro de paréntesis",
+    "case-07": "Factor común previo al grupo alternativo",
+    "case-08": "Repetición sobre opciones alternativas",
+    "case-09": "Rama vacía coincide con 0 caracteres",
+    "case-10": "Ancla dentro de cada alternativa",
+    "case-11": "Ancla de fin dentro de alternancia",
+    "case-12": "Comodín punto en ramas alternativas",
+    "case-13": "Ramas con diferente cantidad de caracteres",
+    "case-14": "Prioridad a la coincidencia con menor offset",
+    "case-15": "Alternancia dentro de otra alternancia",
+    "case-16": "Alternativa entre dígitos o letras",
+    "case-17": "Clase alternativa coincide",
+    "case-18": "Múltiples opciones de un carácter",
+    "case-19": "Rechaza sintaxis inválida",
+    "case-20": "Rechaza operación incorrecta",
+    "case-21": "Rechaza payload sin texto"
   }
 }

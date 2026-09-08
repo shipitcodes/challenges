@@ -2,6 +2,26 @@
   "title": "DEL y EXISTS",
   "summary": "Elimina varias claves, cuenta las existentes y mantiene semántica idempotente.",
   "testLabels": {
-    "representative-case": "Comprueba del y exists"
+    "representative-case": "Prueba representativa de DEL y EXISTS",
+    "case-02": "EXISTS de una sola clave existente devuelve 1",
+    "case-03": "EXISTS de clave inexistente devuelve 0",
+    "case-04": "EXISTS contando múltiples claves existentes",
+    "case-05": "DEL borra clave y devuelve 1",
+    "case-06": "DEL de clave inexistente devuelve 0",
+    "case-07": "DEL borra tres claves simultáneamente",
+    "case-08": "DEL cuenta solo las claves que existían",
+    "case-09": "DEL repetido sobre la misma clave devuelve 0 la segunda vez",
+    "case-10": "EXISTS devuelve 0 tras borrado exitoso",
+    "case-11": "SET puede recrear una clave borrada",
+    "case-12": "EXISTS cuenta repeticiones de la misma clave",
+    "case-13": "DEL sobre clave duplicada cuenta solo una vez",
+    "case-14": "Ejecución de del y exists en minúsculas",
+    "case-15": "DEL con 4 claves ausentes",
+    "case-16": "EXISTS sin argumentos devuelve error",
+    "case-17": "DEL sin argumentos devuelve error",
+    "case-18": "Borrado selectivo preserva el resto del almacén",
+    "case-19": "Rechaza JSON inválido",
+    "case-20": "Rechaza clave numérica directa",
+    "case-21": "Rechaza objeto sin lista commands"
   }
 }

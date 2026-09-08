@@ -2,6 +2,26 @@
   "title": "Quantifiers",
   "summary": "Parse and execute *, +, and ? with greedy repetition.",
   "testLabels": {
-    "representative-case": "Checks quantifiers"
+    "representative-case": "Quantifiers representative case",
+    "case-02": "Star matches zero occurrences",
+    "case-03": "Star matches one occurrence",
+    "case-04": "Star greedily matches multiple occurrences",
+    "case-05": "Plus requires at least one occurrence",
+    "case-06": "Plus matches single occurrence",
+    "case-07": "Plus consumes three repetitions",
+    "case-08": "Question mark matches when character present",
+    "case-09": "Question mark matches when character absent",
+    "case-10": "Star takes maximum characters possible",
+    "case-11": "Dot plus consumes non-empty sequence",
+    "case-12": "Quantifier finds substring in middle of text",
+    "case-13": "Sequence of multiple quantifiers",
+    "case-14": "Fails if quantified pattern does not match",
+    "case-15": "Question mark matches single or zero preceding token",
+    "case-16": "Question mark matches British spelling",
+    "case-17": "Isolated star character",
+    "case-18": "Quantifier match at text suffix",
+    "case-19": "Rejects pattern starting with * without token",
+    "case-20": "Rejects pattern starting with +",
+    "case-21": "Rejects malformed input"
   }
 }

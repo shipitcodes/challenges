@@ -2,6 +2,26 @@
   "title": "Trabajadores y tareas",
   "summary": "Ejecuta tareas en varios workers y devuelve cada resultado una sola vez.",
   "testLabels": {
-    "representative-case": "Comprueba trabajadores y tareas"
+    "representative-case": "Prueba representativa de trabajadores y tareas",
+    "case-02": "Procesamiento concurrente de 2 tareas con 3 workers",
+    "case-03": "Procesamiento concurrente de 3 tareas con 4 workers",
+    "case-04": "Procesamiento concurrente de 4 tareas con 1 workers",
+    "case-05": "Procesamiento concurrente de 5 tareas con 2 workers",
+    "case-06": "Procesamiento concurrente de 6 tareas con 3 workers",
+    "case-07": "Procesamiento concurrente de 7 tareas con 4 workers",
+    "case-08": "Procesamiento concurrente de 8 tareas con 1 workers",
+    "case-09": "Procesamiento concurrente de 9 tareas con 2 workers",
+    "case-10": "Procesamiento concurrente de 10 tareas con 3 workers",
+    "case-11": "Procesamiento concurrente de 11 tareas con 4 workers",
+    "case-12": "Procesamiento concurrente de 12 tareas con 1 workers",
+    "case-13": "Procesamiento concurrente de 13 tareas con 2 workers",
+    "case-14": "Procesamiento concurrente de 14 tareas con 3 workers",
+    "case-15": "Procesamiento concurrente de 15 tareas con 4 workers",
+    "case-16": "Procesamiento concurrente de 16 tareas con 1 workers",
+    "case-17": "Procesamiento concurrente de 17 tareas con 2 workers",
+    "case-18": "Procesamiento concurrente de 18 tareas con 3 workers",
+    "case-19": "Rechaza número de trabajadores igual a 0",
+    "case-20": "Rechaza sintaxis inválida",
+    "case-21": "Rechaza operación incorrecta"
   }
 }

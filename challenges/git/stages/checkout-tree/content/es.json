@@ -2,6 +2,26 @@
   "title": "Checkout seguro",
   "summary": "Materializa un árbol y rechaza sobrescribir cambios.",
   "testLabels": {
-    "capability-contract": "Valida checkout seguro"
+    "capability-contract": "Valida checkout seguro",
+    "case-02": "Valida Checkout seguro con fixture mínimo",
+    "case-03": "Valida Checkout seguro con fixture vacío",
+    "case-04": "Valida Checkout seguro con fixture por defecto",
+    "case-05": "Valida Checkout seguro con fixture de valores límite",
+    "case-06": "Valida Checkout seguro con fixture compuesto",
+    "case-07": "Valida Checkout seguro con fixture anidado",
+    "case-08": "Valida Checkout seguro con fixture secuencial",
+    "case-09": "Valida Checkout seguro con fixture de concurrencia y orden",
+    "case-10": "Valida Checkout seguro con fixture de resiliencia",
+    "case-11": "Valida Checkout seguro con fixture de gran volumen",
+    "case-12": "Valida Checkout seguro con fixture unicode e internacionalización",
+    "case-13": "Valida Checkout seguro con fixture de límite inferior",
+    "case-14": "Valida Checkout seguro con fixture de límite superior",
+    "case-15": "Valida Checkout seguro con fixture de idempotencia",
+    "case-16": "Valida Checkout seguro con fixture en aislamiento",
+    "case-17": "Valida Checkout seguro con fixture de calentamiento",
+    "case-18": "Valida Checkout seguro con fixture de cierre y limpieza",
+    "case-19": "Rechaza JSON malformado en Checkout seguro",
+    "case-20": "Rechaza operación desconocida en Checkout seguro",
+    "case-21": "Rechaza solicitud sin fixture en Checkout seguro"
   }
 }

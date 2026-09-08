@@ -2,6 +2,26 @@
   "title": "Estado choking y bitfield",
   "summary": "Mantiene disponibilidad y valida bits sobrantes según el número de piezas.",
   "testLabels": {
-    "representative-case": "Comprueba estado choking y bitfield"
+    "representative-case": "Prueba representativa de estado bitfield",
+    "case-02": "Extracción de piezas disponibles a partir del mapa de bits MSB-first",
+    "case-03": "Extracción de piezas disponibles a partir del mapa de bits MSB-first",
+    "case-04": "Extracción de piezas disponibles a partir del mapa de bits MSB-first",
+    "case-05": "Extracción de piezas disponibles a partir del mapa de bits MSB-first",
+    "case-06": "Extracción de piezas disponibles a partir del mapa de bits MSB-first",
+    "case-07": "Extracción de piezas disponibles a partir del mapa de bits MSB-first",
+    "case-08": "Extracción de piezas disponibles a partir del mapa de bits MSB-first",
+    "case-09": "Extracción de piezas disponibles a partir del mapa de bits MSB-first",
+    "case-10": "Extracción de piezas disponibles a partir del mapa de bits MSB-first",
+    "case-11": "Extracción de piezas disponibles a partir del mapa de bits MSB-first",
+    "case-12": "Extracción de piezas disponibles a partir del mapa de bits MSB-first",
+    "case-13": "Extracción de piezas disponibles a partir del mapa de bits MSB-first",
+    "case-14": "Extracción de piezas disponibles a partir del mapa de bits MSB-first",
+    "case-15": "Extracción de piezas disponibles a partir del mapa de bits MSB-first",
+    "case-16": "Extracción de piezas disponibles a partir del mapa de bits MSB-first",
+    "case-17": "Extracción de piezas disponibles a partir del mapa de bits MSB-first",
+    "case-18": "Extracción de piezas disponibles a partir del mapa de bits MSB-first",
+    "case-19": "Rechaza número de piezas negativo",
+    "case-20": "Rechaza hex impar",
+    "case-21": "Rechaza sintaxis inválida"
   }
 }

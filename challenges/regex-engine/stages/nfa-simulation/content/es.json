@@ -2,6 +2,26 @@
   "title": "Simulación de NFA",
   "summary": "Ejecuta estados en paralelo para evitar explosión exponencial y reporta el trabajo realizado.",
   "testLabels": {
-    "representative-case": "Comprueba simulación de nfa"
+    "representative-case": "Prueba representativa de simulación NFA",
+    "case-02": "Simulación con patrón literal directo",
+    "case-03": "Simulación sin coincidencia",
+    "case-04": "Evita explosión combinatoria mediante estados concurrentes",
+    "case-05": "Fallo eficiente sin bucle infinito",
+    "case-06": "Múltiples caminos posibles en cada paso",
+    "case-07": "Texto largo procesado en pasos lineales O(N)",
+    "case-08": "Comodín .* evaluado eficientemente",
+    "case-09": "Coincidencia en cadena vacía",
+    "case-10": "Fallo en cadena vacía",
+    "case-11": "Transición por clases numéricas",
+    "case-12": "Evaluación paralela de cuatro ramas",
+    "case-13": "Grupo opcional repetido",
+    "case-14": "Coincidencia parcial que luego diverge",
+    "case-15": "Coincidencia completa requerida",
+    "case-16": "Cadena de caracteres idénticos",
+    "case-17": "Dos bloques repetidos",
+    "case-18": "Patrón compuesto avanzado",
+    "case-19": "Rechaza payload inválido en NFA",
+    "case-20": "Rechaza operación distinta a nfa-match",
+    "case-21": "Rechaza solicitud sin patrón"
   }
 }

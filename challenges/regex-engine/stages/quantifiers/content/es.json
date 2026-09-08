@@ -2,6 +2,26 @@
   "title": "Cuantificadores",
   "summary": "Parsea y ejecuta *, + y ? con repetición codiciosa.",
   "testLabels": {
-    "representative-case": "Comprueba cuantificadores"
+    "representative-case": "Prueba representativa de cuantificadores",
+    "case-02": "Estrella coincide con cero repeticiones",
+    "case-03": "Estrella coincide con una repetición",
+    "case-04": "Estrella coincide codiciosamente con varias repeticiones",
+    "case-05": "Más requiere al menos una ocurrencia",
+    "case-06": "Más coincide con una sola repetición",
+    "case-07": "Más consume tres repeticiones",
+    "case-08": "Interrogación coincide cuando el carácter está presente",
+    "case-09": "Interrogación coincide cuando el carácter está ausente",
+    "case-10": "Estrella toma la mayor cantidad de caracteres posibles",
+    "case-11": "Punto con más consume secuencia no vacía",
+    "case-12": "Cuantificador encuentra subcadena en medio del texto",
+    "case-13": "Secuencia con varios cuantificadores consecutivos",
+    "case-14": "Falla si el patrón cuantificado no existe",
+    "case-15": "Interrogación permite continuar con el resto del patrón",
+    "case-16": "Interrogación coincide con palabra con u",
+    "case-17": "Estrella aislada",
+    "case-18": "Coincidencia de cuantificador en el sufijo del texto",
+    "case-19": "Rechaza patrón que empieza con * sin token previo",
+    "case-20": "Rechaza patrón que empieza con +",
+    "case-21": "Rechaza entrada inválida"
   }
 }

@@ -2,6 +2,26 @@
   "title": "Atoms and lists",
   "summary": "Turn tokens into atoms and nested lists with a recursive reader.",
   "testLabels": {
-    "representative-case": "Checks atoms and lists"
+    "representative-case": "Atoms and lists representative case",
+    "case-02": "Numeric atom",
+    "case-03": "Symbol atom",
+    "case-04": "Empty list []",
+    "case-05": "Three element list",
+    "case-06": "Mixed list",
+    "case-07": "Three levels of nesting",
+    "case-08": "Negative integer read as number",
+    "case-09": "Begin form with two statements",
+    "case-10": "Lambda AST structure",
+    "case-11": "If conditional structure",
+    "case-12": "Nested arithmetic AST",
+    "case-13": "List containing two sublists",
+    "case-14": "Function call with zero",
+    "case-15": "AST ignoring inline comments",
+    "case-16": "List of 5 integers",
+    "case-17": "Nested empty lists",
+    "case-18": "'-' symbol as identifier",
+    "case-19": "Rejects unclosed opening parenthesis",
+    "case-20": "Rejects request missing source",
+    "case-21": "Rejects broken syntax"
   }
 }

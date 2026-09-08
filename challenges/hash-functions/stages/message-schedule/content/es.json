@@ -2,6 +2,26 @@
   "title": "Expansión del mensaje",
   "summary": "Expande dieciséis palabras iniciales a las sesenta y cuatro palabras de cada bloque.",
   "testLabels": {
-    "representative-case": "Comprueba expansión del mensaje"
+    "representative-case": "Prueba representativa de expansión del mensaje",
+    "case-02": "Expansión índice 17 con ceros",
+    "case-03": "Expansión índice 18",
+    "case-04": "Expansión índice 31",
+    "case-05": "Expansión hasta última palabra índice 63",
+    "case-06": "Expansión índice 16 con palabras secuenciales",
+    "case-07": "Expansión índice 17 con palabras secuenciales",
+    "case-08": "Expansión índice 20",
+    "case-09": "Expansión índice 32",
+    "case-10": "Expansión índice 48",
+    "case-11": "Expansión índice 63 palabras secuenciales",
+    "case-12": "Expansión índice 16 de mensaje 'abc'",
+    "case-13": "Expansión índice 17 de mensaje 'abc'",
+    "case-14": "Expansión índice 30 de mensaje 'abc'",
+    "case-15": "Expansión índice 63 de mensaje 'abc'",
+    "case-16": "Expansión índice 16 con palabras 0xffffffff",
+    "case-17": "Expansión índice 17 con palabras 0xffffffff",
+    "case-18": "Expansión índice 63 con palabras 0xffffffff",
+    "case-19": "Rechaza palabras de tamaño no igual a 16",
+    "case-20": "Rechaza índice inferior a 16",
+    "case-21": "Rechaza índice superior a 63"
   }
 }

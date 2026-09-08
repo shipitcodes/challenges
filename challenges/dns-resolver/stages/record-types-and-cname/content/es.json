@@ -2,6 +2,26 @@
   "title": "CNAME y tipos comunes",
   "summary": "Decodifica A, AAAA, NS, MX, TXT y sigue CNAME con un límite de saltos.",
   "testLabels": {
-    "representative-case": "Comprueba cname y tipos comunes"
+    "representative-case": "Prueba representativa de tipos de registros y CNAME",
+    "case-02": "Registro A directo sin alias",
+    "case-03": "Múltiples direcciones IP para el mismo host",
+    "case-04": "Dos alias encadenados antes de la dirección final",
+    "case-05": "Tres saltos de alias hasta el registro A",
+    "case-06": "Alias canónico con balanceo de múltiples IPs",
+    "case-07": "Filtra registros de otros nombres de dominio",
+    "case-08": "Host no encontrado en la sección answer",
+    "case-09": "Alias sin resolución final a IP",
+    "case-10": "Las direcciones mantienen el orden original de answers",
+    "case-11": "Nombres en mayúsculas se resuelven correctamente",
+    "case-12": "El registro A aparece antes del CNAME en answers",
+    "case-13": "Conjunto de cuatro servidores de réplica",
+    "case-14": "Sin respuestas devuelve canonical igual a name y lista vacía",
+    "case-15": "Ciclo CNAME termina sin bucle infinito",
+    "case-16": "Resolución de alias de múltiples niveles",
+    "case-17": "Preferencia según el tipo adecuado",
+    "case-18": "Cadena de alias filtrando respuestas espurias",
+    "case-19": "Rechaza payload roto en resolve-chain",
+    "case-20": "Rechaza solicitud sin campo answers",
+    "case-21": "Rechaza operación desconocida"
   }
 }

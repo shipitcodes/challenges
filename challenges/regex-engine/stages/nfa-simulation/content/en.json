@@ -2,6 +2,26 @@
   "title": "NFA simulation",
   "summary": "Run states in parallel to avoid exponential blow-ups and report performed work.",
   "testLabels": {
-    "representative-case": "Checks nfa simulation"
+    "representative-case": "NFA simulation representative case",
+    "case-02": "Simulation with direct literal pattern",
+    "case-03": "Simulation with mismatch",
+    "case-04": "Avoids combinatorial explosion using concurrent states",
+    "case-05": "Efficient mismatch without hanging",
+    "case-06": "Multiple branches possible at each step",
+    "case-07": "Long text processed in linear O(N) steps",
+    "case-08": "Wildcard .* evaluated efficiently",
+    "case-09": "Empty string match",
+    "case-10": "Mismatch on empty string",
+    "case-11": "Transition across numeric classes",
+    "case-12": "Parallel evaluation of four branches",
+    "case-13": "Repeated optional group",
+    "case-14": "Partial match that diverts later",
+    "case-15": "Complete match required",
+    "case-16": "Uniform identical character string",
+    "case-17": "Two repeated blocks",
+    "case-18": "Advanced composite pattern",
+    "case-19": "Rejects malformed NFA JSON payload",
+    "case-20": "Rejects operation other than nfa-match",
+    "case-21": "Rejects request missing pattern"
   }
 }

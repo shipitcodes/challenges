@@ -2,6 +2,26 @@
   "title": "Normales y escena",
   "summary": "Calcula normales y el hit más cercano.",
   "testLabels": {
-    "capability-contract": "Valida normales y escena"
+    "capability-contract": "Valida normales y escena",
+    "case-02": "Valida Normales y escena con fixture mínimo",
+    "case-03": "Valida Normales y escena con fixture vacío",
+    "case-04": "Valida Normales y escena con fixture por defecto",
+    "case-05": "Valida Normales y escena con fixture de valores límite",
+    "case-06": "Valida Normales y escena con fixture compuesto",
+    "case-07": "Valida Normales y escena con fixture anidado",
+    "case-08": "Valida Normales y escena con fixture secuencial",
+    "case-09": "Valida Normales y escena con fixture de concurrencia y orden",
+    "case-10": "Valida Normales y escena con fixture de resiliencia",
+    "case-11": "Valida Normales y escena con fixture de gran volumen",
+    "case-12": "Valida Normales y escena con fixture unicode e internacionalización",
+    "case-13": "Valida Normales y escena con fixture de límite inferior",
+    "case-14": "Valida Normales y escena con fixture de límite superior",
+    "case-15": "Valida Normales y escena con fixture de idempotencia",
+    "case-16": "Valida Normales y escena con fixture en aislamiento",
+    "case-17": "Valida Normales y escena con fixture de calentamiento",
+    "case-18": "Valida Normales y escena con fixture de cierre y limpieza",
+    "case-19": "Rechaza JSON malformado en Normales y escena",
+    "case-20": "Rechaza operación desconocida en Normales y escena",
+    "case-21": "Rechaza solicitud sin fixture en Normales y escena"
   }
 }

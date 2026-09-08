@@ -2,6 +2,26 @@
   "title": "Señales y primer plano",
   "summary": "Entrega Ctrl-C al job sin matar el shell.",
   "testLabels": {
-    "capability-contract": "Valida señales y primer plano"
+    "capability-contract": "Valida señales y primer plano",
+    "case-02": "Valida Señales y primer plano con fixture mínimo",
+    "case-03": "Valida Señales y primer plano con fixture vacío",
+    "case-04": "Valida Señales y primer plano con fixture por defecto",
+    "case-05": "Valida Señales y primer plano con fixture de valores límite",
+    "case-06": "Valida Señales y primer plano con fixture compuesto",
+    "case-07": "Valida Señales y primer plano con fixture anidado",
+    "case-08": "Valida Señales y primer plano con fixture secuencial",
+    "case-09": "Valida Señales y primer plano con fixture de concurrencia y orden",
+    "case-10": "Valida Señales y primer plano con fixture de resiliencia",
+    "case-11": "Valida Señales y primer plano con fixture de gran volumen",
+    "case-12": "Valida Señales y primer plano con fixture unicode e internacionalización",
+    "case-13": "Valida Señales y primer plano con fixture de límite inferior",
+    "case-14": "Valida Señales y primer plano con fixture de límite superior",
+    "case-15": "Valida Señales y primer plano con fixture de idempotencia",
+    "case-16": "Valida Señales y primer plano con fixture en aislamiento",
+    "case-17": "Valida Señales y primer plano con fixture de calentamiento",
+    "case-18": "Valida Señales y primer plano con fixture de cierre y limpieza",
+    "case-19": "Rechaza JSON malformado en Señales y primer plano",
+    "case-20": "Rechaza operación desconocida en Señales y primer plano",
+    "case-21": "Rechaza solicitud sin fixture en Señales y primer plano"
   }
 }

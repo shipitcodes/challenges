@@ -2,6 +2,26 @@
   "title": "Traces and library",
   "summary": "Produce errors with Lisp frames and load a small library written in the language itself.",
   "testLabels": {
-    "representative-case": "Checks traces and library"
+    "representative-case": "Standard library and map representative case",
+    "case-02": "Map with increment",
+    "case-03": "Map with empty list",
+    "case-04": "Filter with predicate",
+    "case-05": "Filter with no matches",
+    "case-06": "Filter matching all elements",
+    "case-07": "List construction with list",
+    "case-08": "Cons pair construction",
+    "case-09": "First element extraction with car",
+    "case-10": "Rest of list extraction with cdr",
+    "case-11": "Length of list with 4 elements",
+    "case-12": "Length of empty list",
+    "case-13": "Predicate null? on empty list",
+    "case-14": "Predicate null? on non-empty list",
+    "case-15": "List concatenation with append",
+    "case-16": "List reversal with reverse",
+    "case-17": "Functional pipeline map after filter",
+    "case-18": "Cumulative list reduction",
+    "case-19": "Error applying car to empty list",
+    "case-20": "Error applying cdr to empty list",
+    "case-21": "Rejects malformed syntax"
   }
 }

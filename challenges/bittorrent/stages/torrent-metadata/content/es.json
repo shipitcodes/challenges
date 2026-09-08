@@ -2,6 +2,26 @@
   "title": "Metadatos e infohash",
   "summary": "Extrae announce, longitud de piezas y hashes, y calcula SHA-1 sobre los bytes exactos de info.",
   "testLabels": {
-    "representative-case": "Comprueba metadatos e infohash"
+    "representative-case": "Prueba representativa de metadatos de torrent y distribución de piezas",
+    "case-02": "Cálculo de longitudes de piezas y segmentación de hashes SHA-1 de 20 bytes",
+    "case-03": "Cálculo de longitudes de piezas y segmentación de hashes SHA-1 de 20 bytes",
+    "case-04": "Cálculo de longitudes de piezas y segmentación de hashes SHA-1 de 20 bytes",
+    "case-05": "Cálculo de longitudes de piezas y segmentación de hashes SHA-1 de 20 bytes",
+    "case-06": "Cálculo de longitudes de piezas y segmentación de hashes SHA-1 de 20 bytes",
+    "case-07": "Cálculo de longitudes de piezas y segmentación de hashes SHA-1 de 20 bytes",
+    "case-08": "Cálculo de longitudes de piezas y segmentación de hashes SHA-1 de 20 bytes",
+    "case-09": "Cálculo de longitudes de piezas y segmentación de hashes SHA-1 de 20 bytes",
+    "case-10": "Cálculo de longitudes de piezas y segmentación de hashes SHA-1 de 20 bytes",
+    "case-11": "Cálculo de longitudes de piezas y segmentación de hashes SHA-1 de 20 bytes",
+    "case-12": "Cálculo de longitudes de piezas y segmentación de hashes SHA-1 de 20 bytes",
+    "case-13": "Cálculo de longitudes de piezas y segmentación de hashes SHA-1 de 20 bytes",
+    "case-14": "Cálculo de longitudes de piezas y segmentación de hashes SHA-1 de 20 bytes",
+    "case-15": "Cálculo de longitudes de piezas y segmentación de hashes SHA-1 de 20 bytes",
+    "case-16": "Cálculo de longitudes de piezas y segmentación de hashes SHA-1 de 20 bytes",
+    "case-17": "Cálculo de longitudes de piezas y segmentación de hashes SHA-1 de 20 bytes",
+    "case-18": "Cálculo de longitudes de piezas y segmentación de hashes SHA-1 de 20 bytes",
+    "case-19": "Rechaza tamaño de pieza no positivo",
+    "case-20": "Rechaza hash truncado",
+    "case-21": "Rechaza sintaxis inválida"
   }
 }

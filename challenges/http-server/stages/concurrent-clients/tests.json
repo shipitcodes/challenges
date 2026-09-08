@@ -10,6 +10,186 @@
         "stdout_equals": "{\"startOrder\":[0,1,2],\"finishOrder\":[1,2,0],\"maxActive\":2}\n",
         "exit_code": 0
       }
+    },
+    {
+      "key": "case-02",
+      "name": "un solo cliente con límite 1",
+      "stdin": "{\"op\":\"schedule\",\"limit\":1,\"durations\":[5]}\n",
+      "expect": {
+        "stdout_equals": "{\"startOrder\":[0],\"finishOrder\":[0],\"maxActive\":1}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "duraciones idénticas con límite 2",
+      "stdin": "{\"op\":\"schedule\",\"limit\":2,\"durations\":[2,2]}\n",
+      "expect": {
+        "stdout_equals": "{\"startOrder\":[0,1],\"finishOrder\":[0,1],\"maxActive\":2}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "límite 1 serializa todas las tareas",
+      "stdin": "{\"op\":\"schedule\",\"limit\":1,\"durations\":[2,1,3]}\n",
+      "expect": {
+        "stdout_equals": "{\"startOrder\":[0,1,2],\"finishOrder\":[0,1,2],\"maxActive\":1}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "límite mayor que el número total de clientes",
+      "stdin": "{\"op\":\"schedule\",\"limit\":5,\"durations\":[4,1,2]}\n",
+      "expect": {
+        "stdout_equals": "{\"startOrder\":[0,1,2],\"finishOrder\":[1,2,0],\"maxActive\":3}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "cuatro clientes con límite 2",
+      "stdin": "{\"op\":\"schedule\",\"limit\":2,\"durations\":[4,2,1,1]}\n",
+      "expect": {
+        "stdout_equals": "{\"startOrder\":[0,1,2,3],\"finishOrder\":[1,2,3,0],\"maxActive\":2}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "clientes con duración 1",
+      "stdin": "{\"op\":\"schedule\",\"limit\":3,\"durations\":[1,1,1]}\n",
+      "expect": {
+        "stdout_equals": "{\"startOrder\":[0,1,2],\"finishOrder\":[0,1,2],\"maxActive\":3}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "cinco clientes con límite 2",
+      "stdin": "{\"op\":\"schedule\",\"limit\":2,\"durations\":[5,2,2,1,1]}\n",
+      "expect": {
+        "stdout_equals": "{\"startOrder\":[0,1,2,3,4],\"finishOrder\":[1,2,3,4,0],\"maxActive\":2}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "límite 3 con finalización inversa",
+      "stdin": "{\"op\":\"schedule\",\"limit\":3,\"durations\":[6,4,2]}\n",
+      "expect": {
+        "stdout_equals": "{\"startOrder\":[0,1,2],\"finishOrder\":[2,1,0],\"maxActive\":3}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "sin tareas (duraciones vacías)",
+      "stdin": "{\"op\":\"schedule\",\"limit\":2,\"durations\":[]}\n",
+      "expect": {
+        "stdout_equals": "{\"startOrder\":[],\"finishOrder\":[],\"maxActive\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "tres clientes rápidos y uno largo con límite 2",
+      "stdin": "{\"op\":\"schedule\",\"limit\":2,\"durations\":[10,1,1,1]}\n",
+      "expect": {
+        "stdout_equals": "{\"startOrder\":[0,1,2,3],\"finishOrder\":[1,2,3,0],\"maxActive\":2}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "límite 4 con 4 tareas de duración decreciente",
+      "stdin": "{\"op\":\"schedule\",\"limit\":4,\"durations\":[4,3,2,1]}\n",
+      "expect": {
+        "stdout_equals": "{\"startOrder\":[0,1,2,3],\"finishOrder\":[3,2,1,0],\"maxActive\":4}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "límite 2 con dos clientes",
+      "stdin": "{\"op\":\"schedule\",\"limit\":2,\"durations\":[3,5]}\n",
+      "expect": {
+        "stdout_equals": "{\"startOrder\":[0,1],\"finishOrder\":[0,1],\"maxActive\":2}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "seis clientes con límite 3",
+      "stdin": "{\"op\":\"schedule\",\"limit\":3,\"durations\":[3,3,3,1,1,1]}\n",
+      "expect": {
+        "stdout_equals": "{\"startOrder\":[0,1,2,3,4,5],\"finishOrder\":[0,1,2,3,4,5],\"maxActive\":3}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "empates de tiempo resueltos por orden de inicio",
+      "stdin": "{\"op\":\"schedule\",\"limit\":2,\"durations\":[2,2,2]}\n",
+      "expect": {
+        "stdout_equals": "{\"startOrder\":[0,1,2],\"finishOrder\":[0,1,2],\"maxActive\":2}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "límite alto con una sola tarea",
+      "stdin": "{\"op\":\"schedule\",\"limit\":100,\"durations\":[1]}\n",
+      "expect": {
+        "stdout_equals": "{\"startOrder\":[0],\"finishOrder\":[0],\"maxActive\":1}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "duraciones con valores crecientes",
+      "stdin": "{\"op\":\"schedule\",\"limit\":3,\"durations\":[1,2,3]}\n",
+      "expect": {
+        "stdout_equals": "{\"startOrder\":[0,1,2],\"finishOrder\":[0,1,2],\"maxActive\":3}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "tres tareas lentas y dos rápidas con límite 2",
+      "stdin": "{\"op\":\"schedule\",\"limit\":2,\"durations\":[4,1,1,4]}\n",
+      "expect": {
+        "stdout_equals": "{\"startOrder\":[0,1,2,3],\"finishOrder\":[1,2,0,3],\"maxActive\":2}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza límite menor o igual a 0",
+      "stdin": "{\"op\":\"schedule\",\"limit\":0,\"durations\":[1,2]}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza duraciones con valores negativos",
+      "stdin": "{\"op\":\"schedule\",\"limit\":2,\"durations\":[1,-3]}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza JSON malformado",
+      "stdin": "{\"op\":\"schedule\",\"limit\":2,",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
     }
   ]
 }

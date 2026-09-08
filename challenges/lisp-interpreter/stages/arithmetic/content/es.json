@@ -2,6 +2,26 @@
   "title": "Aritmética y comparación",
   "summary": "Evalúa llamadas a primitivas numéricas y comparaciones con aridad validada.",
   "testLabels": {
-    "representative-case": "Comprueba aritmética y comparación"
+    "representative-case": "Prueba representativa de aritmética básica",
+    "case-02": "Suma básica",
+    "case-03": "Resta básica",
+    "case-04": "Multiplicación básica",
+    "case-05": "División básica",
+    "case-06": "Suma n-aria",
+    "case-07": "Multiplicación n-aria",
+    "case-08": "Resta n-aria",
+    "case-09": "Negación unaria (- x)",
+    "case-10": "Autoevaluación de número",
+    "case-11": "Operaciones combinadas",
+    "case-12": "Cuatro niveles de operaciones",
+    "case-13": "Aritmética con enteros negativos",
+    "case-14": "Producto por cero",
+    "case-15": "Identidad aditiva (+)",
+    "case-16": "Identidad multiplicativa (*)",
+    "case-17": "Identidad de un operando (+ x)",
+    "case-18": "Formateo multilínea",
+    "case-19": "Rechaza división por cero con error",
+    "case-20": "Rechaza variable inexistente",
+    "case-21": "Rechaza sintaxis inválida"
   }
 }

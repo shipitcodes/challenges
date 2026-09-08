@@ -2,6 +2,26 @@
   "title": "Condition variable",
   "summary": "Put workers to sleep without polling and recheck the predicate after every wake.",
   "testLabels": {
-    "representative-case": "Checks condition variable"
+    "representative-case": "Condition variables representative case",
+    "case-02": "Calculation of woken threads (0) and remaining (0)",
+    "case-03": "Calculation of woken threads (0) and remaining (0)",
+    "case-04": "Calculation of woken threads (0) and remaining (5)",
+    "case-05": "Calculation of woken threads (1) and remaining (0)",
+    "case-06": "Calculation of woken threads (1) and remaining (0)",
+    "case-07": "Calculation of woken threads (1) and remaining (1)",
+    "case-08": "Calculation of woken threads (5) and remaining (0)",
+    "case-09": "Calculation of woken threads (3) and remaining (7)",
+    "case-10": "Calculation of woken threads (3) and remaining (0)",
+    "case-11": "Calculation of woken threads (4) and remaining (4)",
+    "case-12": "Calculation of woken threads (4) and remaining (0)",
+    "case-13": "Calculation of woken threads (7) and remaining (8)",
+    "case-14": "Calculation of woken threads (20) and remaining (0)",
+    "case-15": "Calculation of woken threads (10) and remaining (40)",
+    "case-16": "Calculation of woken threads (12) and remaining (0)",
+    "case-17": "Calculation of woken threads (25) and remaining (75)",
+    "case-18": "Calculation of woken threads (0) and remaining (1)",
+    "case-19": "Rejects negative waiting count",
+    "case-20": "Rejects request missing enqueued",
+    "case-21": "Rejects malformed JSON"
   }
 }

@@ -2,6 +2,26 @@
   "title": "Tracker request",
   "summary": "Build percent-encoded parameters without changing infohash or peer-ID bytes.",
   "testLabels": {
-    "representative-case": "Checks tracker request"
+    "representative-case": "Tracker request URL representative case",
+    "case-02": "Strict percent-encoding of binary info_hash and standard parameters",
+    "case-03": "Strict percent-encoding of binary info_hash and standard parameters",
+    "case-04": "Strict percent-encoding of binary info_hash and standard parameters",
+    "case-05": "Strict percent-encoding of binary info_hash and standard parameters",
+    "case-06": "Strict percent-encoding of binary info_hash and standard parameters",
+    "case-07": "Strict percent-encoding of binary info_hash and standard parameters",
+    "case-08": "Strict percent-encoding of binary info_hash and standard parameters",
+    "case-09": "Strict percent-encoding of binary info_hash and standard parameters",
+    "case-10": "Strict percent-encoding of binary info_hash and standard parameters",
+    "case-11": "Strict percent-encoding of binary info_hash and standard parameters",
+    "case-12": "Strict percent-encoding of binary info_hash and standard parameters",
+    "case-13": "Strict percent-encoding of binary info_hash and standard parameters",
+    "case-14": "Strict percent-encoding of binary info_hash and standard parameters",
+    "case-15": "Strict percent-encoding of binary info_hash and standard parameters",
+    "case-16": "Strict percent-encoding of binary info_hash and standard parameters",
+    "case-17": "Strict percent-encoding of binary info_hash and standard parameters",
+    "case-18": "Strict percent-encoding of binary info_hash and standard parameters",
+    "case-19": "Rejects out-of-range port",
+    "case-20": "Rejects odd-length hex",
+    "case-21": "Rejects malformed syntax"
   }
 }

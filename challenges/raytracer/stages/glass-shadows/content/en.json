@@ -2,6 +2,26 @@
   "title": "Glass and shadows",
   "summary": "Implement glass and shadows as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates glass and shadows"
+    "capability-contract": "Validates glass and shadows",
+    "case-02": "Validates Glass and shadows with minimal fixture",
+    "case-03": "Validates Glass and shadows with empty fixture",
+    "case-04": "Validates Glass and shadows with default fixture",
+    "case-05": "Validates Glass and shadows with boundary fixture",
+    "case-06": "Validates Glass and shadows with composite fixture",
+    "case-07": "Validates Glass and shadows with nested fixture",
+    "case-08": "Validates Glass and shadows with sequential fixture",
+    "case-09": "Validates Glass and shadows with concurrency and ordering fixture",
+    "case-10": "Validates Glass and shadows with resilience fixture",
+    "case-11": "Validates Glass and shadows with large payload fixture",
+    "case-12": "Validates Glass and shadows with unicode fixture",
+    "case-13": "Validates Glass and shadows with lower bound fixture",
+    "case-14": "Validates Glass and shadows with upper bound fixture",
+    "case-15": "Validates Glass and shadows with idempotent fixture",
+    "case-16": "Validates Glass and shadows with isolated fixture",
+    "case-17": "Validates Glass and shadows with warmup fixture",
+    "case-18": "Validates Glass and shadows with teardown fixture",
+    "case-19": "Rejects malformed JSON in Glass and shadows",
+    "case-20": "Rejects unknown operation in Glass and shadows",
+    "case-21": "Rejects request without fixture in Glass and shadows"
   }
 }

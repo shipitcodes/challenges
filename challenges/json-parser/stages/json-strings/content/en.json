@@ -2,9 +2,26 @@
   "title": "Strings, escapes and Unicode",
   "summary": "Decode quotes, escaped characters and Unicode sequences.",
   "testLabels": {
-    "case-01": "decodes a string with escapes",
-    "case-02": "decodes escaped Unicode",
-    "case-03": "rejects an unknown escape",
-    "case-04": "rejects an unterminated string"
+    "case-01": "String with standard escapes",
+    "case-02": "Unicode escape decoding",
+    "case-03": "Rejects non-standard hex escape",
+    "case-04": "Rejects unclosed string",
+    "case-05": "Accepts empty double quotes",
+    "case-06": "Simple hello string",
+    "case-07": "Escapes \\\" and \\\\",
+    "case-08": "Unicode escape \\u0020",
+    "case-09": "Sequences \\u003c and \\u003e",
+    "case-10": "Accented characters in UTF-8",
+    "case-11": "Digits inside quotes",
+    "case-12": "Spaces preserved intact",
+    "case-13": "Slash escape \\/",
+    "case-14": "Escaped double quote",
+    "case-15": "Sequence \\t",
+    "case-16": "Sequence \\r",
+    "case-17": "Direct UTF-8 emoji",
+    "case-18": "ASCII special characters",
+    "case-19": "Rejects \\a",
+    "case-20": "Rejects short \\u escape",
+    "case-21": "Rejects \\u with non-hex characters"
   }
 }

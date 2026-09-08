@@ -2,6 +2,26 @@
   "title": "Bloom filter",
   "summary": "Implement bloom filter as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates bloom filter"
+    "capability-contract": "Validates bloom filter",
+    "case-02": "Validates Bloom filter with minimal fixture",
+    "case-03": "Validates Bloom filter with empty fixture",
+    "case-04": "Validates Bloom filter with default fixture",
+    "case-05": "Validates Bloom filter with boundary fixture",
+    "case-06": "Validates Bloom filter with composite fixture",
+    "case-07": "Validates Bloom filter with nested fixture",
+    "case-08": "Validates Bloom filter with sequential fixture",
+    "case-09": "Validates Bloom filter with concurrency and ordering fixture",
+    "case-10": "Validates Bloom filter with resilience fixture",
+    "case-11": "Validates Bloom filter with large payload fixture",
+    "case-12": "Validates Bloom filter with unicode fixture",
+    "case-13": "Validates Bloom filter with lower bound fixture",
+    "case-14": "Validates Bloom filter with upper bound fixture",
+    "case-15": "Validates Bloom filter with idempotent fixture",
+    "case-16": "Validates Bloom filter with isolated fixture",
+    "case-17": "Validates Bloom filter with warmup fixture",
+    "case-18": "Validates Bloom filter with teardown fixture",
+    "case-19": "Rejects malformed JSON in Bloom filter",
+    "case-20": "Rejects unknown operation in Bloom filter",
+    "case-21": "Rejects request without fixture in Bloom filter"
   }
 }

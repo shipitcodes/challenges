@@ -2,9 +2,26 @@
   "title": "La primera estructura recursiva",
   "summary": "Parsea arrays vacíos, anidados y con valores heterogéneos.",
   "testLabels": {
-    "case-01": "acepta un array heterogéneo",
-    "case-02": "acepta arrays anidados",
-    "case-03": "rechaza una coma final",
-    "case-04": "rechaza un separador ausente"
+    "case-01": "Array con elementos mixtos",
+    "case-02": "Arrays anidados normalizados sin espacios",
+    "case-03": "Rechaza coma final en array",
+    "case-04": "Rechaza elementos sin coma separadora",
+    "case-05": "Array vacío []",
+    "case-06": "Array [1]",
+    "case-07": "Array [1, 2, 3]",
+    "case-08": "Array de strings",
+    "case-09": "Array [true, false]",
+    "case-10": "Array [null]",
+    "case-11": "Arrays anidados triplemente",
+    "case-12": "Arrays anidados mixtos",
+    "case-13": "Array con espacios y tabs",
+    "case-14": "Array [-1, -2, -3]",
+    "case-15": "Array heterogéneo completo",
+    "case-16": "Subarrays de tamaño 0, 1 y 2",
+    "case-17": "Array [0, 0, 0]",
+    "case-18": "Array [\"single\"]",
+    "case-19": "Rechaza [,]",
+    "case-20": "Rechaza corchete abierto sin cerrar",
+    "case-21": "Rechaza cierre sin apertura previa"
   }
 }

@@ -2,6 +2,26 @@
   "title": "Persistent snapshot",
   "summary": "Serialize state and expirations deterministically and restore while ignoring expired keys.",
   "testLabels": {
-    "representative-case": "Checks persistent snapshot"
+    "representative-case": "Persistent snapshot representative case",
+    "case-02": "Filters out keys whose expiration is <= nowMs",
+    "case-03": "Key expiring at exact nowMs is excluded",
+    "case-04": "Sorts records alphabetically by key",
+    "case-05": "Snapshot is empty if all keys expired",
+    "case-06": "Snapshot on empty entries returns empty records",
+    "case-07": "Persistent records retained with null expiration",
+    "case-08": "Exact preservation of key values",
+    "case-09": "Preservation of zero-length values",
+    "case-10": "Lexicographical ordering of numeric-prefixed keys",
+    "case-11": "Standard UNIX millisecond expiration timestamps",
+    "case-12": "Snapshot with single valid record",
+    "case-13": "Strict ASCII lexicographic ordering",
+    "case-14": "Snapshot with various expiration states",
+    "case-15": "Typical Redis key structure with colons",
+    "case-16": "Numeric values stored as strings",
+    "case-17": "nowMs at 0 evaluates correctly",
+    "case-18": "Preservation of unicode characters and emojis",
+    "case-19": "Rejects malformed input",
+    "case-20": "Rejects entries when not an array",
+    "case-21": "Rejects record entry without 3 elements"
   }
 }

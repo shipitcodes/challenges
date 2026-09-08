@@ -2,6 +2,26 @@
   "title": "Expressions",
   "summary": "Implement expressions as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates expressions"
+    "capability-contract": "Validates expressions",
+    "case-02": "Validates Expressions with minimal fixture",
+    "case-03": "Validates Expressions with empty fixture",
+    "case-04": "Validates Expressions with default fixture",
+    "case-05": "Validates Expressions with boundary fixture",
+    "case-06": "Validates Expressions with composite fixture",
+    "case-07": "Validates Expressions with nested fixture",
+    "case-08": "Validates Expressions with sequential fixture",
+    "case-09": "Validates Expressions with concurrency and ordering fixture",
+    "case-10": "Validates Expressions with resilience fixture",
+    "case-11": "Validates Expressions with large payload fixture",
+    "case-12": "Validates Expressions with unicode fixture",
+    "case-13": "Validates Expressions with lower bound fixture",
+    "case-14": "Validates Expressions with upper bound fixture",
+    "case-15": "Validates Expressions with idempotent fixture",
+    "case-16": "Validates Expressions with isolated fixture",
+    "case-17": "Validates Expressions with warmup fixture",
+    "case-18": "Validates Expressions with teardown fixture",
+    "case-19": "Rejects malformed JSON in Expressions",
+    "case-20": "Rejects unknown operation in Expressions",
+    "case-21": "Rejects request without fixture in Expressions"
   }
 }

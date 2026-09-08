@@ -2,6 +2,26 @@
   "title": "Errores del lector",
   "summary": "Detecta cierres sobrantes, listas incompletas y texto posterior inesperado.",
   "testLabels": {
-    "representative-case": "Comprueba errores del lector"
+    "representative-case": "Prueba representativa de errores del lector",
+    "case-02": "Falta paréntesis en sublista",
+    "case-03": "Paréntesis de apertura solitario",
+    "case-04": "Tres aperturas sin cierre",
+    "case-05": "Cierre adicional",
+    "case-06": "Paréntesis de cierre solitario",
+    "case-07": "Cierre antes de abrir lista",
+    "case-08": "Texto sobrante tras primer valor",
+    "case-09": "Dos listas sucesivas",
+    "case-10": "Comillas dobles sin cerrar",
+    "case-11": "Forma lambda sin cerrar",
+    "case-12": "Forma define sin cerrar",
+    "case-13": "Cierre después de número atómico",
+    "case-14": "Átomo seguido de símbolo",
+    "case-15": "Quote simple sin operando",
+    "case-16": "Cierre tras dos listas",
+    "case-17": "Lista vacía seguida de símbolo",
+    "case-18": "Condicional if sin rama alternativa ni cierre",
+    "case-19": "Rechaza operación desconocida",
+    "case-20": "Rechaza solicitud sin source",
+    "case-21": "Rechaza sintaxis rota"
   }
 }

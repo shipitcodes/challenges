@@ -2,6 +2,26 @@
   "title": "Types and errors",
   "summary": "Separate strings and lists and return WRONGTYPE without mutating data.",
   "testLabels": {
-    "representative-case": "Checks types and errors"
+    "representative-case": "Types and errors representative case",
+    "case-02": "GET against list fails with WRONGTYPE",
+    "case-03": "LPOP against string fails with WRONGTYPE",
+    "case-04": "RPOP against string fails with WRONGTYPE",
+    "case-05": "LLEN against string fails with WRONGTYPE",
+    "case-06": "LRANGE against string fails with WRONGTYPE",
+    "case-07": "SET replaces existing list with string",
+    "case-08": "DEL deletes list keys successfully",
+    "case-09": "TYPE on missing key returns none",
+    "case-10": "TYPE on string key",
+    "case-11": "TYPE on list key",
+    "case-12": "List preserves data after bad command",
+    "case-13": "RPUSH against string fails with WRONGTYPE",
+    "case-14": "DEL deletes strings and lists together",
+    "case-15": "EXISTS checks both strings and lists",
+    "case-16": "Lowercase TYPE command",
+    "case-17": "TYPE without key returns arity error",
+    "case-18": "TYPE with excess args returns error",
+    "case-19": "Rejects malformed JSON syntax",
+    "case-20": "Rejects invalid operation string",
+    "case-21": "Rejects list with empty command"
   }
 }

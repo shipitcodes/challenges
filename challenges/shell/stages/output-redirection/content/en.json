@@ -2,6 +2,26 @@
   "title": "Output redirection",
   "summary": "Implement output redirection as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates output redirection"
+    "capability-contract": "Validates output redirection",
+    "case-02": "Validates Output redirection with minimal fixture",
+    "case-03": "Validates Output redirection with empty fixture",
+    "case-04": "Validates Output redirection with default fixture",
+    "case-05": "Validates Output redirection with boundary fixture",
+    "case-06": "Validates Output redirection with composite fixture",
+    "case-07": "Validates Output redirection with nested fixture",
+    "case-08": "Validates Output redirection with sequential fixture",
+    "case-09": "Validates Output redirection with concurrency and ordering fixture",
+    "case-10": "Validates Output redirection with resilience fixture",
+    "case-11": "Validates Output redirection with large payload fixture",
+    "case-12": "Validates Output redirection with unicode fixture",
+    "case-13": "Validates Output redirection with lower bound fixture",
+    "case-14": "Validates Output redirection with upper bound fixture",
+    "case-15": "Validates Output redirection with idempotent fixture",
+    "case-16": "Validates Output redirection with isolated fixture",
+    "case-17": "Validates Output redirection with warmup fixture",
+    "case-18": "Validates Output redirection with teardown fixture",
+    "case-19": "Rejects malformed JSON in Output redirection",
+    "case-20": "Rejects unknown operation in Output redirection",
+    "case-21": "Rejects request without fixture in Output redirection"
   }
 }

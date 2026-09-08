@@ -2,6 +2,26 @@
   "title": "One compression round",
   "summary": "Compute the boolean functions, rotations, and modular addition for one round.",
   "testLabels": {
-    "representative-case": "Checks one compression round"
+    "representative-case": "One compression round representative case",
+    "case-02": "Choice when x=0 returns z",
+    "case-03": "Choice when x=all ones returns y",
+    "case-04": "Choice of alternating bits",
+    "case-05": "Choice of complementary bits",
+    "case-06": "Choice when x, y, z are equal",
+    "case-07": "Choice across nibbles",
+    "case-08": "Choice all zeros",
+    "case-09": "Choice all ones",
+    "case-10": "Choice with MSB bit",
+    "case-11": "Choice with LSB bit",
+    "case-12": "Choice with varied patterns",
+    "case-13": "Choice of constants",
+    "case-14": "Choice of byte masks",
+    "case-15": "Choice of high and low halves",
+    "case-16": "Inverted choice of halves",
+    "case-17": "Choice with positive sign mask",
+    "case-18": "Choice with bit grid",
+    "case-19": "Rejects negative 32-bit integer",
+    "case-20": "Rejects value exceeding 2^32 - 1",
+    "case-21": "Rejects incomplete request"
   }
 }

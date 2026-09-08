@@ -2,6 +2,26 @@
   "title": "Input redirection",
   "summary": "Implement input redirection as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates input redirection"
+    "capability-contract": "Validates input redirection",
+    "case-02": "Validates Input redirection with minimal fixture",
+    "case-03": "Validates Input redirection with empty fixture",
+    "case-04": "Validates Input redirection with default fixture",
+    "case-05": "Validates Input redirection with boundary fixture",
+    "case-06": "Validates Input redirection with composite fixture",
+    "case-07": "Validates Input redirection with nested fixture",
+    "case-08": "Validates Input redirection with sequential fixture",
+    "case-09": "Validates Input redirection with concurrency and ordering fixture",
+    "case-10": "Validates Input redirection with resilience fixture",
+    "case-11": "Validates Input redirection with large payload fixture",
+    "case-12": "Validates Input redirection with unicode fixture",
+    "case-13": "Validates Input redirection with lower bound fixture",
+    "case-14": "Validates Input redirection with upper bound fixture",
+    "case-15": "Validates Input redirection with idempotent fixture",
+    "case-16": "Validates Input redirection with isolated fixture",
+    "case-17": "Validates Input redirection with warmup fixture",
+    "case-18": "Validates Input redirection with teardown fixture",
+    "case-19": "Rejects malformed JSON in Input redirection",
+    "case-20": "Rejects unknown operation in Input redirection",
+    "case-21": "Rejects request without fixture in Input redirection"
   }
 }

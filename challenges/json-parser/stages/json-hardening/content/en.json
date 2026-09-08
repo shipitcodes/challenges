@@ -2,9 +2,26 @@
   "title": "Useful errors and hardening",
   "summary": "Turn the working parser into a reliable tool.",
   "testLabels": {
-    "case-01": "accepts a realistic document",
-    "case-02": "rejects two root values",
-    "case-03": "rejects a control character in a string",
-    "case-04": "rejects an empty document"
+    "case-01": "Complete production JSON document",
+    "case-02": "Rejects two adjacent root values",
+    "case-03": "Rejects unescaped control char in string",
+    "case-04": "Rejects whitespace-only document",
+    "case-05": "Complete user structure",
+    "case-06": "List of 3 records",
+    "case-07": "Settings with retries, timeout, and tags",
+    "case-08": "Numeric 2x2 matrix",
+    "case-09": "Empty collections and null",
+    "case-10": "Extreme outer whitespace",
+    "case-11": "Integer range in array",
+    "case-12": "Complex escapes in payload",
+    "case-13": "Unicode \\u0041\\u0042\\u0043 to ABC",
+    "case-14": "Array [true, false, null]",
+    "case-15": "Multi-level nested structure",
+    "case-16": "Summary with total 0 and empty items",
+    "case-17": "Properties k1, k2, k3",
+    "case-18": "List of points with x and y coords",
+    "case-19": "Rejects uncontained true false",
+    "case-20": "Rejects extra content after object",
+    "case-21": "Rejects unescaped literal tab"
   }
 }

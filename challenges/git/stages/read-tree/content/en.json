@@ -2,6 +2,26 @@
   "title": "Read trees",
   "summary": "Implement read trees as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates read trees"
+    "capability-contract": "Validates read trees",
+    "case-02": "Validates Read trees with minimal fixture",
+    "case-03": "Validates Read trees with empty fixture",
+    "case-04": "Validates Read trees with default fixture",
+    "case-05": "Validates Read trees with boundary fixture",
+    "case-06": "Validates Read trees with composite fixture",
+    "case-07": "Validates Read trees with nested fixture",
+    "case-08": "Validates Read trees with sequential fixture",
+    "case-09": "Validates Read trees with concurrency and ordering fixture",
+    "case-10": "Validates Read trees with resilience fixture",
+    "case-11": "Validates Read trees with large payload fixture",
+    "case-12": "Validates Read trees with unicode fixture",
+    "case-13": "Validates Read trees with lower bound fixture",
+    "case-14": "Validates Read trees with upper bound fixture",
+    "case-15": "Validates Read trees with idempotent fixture",
+    "case-16": "Validates Read trees with isolated fixture",
+    "case-17": "Validates Read trees with warmup fixture",
+    "case-18": "Validates Read trees with teardown fixture",
+    "case-19": "Rejects malformed JSON in Read trees",
+    "case-20": "Rejects unknown operation in Read trees",
+    "case-21": "Rejects request without fixture in Read trees"
   }
 }

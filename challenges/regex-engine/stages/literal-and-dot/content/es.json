@@ -2,6 +2,26 @@
   "title": "Literales y punto",
   "summary": "Reconoce literales concatenados y el comodín de un carácter.",
   "testLabels": {
-    "representative-case": "Comprueba literales y punto"
+    "representative-case": "Prueba representativa de literales y punto",
+    "case-02": "Coincidencia exacta de caracteres literales",
+    "case-03": "No coincide cuando los caracteres son diferentes",
+    "case-04": "Punto coincide con cualquier letra",
+    "case-05": "Punto coincide con un dígito",
+    "case-06": "Punto coincide con espacio en blanco",
+    "case-07": "Tres comodines punto seguidos",
+    "case-08": "Falla si el texto tiene menos caracteres",
+    "case-09": "Patrón vacío coincide al inicio",
+    "case-10": "Patrón vacío con texto vacío",
+    "case-11": "Coincide con prefijo de texto extendido",
+    "case-12": "Sensible a mayúsculas",
+    "case-13": "Punto al inicio del patrón",
+    "case-14": "Punto al final del patrón",
+    "case-15": "Punto coincide con símbolo de puntuación",
+    "case-16": "Cadena literal de 20 caracteres",
+    "case-17": "Un solo carácter coincidente",
+    "case-18": "Un solo carácter diferente",
+    "case-19": "Rechaza JSON inválido",
+    "case-20": "Rechaza operación desconocida",
+    "case-21": "Rechaza petición sin propiedad text"
   }
 }

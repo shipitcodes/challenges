@@ -2,6 +2,26 @@
   "title": "SET and GET",
   "summary": "Store bytes without coercion and represent missing keys as null bulk strings.",
   "testLabels": {
-    "representative-case": "Checks set and get"
+    "representative-case": "SET and GET representative case",
+    "case-02": "GET of nonexistent key returns null bulk",
+    "case-03": "Overwrite value of existing key",
+    "case-04": "Stores and retrieves values with spaces",
+    "case-05": "Use keys with colons or slashes",
+    "case-06": "Store and retrieve empty string",
+    "case-07": "Handle multiple independent key-value pairs",
+    "case-08": "Keys are case sensitive",
+    "case-09": "Lowercase set and get execution",
+    "case-10": "Long numeric string values",
+    "case-11": "Values with accents and unicode",
+    "case-12": "Multiline string values",
+    "case-13": "Repeated reads preserve value",
+    "case-14": "64-character long value",
+    "case-15": "Mixed write and read sequence",
+    "case-16": "GET without key produces arity error",
+    "case-17": "SET incomplete produces arity error",
+    "case-18": "SET with too many args produces syntax error",
+    "case-19": "Rejects malformed input",
+    "case-20": "Rejects request missing commands",
+    "case-21": "Rejects non-array command entry"
   }
 }

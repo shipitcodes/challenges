@@ -2,6 +2,26 @@
   "title": "Question and UDP transport",
   "summary": "Encode domain labels, type, and class, and prepare a complete UDP query.",
   "testLabels": {
-    "representative-case": "Checks question and udp transport"
+    "representative-case": "Question encoding representative case",
+    "case-02": "Two-label name for type A",
+    "case-03": "Single label localhost",
+    "case-04": "Multiple subdomains",
+    "case-05": "NS servers query",
+    "case-06": "MX mail record query",
+    "case-07": "CNAME alias query",
+    "case-08": "IPv6 AAAA address query",
+    "case-09": "TXT record query",
+    "case-10": "Single letter domain",
+    "case-11": "Five domain levels",
+    "case-12": "Label with hyphen",
+    "case-13": "Complex API host",
+    "case-14": "Label with digits and hyphens",
+    "case-15": "DNS server name",
+    "case-16": "Root servers NS query",
+    "case-17": "CDN network CNAME query",
+    "case-18": "Mailhost MX query",
+    "case-19": "Rejects unknown record type",
+    "case-20": "Rejects empty domain name",
+    "case-21": "Rejects malformed syntax"
   }
 }

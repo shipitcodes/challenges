@@ -2,6 +2,26 @@
   "title": "Parser RESP",
   "summary": "Parsea simple strings, errores, enteros, bulk strings nulos y arrays con lectura incremental.",
   "testLabels": {
-    "representative-case": "Comprueba parser resp"
+    "representative-case": "Prueba representativa de analizador RESP",
+    "case-02": "Analiza cadena simple simple string",
+    "case-03": "Analiza cadena simple PONG",
+    "case-04": "Analiza error simple RESP",
+    "case-05": "Analiza entero positivo",
+    "case-06": "Analiza entero cero",
+    "case-07": "Analiza entero negativo",
+    "case-08": "Analiza bulk string ordinario",
+    "case-09": "Analiza bulk string de longitud cero",
+    "case-10": "Analiza bulk string nulo ($-1)",
+    "case-11": "Analiza arreglo vacío (*0)",
+    "case-12": "Analiza arreglo de un solo elemento",
+    "case-13": "Analiza arreglo con tres bulk strings",
+    "case-14": "Analiza arreglo con enteros y cadenas",
+    "case-15": "Analiza arreglo dentro de otro arreglo",
+    "case-16": "Analiza bulk string que contiene espacios",
+    "case-17": "Verifica bytes consumidos con buffer excedente",
+    "case-18": "Analiza arreglo nulo",
+    "case-19": "Rechaza byte inicial no reconocido",
+    "case-20": "Rechaza entrada truncada sin CRLF",
+    "case-21": "Rechaza payload inválido"
   }
 }

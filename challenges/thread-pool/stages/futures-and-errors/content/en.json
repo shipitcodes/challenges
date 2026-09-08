@@ -2,6 +2,26 @@
   "title": "Results and errors",
   "summary": "Deliver future results and propagate errors or panics to the correct consumer.",
   "testLabels": {
-    "representative-case": "Checks results and errors"
+    "representative-case": "Futures and errors representative case",
+    "case-02": "Correct separation of successes and failures across 1 results",
+    "case-03": "Correct separation of successes and failures across 1 results",
+    "case-04": "Correct separation of successes and failures across 2 results",
+    "case-05": "Correct separation of successes and failures across 2 results",
+    "case-06": "Correct separation of successes and failures across 3 results",
+    "case-07": "Correct separation of successes and failures across 3 results",
+    "case-08": "Correct separation of successes and failures across 3 results",
+    "case-09": "Correct separation of successes and failures across 4 results",
+    "case-10": "Correct separation of successes and failures across 4 results",
+    "case-11": "Correct separation of successes and failures across 2 results",
+    "case-12": "Correct separation of successes and failures across 2 results",
+    "case-13": "Correct separation of successes and failures across 2 results",
+    "case-14": "Correct separation of successes and failures across 3 results",
+    "case-15": "Correct separation of successes and failures across 2 results",
+    "case-16": "Correct separation of successes and failures across 3 results",
+    "case-17": "Correct separation of successes and failures across 1 results",
+    "case-18": "Correct separation of successes and failures across 0 results",
+    "case-19": "Rejects request missing outcomes",
+    "case-20": "Rejects invalid outcome tuple",
+    "case-21": "Rejects malformed syntax"
   }
 }

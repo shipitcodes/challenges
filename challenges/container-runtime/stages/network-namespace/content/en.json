@@ -2,6 +2,26 @@
   "title": "Network namespace",
   "summary": "Plan veth, addresses, route, and loopback to connect the container.",
   "testLabels": {
-    "representative-case": "Checks network namespace"
+    "representative-case": "Network namespace setup representative case",
+    "case-02": "veth pair creation, moving interface, loopback up, CIDR assignment, and default route",
+    "case-03": "veth pair creation, moving interface, loopback up, CIDR assignment, and default route",
+    "case-04": "veth pair creation, moving interface, loopback up, CIDR assignment, and default route",
+    "case-05": "veth pair creation, moving interface, loopback up, CIDR assignment, and default route",
+    "case-06": "veth pair creation, moving interface, loopback up, CIDR assignment, and default route",
+    "case-07": "veth pair creation, moving interface, loopback up, CIDR assignment, and default route",
+    "case-08": "veth pair creation, moving interface, loopback up, CIDR assignment, and default route",
+    "case-09": "veth pair creation, moving interface, loopback up, CIDR assignment, and default route",
+    "case-10": "veth pair creation, moving interface, loopback up, CIDR assignment, and default route",
+    "case-11": "veth pair creation, moving interface, loopback up, CIDR assignment, and default route",
+    "case-12": "veth pair creation, moving interface, loopback up, CIDR assignment, and default route",
+    "case-13": "veth pair creation, moving interface, loopback up, CIDR assignment, and default route",
+    "case-14": "veth pair creation, moving interface, loopback up, CIDR assignment, and default route",
+    "case-15": "veth pair creation, moving interface, loopback up, CIDR assignment, and default route",
+    "case-16": "veth pair creation, moving interface, loopback up, CIDR assignment, and default route",
+    "case-17": "veth pair creation, moving interface, loopback up, CIDR assignment, and default route",
+    "case-18": "veth pair creation, moving interface, loopback up, CIDR assignment, and default route",
+    "case-19": "Rejects IP without CIDR slash",
+    "case-20": "Rejects request missing guestCidr",
+    "case-21": "Rejects malformed syntax"
   }
 }

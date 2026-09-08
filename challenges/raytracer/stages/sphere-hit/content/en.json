@@ -2,6 +2,26 @@
   "title": "Sphere intersection",
   "summary": "Implement sphere intersection as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates sphere intersection"
+    "capability-contract": "Validates sphere intersection",
+    "case-02": "Validates Sphere intersection with minimal fixture",
+    "case-03": "Validates Sphere intersection with empty fixture",
+    "case-04": "Validates Sphere intersection with default fixture",
+    "case-05": "Validates Sphere intersection with boundary fixture",
+    "case-06": "Validates Sphere intersection with composite fixture",
+    "case-07": "Validates Sphere intersection with nested fixture",
+    "case-08": "Validates Sphere intersection with sequential fixture",
+    "case-09": "Validates Sphere intersection with concurrency and ordering fixture",
+    "case-10": "Validates Sphere intersection with resilience fixture",
+    "case-11": "Validates Sphere intersection with large payload fixture",
+    "case-12": "Validates Sphere intersection with unicode fixture",
+    "case-13": "Validates Sphere intersection with lower bound fixture",
+    "case-14": "Validates Sphere intersection with upper bound fixture",
+    "case-15": "Validates Sphere intersection with idempotent fixture",
+    "case-16": "Validates Sphere intersection with isolated fixture",
+    "case-17": "Validates Sphere intersection with warmup fixture",
+    "case-18": "Validates Sphere intersection with teardown fixture",
+    "case-19": "Rejects malformed JSON in Sphere intersection",
+    "case-20": "Rejects unknown operation in Sphere intersection",
+    "case-21": "Rejects request without fixture in Sphere intersection"
   }
 }

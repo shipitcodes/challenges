@@ -2,6 +2,26 @@
   "title": "RESP parser",
   "summary": "Parse simple strings, errors, integers, null bulk strings, and arrays incrementally.",
   "testLabels": {
-    "representative-case": "Checks resp parser"
+    "representative-case": "RESP parser representative case",
+    "case-02": "Parses simple string",
+    "case-03": "Parses PONG simple string",
+    "case-04": "Parses simple error",
+    "case-05": "Parses positive integer",
+    "case-06": "Parses zero integer",
+    "case-07": "Parses negative integer",
+    "case-08": "Parses ordinary bulk string",
+    "case-09": "Parses empty bulk string",
+    "case-10": "Parses null bulk string",
+    "case-11": "Parses empty array",
+    "case-12": "Parses single-element array",
+    "case-13": "Parses three-element array",
+    "case-14": "Parses array with mixed types",
+    "case-15": "Parses nested array",
+    "case-16": "Parses bulk string containing spaces",
+    "case-17": "Verifies consumed count with trailing buffer",
+    "case-18": "Parses null array",
+    "case-19": "Rejects unrecognized initial byte",
+    "case-20": "Rejects truncated input without CRLF",
+    "case-21": "Rejects malformed JSON"
   }
 }

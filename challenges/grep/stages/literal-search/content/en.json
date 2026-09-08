@@ -2,6 +2,26 @@
   "title": "Literal search",
   "summary": "Find a literal string while preserving matching-line order.",
   "testLabels": {
-    "representative-case": "Checks literal search"
+    "representative-case": "Literal search representative case",
+    "case-02": "Treats brackets and asterisks literally",
+    "case-03": "Treats dot as literal character",
+    "case-04": "Treats question mark literally",
+    "case-05": "Search paths with forward slashes",
+    "case-06": "Preserves original line order",
+    "case-07": "Substring match at end of line",
+    "case-08": "Repeated substring within line",
+    "case-09": "Literal search with no matches",
+    "case-10": "Search for space within text",
+    "case-11": "Search identifiers with hyphens and underscores",
+    "case-12": "Search strings containing quotes",
+    "case-13": "Search in text with accents and unicode",
+    "case-14": "Search exact digit sequence",
+    "case-15": "Pattern longer than text lines",
+    "case-16": "Continuous sequence of matching lines",
+    "case-17": "Strict case sensitivity without flag",
+    "case-18": "Line consisting solely of pattern",
+    "case-19": "Rejects truncated payload",
+    "case-20": "Rejects non-string text field",
+    "case-21": "Rejects missing pattern attribute"
   }
 }

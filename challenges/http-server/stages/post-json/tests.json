@@ -10,6 +10,186 @@
         "stdout_equals": "{\"value\":{\"name\":\"Ana\"}}\n",
         "exit_code": 0
       }
+    },
+    {
+      "key": "case-02",
+      "name": "objeto JSON con múltiples propiedades",
+      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"{\\\"id\\\":42,\\\"active\\\":true,\\\"name\\\":\\\"Carlos\\\"}\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":{\"id\":42,\"active\":true,\"name\":\"Carlos\"}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "arreglo JSON en el cuerpo",
+      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"[1,2,3,4,5]\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":[1,2,3,4,5]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "objeto JSON anidado",
+      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"{\\\"user\\\":{\\\"id\\\":10,\\\"address\\\":{\\\"city\\\":\\\"Madrid\\\"}}}\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":{\"user\":{\"id\":10,\"address\":{\"city\":\"Madrid\"}}}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "objeto JSON vacío",
+      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"{}\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":{}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "arreglo JSON vacío",
+      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"[]\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "content-type con parámetro charset",
+      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json; charset=utf-8\",\"body\":\"{\\\"ok\\\":true}\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":{\"ok\":true}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "content-type con mayúsculas",
+      "stdin": "{\"op\":\"json-body\",\"contentType\":\"APPLICATION/JSON\",\"body\":\"{\\\"token\\\":\\\"xyz\\\"}\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":{\"token\":\"xyz\"}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "valores nulos dentro del JSON",
+      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"{\\\"data\\\":null}\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":{\"data\":null}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "valores numéricos con decimales",
+      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"{\\\"price\\\":19.99,\\\"discount\\\":0.15}\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":{\"price\":19.99,\"discount\":0.15}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "valores con caracteres unicode y tildes",
+      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"{\\\"ciudad\\\":\\\"Córdoba\\\",\\\"país\\\":\\\"España\\\"}\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":{\"ciudad\":\"Córdoba\",\"país\":\"España\"}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "cadenas con caracteres de escape",
+      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"{\\\"msg\\\":\\\"hola\\\\nmundo\\\",\\\"quote\\\":\\\"\\\\\\\"citado\\\\\\\"\\\"}\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":{\"msg\":\"hola\\nmundo\",\"quote\":\"\\\"citado\\\"\"}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "arreglo de objetos JSON",
+      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"[{\\\"id\\\":1},{\\\"id\\\":2}]\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":[{\"id\":1},{\"id\":2}]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "booleano directo como cuerpo JSON",
+      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"true\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":true}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "número directo como cuerpo JSON",
+      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"12345\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":12345}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "cadena directa como cuerpo JSON",
+      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"\\\"simple string\\\"\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":\"simple string\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "espacios y saltos de línea en el JSON",
+      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"{\\n  \\\"indent\\\": true\\n}\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":{\"indent\":true}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "content-type con espacios alrededor del punto y coma",
+      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json ; charset=UTF-8\",\"body\":\"{\\\"status\\\":\\\"ready\\\"}\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":{\"status\":\"ready\"}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza content-type incompatible",
+      "stdin": "{\"op\":\"json-body\",\"contentType\":\"text/plain\",\"body\":\"{\\\"a\\\":1}\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza cuerpo JSON malformado",
+      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"{\\\"unclosed\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza cuerpo vacío para application/json",
+      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
     }
   ]
 }

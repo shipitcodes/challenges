@@ -2,6 +2,26 @@
   "title": "Normals and scene",
   "summary": "Implement normals and scene as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates normals and scene"
+    "capability-contract": "Validates normals and scene",
+    "case-02": "Validates Normals and scene with minimal fixture",
+    "case-03": "Validates Normals and scene with empty fixture",
+    "case-04": "Validates Normals and scene with default fixture",
+    "case-05": "Validates Normals and scene with boundary fixture",
+    "case-06": "Validates Normals and scene with composite fixture",
+    "case-07": "Validates Normals and scene with nested fixture",
+    "case-08": "Validates Normals and scene with sequential fixture",
+    "case-09": "Validates Normals and scene with concurrency and ordering fixture",
+    "case-10": "Validates Normals and scene with resilience fixture",
+    "case-11": "Validates Normals and scene with large payload fixture",
+    "case-12": "Validates Normals and scene with unicode fixture",
+    "case-13": "Validates Normals and scene with lower bound fixture",
+    "case-14": "Validates Normals and scene with upper bound fixture",
+    "case-15": "Validates Normals and scene with idempotent fixture",
+    "case-16": "Validates Normals and scene with isolated fixture",
+    "case-17": "Validates Normals and scene with warmup fixture",
+    "case-18": "Validates Normals and scene with teardown fixture",
+    "case-19": "Rejects malformed JSON in Normals and scene",
+    "case-20": "Rejects unknown operation in Normals and scene",
+    "case-21": "Rejects request without fixture in Normals and scene"
   }
 }

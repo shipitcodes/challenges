@@ -2,6 +2,26 @@
   "title": "Closures and lexical scope",
   "summary": "Capture the definition environment so variables survive after leaving the block.",
   "testLabels": {
-    "representative-case": "Checks closures and lexical scope"
+    "representative-case": "Closures representative case",
+    "case-02": "Multiplier retention in lexical environment",
+    "case-03": "Independent closed environments",
+    "case-04": "Capturing two variables from parent frame",
+    "case-05": "Closure retaining variables from 3 outer scopes",
+    "case-06": "Mix of global and lexical scopes",
+    "case-07": "Higher order compose function",
+    "case-08": "Curried two-parameter addition",
+    "case-09": "Passing closure as argument",
+    "case-10": "Lexical shadowing inside inner closure",
+    "case-11": "Predicate captured in closure",
+    "case-12": "Predicate with false result",
+    "case-13": "Retaining list in closure",
+    "case-14": "Four successive closure invocaciones",
+    "case-15": "Internal function with lexical recursion",
+    "case-16": "Capturing constant",
+    "case-17": "Begin body inside closure",
+    "case-18": "Immediate nested call",
+    "case-19": "Rejects unknown identifier inside closure",
+    "case-20": "Insufficient arity",
+    "case-21": "Rejects malformed syntax"
   }
 }

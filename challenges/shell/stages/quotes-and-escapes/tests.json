@@ -10,6 +10,186 @@
         "stdout_equals": "{\"capability\":\"quotes-and-escapes\",\"status\":\"ok\"}\n",
         "exit_code": 0
       }
+    },
+    {
+      "key": "case-02",
+      "name": "quotes-and-escapes with minimal fixture",
+      "stdin": "{\"op\":\"quotes-and-escapes\",\"fixture\":\"minimal\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"quotes-and-escapes\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "quotes-and-escapes with empty fixture",
+      "stdin": "{\"op\":\"quotes-and-escapes\",\"fixture\":\"empty\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"quotes-and-escapes\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "quotes-and-escapes with default fixture",
+      "stdin": "{\"op\":\"quotes-and-escapes\",\"fixture\":\"default\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"quotes-and-escapes\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "quotes-and-escapes with boundary fixture",
+      "stdin": "{\"op\":\"quotes-and-escapes\",\"fixture\":\"boundary\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"quotes-and-escapes\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "quotes-and-escapes with composite fixture",
+      "stdin": "{\"op\":\"quotes-and-escapes\",\"fixture\":\"composite\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"quotes-and-escapes\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "quotes-and-escapes with nested fixture",
+      "stdin": "{\"op\":\"quotes-and-escapes\",\"fixture\":\"nested\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"quotes-and-escapes\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "quotes-and-escapes with sequential fixture",
+      "stdin": "{\"op\":\"quotes-and-escapes\",\"fixture\":\"sequential\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"quotes-and-escapes\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "quotes-and-escapes with concurrency and ordering fixture",
+      "stdin": "{\"op\":\"quotes-and-escapes\",\"fixture\":\"concurrency\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"quotes-and-escapes\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "quotes-and-escapes with resilience fixture",
+      "stdin": "{\"op\":\"quotes-and-escapes\",\"fixture\":\"resilience\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"quotes-and-escapes\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "quotes-and-escapes with large payload fixture",
+      "stdin": "{\"op\":\"quotes-and-escapes\",\"fixture\":\"large-payload\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"quotes-and-escapes\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "quotes-and-escapes with unicode fixture",
+      "stdin": "{\"op\":\"quotes-and-escapes\",\"fixture\":\"unicode\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"quotes-and-escapes\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "quotes-and-escapes with lower bound fixture",
+      "stdin": "{\"op\":\"quotes-and-escapes\",\"fixture\":\"edge-min\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"quotes-and-escapes\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "quotes-and-escapes with upper bound fixture",
+      "stdin": "{\"op\":\"quotes-and-escapes\",\"fixture\":\"edge-max\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"quotes-and-escapes\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "quotes-and-escapes with idempotent fixture",
+      "stdin": "{\"op\":\"quotes-and-escapes\",\"fixture\":\"idempotent\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"quotes-and-escapes\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "quotes-and-escapes with isolated fixture",
+      "stdin": "{\"op\":\"quotes-and-escapes\",\"fixture\":\"isolated\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"quotes-and-escapes\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "quotes-and-escapes with warmup fixture",
+      "stdin": "{\"op\":\"quotes-and-escapes\",\"fixture\":\"warmup\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"quotes-and-escapes\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "quotes-and-escapes with teardown fixture",
+      "stdin": "{\"op\":\"quotes-and-escapes\",\"fixture\":\"teardown\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"quotes-and-escapes\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "quotes-and-escapes rejects malformed JSON",
+      "stdin": "{\"op\":\"quotes-and-escapes\",\"fixture\":\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "quotes-and-escapes rejects unknown op",
+      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "quotes-and-escapes rejects missing fixture",
+      "stdin": "{\"op\":\"quotes-and-escapes\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
     }
   ]
 }

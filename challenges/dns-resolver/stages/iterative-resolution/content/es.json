@@ -2,6 +2,26 @@
   "title": "Resolución iterativa",
   "summary": "Elige delegaciones y glue records hasta alcanzar una respuesta autoritativa.",
   "testLabels": {
-    "representative-case": "Comprueba resolución iterativa"
+    "representative-case": "Prueba representativa de resolución iterativa",
+    "case-02": "Toma la dirección IP del servidor NS correspondiente",
+    "case-03": "Elige el NS con pegamento disponible",
+    "case-04": "Cuando no hay registro A en additional, la consulta pasa al nombre del NS",
+    "case-05": "Siguiente salto hacia servidores TLD",
+    "case-06": "Siguiente salto con prefijo de subdominio",
+    "case-07": "Filtra IPs que no pertenecen a los servidores autoritativos",
+    "case-08": "Primer glue seleccionado de la lista",
+    "case-09": "Coincidencia de nombres sin importar la capitalización",
+    "case-10": "Primer servidor autoritativo válido",
+    "case-11": "Sección authority vacía",
+    "case-12": "Delegación directa a nombre consultado",
+    "case-13": "Query string no se altera",
+    "case-14": "Siguiente consulta al servidor NS delegado",
+    "case-15": "Ignora registros no A en additional",
+    "case-16": "Siguiente salto desde servidor raíz",
+    "case-17": "Búsqueda secuencial del primer NS con IP conocida",
+    "case-18": "Formato estándar con 4 octetos",
+    "case-19": "Rechaza payload inválido en next-hop",
+    "case-20": "Rechaza operación desconocida",
+    "case-21": "Rechaza petición sin campo authority"
   }
 }

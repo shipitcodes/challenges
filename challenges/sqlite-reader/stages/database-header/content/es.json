@@ -2,6 +2,26 @@
   "title": "Cabecera SQLite",
   "summary": "Valida la firma y decodifica tamaño de página.",
   "testLabels": {
-    "capability-contract": "Valida cabecera sqlite"
+    "capability-contract": "Valida cabecera sqlite",
+    "case-02": "Valida Cabecera SQLite con fixture mínimo",
+    "case-03": "Valida Cabecera SQLite con fixture vacío",
+    "case-04": "Valida Cabecera SQLite con fixture por defecto",
+    "case-05": "Valida Cabecera SQLite con fixture de valores límite",
+    "case-06": "Valida Cabecera SQLite con fixture compuesto",
+    "case-07": "Valida Cabecera SQLite con fixture anidado",
+    "case-08": "Valida Cabecera SQLite con fixture secuencial",
+    "case-09": "Valida Cabecera SQLite con fixture de concurrencia y orden",
+    "case-10": "Valida Cabecera SQLite con fixture de resiliencia",
+    "case-11": "Valida Cabecera SQLite con fixture de gran volumen",
+    "case-12": "Valida Cabecera SQLite con fixture unicode e internacionalización",
+    "case-13": "Valida Cabecera SQLite con fixture de límite inferior",
+    "case-14": "Valida Cabecera SQLite con fixture de límite superior",
+    "case-15": "Valida Cabecera SQLite con fixture de idempotencia",
+    "case-16": "Valida Cabecera SQLite con fixture en aislamiento",
+    "case-17": "Valida Cabecera SQLite con fixture de calentamiento",
+    "case-18": "Valida Cabecera SQLite con fixture de cierre y limpieza",
+    "case-19": "Rechaza JSON malformado en Cabecera SQLite",
+    "case-20": "Rechaza operación desconocida en Cabecera SQLite",
+    "case-21": "Rechaza solicitud sin fixture en Cabecera SQLite"
   }
 }

@@ -2,6 +2,26 @@
   "title": "Mayúsculas y minúsculas",
   "summary": "Implementa comparación sin distinguir mayúsculas con una bandera explícita.",
   "testLabels": {
-    "representative-case": "Comprueba mayúsculas y minúsculas"
+    "representative-case": "Prueba representativa de búsqueda sin distinción de mayúsculas",
+    "case-02": "Patrón en mayúsculas encuentra minúsculas",
+    "case-03": "Patrón con capitalización mixta",
+    "case-04": "Búsqueda insensible que no produce coincidencias",
+    "case-05": "Lista de banderas vacía se comporta sensible",
+    "case-06": "Múltiples variaciones de caja en el texto",
+    "case-07": "Insensible en palabras con acento",
+    "case-08": "Coincidencia insensible al inicio",
+    "case-09": "Coincidencia insensible al final",
+    "case-10": "Línea completa idéntica salvo mayúsculas",
+    "case-11": "Identificadores alfanuméricos insensibles",
+    "case-12": "Preserva las mayúsculas originales en la salida",
+    "case-13": "Palabras separadas con variación de mayúsculas",
+    "case-14": "Texto de una sola línea con bandera i",
+    "case-15": "Sin coincidencia insensible en una sola línea",
+    "case-16": "Símbolos puntuación con letras",
+    "case-17": "Búsqueda insensible con texto vacío",
+    "case-18": "Todas las líneas coinciden con diferente caja",
+    "case-19": "Rechaza bandera desconocida",
+    "case-20": "Rechaza banderas si no es arreglo",
+    "case-21": "Rechaza JSON inválido con banderas"
   }
 }

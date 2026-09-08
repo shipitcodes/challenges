@@ -2,6 +2,26 @@
   "title": "Metadata and infohash",
   "summary": "Extract announce, piece length, and hashes, and compute SHA-1 over the exact info bytes.",
   "testLabels": {
-    "representative-case": "Checks metadata and infohash"
+    "representative-case": "Torrent metadata representative case",
+    "case-02": "Piece lengths calculation and 20-byte SHA-1 hash segmentation",
+    "case-03": "Piece lengths calculation and 20-byte SHA-1 hash segmentation",
+    "case-04": "Piece lengths calculation and 20-byte SHA-1 hash segmentation",
+    "case-05": "Piece lengths calculation and 20-byte SHA-1 hash segmentation",
+    "case-06": "Piece lengths calculation and 20-byte SHA-1 hash segmentation",
+    "case-07": "Piece lengths calculation and 20-byte SHA-1 hash segmentation",
+    "case-08": "Piece lengths calculation and 20-byte SHA-1 hash segmentation",
+    "case-09": "Piece lengths calculation and 20-byte SHA-1 hash segmentation",
+    "case-10": "Piece lengths calculation and 20-byte SHA-1 hash segmentation",
+    "case-11": "Piece lengths calculation and 20-byte SHA-1 hash segmentation",
+    "case-12": "Piece lengths calculation and 20-byte SHA-1 hash segmentation",
+    "case-13": "Piece lengths calculation and 20-byte SHA-1 hash segmentation",
+    "case-14": "Piece lengths calculation and 20-byte SHA-1 hash segmentation",
+    "case-15": "Piece lengths calculation and 20-byte SHA-1 hash segmentation",
+    "case-16": "Piece lengths calculation and 20-byte SHA-1 hash segmentation",
+    "case-17": "Piece lengths calculation and 20-byte SHA-1 hash segmentation",
+    "case-18": "Piece lengths calculation and 20-byte SHA-1 hash segmentation",
+    "case-19": "Rejects non-positive pieceLength",
+    "case-20": "Rejects truncated hash hex",
+    "case-21": "Rejects malformed syntax"
   }
 }

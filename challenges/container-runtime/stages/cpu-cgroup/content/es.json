@@ -2,6 +2,26 @@
   "title": "Límite de CPU",
   "summary": "Convierte una cuota relativa en cpu.max y define el comportamiento al agotarla.",
   "testLabels": {
-    "representative-case": "Comprueba límite de cpu"
+    "representative-case": "Prueba representativa de límite de CPU en cgroup v2",
+    "case-02": "Escritura en pseudo-archivos cpu.max y cgroup.procs con cálculo de quota",
+    "case-03": "Escritura en pseudo-archivos cpu.max y cgroup.procs con cálculo de quota",
+    "case-04": "Escritura en pseudo-archivos cpu.max y cgroup.procs con cálculo de quota",
+    "case-05": "Escritura en pseudo-archivos cpu.max y cgroup.procs con cálculo de quota",
+    "case-06": "Escritura en pseudo-archivos cpu.max y cgroup.procs con cálculo de quota",
+    "case-07": "Escritura en pseudo-archivos cpu.max y cgroup.procs con cálculo de quota",
+    "case-08": "Escritura en pseudo-archivos cpu.max y cgroup.procs con cálculo de quota",
+    "case-09": "Escritura en pseudo-archivos cpu.max y cgroup.procs con cálculo de quota",
+    "case-10": "Escritura en pseudo-archivos cpu.max y cgroup.procs con cálculo de quota",
+    "case-11": "Escritura en pseudo-archivos cpu.max y cgroup.procs con cálculo de quota",
+    "case-12": "Escritura en pseudo-archivos cpu.max y cgroup.procs con cálculo de quota",
+    "case-13": "Escritura en pseudo-archivos cpu.max y cgroup.procs con cálculo de quota",
+    "case-14": "Escritura en pseudo-archivos cpu.max y cgroup.procs con cálculo de quota",
+    "case-15": "Escritura en pseudo-archivos cpu.max y cgroup.procs con cálculo de quota",
+    "case-16": "Escritura en pseudo-archivos cpu.max y cgroup.procs con cálculo de quota",
+    "case-17": "Escritura en pseudo-archivos cpu.max y cgroup.procs con cálculo de quota",
+    "case-18": "Escritura en pseudo-archivos cpu.max y cgroup.procs con cálculo de quota",
+    "case-19": "Rechaza cuota negativa",
+    "case-20": "Rechaza periodo inválido",
+    "case-21": "Rechaza sintaxis inválida"
   }
 }

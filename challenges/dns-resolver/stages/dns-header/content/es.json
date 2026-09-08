@@ -2,6 +2,26 @@
   "title": "Cabecera DNS",
   "summary": "Empaqueta identificador, flags y contadores de sección en orden de red.",
   "testLabels": {
-    "representative-case": "Comprueba cabecera dns"
+    "representative-case": "Prueba representativa de cabecera DNS",
+    "case-02": "Cabecera con todos los campos en cero",
+    "case-03": "Consulta estándar simple",
+    "case-04": "Respuesta exitosa con ID máximo",
+    "case-05": "Consulta con dos preguntas",
+    "case-06": "Respuesta con dos respuestas",
+    "case-07": "Respuesta completa con todos los contadores en 1",
+    "case-08": "Respuesta de nombre no existente (NXDOMAIN rcode 3)",
+    "case-09": "Respuesta truncada (bit TC activo)",
+    "case-10": "Consulta sin preguntas",
+    "case-11": "Respuesta con flag QR aislado",
+    "case-12": "Cabecera con flag autoritativo AA",
+    "case-13": "Cabecera con recursión disponible RA",
+    "case-14": "Respuesta Server Failure (rcode 2)",
+    "case-15": "Respuesta Refused (rcode 5)",
+    "case-16": "Respuesta con múltiples registros adicionales y de autoridad",
+    "case-17": "Todos los campos con valor máximo de 16 bits",
+    "case-18": "Consulta con registro adicional EDNS0",
+    "case-19": "Rechaza ID negativo o mayor a 65535",
+    "case-20": "Rechaza sintaxis inválida",
+    "case-21": "Rechaza operación incorrecta"
   }
 }

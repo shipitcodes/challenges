@@ -2,6 +2,26 @@
   "title": "Walk history",
   "summary": "Implement walk history as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates walk history"
+    "capability-contract": "Validates walk history",
+    "case-02": "Validates Walk history with minimal fixture",
+    "case-03": "Validates Walk history with empty fixture",
+    "case-04": "Validates Walk history with default fixture",
+    "case-05": "Validates Walk history with boundary fixture",
+    "case-06": "Validates Walk history with composite fixture",
+    "case-07": "Validates Walk history with nested fixture",
+    "case-08": "Validates Walk history with sequential fixture",
+    "case-09": "Validates Walk history with concurrency and ordering fixture",
+    "case-10": "Validates Walk history with resilience fixture",
+    "case-11": "Validates Walk history with large payload fixture",
+    "case-12": "Validates Walk history with unicode fixture",
+    "case-13": "Validates Walk history with lower bound fixture",
+    "case-14": "Validates Walk history with upper bound fixture",
+    "case-15": "Validates Walk history with idempotent fixture",
+    "case-16": "Validates Walk history with isolated fixture",
+    "case-17": "Validates Walk history with warmup fixture",
+    "case-18": "Validates Walk history with teardown fixture",
+    "case-19": "Rejects malformed JSON in Walk history",
+    "case-20": "Rejects unknown operation in Walk history",
+    "case-21": "Rejects request without fixture in Walk history"
   }
 }

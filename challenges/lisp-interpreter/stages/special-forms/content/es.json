@@ -2,6 +2,26 @@
   "title": "Definiciones y condicionales",
   "summary": "Implementa define, if, begin y set! como formas especiales de evaluación controlada.",
   "testLabels": {
-    "representative-case": "Comprueba definiciones y condicionales"
+    "representative-case": "Prueba representativa de formas especiales",
+    "case-02": "Define simple",
+    "case-03": "Múltiples define en secuencia",
+    "case-04": "Rama verdadera de if",
+    "case-05": "Rama falsa de if",
+    "case-06": "Comparación (< a b)",
+    "case-07": "Comparación (= a b)",
+    "case-08": "Retorno de última expresión en begin",
+    "case-09": "Define con expresión compuesta",
+    "case-10": "Estructura de if anidados",
+    "case-11": "Mutación o sobreescritura de símbolo",
+    "case-12": "La rama no tomada no debe evaluarse",
+    "case-13": "La rama then no se evalúa cuando la condición es falsa",
+    "case-14": "Operador >=",
+    "case-15": "Operador <=",
+    "case-16": "Begin unario",
+    "case-17": "Variable como condición",
+    "case-18": "Dependencia entre definiciones secuenciales",
+    "case-19": "Rechaza forma define incompleta",
+    "case-20": "Rechaza if incompleto",
+    "case-21": "Rechaza sintaxis rota"
   }
 }

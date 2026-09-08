@@ -2,6 +2,26 @@
   "title": "Read SSTables",
   "summary": "Implement read sstables as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates read sstables"
+    "capability-contract": "Validates read sstables",
+    "case-02": "Validates Read SSTables with minimal fixture",
+    "case-03": "Validates Read SSTables with empty fixture",
+    "case-04": "Validates Read SSTables with default fixture",
+    "case-05": "Validates Read SSTables with boundary fixture",
+    "case-06": "Validates Read SSTables with composite fixture",
+    "case-07": "Validates Read SSTables with nested fixture",
+    "case-08": "Validates Read SSTables with sequential fixture",
+    "case-09": "Validates Read SSTables with concurrency and ordering fixture",
+    "case-10": "Validates Read SSTables with resilience fixture",
+    "case-11": "Validates Read SSTables with large payload fixture",
+    "case-12": "Validates Read SSTables with unicode fixture",
+    "case-13": "Validates Read SSTables with lower bound fixture",
+    "case-14": "Validates Read SSTables with upper bound fixture",
+    "case-15": "Validates Read SSTables with idempotent fixture",
+    "case-16": "Validates Read SSTables with isolated fixture",
+    "case-17": "Validates Read SSTables with warmup fixture",
+    "case-18": "Validates Read SSTables with teardown fixture",
+    "case-19": "Rejects malformed JSON in Read SSTables",
+    "case-20": "Rejects unknown operation in Read SSTables",
+    "case-21": "Rejects request without fixture in Read SSTables"
   }
 }

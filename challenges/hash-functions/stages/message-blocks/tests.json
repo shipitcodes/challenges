@@ -10,6 +10,186 @@
         "stdout_equals": "{\"words\":[1,2]}\n",
         "exit_code": 0
       }
+    },
+    {
+      "key": "case-02",
+      "name": "Single zero word",
+      "stdin": "{\"op\":\"words\",\"hex\":\"00000000\"}\n",
+      "expect": {
+        "stdout_equals": "{\"words\":[0]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "Maximum word 0xffffffff",
+      "stdin": "{\"op\":\"words\",\"hex\":\"ffffffff\"}\n",
+      "expect": {
+        "stdout_equals": "{\"words\":[4294967295]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "Sequential bytes word",
+      "stdin": "{\"op\":\"words\",\"hex\":\"12345678\"}\n",
+      "expect": {
+        "stdout_equals": "{\"words\":[305419896]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "Two 32-bit words",
+      "stdin": "{\"op\":\"words\",\"hex\":\"deadbeefcafebabe\"}\n",
+      "expect": {
+        "stdout_equals": "{\"words\":[3735928559,3405691582]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "Three successive words",
+      "stdin": "{\"op\":\"words\",\"hex\":\"000000010000000200000003\"}\n",
+      "expect": {
+        "stdout_equals": "{\"words\":[1,2,3]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "Four zero words",
+      "stdin": "{\"op\":\"words\",\"hex\":\"00000000000000000000000000000000\"}\n",
+      "expect": {
+        "stdout_equals": "{\"words\":[0,0,0,0]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "Four max words",
+      "stdin": "{\"op\":\"words\",\"hex\":\"ffffffffffffffffffffffffffffffff\"}\n",
+      "expect": {
+        "stdout_equals": "{\"words\":[4294967295,4294967295,4294967295,4294967295]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "Sixteen bytes in four words",
+      "stdin": "{\"op\":\"words\",\"hex\":\"0102030405060708090a0b0c0d0e0f10\"}\n",
+      "expect": {
+        "stdout_equals": "{\"words\":[16909060,84281096,151653132,219025168]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "Eight identical words",
+      "stdin": "{\"op\":\"words\",\"hex\":\"0000000100000001000000010000000100000001000000010000000100000001\"}\n",
+      "expect": {
+        "stdout_equals": "{\"words\":[1,1,1,1,1,1,1,1]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "Eight increasing words",
+      "stdin": "{\"op\":\"words\",\"hex\":\"0000000000000001000000020000000300000004000000050000000600000007\"}\n",
+      "expect": {
+        "stdout_equals": "{\"words\":[0,1,2,3,4,5,6,7]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "Full 16-word block (512 bits)",
+      "stdin": "{\"op\":\"words\",\"hex\":\"00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\"}\n",
+      "expect": {
+        "stdout_equals": "{\"words\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "Words with high sign bit",
+      "stdin": "{\"op\":\"words\",\"hex\":\"8000000000000001\"}\n",
+      "expect": {
+        "stdout_equals": "{\"words\":[2147483648,1]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "Words at sign boundary",
+      "stdin": "{\"op\":\"words\",\"hex\":\"7fffffff80000000\"}\n",
+      "expect": {
+        "stdout_equals": "{\"words\":[2147483647,2147483648]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "Word with decimal value 66",
+      "stdin": "{\"op\":\"words\",\"hex\":\"00000042\"}\n",
+      "expect": {
+        "stdout_equals": "{\"words\":[66]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "Words with alternating bit patterns",
+      "stdin": "{\"op\":\"words\",\"hex\":\"aaaaaaaa55555555\"}\n",
+      "expect": {
+        "stdout_equals": "{\"words\":[2863311530,1431655765]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "16-word SHA-256 block with length",
+      "stdin": "{\"op\":\"words\",\"hex\":\"00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000018\"}\n",
+      "expect": {
+        "stdout_equals": "{\"words\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,24]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "Four repeated words",
+      "stdin": "{\"op\":\"words\",\"hex\":\"11111111222222223333333344444444\"}\n",
+      "expect": {
+        "stdout_equals": "{\"words\":[286331153,572662306,858993459,1145324612]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza hex que no sea múltiplo de 8",
+      "stdin": "{\"op\":\"words\",\"hex\":\"000001\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza caracteres no hexadecimales",
+      "stdin": "{\"op\":\"words\",\"hex\":\"0000000g\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza op incorrecto",
+      "stdin": "{\"op\":\"parse\",\"hex\":\"00000001\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
     }
   ]
 }

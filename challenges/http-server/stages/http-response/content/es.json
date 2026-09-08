@@ -2,6 +2,26 @@
   "title": "Respuesta HTTP mínima",
   "summary": "Construye una respuesta HTTP/1.1 200 con longitud exacta y separación CRLF.",
   "testLabels": {
-    "representative-case": "Comprueba respuesta http mínima"
+    "representative-case": "Prueba representativa de respuesta HTTP mínima",
+    "case-02": "Respuesta 200 sin cuerpo",
+    "case-03": "Respuesta 404 con mensaje descriptivo",
+    "case-04": "Respuesta 201 Created",
+    "case-05": "Respuesta 204 No Content sin contenido",
+    "case-06": "Respuesta 400 Bad Request",
+    "case-07": "Respuesta 403 Forbidden",
+    "case-08": "Respuesta 405 Method Not Allowed",
+    "case-09": "Respuesta 500 de error interno",
+    "case-10": "Respuesta con múltiples cabeceras",
+    "case-11": "Respuesta con caracteres acentuados",
+    "case-12": "Respuesta con Content-Type text/html",
+    "case-13": "Respuesta de redirección 301",
+    "case-14": "Respuesta de redirección 302",
+    "case-15": "Cuerpo de exactamente 20 bytes",
+    "case-16": "Preserva saltos de línea internos en el cuerpo",
+    "case-17": "Cabecera Connection sobrescrita explícitamente",
+    "case-18": "Respuesta 503 Service Unavailable",
+    "case-19": "Rechaza sintaxis rota",
+    "case-20": "Rechaza código HTTP no numérico o inválido",
+    "case-21": "Rechaza operación distinta a respond"
   }
 }

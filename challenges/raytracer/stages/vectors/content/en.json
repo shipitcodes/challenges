@@ -2,6 +2,26 @@
   "title": "Vectors and colours",
   "summary": "Implement vectors and colours as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates vectors and colours"
+    "capability-contract": "Validates vectors and colours",
+    "case-02": "Validates Vectors and colours with minimal fixture",
+    "case-03": "Validates Vectors and colours with empty fixture",
+    "case-04": "Validates Vectors and colours with default fixture",
+    "case-05": "Validates Vectors and colours with boundary fixture",
+    "case-06": "Validates Vectors and colours with composite fixture",
+    "case-07": "Validates Vectors and colours with nested fixture",
+    "case-08": "Validates Vectors and colours with sequential fixture",
+    "case-09": "Validates Vectors and colours with concurrency and ordering fixture",
+    "case-10": "Validates Vectors and colours with resilience fixture",
+    "case-11": "Validates Vectors and colours with large payload fixture",
+    "case-12": "Validates Vectors and colours with unicode fixture",
+    "case-13": "Validates Vectors and colours with lower bound fixture",
+    "case-14": "Validates Vectors and colours with upper bound fixture",
+    "case-15": "Validates Vectors and colours with idempotent fixture",
+    "case-16": "Validates Vectors and colours with isolated fixture",
+    "case-17": "Validates Vectors and colours with warmup fixture",
+    "case-18": "Validates Vectors and colours with teardown fixture",
+    "case-19": "Rejects malformed JSON in Vectors and colours",
+    "case-20": "Rejects unknown operation in Vectors and colours",
+    "case-21": "Rejects request without fixture in Vectors and colours"
   }
 }

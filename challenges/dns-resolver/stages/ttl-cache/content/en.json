@@ -2,6 +2,26 @@
   "title": "TTL cache",
   "summary": "Cache results until expiry, use injected time, and never reuse expired responses.",
   "testLabels": {
-    "representative-case": "Checks ttl cache"
+    "representative-case": "TTL cache representative case",
+    "case-02": "Entry retrieval within lifetime",
+    "case-03": "Query for uninserted key",
+    "case-04": "Entry remains active at exact expiration second",
+    "case-05": "Entry expires after exceeding TTL",
+    "case-06": "Value replacement and TTL extension",
+    "case-07": "Two independent entries with different TTLs",
+    "case-08": "TTL 0 valid only at same timestamp",
+    "case-09": "Multiple reads of the same active entry",
+    "case-10": "Renewal of previously expired entry",
+    "case-11": "Three distinct domains handling",
+    "case-12": "Queries with varying timestamps",
+    "case-13": "Generous one-day TTL entry",
+    "case-14": "Empty actions list produces empty results",
+    "case-15": "Multiple insertions followed by final query",
+    "case-16": "Multiple successive cache misses",
+    "case-17": "Same IP value but renewed TTL",
+    "case-18": "Comprehensive mixed flow",
+    "case-19": "Rejects command other than get or put",
+    "case-20": "Rejects negative TTL in put",
+    "case-21": "Rejects malformed cache payload"
   }
 }

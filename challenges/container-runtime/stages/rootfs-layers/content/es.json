@@ -2,6 +2,26 @@
   "title": "Rootfs y capas",
   "summary": "Aplica capas en orden y respeta whiteouts al construir el rootfs.",
   "testLabels": {
-    "representative-case": "Comprueba rootfs y capas"
+    "representative-case": "Prueba representativa de fusión de capas rootfs con whiteouts",
+    "case-02": "Superposición en orden inferior-superior con resolución de marcadores whiteout",
+    "case-03": "Superposición en orden inferior-superior con resolución de marcadores whiteout",
+    "case-04": "Superposición en orden inferior-superior con resolución de marcadores whiteout",
+    "case-05": "Superposición en orden inferior-superior con resolución de marcadores whiteout",
+    "case-06": "Superposición en orden inferior-superior con resolución de marcadores whiteout",
+    "case-07": "Superposición en orden inferior-superior con resolución de marcadores whiteout",
+    "case-08": "Superposición en orden inferior-superior con resolución de marcadores whiteout",
+    "case-09": "Superposición en orden inferior-superior con resolución de marcadores whiteout",
+    "case-10": "Superposición en orden inferior-superior con resolución de marcadores whiteout",
+    "case-11": "Superposición en orden inferior-superior con resolución de marcadores whiteout",
+    "case-12": "Superposición en orden inferior-superior con resolución de marcadores whiteout",
+    "case-13": "Superposición en orden inferior-superior con resolución de marcadores whiteout",
+    "case-14": "Superposición en orden inferior-superior con resolución de marcadores whiteout",
+    "case-15": "Superposición en orden inferior-superior con resolución de marcadores whiteout",
+    "case-16": "Superposición en orden inferior-superior con resolución de marcadores whiteout",
+    "case-17": "Superposición en orden inferior-superior con resolución de marcadores whiteout",
+    "case-18": "Superposición en orden inferior-superior con resolución de marcadores whiteout",
+    "case-19": "Rechaza solicitud sin layers",
+    "case-20": "Rechaza layers que no sea array",
+    "case-21": "Rechaza sintaxis inválida"
   }
 }

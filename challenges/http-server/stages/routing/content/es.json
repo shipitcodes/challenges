@@ -2,6 +2,26 @@
   "title": "Enrutado",
   "summary": "Elige una ruta por método y path, separando query string y parámetros.",
   "testLabels": {
-    "representative-case": "Comprueba enrutado"
+    "representative-case": "Prueba representativa de enrutamiento",
+    "case-02": "Ruta raíz exacta sin parámetros",
+    "case-03": "Ruta estática de varios segmentos",
+    "case-04": "Selecciona la ruta según el método POST",
+    "case-05": "Ruta con dos parámetros de captura",
+    "case-06": "Parámetros de consulta múltiples analizados",
+    "case-07": "Parámetros que contienen guiones",
+    "case-08": "Parámetro de query vacío o booleano",
+    "case-09": "Ruta inexistente devuelve null",
+    "case-10": "Ruta existe para GET pero la petición es DELETE",
+    "case-11": "La primera ruta coincidente tiene prioridad",
+    "case-12": "Parámetro de identificador final",
+    "case-13": "Parámetro entre segmentos estáticos",
+    "case-14": "Decodificación de espacios y símbolos en query",
+    "case-15": "Parámetros conservan tipo string",
+    "case-16": "Target con interrogante sin parámetros",
+    "case-17": "Ruta PATCH parametrizada",
+    "case-18": "Lista de rutas vacía devuelve null",
+    "case-19": "Rechaza target no conforme a HTTP",
+    "case-20": "Rechaza petición sin método especificado",
+    "case-21": "Rechaza JSON inválido en routing"
   }
 }

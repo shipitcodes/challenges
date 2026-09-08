@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 2000,
   "tests": [
     {
       "key": "representative-case",
@@ -9,6 +9,186 @@
       "expect": {
         "stdout_equals": "{\"server\":\"199.43.135.53\",\"query\":\"www.example.com\"}\n",
         "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "selecciona el primer servidor glue de la sección additional",
+      "stdin": "{\"op\":\"next-hop\",\"query\":\"api.domain.org\",\"authority\":[{\"type\":\"NS\",\"name\":\"domain.org\",\"target\":\"ns1.domain.org\"}],\"additional\":[{\"type\":\"A\",\"name\":\"ns1.domain.org\",\"address\":\"203.0.113.5\"}]}\n",
+      "expect": {
+        "stdout_equals": "{\"server\":\"203.0.113.5\",\"query\":\"api.domain.org\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "múltiples servidores de nombres en authority selecciona el que tiene IP en additional",
+      "stdin": "{\"op\":\"next-hop\",\"query\":\"mail.corp.net\",\"authority\":[{\"type\":\"NS\",\"name\":\"corp.net\",\"target\":\"ns1.external.net\"},{\"type\":\"NS\",\"name\":\"corp.net\",\"target\":\"ns2.corp.net\"}],\"additional\":[{\"type\":\"A\",\"name\":\"ns2.corp.net\",\"address\":\"198.51.100.22\"}]}\n",
+      "expect": {
+        "stdout_equals": "{\"server\":\"198.51.100.22\",\"query\":\"mail.corp.net\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "servidor NS sin glue record en additional resuelve recursivamente el nombre del NS",
+      "stdin": "{\"op\":\"next-hop\",\"query\":\"app.test\",\"authority\":[{\"type\":\"NS\",\"name\":\"test\",\"target\":\"ns.external.com\"}],\"additional\":[]}\n",
+      "expect": {
+        "stdout_equals": "{\"server\":null,\"query\":\"ns.external.com\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "delegación a nivel TLD (com)",
+      "stdin": "{\"op\":\"next-hop\",\"query\":\"sub.site.com\",\"authority\":[{\"type\":\"NS\",\"name\":\"com\",\"target\":\"a.gtld-servers.net\"}],\"additional\":[{\"type\":\"A\",\"name\":\"a.gtld-servers.net\",\"address\":\"192.5.6.30\"}]}\n",
+      "expect": {
+        "stdout_equals": "{\"server\":\"192.5.6.30\",\"query\":\"sub.site.com\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "delegación a zona de subdominio profundo",
+      "stdin": "{\"op\":\"next-hop\",\"query\":\"deep.sub.example.com\",\"authority\":[{\"type\":\"NS\",\"name\":\"sub.example.com\",\"target\":\"ns.sub.example.com\"}],\"additional\":[{\"type\":\"A\",\"name\":\"ns.sub.example.com\",\"address\":\"10.0.0.50\"}]}\n",
+      "expect": {
+        "stdout_equals": "{\"server\":\"10.0.0.50\",\"query\":\"deep.sub.example.com\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "ignora registros additional que no corresponden a los NS de authority",
+      "stdin": "{\"op\":\"next-hop\",\"query\":\"target.org\",\"authority\":[{\"type\":\"NS\",\"name\":\"org\",\"target\":\"b.gtld.org\"}],\"additional\":[{\"type\":\"A\",\"name\":\"unrelated.org\",\"address\":\"1.1.1.1\"},{\"type\":\"A\",\"name\":\"b.gtld.org\",\"address\":\"192.5.6.31\"}]}\n",
+      "expect": {
+        "stdout_equals": "{\"server\":\"192.5.6.31\",\"query\":\"target.org\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "dos registros glue para el mismo NS toma el primero",
+      "stdin": "{\"op\":\"next-hop\",\"query\":\"shop.test\",\"authority\":[{\"type\":\"NS\",\"name\":\"test\",\"target\":\"ns.test\"}],\"additional\":[{\"type\":\"A\",\"name\":\"ns.test\",\"address\":\"10.1.1.1\"},{\"type\":\"A\",\"name\":\"ns.test\",\"address\":\"10.1.1.2\"}]}\n",
+      "expect": {
+        "stdout_equals": "{\"server\":\"10.1.1.1\",\"query\":\"shop.test\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "comparación insensible a mayúsculas entre authority y additional",
+      "stdin": "{\"op\":\"next-hop\",\"query\":\"host.domain.com\",\"authority\":[{\"type\":\"NS\",\"name\":\"domain.com\",\"target\":\"NS1.DOMAIN.COM\"}],\"additional\":[{\"type\":\"A\",\"name\":\"ns1.domain.com\",\"address\":\"172.16.1.1\"}]}\n",
+      "expect": {
+        "stdout_equals": "{\"server\":\"172.16.1.1\",\"query\":\"host.domain.com\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "authority con múltiples servidores y todos con glue toma el primero",
+      "stdin": "{\"op\":\"next-hop\",\"query\":\"portal.edu\",\"authority\":[{\"type\":\"NS\",\"name\":\"edu\",\"target\":\"a.edu-servers.net\"},{\"type\":\"NS\",\"name\":\"edu\",\"target\":\"b.edu-servers.net\"}],\"additional\":[{\"type\":\"A\",\"name\":\"a.edu-servers.net\",\"address\":\"192.33.14.30\"},{\"type\":\"A\",\"name\":\"b.edu-servers.net\",\"address\":\"192.33.14.31\"}]}\n",
+      "expect": {
+        "stdout_equals": "{\"server\":\"192.33.14.30\",\"query\":\"portal.edu\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "sin servidores de autoridad devuelve null",
+      "stdin": "{\"op\":\"next-hop\",\"query\":\"test.com\",\"authority\":[],\"additional\":[]}\n",
+      "expect": {
+        "stdout_equals": "{\"server\":null,\"query\":null}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "servidor NS apunta a sí mismo",
+      "stdin": "{\"op\":\"next-hop\",\"query\":\"ns1.self.com\",\"authority\":[{\"type\":\"NS\",\"name\":\"self.com\",\"target\":\"ns1.self.com\"}],\"additional\":[{\"type\":\"A\",\"name\":\"ns1.self.com\",\"address\":\"192.0.2.99\"}]}\n",
+      "expect": {
+        "stdout_equals": "{\"server\":\"192.0.2.99\",\"query\":\"ns1.self.com\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "preserva la consulta original cuando hay glue disponible",
+      "stdin": "{\"op\":\"next-hop\",\"query\":\"preserve.this.query.com\",\"authority\":[{\"type\":\"NS\",\"name\":\"query.com\",\"target\":\"ns.query.com\"}],\"additional\":[{\"type\":\"A\",\"name\":\"ns.query.com\",\"address\":\"1.2.3.4\"}]}\n",
+      "expect": {
+        "stdout_equals": "{\"server\":\"1.2.3.4\",\"query\":\"preserve.this.query.com\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "cambia consulta a NS cuando falta glue para subdominio",
+      "stdin": "{\"op\":\"next-hop\",\"query\":\"data.analytics.cloud.io\",\"authority\":[{\"type\":\"NS\",\"name\":\"cloud.io\",\"target\":\"ns.external-cloud.net\"}],\"additional\":[]}\n",
+      "expect": {
+        "stdout_equals": "{\"server\":null,\"query\":\"ns.external-cloud.net\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "additional contiene registros que no son de tipo A",
+      "stdin": "{\"op\":\"next-hop\",\"query\":\"my.site\",\"authority\":[{\"type\":\"NS\",\"name\":\"site\",\"target\":\"ns.site\"}],\"additional\":[{\"type\":\"TXT\",\"name\":\"ns.site\",\"text\":\"info\"},{\"type\":\"A\",\"name\":\"ns.site\",\"address\":\"10.0.0.1\"}]}\n",
+      "expect": {
+        "stdout_equals": "{\"server\":\"10.0.0.1\",\"query\":\"my.site\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "delegación a servidor raíz '.'",
+      "stdin": "{\"op\":\"next-hop\",\"query\":\"anything.com\",\"authority\":[{\"type\":\"NS\",\"name\":\"\",\"target\":\"a.root-servers.net\"}],\"additional\":[{\"type\":\"A\",\"name\":\"a.root-servers.net\",\"address\":\"198.41.0.4\"}]}\n",
+      "expect": {
+        "stdout_equals": "{\"server\":\"198.41.0.4\",\"query\":\"anything.com\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "tres candidatos en authority, solo el tercero tiene pegamento",
+      "stdin": "{\"op\":\"next-hop\",\"query\":\"lookup.dev\",\"authority\":[{\"type\":\"NS\",\"name\":\"dev\",\"target\":\"ns1.unresolved.org\"},{\"type\":\"NS\",\"name\":\"dev\",\"target\":\"ns2.unresolved.org\"},{\"type\":\"NS\",\"name\":\"dev\",\"target\":\"ns3.resolved.org\"}],\"additional\":[{\"type\":\"A\",\"name\":\"ns3.resolved.org\",\"address\":\"203.0.113.88\"}]}\n",
+      "expect": {
+        "stdout_equals": "{\"server\":\"203.0.113.88\",\"query\":\"lookup.dev\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "dirección IP devuelta en formato IPv4 estándar",
+      "stdin": "{\"op\":\"next-hop\",\"query\":\"check.ip\",\"authority\":[{\"type\":\"NS\",\"name\":\"ip\",\"target\":\"ns.ip\"}],\"additional\":[{\"type\":\"A\",\"name\":\"ns.ip\",\"address\":\"192.168.100.200\"}]}\n",
+      "expect": {
+        "stdout_equals": "{\"server\":\"192.168.100.200\",\"query\":\"check.ip\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza JSON malformado",
+      "stdin": "{\"op\":\"next-hop\",\"query\":",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza op incorrecto",
+      "stdin": "{\"op\":\"find-hop\",\"query\":\"test.com\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza falta de authority",
+      "stdin": "{\"op\":\"next-hop\",\"query\":\"test.com\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
       }
     }
   ]

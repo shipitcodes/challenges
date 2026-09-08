@@ -1,42 +1,195 @@
 {
+  "format_version": 1,
+  "timeout_ms": 1000,
   "tests": [
     {
+      "key": "case-01",
       "name": "acepta null",
       "stdin": "null",
       "expect": {
-        "exit_code": 0,
-        "stdout_equals": "null\n"
-      },
-      "key": "case-01"
+        "stdout_equals": "null\n",
+        "exit_code": 0
+      }
     },
     {
+      "key": "case-02",
       "name": "normaliza espacios",
       "stdin": " \n true\t",
       "expect": {
-        "exit_code": 0,
-        "stdout_equals": "true\n"
-      },
-      "key": "case-02"
+        "stdout_equals": "true\n",
+        "exit_code": 0
+      }
     },
     {
+      "key": "case-03",
       "name": "rechaza un literal incompleto",
       "stdin": "fals",
       "expect": {
-        "exit_code": 1,
-        "stderr_contains": "error"
-      },
-      "key": "case-03"
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
     },
     {
+      "key": "case-04",
       "name": "rechaza contenido sobrante",
       "stdin": "null true",
       "expect": {
-        "exit_code": 1,
-        "stderr_contains": "error"
-      },
-      "key": "case-04"
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "acepta false",
+      "stdin": "false",
+      "expect": {
+        "stdout_equals": "false\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "normaliza espacios alrededor de false",
+      "stdin": "   false \n",
+      "expect": {
+        "stdout_equals": "false\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "normaliza tabs y saltos en null",
+      "stdin": "\t\r\nnull\t\r\n",
+      "expect": {
+        "stdout_equals": "null\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "acepta true exacto",
+      "stdin": "true",
+      "expect": {
+        "stdout_equals": "true\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "espacios iniciales en true",
+      "stdin": "  true",
+      "expect": {
+        "stdout_equals": "true\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "salto de línea final en null",
+      "stdin": "null\n",
+      "expect": {
+        "stdout_equals": "null\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "tabulador inicial en true",
+      "stdin": "\ttrue",
+      "expect": {
+        "stdout_equals": "true\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "salto final en false",
+      "stdin": "false\n",
+      "expect": {
+        "stdout_equals": "false\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "espacios y retornos mixtos en false",
+      "stdin": " \n\r\t false ",
+      "expect": {
+        "stdout_equals": "false\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "espacios finales en true",
+      "stdin": "true ",
+      "expect": {
+        "stdout_equals": "true\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "retorno y salto antes de null",
+      "stdin": "\r\nnull",
+      "expect": {
+        "stdout_equals": "null\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "múltiples tabs envolviendo true",
+      "stdin": "\t\ttrue\t\t",
+      "expect": {
+        "stdout_equals": "true\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "múltiples espacios envolviendo null",
+      "stdin": "   null   ",
+      "expect": {
+        "stdout_equals": "null\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "un espacio antes de false",
+      "stdin": " false",
+      "expect": {
+        "stdout_equals": "false\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza literal trunco nul",
+      "stdin": "nul",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza mayúsculas en TRUE",
+      "stdin": "TRUE",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza palabra desconocida",
+      "stdin": "yes",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
     }
-  ],
-  "timeout_ms": 2000,
-  "format_version": 1
+  ]
 }

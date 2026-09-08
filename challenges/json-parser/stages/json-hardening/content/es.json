@@ -2,9 +2,26 @@
   "title": "Errores útiles y endurecimiento",
   "summary": "Convierte el parser funcional en una herramienta confiable.",
   "testLabels": {
-    "case-01": "acepta un documento de escenario real",
-    "case-02": "rechaza dos valores raíz",
-    "case-03": "rechaza un control dentro de una cadena",
-    "case-04": "rechaza un documento vacío"
+    "case-01": "Documento JSON completo de producción",
+    "case-02": "Rechaza dos valores raíz contiguos",
+    "case-03": "Rechaza carácter de control sin escapar en cadena",
+    "case-04": "Rechaza documento con solo espacios",
+    "case-05": "Estructura de usuario completa",
+    "case-06": "Lista de 3 registros",
+    "case-07": "Ajustes con retries, timeout y tags",
+    "case-08": "Matriz 2x2 numérica",
+    "case-09": "Colecciones vacías y null",
+    "case-10": "Espacios exteriores extremos",
+    "case-11": "Rango de enteros en array",
+    "case-12": "Escapes complejos en payload",
+    "case-13": "Unicode \\u0041\\u0042\\u0043 a ABC",
+    "case-14": "Array [true, false, null]",
+    "case-15": "Estructura anidada multi-nivel",
+    "case-16": "Resumen con total 0 e items vacíos",
+    "case-17": "Propiedades k1, k2, k3",
+    "case-18": "Lista de puntos con coordenadas x e y",
+    "case-19": "Rechaza true false sin contenedor",
+    "case-20": "Rechaza contenido extra tras objeto",
+    "case-21": "Rechaza tabulación literal no escapada"
   }
 }

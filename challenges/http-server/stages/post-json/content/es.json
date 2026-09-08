@@ -2,6 +2,26 @@
   "title": "POST y JSON",
   "summary": "Valida Content-Type, decodifica el cuerpo y devuelve errores sin filtrar detalles internos.",
   "testLabels": {
-    "representative-case": "Comprueba post y json"
+    "representative-case": "Prueba representativa de POST y JSON",
+    "case-02": "Objeto JSON con campos de tipos variados",
+    "case-03": "Cuerpo que contiene una lista JSON",
+    "case-04": "Estructura JSON jerárquica",
+    "case-05": "Cuerpo con objeto vacío",
+    "case-06": "Cuerpo con lista vacía",
+    "case-07": "Acepta application/json con charset=utf-8",
+    "case-08": "Content-Type normalizado con mayúsculas",
+    "case-09": "Propiedad con valor null",
+    "case-10": "Números de punto flotante en JSON",
+    "case-11": "Cadenas con caracteres en español",
+    "case-12": "Cadenas con comillas y saltos de línea escapados",
+    "case-13": "Lista con múltiples registros",
+    "case-14": "Valor booleano de primer nivel",
+    "case-15": "Valor numérico de primer nivel",
+    "case-16": "Cadena entrecomillada como valor JSON",
+    "case-17": "JSON formateado con espacios identados",
+    "case-18": "Espacios adicionales en la cabecera Content-Type",
+    "case-19": "Rechaza Content-Type no JSON",
+    "case-20": "Rechaza sintaxis JSON inválida en el cuerpo",
+    "case-21": "Rechaza cuerpo de longitud cero cuando se espera JSON"
   }
 }

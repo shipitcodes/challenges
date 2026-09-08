@@ -2,6 +2,26 @@
   "title": "Optimisations",
   "summary": "Implement optimisations as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates optimisations"
+    "capability-contract": "Validates optimisations",
+    "case-02": "Validates Optimisations with minimal fixture",
+    "case-03": "Validates Optimisations with empty fixture",
+    "case-04": "Validates Optimisations with default fixture",
+    "case-05": "Validates Optimisations with boundary fixture",
+    "case-06": "Validates Optimisations with composite fixture",
+    "case-07": "Validates Optimisations with nested fixture",
+    "case-08": "Validates Optimisations with sequential fixture",
+    "case-09": "Validates Optimisations with concurrency and ordering fixture",
+    "case-10": "Validates Optimisations with resilience fixture",
+    "case-11": "Validates Optimisations with large payload fixture",
+    "case-12": "Validates Optimisations with unicode fixture",
+    "case-13": "Validates Optimisations with lower bound fixture",
+    "case-14": "Validates Optimisations with upper bound fixture",
+    "case-15": "Validates Optimisations with idempotent fixture",
+    "case-16": "Validates Optimisations with isolated fixture",
+    "case-17": "Validates Optimisations with warmup fixture",
+    "case-18": "Validates Optimisations with teardown fixture",
+    "case-19": "Rejects malformed JSON in Optimisations",
+    "case-20": "Rejects unknown operation in Optimisations",
+    "case-21": "Rejects request without fixture in Optimisations"
   }
 }

@@ -2,6 +2,26 @@
   "title": "Rootfs and layers",
   "summary": "Apply layers in order and honour whiteouts while building the rootfs.",
   "testLabels": {
-    "representative-case": "Checks rootfs and layers"
+    "representative-case": "Rootfs layers merge representative case",
+    "case-02": "Overlay ordering lower-to-upper with whiteout marker resolution",
+    "case-03": "Overlay ordering lower-to-upper with whiteout marker resolution",
+    "case-04": "Overlay ordering lower-to-upper with whiteout marker resolution",
+    "case-05": "Overlay ordering lower-to-upper with whiteout marker resolution",
+    "case-06": "Overlay ordering lower-to-upper with whiteout marker resolution",
+    "case-07": "Overlay ordering lower-to-upper with whiteout marker resolution",
+    "case-08": "Overlay ordering lower-to-upper with whiteout marker resolution",
+    "case-09": "Overlay ordering lower-to-upper with whiteout marker resolution",
+    "case-10": "Overlay ordering lower-to-upper with whiteout marker resolution",
+    "case-11": "Overlay ordering lower-to-upper with whiteout marker resolution",
+    "case-12": "Overlay ordering lower-to-upper with whiteout marker resolution",
+    "case-13": "Overlay ordering lower-to-upper with whiteout marker resolution",
+    "case-14": "Overlay ordering lower-to-upper with whiteout marker resolution",
+    "case-15": "Overlay ordering lower-to-upper with whiteout marker resolution",
+    "case-16": "Overlay ordering lower-to-upper with whiteout marker resolution",
+    "case-17": "Overlay ordering lower-to-upper with whiteout marker resolution",
+    "case-18": "Overlay ordering lower-to-upper with whiteout marker resolution",
+    "case-19": "Rejects request missing layers",
+    "case-20": "Rejects layers not an array",
+    "case-21": "Rejects malformed syntax"
   }
 }

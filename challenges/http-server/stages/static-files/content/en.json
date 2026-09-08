@@ -2,6 +2,26 @@
   "title": "Safe static files",
   "summary": "Resolve paths beneath a root, block traversal, and assign deterministic Content-Type.",
   "testLabels": {
-    "representative-case": "Checks safe static files"
+    "representative-case": "Safe static files representative case",
+    "case-02": "index.html returns text/html",
+    "case-03": "script.js returns application/javascript",
+    "case-04": "data.json returns application/json",
+    "case-05": "image.png returns image/png",
+    "case-06": "photo.jpg returns image/jpeg",
+    "case-07": "notes.txt returns text/plain",
+    "case-08": "icon.svg returns image/svg+xml",
+    "case-09": "loader.gif returns image/gif",
+    "case-10": "Path / maps to default index.html",
+    "case-11": "Path /sub/ maps to /sub/index.html",
+    "case-12": "favicon.ico returns image/x-icon",
+    "case-13": "Unmapped extension returns application/octet-stream",
+    "case-14": "Elimination of double slashes in target",
+    "case-15": "Deeply nested subdirectories resolution",
+    "case-16": "Root path specified with trailing slash",
+    "case-17": "documento.pdf returns application/pdf",
+    "case-18": "Query parameters stripped from file path",
+    "case-19": "Rejects path traversal escaping root via /../",
+    "case-20": "Rejects /nested/../../etc/passwd path traversal",
+    "case-21": "Rejects relative path without leading slash"
   }
 }

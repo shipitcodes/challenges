@@ -2,6 +2,26 @@
   "title": "Validación de respuesta",
   "summary": "Valida identificador, bit QR, código de respuesta y truncamiento antes de leer secciones.",
   "testLabels": {
-    "representative-case": "Comprueba validación de respuesta"
+    "representative-case": "Prueba representativa de decodificación de cabecera de respuesta",
+    "case-02": "Cabecera con todos ceros",
+    "case-03": "Consulta estándar sin respuesta",
+    "case-04": "Respuesta estándar con ID 0xffff",
+    "case-05": "Respuesta truncada con bit TC",
+    "case-06": "Respuesta NXDOMAIN con rcode 3",
+    "case-07": "Respuesta Format Error con rcode 1",
+    "case-08": "Respuesta Server Failure con rcode 2",
+    "case-09": "Respuesta Refused con rcode 5",
+    "case-10": "Respuesta con múltiples contadores",
+    "case-11": "ID decimal 66 con 2 respuestas",
+    "case-12": "Respuesta QR sin recursión disponible",
+    "case-13": "Respuesta con bit autoritativo AA",
+    "case-14": "Respuesta con 1 registro adicional",
+    "case-15": "Respuesta vacía sin secciones",
+    "case-16": "Consulta truncada",
+    "case-17": "Dos registros en cada sección",
+    "case-18": "Diez respuestas en la sección answer",
+    "case-19": "Rechaza cabecera truncada",
+    "case-20": "Rechaza longitud hex impar",
+    "case-21": "Rechaza payload inválido"
   }
 }

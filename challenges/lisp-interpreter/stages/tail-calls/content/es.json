@@ -2,6 +2,26 @@
   "title": "Recursión de cola",
   "summary": "Reutiliza el marco de llamada en posición de cola para programas profundos.",
   "testLabels": {
-    "representative-case": "Comprueba recursión de cola"
+    "representative-case": "Prueba representativa de optimización de llamadas de cola",
+    "case-02": "20000 iteraciones sin desbordamiento de pila",
+    "case-03": "Suma de Gauss de 1 a 100",
+    "case-04": "Cuenta regresiva hasta 0",
+    "case-05": "Paridad recursiva con 5000 pasos",
+    "case-06": "Paridad de número impar con 5001 pasos",
+    "case-07": "Factorial de 10",
+    "case-08": "Fibonacci de 20",
+    "case-09": "Llamada de cola en rama verdadera",
+    "case-10": "La última expresión de begin está en posición de cola",
+    "case-11": "Decremento en pasos de 2",
+    "case-12": "Potencia de 2 en cola",
+    "case-13": "MCD(48, 18) en cola",
+    "case-14": "Llamada final con retención de resultado",
+    "case-15": "Tres acumuladores en cola",
+    "case-16": "Recursión de cola sin acumulador",
+    "case-17": "Parada en 500",
+    "case-18": "Bucle de alternancia booleana",
+    "case-19": "Error en evaluación de argumento de llamada de cola",
+    "case-20": "Variable no declarada",
+    "case-21": "Rechaza sintaxis rota"
   }
 }

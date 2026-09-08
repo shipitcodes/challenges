@@ -2,6 +2,26 @@
   "title": "Handshake de peer",
   "summary": "Construye y valida los 68 bytes del handshake, incluido el infohash esperado.",
   "testLabels": {
-    "representative-case": "Comprueba handshake de peer"
+    "representative-case": "Prueba representativa de campos de handshake con el peer",
+    "case-02": "Validación de estructura de trama: 1 byte pstrlen + pstr + 8B reserved + 20B hash + 20B peerId",
+    "case-03": "Validación de estructura de trama: 1 byte pstrlen + pstr + 8B reserved + 20B hash + 20B peerId",
+    "case-04": "Validación de estructura de trama: 1 byte pstrlen + pstr + 8B reserved + 20B hash + 20B peerId",
+    "case-05": "Validación de estructura de trama: 1 byte pstrlen + pstr + 8B reserved + 20B hash + 20B peerId",
+    "case-06": "Validación de estructura de trama: 1 byte pstrlen + pstr + 8B reserved + 20B hash + 20B peerId",
+    "case-07": "Validación de estructura de trama: 1 byte pstrlen + pstr + 8B reserved + 20B hash + 20B peerId",
+    "case-08": "Validación de estructura de trama: 1 byte pstrlen + pstr + 8B reserved + 20B hash + 20B peerId",
+    "case-09": "Validación de estructura de trama: 1 byte pstrlen + pstr + 8B reserved + 20B hash + 20B peerId",
+    "case-10": "Validación de estructura de trama: 1 byte pstrlen + pstr + 8B reserved + 20B hash + 20B peerId",
+    "case-11": "Validación de estructura de trama: 1 byte pstrlen + pstr + 8B reserved + 20B hash + 20B peerId",
+    "case-12": "Validación de estructura de trama: 1 byte pstrlen + pstr + 8B reserved + 20B hash + 20B peerId",
+    "case-13": "Validación de estructura de trama: 1 byte pstrlen + pstr + 8B reserved + 20B hash + 20B peerId",
+    "case-14": "Validación de estructura de trama: 1 byte pstrlen + pstr + 8B reserved + 20B hash + 20B peerId",
+    "case-15": "Validación de estructura de trama: 1 byte pstrlen + pstr + 8B reserved + 20B hash + 20B peerId",
+    "case-16": "Validación de estructura de trama: 1 byte pstrlen + pstr + 8B reserved + 20B hash + 20B peerId",
+    "case-17": "Validación de estructura de trama: 1 byte pstrlen + pstr + 8B reserved + 20B hash + 20B peerId",
+    "case-18": "Validación de estructura de trama: 1 byte pstrlen + pstr + 8B reserved + 20B hash + 20B peerId",
+    "case-19": "Rechaza reservedHex no de 16 caracteres hex",
+    "case-20": "Rechaza hash no de 40 caracteres hex",
+    "case-21": "Rechaza sintaxis inválida"
   }
 }

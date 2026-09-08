@@ -2,6 +2,26 @@
   "title": "Capacidad y backpressure",
   "summary": "Limita la cola y define envío bloqueante y rechazo no bloqueante.",
   "testLabels": {
-    "representative-case": "Comprueba capacidad y backpressure"
+    "representative-case": "Prueba representativa de capacidad y contrapresión",
+    "case-02": "Validación de aceptación (true) para cola 0/5",
+    "case-03": "Validación de aceptación (true) para cola 2/5",
+    "case-04": "Validación de aceptación (true) para cola 4/5",
+    "case-05": "Validación de aceptación (false) para cola 5/5",
+    "case-06": "Validación de aceptación (false) para cola 6/5",
+    "case-07": "Validación de aceptación (true) para cola 9/10",
+    "case-08": "Validación de aceptación (false) para cola 10/10",
+    "case-09": "Validación de aceptación (false) para cola 15/10",
+    "case-10": "Validación de aceptación (true) para cola 0/1",
+    "case-11": "Validación de aceptación (false) para cola 1/1",
+    "case-12": "Validación de aceptación (true) para cola 50/100",
+    "case-13": "Validación de aceptación (false) para cola 100/100",
+    "case-14": "Validación de aceptación (true) para cola 19/20",
+    "case-15": "Validación de aceptación (false) para cola 20/20",
+    "case-16": "Validación de aceptación (true) para cola 49/50",
+    "case-17": "Validación de aceptación (false) para cola 50/50",
+    "case-18": "Validación de aceptación (false) para cola 0/0",
+    "case-19": "Rechaza capacidad negativa",
+    "case-20": "Rechaza valor queued menor a cero",
+    "case-21": "Rechaza sintaxis inválida"
   }
 }

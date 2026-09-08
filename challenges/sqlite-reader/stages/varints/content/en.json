@@ -2,6 +2,26 @@
   "title": "Varints",
   "summary": "Implement varints as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates varints"
+    "capability-contract": "Validates varints",
+    "case-02": "Validates Varints with minimal fixture",
+    "case-03": "Validates Varints with empty fixture",
+    "case-04": "Validates Varints with default fixture",
+    "case-05": "Validates Varints with boundary fixture",
+    "case-06": "Validates Varints with composite fixture",
+    "case-07": "Validates Varints with nested fixture",
+    "case-08": "Validates Varints with sequential fixture",
+    "case-09": "Validates Varints with concurrency and ordering fixture",
+    "case-10": "Validates Varints with resilience fixture",
+    "case-11": "Validates Varints with large payload fixture",
+    "case-12": "Validates Varints with unicode fixture",
+    "case-13": "Validates Varints with lower bound fixture",
+    "case-14": "Validates Varints with upper bound fixture",
+    "case-15": "Validates Varints with idempotent fixture",
+    "case-16": "Validates Varints with isolated fixture",
+    "case-17": "Validates Varints with warmup fixture",
+    "case-18": "Validates Varints with teardown fixture",
+    "case-19": "Rejects malformed JSON in Varints",
+    "case-20": "Rejects unknown operation in Varints",
+    "case-21": "Rejects request without fixture in Varints"
   }
 }

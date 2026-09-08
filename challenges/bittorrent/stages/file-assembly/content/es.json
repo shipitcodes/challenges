@@ -2,6 +2,26 @@
   "title": "Ensamblado final",
   "summary": "Coloca piezas verificadas en offsets exactos, recorta la última y reporta progreso estable.",
   "testLabels": {
-    "representative-case": "Comprueba ensamblado final"
+    "representative-case": "Prueba representativa de ensamblado de archivo final",
+    "case-02": "Concatenación ordenada por índice de pieza y cálculo de completitud",
+    "case-03": "Concatenación ordenada por índice de pieza y cálculo de completitud",
+    "case-04": "Concatenación ordenada por índice de pieza y cálculo de completitud",
+    "case-05": "Concatenación ordenada por índice de pieza y cálculo de completitud",
+    "case-06": "Concatenación ordenada por índice de pieza y cálculo de completitud",
+    "case-07": "Concatenación ordenada por índice de pieza y cálculo de completitud",
+    "case-08": "Concatenación ordenada por índice de pieza y cálculo de completitud",
+    "case-09": "Concatenación ordenada por índice de pieza y cálculo de completitud",
+    "case-10": "Concatenación ordenada por índice de pieza y cálculo de completitud",
+    "case-11": "Concatenación ordenada por índice de pieza y cálculo de completitud",
+    "case-12": "Concatenación ordenada por índice de pieza y cálculo de completitud",
+    "case-13": "Concatenación ordenada por índice de pieza y cálculo de completitud",
+    "case-14": "Concatenación ordenada por índice de pieza y cálculo de completitud",
+    "case-15": "Concatenación ordenada por índice de pieza y cálculo de completitud",
+    "case-16": "Concatenación ordenada por índice de pieza y cálculo de completitud",
+    "case-17": "Concatenación ordenada por índice de pieza y cálculo de completitud",
+    "case-18": "Concatenación ordenada por índice de pieza y cálculo de completitud",
+    "case-19": "Rechaza tamaño de archivo inválido",
+    "case-20": "Rechaza solicitud sin pieces",
+    "case-21": "Rechaza sintaxis inválida"
   }
 }

@@ -2,6 +2,26 @@
   "title": "Graceful shutdown",
   "summary": "Stop accepting work, drain the queue, and join every worker.",
   "testLabels": {
-    "representative-case": "Checks graceful shutdown"
+    "representative-case": "Graceful shutdown representative case",
+    "case-02": "Full draining of active and queued tasks without loss",
+    "case-03": "Full draining of active and queued tasks without loss",
+    "case-04": "Full draining of active and queued tasks without loss",
+    "case-05": "Full draining of active and queued tasks without loss",
+    "case-06": "Full draining of active and queued tasks without loss",
+    "case-07": "Full draining of active and queued tasks without loss",
+    "case-08": "Full draining of active and queued tasks without loss",
+    "case-09": "Full draining of active and queued tasks without loss",
+    "case-10": "Full draining of active and queued tasks without loss",
+    "case-11": "Full draining of active and queued tasks without loss",
+    "case-12": "Full draining of active and queued tasks without loss",
+    "case-13": "Full draining of active and queued tasks without loss",
+    "case-14": "Full draining of active and queued tasks without loss",
+    "case-15": "Full draining of active and queued tasks without loss",
+    "case-16": "Full draining of active and queued tasks without loss",
+    "case-17": "Full draining of active and queued tasks without loss",
+    "case-18": "Full draining of active and queued tasks without loss",
+    "case-19": "Rejects request missing queued",
+    "case-20": "Rejects request missing running",
+    "case-21": "Rejects malformed syntax"
   }
 }

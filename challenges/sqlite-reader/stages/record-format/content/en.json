@@ -2,6 +2,26 @@
   "title": "Record format",
   "summary": "Implement record format as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates record format"
+    "capability-contract": "Validates record format",
+    "case-02": "Validates Record format with minimal fixture",
+    "case-03": "Validates Record format with empty fixture",
+    "case-04": "Validates Record format with default fixture",
+    "case-05": "Validates Record format with boundary fixture",
+    "case-06": "Validates Record format with composite fixture",
+    "case-07": "Validates Record format with nested fixture",
+    "case-08": "Validates Record format with sequential fixture",
+    "case-09": "Validates Record format with concurrency and ordering fixture",
+    "case-10": "Validates Record format with resilience fixture",
+    "case-11": "Validates Record format with large payload fixture",
+    "case-12": "Validates Record format with unicode fixture",
+    "case-13": "Validates Record format with lower bound fixture",
+    "case-14": "Validates Record format with upper bound fixture",
+    "case-15": "Validates Record format with idempotent fixture",
+    "case-16": "Validates Record format with isolated fixture",
+    "case-17": "Validates Record format with warmup fixture",
+    "case-18": "Validates Record format with teardown fixture",
+    "case-19": "Rejects malformed JSON in Record format",
+    "case-20": "Rejects unknown operation in Record format",
+    "case-21": "Rejects request without fixture in Record format"
   }
 }

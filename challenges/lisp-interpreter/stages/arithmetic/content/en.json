@@ -2,6 +2,26 @@
   "title": "Arithmetic and comparison",
   "summary": "Evaluate calls to numeric primitives and comparisons with validated arity.",
   "testLabels": {
-    "representative-case": "Checks arithmetic and comparison"
+    "representative-case": "Arithmetic representative case",
+    "case-02": "Basic addition",
+    "case-03": "Basic subtraction",
+    "case-04": "Basic multiplication",
+    "case-05": "Basic division",
+    "case-06": "N-ary addition",
+    "case-07": "N-ary multiplication",
+    "case-08": "N-ary subtraction",
+    "case-09": "Unary negation (- x)",
+    "case-10": "Self-evaluating number",
+    "case-11": "Combined arithmetic operations",
+    "case-12": "Four levels of operations",
+    "case-13": "Arithmetic with negative integers",
+    "case-14": "Multiplication by zero",
+    "case-15": "Additive identity (+)",
+    "case-16": "Multiplicative identity (*)",
+    "case-17": "Single operand addition (+ x)",
+    "case-18": "Multiline formatted arithmetic",
+    "case-19": "Rejects division by zero with error",
+    "case-20": "Rejects undefined variable",
+    "case-21": "Rejects malformed syntax"
   }
 }

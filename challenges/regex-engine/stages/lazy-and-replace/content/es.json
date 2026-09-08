@@ -2,6 +2,26 @@
   "title": "Cuantificadores perezosos y reemplazo",
   "summary": "Implementa repetición perezosa y expansión de capturas en reemplazos.",
   "testLabels": {
-    "representative-case": "Comprueba cuantificadores perezosos y reemplazo"
+    "representative-case": "Prueba representativa de cuantificadores perezosos y reemplazo",
+    "case-02": "Reemplaza todas las apariciones de un literal",
+    "case-03": "Reemplazo de primera ocurrencia",
+    "case-04": "Perezoso *? toma la menor cantidad posible",
+    "case-05": "Perezoso +? coincide con el mínimo no vacío",
+    "case-06": "Expande grupo 1 en el texto de reemplazo",
+    "case-07": "Intercambio de dos grupos capturados",
+    "case-08": "Texto original sin modificaciones cuando no hay coincidencia",
+    "case-09": "Elimina coincidencias reemplazando por vacío",
+    "case-10": "Reemplazo sobre cadena vacía",
+    "case-11": "Texto de reemplazo con guiones y corchetes",
+    "case-12": "Reemplazo de inicio de línea ^",
+    "case-13": "Reemplazo de sufijo con ancla $",
+    "case-14": "Cuatro sustituciones sucesivas",
+    "case-15": "Reemplazo con texto en español",
+    "case-16": "Uso de coincidencia total en reemplazo",
+    "case-17": "Referencia $9 inexistente",
+    "case-18": "Interrogación perezosa ?? prefiere cero repeticiones",
+    "case-19": "Rechaza sintaxis inválida en replace",
+    "case-20": "Rechaza petición sin replacement",
+    "case-21": "Rechaza operación distinta a replace"
   }
 }

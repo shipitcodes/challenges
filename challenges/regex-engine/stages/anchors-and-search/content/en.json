@@ -2,6 +2,26 @@
   "title": "Anchors and search",
   "summary": "Distinguish matching from the start versus searching any position, and apply ^ and $.",
   "testLabels": {
-    "representative-case": "Checks anchors and search"
+    "representative-case": "Anchors and search representative case",
+    "case-02": "Anchor ^ matches exact start of string",
+    "case-03": "Anchor ^ fails if not at offset 0",
+    "case-04": "Anchor $ matches exact end of string",
+    "case-05": "Anchor $ fails if characters follow",
+    "case-06": "Identical string with both ^ and $",
+    "case-07": "Free search finds middle substring",
+    "case-08": "Start anchor combined with dot",
+    "case-09": "End anchor combined with dot",
+    "case-10": "Start anchor followed by greedy quantifier",
+    "case-11": "End anchor preceded by greedy quantifier",
+    "case-12": "Empty string matches ^$",
+    "case-13": "Non-empty text fails against ^$",
+    "case-14": "^ matches at offset 0 of empty text",
+    "case-15": "$ matches at offset 0 of empty text",
+    "case-16": "First match found",
+    "case-17": "Long text without matching substring",
+    "case-18": "End of string after long content",
+    "case-19": "Rejects broken JSON payload",
+    "case-20": "Rejects object missing pattern",
+    "case-21": "Rejects operation other than search"
   }
 }

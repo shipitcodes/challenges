@@ -2,6 +2,26 @@
   "title": "Built-ins",
   "summary": "Implement built-ins as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates built-ins"
+    "capability-contract": "Validates built-ins",
+    "case-02": "Validates Built-ins with minimal fixture",
+    "case-03": "Validates Built-ins with empty fixture",
+    "case-04": "Validates Built-ins with default fixture",
+    "case-05": "Validates Built-ins with boundary fixture",
+    "case-06": "Validates Built-ins with composite fixture",
+    "case-07": "Validates Built-ins with nested fixture",
+    "case-08": "Validates Built-ins with sequential fixture",
+    "case-09": "Validates Built-ins with concurrency and ordering fixture",
+    "case-10": "Validates Built-ins with resilience fixture",
+    "case-11": "Validates Built-ins with large payload fixture",
+    "case-12": "Validates Built-ins with unicode fixture",
+    "case-13": "Validates Built-ins with lower bound fixture",
+    "case-14": "Validates Built-ins with upper bound fixture",
+    "case-15": "Validates Built-ins with idempotent fixture",
+    "case-16": "Validates Built-ins with isolated fixture",
+    "case-17": "Validates Built-ins with warmup fixture",
+    "case-18": "Validates Built-ins with teardown fixture",
+    "case-19": "Rejects malformed JSON in Built-ins",
+    "case-20": "Rejects unknown operation in Built-ins",
+    "case-21": "Rejects request without fixture in Built-ins"
   }
 }

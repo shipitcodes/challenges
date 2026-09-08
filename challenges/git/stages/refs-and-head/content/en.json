@@ -2,6 +2,26 @@
   "title": "Refs and HEAD",
   "summary": "Implement refs and head as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates refs and head"
+    "capability-contract": "Validates refs and head",
+    "case-02": "Validates Refs and HEAD with minimal fixture",
+    "case-03": "Validates Refs and HEAD with empty fixture",
+    "case-04": "Validates Refs and HEAD with default fixture",
+    "case-05": "Validates Refs and HEAD with boundary fixture",
+    "case-06": "Validates Refs and HEAD with composite fixture",
+    "case-07": "Validates Refs and HEAD with nested fixture",
+    "case-08": "Validates Refs and HEAD with sequential fixture",
+    "case-09": "Validates Refs and HEAD with concurrency and ordering fixture",
+    "case-10": "Validates Refs and HEAD with resilience fixture",
+    "case-11": "Validates Refs and HEAD with large payload fixture",
+    "case-12": "Validates Refs and HEAD with unicode fixture",
+    "case-13": "Validates Refs and HEAD with lower bound fixture",
+    "case-14": "Validates Refs and HEAD with upper bound fixture",
+    "case-15": "Validates Refs and HEAD with idempotent fixture",
+    "case-16": "Validates Refs and HEAD with isolated fixture",
+    "case-17": "Validates Refs and HEAD with warmup fixture",
+    "case-18": "Validates Refs and HEAD with teardown fixture",
+    "case-19": "Rejects malformed JSON in Refs and HEAD",
+    "case-20": "Rejects unknown operation in Refs and HEAD",
+    "case-21": "Rejects request without fixture in Refs and HEAD"
   }
 }

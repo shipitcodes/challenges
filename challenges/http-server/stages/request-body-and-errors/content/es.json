@@ -2,6 +2,26 @@
   "title": "Cuerpo y errores",
   "summary": "Lee Content-Length exactamente y genera respuestas 400, 404 y 405 bien formadas.",
   "testLabels": {
-    "representative-case": "Comprueba cuerpo y errores"
+    "representative-case": "Prueba representativa de cuerpo y errores",
+    "case-02": "Content-Length 0 extrae cuerpo vacío",
+    "case-03": "Cuerpo exacto sin datos adicionales",
+    "case-04": "Cuerpo que contiene espacios y signos",
+    "case-05": "Cuerpo que contiene objeto JSON",
+    "case-06": "Cuerpo con saltos de línea internos",
+    "case-07": "Cuerpo de un byte",
+    "case-08": "Cabecera content-length no distingue mayúsculas",
+    "case-09": "Varias cabeceras previas al delimitador",
+    "case-10": "Cuerpo de exactamente 30 bytes",
+    "case-11": "Trimming en el valor numérico de Content-Length",
+    "case-12": "Medición exacta en bytes para unicode",
+    "case-13": "Sin cuerpo ni restante",
+    "case-14": "Soporte para pipelining en remaining",
+    "case-15": "Cuerpo con dígitos numéricos",
+    "case-16": "Cuerpo con barras y comillas",
+    "case-17": "Cuerpo de 50 caracteres",
+    "case-18": "Petición con doble CRLF y sin Content-Length asume 0",
+    "case-19": "Rechaza petición incompleta sin doble CRLF",
+    "case-20": "Rechaza cuando los datos disponibles son menores que Content-Length",
+    "case-21": "Rechaza longitud no entera"
   }
 }

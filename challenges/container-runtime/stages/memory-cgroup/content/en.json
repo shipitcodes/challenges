@@ -2,6 +2,26 @@
   "title": "Memory limit",
   "summary": "Generate a cgroup v2 with memory.max and move the process into it.",
   "testLabels": {
-    "representative-case": "Checks memory limit"
+    "representative-case": "Memory cgroup limit representative case",
+    "case-02": "Writing memory.max and assigning process to cgroup.procs",
+    "case-03": "Writing memory.max and assigning process to cgroup.procs",
+    "case-04": "Writing memory.max and assigning process to cgroup.procs",
+    "case-05": "Writing memory.max and assigning process to cgroup.procs",
+    "case-06": "Writing memory.max and assigning process to cgroup.procs",
+    "case-07": "Writing memory.max and assigning process to cgroup.procs",
+    "case-08": "Writing memory.max and assigning process to cgroup.procs",
+    "case-09": "Writing memory.max and assigning process to cgroup.procs",
+    "case-10": "Writing memory.max and assigning process to cgroup.procs",
+    "case-11": "Writing memory.max and assigning process to cgroup.procs",
+    "case-12": "Writing memory.max and assigning process to cgroup.procs",
+    "case-13": "Writing memory.max and assigning process to cgroup.procs",
+    "case-14": "Writing memory.max and assigning process to cgroup.procs",
+    "case-15": "Writing memory.max and assigning process to cgroup.procs",
+    "case-16": "Writing memory.max and assigning process to cgroup.procs",
+    "case-17": "Writing memory.max and assigning process to cgroup.procs",
+    "case-18": "Writing memory.max and assigning process to cgroup.procs",
+    "case-19": "Rejects negative memory limit",
+    "case-20": "Rejects request missing bytes",
+    "case-21": "Rejects malformed syntax"
   }
 }

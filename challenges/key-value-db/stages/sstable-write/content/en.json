@@ -2,6 +2,26 @@
   "title": "Write SSTables",
   "summary": "Implement write sstables as one cumulative capability of the project.",
   "testLabels": {
-    "capability-contract": "Validates write sstables"
+    "capability-contract": "Validates write sstables",
+    "case-02": "Validates Write SSTables with minimal fixture",
+    "case-03": "Validates Write SSTables with empty fixture",
+    "case-04": "Validates Write SSTables with default fixture",
+    "case-05": "Validates Write SSTables with boundary fixture",
+    "case-06": "Validates Write SSTables with composite fixture",
+    "case-07": "Validates Write SSTables with nested fixture",
+    "case-08": "Validates Write SSTables with sequential fixture",
+    "case-09": "Validates Write SSTables with concurrency and ordering fixture",
+    "case-10": "Validates Write SSTables with resilience fixture",
+    "case-11": "Validates Write SSTables with large payload fixture",
+    "case-12": "Validates Write SSTables with unicode fixture",
+    "case-13": "Validates Write SSTables with lower bound fixture",
+    "case-14": "Validates Write SSTables with upper bound fixture",
+    "case-15": "Validates Write SSTables with idempotent fixture",
+    "case-16": "Validates Write SSTables with isolated fixture",
+    "case-17": "Validates Write SSTables with warmup fixture",
+    "case-18": "Validates Write SSTables with teardown fixture",
+    "case-19": "Rejects malformed JSON in Write SSTables",
+    "case-20": "Rejects unknown operation in Write SSTables",
+    "case-21": "Rejects request without fixture in Write SSTables"
   }
 }

@@ -2,6 +2,26 @@
   "title": "Conjunto de raíces",
   "summary": "Reúne referencias válidas desde pila, registros y globals sin confundir enteros.",
   "testLabels": {
-    "representative-case": "Comprueba conjunto de raíces"
+    "representative-case": "Prueba representativa de identificación de raíces",
+    "case-02": "Filtrado conservador de punteros coincidentes con direcciones válidas",
+    "case-03": "Filtrado conservador de punteros coincidentes con direcciones válidas",
+    "case-04": "Filtrado conservador de punteros coincidentes con direcciones válidas",
+    "case-05": "Filtrado conservador de punteros coincidentes con direcciones válidas",
+    "case-06": "Filtrado conservador de punteros coincidentes con direcciones válidas",
+    "case-07": "Filtrado conservador de punteros coincidentes con direcciones válidas",
+    "case-08": "Filtrado conservador de punteros coincidentes con direcciones válidas",
+    "case-09": "Filtrado conservador de punteros coincidentes con direcciones válidas",
+    "case-10": "Filtrado conservador de punteros coincidentes con direcciones válidas",
+    "case-11": "Filtrado conservador de punteros coincidentes con direcciones válidas",
+    "case-12": "Filtrado conservador de punteros coincidentes con direcciones válidas",
+    "case-13": "Filtrado conservador de punteros coincidentes con direcciones válidas",
+    "case-14": "Filtrado conservador de punteros coincidentes con direcciones válidas",
+    "case-15": "Filtrado conservador de punteros coincidentes con direcciones válidas",
+    "case-16": "Filtrado conservador de punteros coincidentes con direcciones válidas",
+    "case-17": "Filtrado conservador de punteros coincidentes con direcciones válidas",
+    "case-18": "Filtrado conservador de punteros coincidentes con direcciones válidas",
+    "case-19": "Rechaza solicitud sin heap",
+    "case-20": "Rechaza solicitud sin candidatos",
+    "case-21": "Rechaza sintaxis rota"
   }
 }

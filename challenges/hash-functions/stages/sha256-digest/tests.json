@@ -10,6 +10,186 @@
         "stdout_equals": "{\"hex\":\"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\"}\n",
         "exit_code": 0
       }
+    },
+    {
+      "key": "case-02",
+      "name": "Hash of empty string",
+      "stdin": "{\"op\":\"sha256\",\"text\":\"\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "Hash of single character",
+      "stdin": "{\"op\":\"sha256\",\"text\":\"a\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "Hash of 'hello world'",
+      "stdin": "{\"op\":\"sha256\",\"text\":\"hello world\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "Hash of standard pangram",
+      "stdin": "{\"op\":\"sha256\",\"text\":\"The quick brown fox jumps over the lazy dog\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"d7a8fbb307d7809469ca9abcb0082e4f8d5651e46d3cdb762d02d0bf37c9e592\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "Hash of pangram with period",
+      "stdin": "{\"op\":\"sha256\",\"text\":\"The quick brown fox jumps over the lazy dog.\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"ef537f25c895bfa782526529a9b63d97aa631564d5d789c2b765448c8635fb6c\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "Hash of short message",
+      "stdin": "{\"op\":\"sha256\",\"text\":\"message digest\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"f7846f55cf23e14eebeab5b4e1550cad5b509e3348fbc4efa3a1413d393cb650\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "Hash of lowercase alphabet",
+      "stdin": "{\"op\":\"sha256\",\"text\":\"abcdefghijklmnopqrstuvwxyz\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"71c480df93d6ae2f1efad1447c66c9525e316218cf51fc8d9ed832f2daf18b73\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "Hash of full alphanumeric",
+      "stdin": "{\"op\":\"sha256\",\"text\":\"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"db4bfcbd4da0cd85a60c3c37d3fbd8805c77f15fc6b1fdfe614ee0a7c8fdb4c0\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "Hash of 80 repeated characters",
+      "stdin": "{\"op\":\"sha256\",\"text\":\"12345678901234567890123456789012345678901234567890123456789012345678901234567890\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"f371bc4a311f2b009eef952dd83ca80e2b60026c8e935592d0f9c308453c813e\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "Hash of 1000 'a' characters",
+      "stdin": "{\"op\":\"sha256\",\"text\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"41edece42d63e8d9bf515a9ba6932e1c20cbc9f5a5d134645adb5db1b9737ea3\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "Hash of technical sentence",
+      "stdin": "{\"op\":\"sha256\",\"text\":\"SHA-256 is a cryptographic hash function.\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"dc748108e5764185c5fbe36c863c7b8f961e8bc0917c7ba205c623b512f52354\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "Hash of Shipcode string",
+      "stdin": "{\"op\":\"sha256\",\"text\":\"Shipcode challenge suite test\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"8b87e12b72164056ec28b20fffa37f7e18d2d10cd03d654b018dfe64973d94a2\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "Hash with UTF-8 Spanish characters",
+      "stdin": "{\"op\":\"sha256\",\"text\":\"¡Hola, mundo!\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"89cbd75bc4d8136ac5a1b54619f73933a8cd55db7b686b470b3a5db083ccd527\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "Hash with LF newlines",
+      "stdin": "{\"op\":\"sha256\",\"text\":\"Line 1\\nLine 2\\nLine 3\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"ec1f9796b88620f692b2dbdfc17c114a1c06d78d527471486d49787f89a3cff1\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "Hash with CRLF newlines",
+      "stdin": "{\"op\":\"sha256\",\"text\":\"Line 1\\r\\nLine 2\\r\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"3a99d8bc2bee33c80cf8af8a1ba3538226ad11f4a10681686da455f515e1d08d\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "Hash of serialized JSON object",
+      "stdin": "{\"op\":\"sha256\",\"text\":\"{\\\"op\\\":\\\"sha256\\\",\\\"text\\\":\\\"json\\\"}\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"4e87018cca6adcfe9b5166d4cd74445d6458bd3cb5333eee5da04088809e5200\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "Hash of number as string",
+      "stdin": "{\"op\":\"sha256\",\"text\":\"42\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"73475cb40a568e8da8a045ced110137e159f890ac4da883b6b17dc651b3a8049\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza JSON malformado",
+      "stdin": "{\"op\":\"sha256\",\"text\":",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza op incorrecto",
+      "stdin": "{\"op\":\"sha1\",\"text\":\"abc\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza falta de texto",
+      "stdin": "{\"op\":\"sha256\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
     }
   ]
 }

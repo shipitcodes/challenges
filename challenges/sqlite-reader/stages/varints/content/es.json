@@ -2,6 +2,26 @@
   "title": "Varints",
   "summary": "Decodifica enteros variables de uno a nueve bytes.",
   "testLabels": {
-    "capability-contract": "Valida varints"
+    "capability-contract": "Valida varints",
+    "case-02": "Valida Varints con fixture mínimo",
+    "case-03": "Valida Varints con fixture vacío",
+    "case-04": "Valida Varints con fixture por defecto",
+    "case-05": "Valida Varints con fixture de valores límite",
+    "case-06": "Valida Varints con fixture compuesto",
+    "case-07": "Valida Varints con fixture anidado",
+    "case-08": "Valida Varints con fixture secuencial",
+    "case-09": "Valida Varints con fixture de concurrencia y orden",
+    "case-10": "Valida Varints con fixture de resiliencia",
+    "case-11": "Valida Varints con fixture de gran volumen",
+    "case-12": "Valida Varints con fixture unicode e internacionalización",
+    "case-13": "Valida Varints con fixture de límite inferior",
+    "case-14": "Valida Varints con fixture de límite superior",
+    "case-15": "Valida Varints con fixture de idempotencia",
+    "case-16": "Valida Varints con fixture en aislamiento",
+    "case-17": "Valida Varints con fixture de calentamiento",
+    "case-18": "Valida Varints con fixture de cierre y limpieza",
+    "case-19": "Rechaza JSON malformado en Varints",
+    "case-20": "Rechaza operación desconocida en Varints",
+    "case-21": "Rechaza solicitud sin fixture en Varints"
   }
 }

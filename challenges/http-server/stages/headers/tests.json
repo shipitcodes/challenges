@@ -10,6 +10,186 @@
         "stdout_equals": "{\"headers\":{\"host\":[\"example.test\"],\"x-tag\":[\"a\",\"b\"]}}\n",
         "exit_code": 0
       }
+    },
+    {
+      "key": "case-02",
+      "name": "cabecera única simple",
+      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"Content-Type: text/plain\\r\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"headers\":{\"content-type\":[\"text/plain\"]}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "normalización de mayúsculas en nombres",
+      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"ACCEPT: application/json\\r\\nUSER-AGENT: test-agent\\r\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"headers\":{\"accept\":[\"application/json\"],\"user-agent\":[\"test-agent\"]}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "espacios alrededor de valores son ignorados",
+      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"Host:    spaced.domain.com   \\r\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"headers\":{\"host\":[\"spaced.domain.com\"]}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "cabeceras vacías (sin cabeceras)",
+      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"\"}\n",
+      "expect": {
+        "stdout_equals": "{\"headers\":{}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "tres apariciones del mismo nombre de cabecera",
+      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"Set-Cookie: a=1\\r\\nSet-Cookie: b=2\\r\\nSet-Cookie: c=3\\r\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"headers\":{\"set-cookie\":[\"a=1\",\"b=2\",\"c=3\"]}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "valor de cabecera con dos puntos internos",
+      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"Host: localhost:8080\\r\\nReferer: https://site.test/path\\r\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"headers\":{\"host\":[\"localhost:8080\"],\"referer\":[\"https://site.test/path\"]}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "cabecera con valor vacío",
+      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"X-Empty:\\r\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"headers\":{\"x-empty\":[\"\"]}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "cabecera Content-Length",
+      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"Content-Length: 1024\\r\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"headers\":{\"content-length\":[\"1024\"]}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "cabeceras estándar variadas",
+      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"Host: example.org\\r\\nConnection: keep-alive\\r\\nAccept-Encoding: gzip, deflate\\r\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"headers\":{\"host\":[\"example.org\"],\"connection\":[\"keep-alive\"],\"accept-encoding\":[\"gzip, deflate\"]}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "sensibilidad a mayúsculas y minúsculas unificada",
+      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"x-custom: val1\\r\\nX-Custom: val2\\r\\nX-CUSTOM: val3\\r\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"headers\":{\"x-custom\":[\"val1\",\"val2\",\"val3\"]}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "valor de cabecera con comas y puntos y coma",
+      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"Content-Type: application/json; charset=utf-8\\r\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"headers\":{\"content-type\":[\"application/json; charset=utf-8\"]}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "cabecera Authorization con token",
+      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"Authorization: Bearer token123xyz\\r\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"headers\":{\"authorization\":[\"Bearer token123xyz\"]}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "cabecera con comillas",
+      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"ETag: \\\"33a64df551425fcc3e397f26a4b1e80fedf0d37e\\\"\\r\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"headers\":{\"etag\":[\"\\\"33a64df551425fcc3e397f26a4b1e80fedf0d37e\\\"\"]}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "cinco cabeceras diferentes",
+      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"A: 1\\r\\nB: 2\\r\\nC: 3\\r\\nD: 4\\r\\nE: 5\\r\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"headers\":{\"a\":[\"1\"],\"b\":[\"2\"],\"c\":[\"3\"],\"d\":[\"4\"],\"e\":[\"5\"]}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "tabuladores como delimitadores de espacios",
+      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"X-Tab:\\tvalue\\r\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"headers\":{\"x-tab\":[\"value\"]}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "orden de inserción preservado en lista de valores",
+      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"V: primero\\r\\nV: segundo\\r\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"headers\":{\"v\":[\"primero\",\"segundo\"]}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "cabecera con valor largo",
+      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"X-Trace-Id: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\\r\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"headers\":{\"x-trace-id\":[\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"]}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza línea sin dos puntos",
+      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"InvalidHeaderWithoutColon\\r\\n\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza espacio antes de los dos puntos",
+      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"Bad-Name : value\\r\\n\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza JSON malformado",
+      "stdin": "{\"op\":\"parse-headers\",\"raw\":",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
     }
   ]
 }

@@ -2,9 +2,26 @@
   "title": "Objects and complete documents",
   "summary": "Add key-value pairs and complete the recursive grammar.",
   "testLabels": {
-    "case-01": "accepts a complete object",
-    "case-02": "accepts a nested object",
-    "case-03": "rejects an unquoted key",
-    "case-04": "rejects a missing colon"
+    "case-01": "Object with key-value and list",
+    "case-02": "Object with nested subobject",
+    "case-03": "Rejects unquoted key identifier",
+    "case-04": "Rejects missing colon between key and value",
+    "case-05": "Empty object {}",
+    "case-06": "Object {\"x\": 1}",
+    "case-07": "Properties name and age",
+    "case-08": "Properties a, b, c",
+    "case-09": "Normalized whitespace in object",
+    "case-10": "Empty subobject",
+    "case-11": "Empty array as property",
+    "case-12": "Properties flag and counter",
+    "case-13": "Property with null value",
+    "case-14": "Nested objects a -> b -> c",
+    "case-15": "Empty string as key",
+    "case-16": "Properties id and active: false",
+    "case-17": "Properties data and meta",
+    "case-18": "Coordinates x and y",
+    "case-19": "Rejects trailing comma in object",
+    "case-20": "Rejects unclosed opening brace",
+    "case-21": "Rejects {: 1}"
   }
 }

@@ -2,6 +2,26 @@
   "title": "Keep-alive y timeouts",
   "summary": "Procesa varias peticiones por conexión y cierra clientes lentos según límites explícitos.",
   "testLabels": {
-    "representative-case": "Comprueba keep-alive y timeouts"
+    "representative-case": "Prueba representativa de persistencia y temporizadores",
+    "case-02": "Permanece activa cuando idleMs es inferior a timeoutMs",
+    "case-03": "Cierre explícito por cabecera del cliente",
+    "case-04": "HTTP/1.0 cierra por omisión de cabecera",
+    "case-05": "HTTP/1.0 soporta keep-alive si se especifica",
+    "case-06": "HTTP/1.0 con keep-alive cierra por inactividad",
+    "case-07": "El límite exacto se considera timeout",
+    "case-08": "Cero inactividad mantiene la conexión viva",
+    "case-09": "Reconoce Close capitalizado",
+    "case-10": "Reconoce clave connection en minúsculas",
+    "case-11": "Conexión activa con timeout amplio",
+    "case-12": "Inactividad supera timeout breve",
+    "case-13": "HTTP/1.1 sin cabecera Connection permanece activo",
+    "case-14": "HTTP/1.0 con close explícito",
+    "case-15": "Reconoce KEEP-ALIVE en mayúsculas",
+    "case-16": "HTTP/2.0 activo bajo el timeout",
+    "case-17": "Timeout configurado a cero expira cualquier inactividad",
+    "case-18": "Cierra si close está incluido entre las opciones",
+    "case-19": "Rechaza inactividad con tiempo negativo",
+    "case-20": "Rechaza tiempo límite negativo",
+    "case-21": "Rechaza payload inválido"
   }
 }
