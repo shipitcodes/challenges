@@ -1,6 +1,7 @@
 ## First Principles: The Culmination: From Zeroes to an Intelligent Model
 
 You have constructed every foundational component of modern machine learning:
+
 1. **The Linear Neuron**: Computes weighted combinations of environmental signals.
 2. **The Activation Function**: Introduces non-linear squashing into bounded probabilities.
 3. **The Loss Function**: Quantifies prediction error with mathematical rigor.
@@ -12,6 +13,7 @@ In this final stage, you bring all these components together to build the comple
 ## The Challenge: Teaching Boolean Logic to a Neuron
 
 Consider the truth table for the logical **AND** gate:
+
 - Inputs $[0, 0] \implies 0$
 - Inputs $[1, 0] \implies 0$
 - Inputs $[0, 1] \implies 0$
@@ -20,6 +22,7 @@ Consider the truth table for the logical **AND** gate:
 At the beginning, we initialize all weights to $0$ ($w_1 = 0, w_2 = 0$) and bias to $0$ ($b = 0$). With these initial values, the neuron knows nothing: for any input it computes $z = 0$, giving a sigmoid output of $\sigma(0) = 0.5$ (maximum uncertainty).
 
 However, as the optimization loop runs through 200 epochs:
+
 1. During each epoch, the model compares its predictions against the truth table targets.
 2. Backpropagation computes the average gradients across all samples.
 3. The weights gradually increase while the bias becomes negative.
@@ -30,6 +33,7 @@ You have just trained a machine to discover a boolean rule purely from examples!
 ## Your Objective in this Stage
 
 When standard input receives `"op": "train-and-predict"`, process:
+
 - `epochs`: number of full training epochs to run (positive integer)
 - `learning_rate`: learning rate $\alpha$
 - `samples`: training dataset containing pairs of `{"x": [...], "y": 0 or 1}`
@@ -120,7 +124,7 @@ When standard input receives `"op": "train-and-predict"`, process:
   }
 
   // Phase 2: Inference
-  const predictions = test_inputs.map(x => {
+  const predictions = test_inputs.map((x) => {
     let z = b;
     for (let i = 0; i < dim; i++) z += x[i] * w[i];
     const yHat = 1 / (1 + Math.exp(-z));
@@ -131,7 +135,9 @@ When standard input receives `"op": "train-and-predict"`, process:
   ```
 
 ### ML Engineering Insight
+
 Notice the sharp separation between phases:
+
 1. **Training**: Model weights mutate along loss gradients guided by ground-truth labels `y`.
 2. **Inference**: Weights are completely frozen; the network only executes the forward pass on unseen data without knowing true answers or computing gradients.
 
@@ -140,5 +146,5 @@ Notice the sharp separation between phases:
 1. If `samples` is empty or `epochs <= 0`, write `error` to `stderr` and exit with code `1`.
 2. Output a JSON object containing the array of predicted integers:
    ```json
-   {"predictions":[0,0,0,1]}
+   { "predictions": [0, 0, 0, 1] }
    ```

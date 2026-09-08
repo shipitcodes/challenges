@@ -3,8 +3,9 @@
 How do a collection of raw numbers actually "learn"? It all comes down to an intuitive geometric insight: [gradient descent](https://en.wikipedia.org/wiki/Gradient_descent "An optimization algorithm for finding a local minimum of a differentiable function").
 
 Imagine you are standing on a steep mountainside surrounded by thick fog, with zero visibility beyond your feet. Your mission is to reach the valley floor where elevation (the loss or error) is lowest:
+
 1. You cannot see the global valley from where you stand, but you can feel the slope of the ground right under your boots.
-2. That slope is the **derivative or gradient** ($\nabla$): it points in the direction of steepest *ascent* (uphill).
+2. That slope is the **derivative or gradient** ($\nabla$): it points in the direction of steepest _ascent_ (uphill).
 3. To walk downhill towards the minimum error, you must take a step in the **exact opposite direction** (with a negative sign: $-\nabla$).
 4. The size of the step you take is determined by the **learning rate** ($\alpha$).
 
@@ -17,6 +18,7 @@ High loss position (error)
 ```
 
 ### The Learning Rate ($\alpha$) Dilemma
+
 - **Too small ($\alpha = 0.0001$)**: Steps are overly conservative; the network requires millions of iterations to learn simple patterns.
 - **Too large ($\alpha = 10.0$)**: You risk leaping entirely over the valley floor, landing on an even steeper opposing cliff (causing divergence).
 - **Balanced ($\alpha = 0.1$)**: The parameters steadily converge toward the minimum loss.
@@ -75,13 +77,15 @@ When standard input receives `"op": "gradient-step"`, process:
     throw new Error("Invalid gradient parameters");
   }
 
-  const newWeights = weights.map((w, i) => roundValue(w - lr * grad_weights[i]));
+  const newWeights = weights.map((w, i) =>
+    roundValue(w - lr * grad_weights[i]),
+  );
   const newBias = roundValue(bias - lr * grad_bias);
 
   // Insert 'bias' before 'weights' to ensure alphabetical key order:
   return {
     bias: newBias,
-    weights: newWeights
+    weights: newWeights,
   };
   ```
 
@@ -92,5 +96,5 @@ When standard input receives `"op": "gradient-step"`, process:
 3. Round each updated number to 4 decimal places with `round_value` / `roundValue`. If integer (including `0`), serialize as an integer.
 4. **Key Ordering**: Output keys in strict alphabetical order (`"bias"` followed by `"weights"`):
    ```json
-   {"bias":0.095,"weights":[0.48,-0.16]}
+   { "bias": 0.095, "weights": [0.48, -0.16] }
    ```

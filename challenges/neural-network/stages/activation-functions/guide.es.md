@@ -15,16 +15,19 @@ Entradas (x) ──> [ Suma ponderada: z = Σ w·x + b ] ──> [ Activación: 
 Implementarás las dos funciones más influyentes en la historia del aprendizaje profundo:
 
 ### 1. Sigmoide ($\sigma$)
+
 Comprime cualquier número real del rango $(-\infty, +\infty)$ en un valor estrictamente comprendido en el intervalo $(0, 1)$. Esto la convierte en la herramienta perfecta para modelar **probabilidades**:
 
 $$\sigma(z) = \frac{1}{1 + e^{-z}}$$
 
 Propiedades intuitivas:
+
 - Si $z = 0$, la neurona está en un punto neutro: $e^{-0} = 1$, por lo que $\sigma(0) = \frac{1}{1 + 1} = 0.5$ (50% de probabilidad).
 - Con valores positivos crecientes (ej. $z = 2.0$), $e^{-2} \approx 0.1353$, y $\sigma(2.0) = \frac{1}{1 + 0.1353} \approx 0.8808$.
 - Con valores negativos decrecientes (ej. $z = -2.0$), $e^{2} \approx 7.3891$, y $\sigma(-2.0) = \frac{1}{1 + 7.3891} \approx 0.1192$.
 
 ### 2. ReLU (Rectified Linear Unit)
+
 Es la función de activación más utilizada en redes profundas modernas gracias a su simplicidad computacional y a que no sufre saturación en la región positiva:
 
 $$\text{ReLU}(z) = \max(0, z)$$
@@ -35,27 +38,34 @@ $$\text{ReLU}(z) = \max(0, z)$$
 ## Tu objetivo en esta etapa
 
 Cuando la entrada contenga `"op": "activation"`, tu programa debe leer:
+
 - `function`: nombre de la función (`"sigmoid"` o `"relu"`)
 - `value`: valor flotante $z$ a activar
 
 ### Ejemplos de entrada y salida
 
 **Ejemplo A (Sigmoide):**
+
 ```json
-{"op":"activation","function":"sigmoid","value":2.0}
+{ "op": "activation", "function": "sigmoid", "value": 2.0 }
 ```
+
 Salida:
+
 ```json
-{"output":0.8808}
+{ "output": 0.8808 }
 ```
 
 **Ejemplo B (ReLU):**
+
 ```json
-{"op":"activation","function":"relu","value":-3.2}
+{ "op": "activation", "function": "relu", "value": -3.2 }
 ```
+
 Salida:
+
 ```json
-{"output":0}
+{ "output": 0 }
 ```
 
 ## Implementación práctica y consejos de código
@@ -82,6 +92,7 @@ Salida:
   ```
 
 ### Errores comunes de principiantes
+
 - Olvidar el signo negativo en el exponente de la sigmoide: la fórmula es $e^{-z}$, no $e^{z}$.
 - En ReLU, no confundir con el valor absoluto `abs(z)`: los números negativos deben convertirse en `0`, no en números positivos.
 
@@ -91,5 +102,5 @@ Salida:
 2. **Formato numérico**: Redondea el valor resultante a 4 decimales. Si el número resultante no tiene parte decimal (como `0` o `3`), emítelo como entero.
 3. **Salida compacta**: Emite únicamente el JSON resultante en una línea:
    ```json
-   {"output":0.5}
+   { "output": 0.5 }
    ```

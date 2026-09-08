@@ -15,16 +15,19 @@ Inputs (x) ──> [ Weighted Sum: z = Σ w·x + b ] ──> [ Activation: f(z) 
 You will implement the two most influential activations in deep learning history:
 
 ### 1. Sigmoid ($\sigma$)
+
 Squashes any real number from the infinite range $(-\infty, +\infty)$ into the bounded interval $(0, 1)$. This makes it ideal for modeling **probabilities**:
 
 $$\sigma(z) = \frac{1}{1 + e^{-z}}$$
 
 Key intuitive behavior:
+
 - At $z = 0$, the neuron is in a neutral state: $e^{-0} = 1$, yielding $\sigma(0) = \frac{1}{1 + 1} = 0.5$ (50% probability).
 - For positive values (e.g. $z = 2.0$), $e^{-2} \approx 0.1353$, and $\sigma(2.0) = \frac{1}{1 + 0.1353} \approx 0.8808$.
 - For negative values (e.g. $z = -2.0$), $e^{2} \approx 7.3891$, and $\sigma(-2.0) = \frac{1}{1 + 7.3891} \approx 0.1192$.
 
 ### 2. ReLU (Rectified Linear Unit)
+
 The workhorse of modern deep architectures due to its extreme computational efficiency and resistance to vanishing gradients:
 
 $$\text{ReLU}(z) = \max(0, z)$$
@@ -35,27 +38,34 @@ $$\text{ReLU}(z) = \max(0, z)$$
 ## Your Objective in this Stage
 
 When standard input receives `"op": "activation"`, your program must process:
+
 - `function`: activation name (`"sigmoid"` or `"relu"`)
 - `value`: floating point number $z$
 
 ### Examples
 
 **Example A (Sigmoid):**
+
 ```json
-{"op":"activation","function":"sigmoid","value":2.0}
+{ "op": "activation", "function": "sigmoid", "value": 2.0 }
 ```
+
 Output:
+
 ```json
-{"output":0.8808}
+{ "output": 0.8808 }
 ```
 
 **Example B (ReLU):**
+
 ```json
-{"op":"activation","function":"relu","value":-3.2}
+{ "op": "activation", "function": "relu", "value": -3.2 }
 ```
+
 Output:
+
 ```json
-{"output":0}
+{ "output": 0 }
 ```
 
 ## Practical Implementation and Code Advice
@@ -82,6 +92,7 @@ Output:
   ```
 
 ### Common Pitfalls
+
 - Do not drop the minus sign in sigmoid's exponent: it is $e^{-z}$, not $e^{z}$.
 - For ReLU, do not confuse with absolute value `abs(z)`: negative numbers must become `0`, not positive numbers.
 
@@ -91,5 +102,5 @@ Output:
 2. **Numeric Precision**: Round the result to 4 decimal places. If the rounded value is an integer (such as `0` or `3`), serialize it as an integer in JSON.
 3. **Compact Output**: Print only the JSON object terminated by a newline:
    ```json
-   {"output":0.5}
+   { "output": 0.5 }
    ```

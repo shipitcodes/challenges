@@ -14,6 +14,7 @@ run: python3 main.py
 Para entender la inteligencia artificial moderna, no necesitas empezar con arquitecturas complejas de millones de parámetros. Todo comienza con una unidad elemental creada en 1943: el modelo de [neurona artificial](https://es.wikipedia.org/wiki/Neurona_artificial "Modelo matemático simplificado propuesto por McCulloch y Pitts que simula el procesamiento de estímulos en una célula cerebral").
 
 Imagina que estás decidiendo si salir a pasear hoy. Tu cerebro evalúa distintas señales del entorno:
+
 - ¿Hace buen clima? ($x_1$)
 - ¿Es fin de semana? ($x_2$)
 - ¿Tienes tareas pendientes? ($x_3$)
@@ -21,12 +22,13 @@ Imagina que estás decidiendo si salir a pasear hoy. Tu cerebro evalúa distinta
 Sin embargo, no todas las señales tienen la misma relevancia. Para ti, el clima puede importar mucho, mientras que las tareas pendientes pueden tener un impacto negativo. A la importancia relativa de cada señal la llamamos **peso** ($w$).
 
 Una neurona artificial simula este proceso:
+
 1. Toma una serie de números de entrada ($x_1, x_2, \dots, x_n$).
 2. Multiplica cada entrada por su peso correspondiente ($x_i \cdot w_i$).
 3. Suma todas esas multiplicaciones.
-4. Añade un término especial llamado **sesgo** (*bias*, $b$).
+4. Añade un término especial llamado **sesgo** (_bias_, $b$).
 
-### ¿Por qué es necesario el sesgo (*bias*)?
+### ¿Por qué es necesario el sesgo (_bias_)?
 
 Si una neurona no tuviese sesgo, cuando todas las entradas fueran cero ($x = [0, 0]$), la suma siempre daría cero. El sesgo representa la **propensión natural o inclinación base** de la neurona antes de recibir cualquier estímulo externo. En términos geométricos, permite desplazar la frontera de decisión en el espacio para que no esté atada obligatoriamente a cruzar por el origen $(0, 0)$.
 
@@ -52,6 +54,7 @@ Cuando la entrada estándar contenga una operación con `"op": "linear-neuron"`,
 ### Ejemplo guiado paso a paso
 
 Siguiendo los datos del ejemplo anterior:
+
 1. Multiplicamos la primera entrada por su peso: $1.0 \times 0.5 = 0.5$.
 2. Multiplicamos la segunda entrada por su peso: $2.0 \times (-0.5) = -1.0$.
 3. Sumamos los productos ponderados: $0.5 + (-1.0) = -0.5$.
@@ -61,6 +64,7 @@ Siguiendo los datos del ejemplo anterior:
 ## Implementación práctica y consejos de código
 
 A nivel de código práctico en desarrollo de modelos:
+
 - **En Python**: Puedes utilizar la función incorporada `zip(inputs, weights)` para iterar simultáneamente sobre entradas y pesos de forma limpia y legible:
   ```python
   if len(inputs) != len(weights):
@@ -76,7 +80,9 @@ A nivel de código práctico en desarrollo de modelos:
   ```
 
 ### Depuración y diagnóstico
+
 Si un caso de prueba falla:
+
 - Imprime `inputs`, `weights` y `bias` en `sys.stderr` o `console.error` para inspeccionar los valores sin contaminar la salida estándar `stdout`.
 - Verifica que el sesgo no se multiplique por las entradas; el sesgo es un término aditivo independiente.
 
@@ -87,5 +93,5 @@ Si un caso de prueba falla:
 3. **Manejo de precisión**: Redondea el valor resultante a 4 decimales usando la función `round_value` incluida en tu starter. Si tras redondear el número resulta entero (incluyendo el `0`), represéntalo como entero en JSON (por ejemplo `{"z":0}` en lugar de `{"z":0.0}`).
 4. **Formato de respuesta**: Emite únicamente el objeto JSON compacto en una sola línea terminada en salto de línea:
    ```json
-   {"z":-0.3}
+   { "z": -0.3 }
    ```

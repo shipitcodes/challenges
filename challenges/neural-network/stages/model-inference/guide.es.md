@@ -1,6 +1,7 @@
 ## Fundamentos: La culminación: De ceros a un modelo inteligente
 
 Has construido cada pieza fundamental de la inteligencia artificial moderna:
+
 1. **La neurona lineal**: Realiza la suma ponderada de estímulos.
 2. **La función de activación**: Comprime la salida en una probabilidad no lineal $(0, 1)$.
 3. **La función de pérdida**: Mide con rigor cuánto se equivoca el modelo.
@@ -12,6 +13,7 @@ En esta etapa final, unirás todas las piezas para construir el ciclo completo d
 ## El problema: Enseñar lógica booleana a una neurona
 
 Imagina la tabla de verdad de la compuerta lógica **AND**:
+
 - Entradas $[0, 0] \implies 0$
 - Entradas $[1, 0] \implies 0$
 - Entradas $[0, 1] \implies 0$
@@ -20,6 +22,7 @@ Imagina la tabla de verdad de la compuerta lógica **AND**:
 Al inicio, inicializamos los pesos en $0$ ($w_1 = 0, w_2 = 0$) y el sesgo en $0$ ($b = 0$). Con estos valores iniciales, la neurona no sabe nada: para cualquier entrada calcula $z = 0$ y su sigmoide arroja $\sigma(0) = 0.5$ (máxima incertidumbre).
 
 Pero a medida que el bucle ejecuta 200 épocas de optimización:
+
 1. En cada época, la red calcula sus errores frente a la tabla de verdad.
 2. La retropropagación calcula los gradientes promedio.
 3. Los pesos aumentan progresivamente mientras el sesgo se vuelve negativo.
@@ -30,6 +33,7 @@ Pero a medida que el bucle ejecuta 200 épocas de optimización:
 ## Tu objetivo en esta etapa
 
 Cuando la entrada contenga `"op": "train-and-predict"`, tu programa debe leer:
+
 - `epochs`: cantidad de épocas completas a iterar (entero positivo)
 - `learning_rate`: tasa de aprendizaje $\alpha$
 - `samples`: conjunto de datos de entrenamiento con pares `{"x": [...], "y": 0 o 1}`
@@ -120,7 +124,7 @@ Cuando la entrada contenga `"op": "train-and-predict"`, tu programa debe leer:
   }
 
   // Fase 2: Inferencia
-  const predictions = test_inputs.map(x => {
+  const predictions = test_inputs.map((x) => {
     let z = b;
     for (let i = 0; i < dim; i++) z += x[i] * w[i];
     const yHat = 1 / (1 + Math.exp(-z));
@@ -131,14 +135,16 @@ Cuando la entrada contenga `"op": "train-and-predict"`, tu programa debe leer:
   ```
 
 ### Lección de ingeniería de ML
+
 Observa cómo las fases están nítidamente separadas:
+
 1. **Entrenamiento**: Se modifican los pesos mediante gradientes usando las etiquetas reales `y`.
-2. **Inferencia**: Los pesos quedan congelados (*frozen weights*) y el modelo solo hace predicciones hacia adelante sobre nuevas entradas sin calcular derivadas ni conocer la respuesta correcta.
+2. **Inferencia**: Los pesos quedan congelados (_frozen weights_) y el modelo solo hace predicciones hacia adelante sobre nuevas entradas sin calcular derivadas ni conocer la respuesta correcta.
 
 ## Reglas de validación y salida
 
 1. Si `samples` está vacío o `epochs <= 0`, escribe `error` en `stderr` y termina con código `1`.
 2. Emite un objeto JSON con la lista de enteros predichos:
    ```json
-   {"predictions":[0,0,0,1]}
+   { "predictions": [0, 0, 0, 1] }
    ```

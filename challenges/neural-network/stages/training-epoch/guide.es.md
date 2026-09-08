@@ -1,6 +1,6 @@
 ## Fundamentos: La regla de la cadena y la retropropagación sin miedo
 
-La [retropropagación](https://es.wikipedia.org/wiki/Retropropagaci%C3%B3n "Algoritmo para entrenar redes neuronales que calcula los gradientes de la función de costo respecto a cada parámetro utilizando la regla de la cadena") (*backpropagation*) suele presentarse como algo intimidante, pero su núcleo es una idea intuitiva: **rastrear la causa de un error hacia atrás**.
+La [retropropagación](https://es.wikipedia.org/wiki/Retropropagaci%C3%B3n "Algoritmo para entrenar redes neuronales que calcula los gradientes de la función de costo respecto a cada parámetro utilizando la regla de la cadena") (_backpropagation_) suele presentarse como algo intimidante, pero su núcleo es una idea intuitiva: **rastrear la causa de un error hacia atrás**.
 
 Imagina una cadena de engranajes: giras una perilla (peso $w$), que mueve una rueda (combinación lineal $z$), que activa una válvula (sigmoide $\hat{y}$), que finalmente afecta la presión del sistema (pérdida $L$). Si la presión final es incorrecta, ¿cuánto debes girar la perilla inicial?
 
@@ -9,6 +9,7 @@ La **regla de la cadena del cálculo** dice simplemente que multiplicamos las ta
 $$\frac{\partial L}{\partial w_j} = \frac{\partial L}{\partial \hat{y}} \cdot \frac{\partial \hat{y}}{\partial z} \cdot \frac{\partial z}{\partial w_j}$$
 
 ### Desglosemos cada eslabón con total claridad:
+
 1. **Eslabón 1 (¿Cómo cambia la pérdida respecto a la predicción?)**:
    Para la pérdida cuadrática individual $L = \frac{1}{2}(\hat{y} - y)^2$, su derivada es sencillamente:
    $$\frac{\partial L}{\partial \hat{y}} = \hat{y} - y$$
@@ -27,9 +28,10 @@ Y por lo tanto, el gradiente para cada parámetro en una muestra es:
 $$\text{Gradiente de } w_j = \delta \cdot x_j$$
 $$\text{Gradiente de } b = \delta \cdot 1 = \delta$$
 
-## ¿Qué es una época (*epoch*)?
+## ¿Qué es una época (_epoch_)?
 
 Una **época** es una pasada completa a través de todos los ejemplos del conjunto de entrenamiento:
+
 1. Para cada muestra del lote, calculamos la predicción y acumulamos sus gradientes y su pérdida.
 2. Al terminar todas las muestras, calculamos el **gradiente promedio** dividiendo entre el total de muestras $N$.
 3. Actualizamos los pesos y el sesgo usando la regla de gradiente que programaste en la etapa anterior.
@@ -37,6 +39,7 @@ Una **época** es una pasada completa a través de todos los ejemplos del conjun
 ## Tu objetivo en esta etapa
 
 Cuando la entrada contenga `"op": "train-epoch"`, procesa:
+
 - `learning_rate`: tasa de aprendizaje $\alpha$
 - `weights`: lista de pesos actuales $[w_1, \dots, w_d]$
 - `bias`: sesgo actual $b$
@@ -102,7 +105,7 @@ Cuando la entrada contenga `"op": "train-epoch"`, procesa:
     let z = bias;
     for (let j = 0; j < d; j++) z += s.x[j] * weights[j];
     const yHat = 1 / (1 + Math.exp(-z));
-    totalLoss += 0.5 * ((yHat - s.y) ** 2);
+    totalLoss += 0.5 * (yHat - s.y) ** 2;
     const delta = (yHat - s.y) * yHat * (1 - yHat);
     for (let j = 0; j < d; j++) gradW[j] += delta * s.x[j];
     gradB += delta;
@@ -115,7 +118,7 @@ Cuando la entrada contenga `"op": "train-epoch"`, procesa:
   return {
     bias: newB,
     loss: meanLoss,
-    weights: newW
+    weights: newW,
   };
   ```
 
@@ -125,5 +128,5 @@ Cuando la entrada contenga `"op": "train-epoch"`, procesa:
 2. Redondea todos los flotantes a 4 decimales con `round_value` (los enteros o cero se emiten como enteros, ej. `0`).
 3. Emite el JSON con claves ordenadas alfabéticamente (`"bias"`, `"loss"`, `"weights"`):
    ```json
-   {"bias":0,"loss":0.125,"weights":[0.0063,-0.0063]}
+   { "bias": 0, "loss": 0.125, "weights": [0.0063, -0.0063] }
    ```

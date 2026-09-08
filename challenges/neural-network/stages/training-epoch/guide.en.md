@@ -9,6 +9,7 @@ The **chain rule of calculus** states that we simply multiply the rates of chang
 $$\frac{\partial L}{\partial w_j} = \frac{\partial L}{\partial \hat{y}} \cdot \frac{\partial \hat{y}}{\partial z} \cdot \frac{\partial z}{\partial w_j}$$
 
 ### Breaking Down Each Link Step by Step:
+
 1. **Link 1 (How loss changes with respect to prediction)**:
    For an individual squared loss $L = \frac{1}{2}(\hat{y} - y)^2$, its derivative is:
    $$\frac{\partial L}{\partial \hat{y}} = \hat{y} - y$$
@@ -30,6 +31,7 @@ $$\text{Gradient of } b = \delta \cdot 1 = \delta$$
 ## What is a Training Epoch?
 
 An **epoch** is one complete pass through the entire training dataset:
+
 1. For every sample in the batch, compute the forward pass, evaluate loss, and accumulate gradients.
 2. After iterating through all samples, compute the **mean gradient** by dividing by total samples $N$.
 3. Update weights and bias using the gradient descent rule implemented in the previous stage.
@@ -37,6 +39,7 @@ An **epoch** is one complete pass through the entire training dataset:
 ## Your Objective in this Stage
 
 When standard input contains `"op": "train-epoch"`, process:
+
 - `learning_rate`: learning rate $\alpha$
 - `weights`: current weights list $[w_1, \dots, w_d]$
 - `bias`: current bias $b$
@@ -102,7 +105,7 @@ When standard input contains `"op": "train-epoch"`, process:
     let z = bias;
     for (let j = 0; j < d; j++) z += s.x[j] * weights[j];
     const yHat = 1 / (1 + Math.exp(-z));
-    totalLoss += 0.5 * ((yHat - s.y) ** 2);
+    totalLoss += 0.5 * (yHat - s.y) ** 2;
     const delta = (yHat - s.y) * yHat * (1 - yHat);
     for (let j = 0; j < d; j++) gradW[j] += delta * s.x[j];
     gradB += delta;
@@ -115,7 +118,7 @@ When standard input contains `"op": "train-epoch"`, process:
   return {
     bias: newB,
     loss: meanLoss,
-    weights: newW
+    weights: newW,
   };
   ```
 
@@ -125,5 +128,5 @@ When standard input contains `"op": "train-epoch"`, process:
 2. Round all floats to 4 decimal places with `round_value` / `roundValue` (serialize integers or zero without decimal points, e.g. `0`).
 3. Output compact JSON sorted alphabetically by key (`"bias"`, `"loss"`, `"weights"`):
    ```json
-   {"bias":0,"loss":0.125,"weights":[0.0063,-0.0063]}
+   { "bias": 0, "loss": 0.125, "weights": [0.0063, -0.0063] }
    ```

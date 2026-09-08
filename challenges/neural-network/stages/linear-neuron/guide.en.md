@@ -14,6 +14,7 @@ run: python3 main.py
 To understand modern artificial intelligence, you do not need to start with deep networks containing billions of parameters. Everything starts with a single elementary unit conceived in 1943: the [artificial neuron](https://en.wikipedia.org/wiki/Artificial_neuron "A simplified mathematical model inspired by biological brain cells").
 
 Imagine you are deciding whether to go out for a walk today. Your brain weighs several environmental clues:
+
 - Is the weather nice? ($x_1$)
 - Is it the weekend? ($x_2$)
 - Do you have pending errands? ($x_3$)
@@ -21,6 +22,7 @@ Imagine you are deciding whether to go out for a walk today. Your brain weighs s
 However, not all clues carry equal importance to you. Good weather might be a huge positive factor, while errands might be a negative deterrent. The relative importance of each factor is called its **weight** ($w$).
 
 An artificial neuron models this exact process:
+
 1. It receives numerical input values ($x_1, x_2, \dots, x_n$).
 2. It multiplies each input by its corresponding weight ($x_i \cdot w_i$).
 3. It sums all these weighted multiplications.
@@ -52,6 +54,7 @@ When standard input receives an operation with `"op": "linear-neuron"`, your pro
 ### Step-by-Step Walkthrough
 
 Using the values from the example above:
+
 1. Multiply the first input by its weight: $1.0 \times 0.5 = 0.5$.
 2. Multiply the second input by its weight: $2.0 \times (-0.5) = -1.0$.
 3. Sum the weighted products: $0.5 + (-1.0) = -0.5$.
@@ -61,6 +64,7 @@ Using the values from the example above:
 ## Practical Implementation and Code Advice
 
 In practical model development:
+
 - **In Python**: Use the built-in `zip(inputs, weights)` function to cleanly iterate across both vectors:
   ```python
   if len(inputs) != len(weights):
@@ -76,7 +80,9 @@ In practical model development:
   ```
 
 ### Debugging Tips
+
 If a test fails:
+
 - Print `inputs`, `weights`, and `bias` to `sys.stderr` or `console.error` to inspect raw values without altering standard output.
 - Make sure bias is added once at the end; it should not be multiplied by any inputs.
 
@@ -87,5 +93,5 @@ If a test fails:
 3. **Precision Handling**: Round the result to 4 decimal places using the `round_value` / `roundValue` function provided in your starter. If the rounded value is an integer (including `0`), serialize it as an integer in JSON (for example `{"z":0}` instead of `{"z":0.0}`).
 4. **Response Format**: Emit only the compact JSON object on a single line terminated by a newline:
    ```json
-   {"z":-0.3}
+   { "z": -0.3 }
    ```
