@@ -17,6 +17,10 @@ For new projects, broad redesigns, lifecycle changes, or consistency audits, loa
 4. Read [references/editorial-guide.md](references/editorial-guide.md) when writing or translating learner-facing content.
 5. Read [references/stages-and-tests.md](references/stages-and-tests.md) when adding or changing stages, guides, or tests.
 
+Stage guides support a deliberately small Markdown subset. The stages-and-tests
+reference documents the special explained-link syntax for technical terms that
+need a short tooltip and a link to official documentation.
+
 ## Workflow
 
 1. Determine whether the request changes identity, localization, curriculum, or executable behavior. Do not silently broaden one kind of change into another.
