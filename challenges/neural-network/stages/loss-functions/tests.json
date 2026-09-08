@@ -1,0 +1,69 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "case-01",
+      "name": "calcula mse con prediccion exacta",
+      "stdin": "{\"op\":\"loss\",\"metric\":\"mse\",\"predictions\":[1.0,0.0],\"targets\":[1.0,0.0]}\n",
+      "expect": {
+        "stdout_equals": "{\"loss\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "calcula mse con error cuadratico medio",
+      "stdin": "{\"op\":\"loss\",\"metric\":\"mse\",\"predictions\":[0.8,0.2],\"targets\":[1.0,0.0]}\n",
+      "expect": {
+        "stdout_equals": "{\"loss\":0.04}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "calcula mse de un solo elemento",
+      "stdin": "{\"op\":\"loss\",\"metric\":\"mse\",\"predictions\":[0.5],\"targets\":[1.0]}\n",
+      "expect": {
+        "stdout_equals": "{\"loss\":0.25}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "calcula entropia cruzada binaria con alta confianza",
+      "stdin": "{\"op\":\"loss\",\"metric\":\"bce\",\"predictions\":[0.9,0.1],\"targets\":[1.0,0.0]}\n",
+      "expect": {
+        "stdout_equals": "{\"loss\":0.1054}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "calcula entropia cruzada binaria con incertidumbre",
+      "stdin": "{\"op\":\"loss\",\"metric\":\"bce\",\"predictions\":[0.5,0.5],\"targets\":[1.0,0.0]}\n",
+      "expect": {
+        "stdout_equals": "{\"loss\":0.6931}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "rechaza discrepancia en cantidad de predicciones y objetivos",
+      "stdin": "{\"op\":\"loss\",\"metric\":\"mse\",\"predictions\":[0.5,0.2],\"targets\":[1.0]}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "rechaza metrica desconocida",
+      "stdin": "{\"op\":\"loss\",\"metric\":\"mae\",\"predictions\":[0.5],\"targets\":[1.0]}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}

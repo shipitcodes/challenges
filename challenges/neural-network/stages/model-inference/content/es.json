@@ -1,0 +1,12 @@
+{
+  "title": "Entrenamiento convergente e inferencia",
+  "summary": "Entrena los pesos y el sesgo durante múltiples épocas para aprender patrones lógicos y clasificar nuevas entradas.",
+  "testLabels": {
+    "case-01": "Aprende y clasifica compuerta lógica AND",
+    "case-02": "Aprende y clasifica compuerta lógica OR",
+    "case-03": "Aprende umbral de separación unidimensional",
+    "case-04": "Aprende inversión lógica compuerta NOT",
+    "case-05": "Rechaza conjunto de entrenamiento vacío",
+    "case-06": "Rechaza épocas menores o iguales a cero"
+  }
+}

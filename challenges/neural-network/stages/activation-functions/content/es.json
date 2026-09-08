@@ -1,0 +1,13 @@
+{
+  "title": "Funciones de activación no lineales",
+  "summary": "Implementa las activaciones Sigmoide y ReLU para introducir no linealidad en la red.",
+  "testLabels": {
+    "case-01": "Calcula sigmoide en cero",
+    "case-02": "Calcula sigmoide para valor positivo",
+    "case-03": "Calcula sigmoide para valor negativo",
+    "case-04": "Calcula ReLU para valor positivo",
+    "case-05": "Calcula ReLU para valor negativo devolviendo cero",
+    "case-06": "Calcula ReLU en el límite cero",
+    "case-07": "Rechaza función de activación no soportada"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "title": "Non-linear Activation Functions",
+  "summary": "Implement Sigmoid and ReLU activations to introduce non-linearity into the network.",
+  "testLabels": {
+    "case-01": "Computes sigmoid at zero",
+    "case-02": "Computes sigmoid for positive input",
+    "case-03": "Computes sigmoid for negative input",
+    "case-04": "Computes ReLU for positive input",
+    "case-05": "Computes ReLU for negative input returning zero",
+    "case-06": "Computes ReLU at the zero boundary",
+    "case-07": "Rejects unsupported activation function"
+  }
+}

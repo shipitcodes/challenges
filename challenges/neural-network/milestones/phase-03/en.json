@@ -1,0 +1,4 @@
+{
+  "title": "Full Training and Inference",
+  "description": "Execute complete optimization epochs and perform deterministic predictions on binary classification."
+}

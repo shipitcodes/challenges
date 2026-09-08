@@ -1,0 +1,69 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "case-01",
+      "name": "calcula sigmoide en cero",
+      "stdin": "{\"op\":\"activation\",\"function\":\"sigmoid\",\"value\":0.0}\n",
+      "expect": {
+        "stdout_equals": "{\"output\":0.5}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "calcula sigmoide positivo",
+      "stdin": "{\"op\":\"activation\",\"function\":\"sigmoid\",\"value\":2.0}\n",
+      "expect": {
+        "stdout_equals": "{\"output\":0.8808}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "calcula sigmoide negativo",
+      "stdin": "{\"op\":\"activation\",\"function\":\"sigmoid\",\"value\":-2.0}\n",
+      "expect": {
+        "stdout_equals": "{\"output\":0.1192}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "calcula relu positivo",
+      "stdin": "{\"op\":\"activation\",\"function\":\"relu\",\"value\":4.5}\n",
+      "expect": {
+        "stdout_equals": "{\"output\":4.5}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "calcula relu negativo a cero",
+      "stdin": "{\"op\":\"activation\",\"function\":\"relu\",\"value\":-3.2}\n",
+      "expect": {
+        "stdout_equals": "{\"output\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "calcula relu en cero",
+      "stdin": "{\"op\":\"activation\",\"function\":\"relu\",\"value\":0.0}\n",
+      "expect": {
+        "stdout_equals": "{\"output\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "rechaza funcion de activacion desconocida",
+      "stdin": "{\"op\":\"activation\",\"function\":\"tanh\",\"value\":1.0}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}

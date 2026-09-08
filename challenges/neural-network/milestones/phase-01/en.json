@@ -1,0 +1,4 @@
+{
+  "title": "Forward Pass and Activations",
+  "description": "Compute the linear combination of weighted inputs and apply non-linear activation functions."
+}

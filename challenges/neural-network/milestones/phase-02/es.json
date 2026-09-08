@@ -1,0 +1,4 @@
+{
+  "title": "Métricas de Pérdida y Gradientes",
+  "description": "Mide el error de predicción con MSE y BCE, y actualiza los parámetros mediante el gradiente descendente."
+}

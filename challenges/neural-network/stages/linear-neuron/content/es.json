@@ -1,0 +1,14 @@
+{
+  "title": "La neurona artificial y combinación lineal",
+  "summary": "Calcula la suma ponderada z = Σ(w_i * x_i) + b y valida la consistencia de las dimensiones de entrada.",
+  "testLabels": {
+    "case-01": "Calcula neurona con una entrada",
+    "case-02": "Calcula neurona con dos entradas y peso negativo",
+    "case-03": "Calcula entradas en cero y sesgo nulo",
+    "case-04": "Calcula tres entradas con precisión decimal",
+    "case-05": "Anula suma ponderada con sesgo negativo",
+    "case-06": "Rechaza discrepancia en dimensiones entre entradas y pesos",
+    "case-07": "Rechaza payload con JSON malformado",
+    "case-08": "Rechaza operación no reconocida"
+  }
+}

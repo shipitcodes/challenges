@@ -1,0 +1,22 @@
+{
+  "title": "Una red neuronal desde cero",
+  "summary": "Construye y entrena una red neuronal con matemáticas puras: propagación hacia adelante, funciones de pérdida y descenso de gradiente.",
+  "overview": [
+    "El aprendizaje automático moderno parece complejo debido a frameworks enormes como PyTorch o TensorFlow, pero sus fundamentos se reducen a operaciones aritméticas elementales: sumas ponderadas, funciones de activación no lineales y cálculo de gradientes con la regla de la cadena.",
+    "En este proyecto construirás el núcleo de entrenamiento de una red neuronal desde cero, sin librerías externas de machine learning. Implementarás la combinación afín de una neurona, funciones de activación como ReLU y Sigmoide, métricas de pérdida como MSE y BCE, y el bucle de optimización con descenso de gradiente para clasificar datos de forma determinista."
+  ],
+  "whatYouBuild": "Un motor CLI de cálculo, retropropagación y entrenamiento de neuronas artificiales que lee especificaciones en JSON, ejecuta épocas de optimización con descenso de gradiente y clasifica patrones lógicos.",
+  "whatYouLearn": [
+    "Cómo se calculan la combinación lineal y el sesgo de una neurona artificial.",
+    "El rol de las funciones de activación no lineales como Sigmoide y ReLU para modelar decisiones complejas.",
+    "A cuantificar el error con funciones de pérdida como el Error Cuadrático Medio (MSE) y la Entropía Cruzada Binaria (BCE).",
+    "La regla de la cadena y el descenso de gradiente para ajustar pesos y sesgos iterativamente.",
+    "El ciclo de entrenamiento completo (épocas, cálculo de gradientes y actualización de parámetros) y la inferencia sobre datos nuevos."
+  ],
+  "whyItMatters": "Entrenar una red neuronal con tus propias manos desmitifica por completo la inteligencia artificial. Te da la intuición matemática profunda necesaria para depurar modelos en producción, entender qué hace un optimizador y leer papers de IA moderna con confianza.",
+  "prerequisites": [
+    "Uso fluido de funciones, listas/arreglos y bucles en el lenguaje de tu elección.",
+    "Aritmética básica (multiplicaciones, sumas y nociones de potencias o logaritmos).",
+    "No se requiere experiencia previa en Machine Learning ni cálculo avanzado: cada fórmula se introduce paso a paso."
+  ]
+}

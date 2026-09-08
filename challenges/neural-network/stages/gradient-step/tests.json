@@ -1,0 +1,60 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "case-01",
+      "name": "actualiza pesos y sesgo con tasa de aprendizaje estándar",
+      "stdin": "{\"op\":\"gradient-step\",\"learning_rate\":0.1,\"weights\":[0.5,-0.2],\"bias\":0.1,\"grad_weights\":[0.2,-0.4],\"grad_bias\":0.05}\n",
+      "expect": {
+        "stdout_equals": "{\"bias\":0.095,\"weights\":[0.48,-0.16]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "actualiza parametros con tasa mayor y sesgo negativo resultante",
+      "stdin": "{\"op\":\"gradient-step\",\"learning_rate\":0.5,\"weights\":[1.0,2.0],\"bias\":0.0,\"grad_weights\":[0.4,-0.2],\"grad_bias\":0.1}\n",
+      "expect": {
+        "stdout_equals": "{\"bias\":-0.05,\"weights\":[0.8,2.1]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "conserva valores cuando el gradiente es cero",
+      "stdin": "{\"op\":\"gradient-step\",\"learning_rate\":0.01,\"weights\":[0.3,-0.7],\"bias\":0.25,\"grad_weights\":[0.0,0.0],\"grad_bias\":0.0}\n",
+      "expect": {
+        "stdout_equals": "{\"bias\":0.25,\"weights\":[0.3,-0.7]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "actualiza sesgo resultante a cero exacto",
+      "stdin": "{\"op\":\"gradient-step\",\"learning_rate\":0.2,\"weights\":[0.5],\"bias\":-0.1,\"grad_weights\":[1.0],\"grad_bias\":-0.5}\n",
+      "expect": {
+        "stdout_equals": "{\"bias\":0,\"weights\":[0.3]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "rechaza discrepancia entre pesos y gradientes de pesos",
+      "stdin": "{\"op\":\"gradient-step\",\"learning_rate\":0.1,\"weights\":[0.5,0.2],\"bias\":0.0,\"grad_weights\":[0.1],\"grad_bias\":0.0}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "rechaza tasa de aprendizaje negativa",
+      "stdin": "{\"op\":\"gradient-step\",\"learning_rate\":-0.1,\"weights\":[0.5],\"bias\":0.0,\"grad_weights\":[0.1],\"grad_bias\":0.0}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}

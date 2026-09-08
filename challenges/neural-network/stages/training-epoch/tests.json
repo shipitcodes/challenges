@@ -1,0 +1,51 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "case-01",
+      "name": "calcula época completa con dos ejemplos ortogonales",
+      "stdin": "{\"op\":\"train-epoch\",\"learning_rate\":0.1,\"weights\":[0.0,0.0],\"bias\":0.0,\"samples\":[{\"x\":[1.0,0.0],\"y\":1.0},{\"x\":[0.0,1.0],\"y\":0.0}]}\n",
+      "expect": {
+        "stdout_equals": "{\"bias\":0,\"loss\":0.125,\"weights\":[0.0063,-0.0063]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "calcula época con pesos iniciales no nulos y sesgo positivo",
+      "stdin": "{\"op\":\"train-epoch\",\"learning_rate\":0.5,\"weights\":[0.2,-0.2],\"bias\":0.1,\"samples\":[{\"x\":[1.0,1.0],\"y\":1.0},{\"x\":[0.0,0.0],\"y\":0.0}]}\n",
+      "expect": {
+        "stdout_equals": "{\"bias\":0.0969,\"loss\":0.1253,\"weights\":[0.2296,-0.1704]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "calcula época con dimensión unidimensional",
+      "stdin": "{\"op\":\"train-epoch\",\"learning_rate\":0.2,\"weights\":[0.5],\"bias\":0.0,\"samples\":[{\"x\":[2.0],\"y\":1.0}]}\n",
+      "expect": {
+        "stdout_equals": "{\"bias\":0.0106,\"loss\":0.0362,\"weights\":[0.5212]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "rechaza lista de muestras vacía",
+      "stdin": "{\"op\":\"train-epoch\",\"learning_rate\":0.1,\"weights\":[0.5],\"bias\":0.0,\"samples\":[]}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "rechaza muestra con dimensiones incompatibles",
+      "stdin": "{\"op\":\"train-epoch\",\"learning_rate\":0.1,\"weights\":[0.5,0.2],\"bias\":0.0,\"samples\":[{\"x\":[1.0],\"y\":1.0}]}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "title": "Funciones de pérdida y cálculo de error",
+  "summary": "Cuantifica el error entre predicciones y objetivos utilizando Mean Squared Error (MSE) y Binary Cross-Entropy (BCE).",
+  "testLabels": {
+    "case-01": "Calcula MSE con predicción exacta",
+    "case-02": "Calcula MSE con error cuadrático medio",
+    "case-03": "Calcula MSE de un solo elemento",
+    "case-04": "Calcula entropía cruzada binaria con alta confianza",
+    "case-05": "Calcula entropía cruzada binaria con incertidumbre",
+    "case-06": "Rechaza discrepancia en cantidad de predicciones y objetivos",
+    "case-07": "Rechaza métrica de pérdida no reconocida"
+  }
+}

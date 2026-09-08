@@ -1,0 +1,13 @@
+{
+  "title": "Loss Functions and Error Metrics",
+  "summary": "Quantify prediction error against ground truth targets using Mean Squared Error (MSE) and Binary Cross-Entropy (BCE).",
+  "testLabels": {
+    "case-01": "Computes MSE with exact prediction match",
+    "case-02": "Computes MSE with standard mean squared error",
+    "case-03": "Computes MSE for single element",
+    "case-04": "Computes binary cross-entropy with high confidence",
+    "case-05": "Computes binary cross-entropy with maximum uncertainty",
+    "case-06": "Rejects count mismatch between predictions and targets",
+    "case-07": "Rejects unrecognized loss metric"
+  }
+}

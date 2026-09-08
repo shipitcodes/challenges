@@ -1,0 +1,11 @@
+{
+  "title": "La época de entrenamiento y retropropagación",
+  "summary": "Combina el forward pass con sigmoide, la función de costo MSE y la regla de la cadena para calcular gradientes y actualizar parámetros sobre un conjunto de datos.",
+  "testLabels": {
+    "case-01": "Calcula época completa con dos ejemplos ortogonales",
+    "case-02": "Calcula época con pesos iniciales no nulos y sesgo positivo",
+    "case-03": "Calcula época con dimensión unidimensional",
+    "case-04": "Rechaza lista de muestras vacía",
+    "case-05": "Rechaza muestra con dimensiones incompatibles"
+  }
+}
