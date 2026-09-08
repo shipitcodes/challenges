@@ -1,0 +1,15 @@
+{
+  "title": "Tool Dispatcher and Execution Protocol",
+  "summary": "Unify execution of read_file, write_file, and patch_file behind a dispatcher that converts execution failures into recoverable observations.",
+  "testLabels": {
+    "dispatch-read-file": "Dispatches read_file tool and returns line-numbered observation",
+    "dispatch-write-file": "Dispatches write_file and returns updated workspace",
+    "dispatch-patch-file": "Dispatches patch_file and applies replacement to workspace",
+    "dispatch-read-missing-file": "Returns missing file error as a recoverable agent observation",
+    "dispatch-patch-ambiguous": "Returns ambiguous match error as a recoverable agent observation",
+    "dispatch-patch-not-found": "Returns string not found error as a recoverable agent observation",
+    "reject-unsupported-tool": "Rejects invocations of tools unrecognized by the protocol",
+    "reject-unknown-op": "Rejects operations other than dispatch",
+    "reject-malformed-json": "Rejects malformed JSON input"
+  }
+}

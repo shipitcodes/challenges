@@ -1,0 +1,87 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "write-new-file",
+      "name": "Crea un archivo nuevo en workspace vacío",
+      "stdin": "{\"op\": \"write_file\", \"workspace\": {}, \"path\": \"index.ts\", \"content\": \"console.log('hi');\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"path\":\"index.ts\",\"status\":\"ok\",\"workspace\":{\"index.ts\":\"console.log('hi');\\n\"}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "write-overwrite-file",
+      "name": "Sobreescribe un archivo existente",
+      "stdin": "{\"op\": \"write_file\", \"workspace\": {\"existing.py\": \"x = 10\\n\"}, \"path\": \"existing.py\", \"content\": \"x = 20\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"path\":\"existing.py\",\"status\":\"ok\",\"workspace\":{\"existing.py\":\"x = 20\\n\"}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "write-multiline-content",
+      "name": "Escribe contenido con múltiples líneas",
+      "stdin": "{\"op\": \"write_file\", \"workspace\": {\"existing.py\": \"x = 10\\n\"}, \"path\": \"config.json\", \"content\": \"{\\n  \\\"debug\\\": true\\n}\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"path\":\"config.json\",\"status\":\"ok\",\"workspace\":{\"config.json\":\"{\\n  \\\"debug\\\": true\\n}\\n\",\"existing.py\":\"x = 10\\n\"}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "write-nested-path",
+      "name": "Escribe archivo en ruta anidada",
+      "stdin": "{\"op\": \"write_file\", \"workspace\": {\"existing.py\": \"x = 10\\n\"}, \"path\": \"src/utils/math.py\", \"content\": \"def add(a, b): return a + b\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"path\":\"src/utils/math.py\",\"status\":\"ok\",\"workspace\":{\"existing.py\":\"x = 10\\n\",\"src/utils/math.py\":\"def add(a, b): return a + b\\n\"}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "write-empty-content",
+      "name": "Crea un archivo con contenido vacío",
+      "stdin": "{\"op\": \"write_file\", \"workspace\": {\"existing.py\": \"x = 10\\n\"}, \"path\": \"empty.log\", \"content\": \"\"}\n",
+      "expect": {
+        "stdout_equals": "{\"path\":\"empty.log\",\"status\":\"ok\",\"workspace\":{\"empty.log\":\"\",\"existing.py\":\"x = 10\\n\"}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "preserve-existing-files",
+      "name": "Conserva los demás archivos intactos",
+      "stdin": "{\"op\": \"write_file\", \"workspace\": {\"a.txt\": \"A\\n\", \"b.txt\": \"B\\n\"}, \"path\": \"c.txt\", \"content\": \"C\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"path\":\"c.txt\",\"status\":\"ok\",\"workspace\":{\"a.txt\":\"A\\n\",\"b.txt\":\"B\\n\",\"c.txt\":\"C\\n\"}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "reject-missing-path",
+      "name": "Rechaza si falta el path",
+      "stdin": "{\"op\": \"write_file\", \"workspace\": {\"existing.py\": \"x = 10\\n\"}, \"path\": \"\", \"content\": \"test\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "reject-unknown-op",
+      "name": "Rechaza operación distinta a write_file",
+      "stdin": "{\"op\": \"bad_op\", \"workspace\": {\"existing.py\": \"x = 10\\n\"}, \"path\": \"x.txt\", \"content\": \"hi\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "reject-malformed-json",
+      "name": "Rechaza JSON mal formado",
+      "stdin": "{\"op\": \"write_file\", \"path\": \n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}

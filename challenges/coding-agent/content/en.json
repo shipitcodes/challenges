@@ -1,0 +1,23 @@
+{
+  "title": "Build a Coding Agent",
+  "summary": "Learn the core foundations of AI coding assistants from scratch: model basics, API key security, why use OpenRouter as a universal model router, tool schemas, and the autonomous ReAct loop.",
+  "overview": [
+    "Tools like Claude Code, Codex, Pi, and OpenCode are reshaping software engineering. For junior developers and beginners, they might feel like magic black boxes. In reality, their architecture rests on clean, approachable software principles: communicating with model APIs through a universal router like OpenRouter, defining tools with JSON schemas, and safely inspecting and editing code within an iterative loop.",
+    "In this project, you will build a coding agent runtime from the absolute fundamentals. You will understand what an API key is and how to protect it with environment variables, why model routers prevent vendor lock-in, how to structure tools with line context and surgical patching, and how to orchestrate the autonomous Reason-Act (ReAct) loop."
+  ],
+  "whatYouBuild": "A CLI coding agent engine that declares OpenRouter/OpenAI-compatible tool schemas, inspects and edits code via surgical patching, dispatches structured tool calls, and drives the ReAct execution loop to completion.",
+  "whatYouLearn": [
+    "Foundations of language models, API key authentication, and environment variable security.",
+    "The purpose of a model router and why OpenRouter provides key advantages over single-provider lock-in.",
+    "Differences between raw HTTP requests and client SDKs (such as the OpenAI SDK configured with an OpenRouter baseURL).",
+    "Declaring function calling tool schemas using JSON Schema standards.",
+    "Line-aware workspace inspection and single-match search-and-replace surgical code editing.",
+    "Orchestrating the autonomous ReAct loop (Thought -> Action -> Observation -> Final Answer)."
+  ],
+  "whyItMatters": "Demystifying AI makes you a stronger developer. Understanding how tools like Claude Code and Codex interact with workspaces empowers you to debug agent mistakes, craft better prompts, and build custom developer automations.",
+  "prerequisites": [
+    "Basic programming experience in TypeScript or Python (variables, functions, objects/dictionaries).",
+    "Elementary familiarity with the command line terminal.",
+    "Basic understanding of JSON parsing and formatting."
+  ]
+}

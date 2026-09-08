@@ -1,0 +1,4 @@
+{
+  "title": "Execution Protocol and ReAct Loop",
+  "description": "Unify tools in a dispatcher that isolates recoverable errors and orchestrate the autonomous ReAct reasoning and acting loop."
+}

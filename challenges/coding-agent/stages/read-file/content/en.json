@@ -1,0 +1,16 @@
+{
+  "title": "Line-Context File Reading",
+  "summary": "Implement the agent reading tool, formatting content with line numbers and supporting line range queries.",
+  "testLabels": {
+    "read-full-file": "Reads an entire file with line numbering",
+    "read-range-lines": "Reads a specific line range",
+    "read-single-line": "Reads exactly one line of the file",
+    "read-empty-file": "Correctly handles an empty file",
+    "read-end-exceeds-total": "Clamps end line when exceeding total line count",
+    "read-start-exceeds-total": "Returns empty content when start line exceeds total lines",
+    "read-nested-path": "Reads files located in subdirectories",
+    "reject-missing-file": "Rejects request when file does not exist in workspace",
+    "reject-unknown-op": "Rejects operations other than read_file",
+    "reject-malformed-json": "Rejects malformed JSON input"
+  }
+}

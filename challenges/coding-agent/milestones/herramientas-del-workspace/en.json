@@ -1,0 +1,4 @@
+{
+  "title": "Workspace Tools",
+  "description": "Implement the tools the agent uses to inspect and modify code: line-numbered reading, file creation, and surgical patching."
+}

@@ -1,0 +1,15 @@
+{
+  "title": "Surgical Search-and-Replace Patching",
+  "summary": "Implement the agent patching mechanism, replacing exact substrings and rejecting ambiguous or non-existent matches.",
+  "testLabels": {
+    "patch-single-line": "Replaces a specific single line of code",
+    "patch-multiline-block": "Applies a patch across a multiline block",
+    "patch-with-indentation": "Preserves indentation when replacing code blocks",
+    "patch-at-beginning": "Allows replacing the first line or header of the file",
+    "reject-old-str-not-found": "Rejects operation when old_str is not found in file",
+    "reject-ambiguous-match": "Rejects when old_str matches more than once to prevent ambiguous edits",
+    "reject-missing-file": "Rejects when target file does not exist in workspace",
+    "reject-unknown-op": "Rejects operations other than patch_file",
+    "reject-malformed-json": "Rejects malformed JSON input"
+  }
+}

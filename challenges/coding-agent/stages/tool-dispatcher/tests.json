@@ -1,0 +1,87 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "dispatch-read-file",
+      "name": "Despacha read_file exitosamente",
+      "stdin": "{\"op\": \"dispatch\", \"workspace\": {\"src/app.ts\": \"const x = 1;\\nconsole.log(x);\\n\", \"notes.txt\": \"item 1\\nitem 2\\n\"}, \"call\": {\"tool\": \"read_file\", \"args\": {\"path\": \"notes.txt\"}}}\n",
+      "expect": {
+        "stdout_equals": "{\"observation\":\"1: item 1\\n2: item 2\\n\",\"status\":\"ok\",\"tool\":\"read_file\",\"workspace\":{\"notes.txt\":\"item 1\\nitem 2\\n\",\"src/app.ts\":\"const x = 1;\\nconsole.log(x);\\n\"}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "dispatch-write-file",
+      "name": "Despacha write_file exitosamente",
+      "stdin": "{\"op\": \"dispatch\", \"workspace\": {\"src/app.ts\": \"const x = 1;\\nconsole.log(x);\\n\", \"notes.txt\": \"item 1\\nitem 2\\n\"}, \"call\": {\"tool\": \"write_file\", \"args\": {\"path\": \"new.txt\", \"content\": \"hello\"}}}\n",
+      "expect": {
+        "stdout_equals": "{\"observation\":\"File written: new.txt\",\"status\":\"ok\",\"tool\":\"write_file\",\"workspace\":{\"new.txt\":\"hello\",\"notes.txt\":\"item 1\\nitem 2\\n\",\"src/app.ts\":\"const x = 1;\\nconsole.log(x);\\n\"}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "dispatch-patch-file",
+      "name": "Despacha patch_file exitosamente",
+      "stdin": "{\"op\": \"dispatch\", \"workspace\": {\"src/app.ts\": \"const x = 1;\\nconsole.log(x);\\n\", \"notes.txt\": \"item 1\\nitem 2\\n\"}, \"call\": {\"tool\": \"patch_file\", \"args\": {\"path\": \"src/app.ts\", \"old_str\": \"const x = 1;\", \"new_str\": \"const x = 42;\"}}}\n",
+      "expect": {
+        "stdout_equals": "{\"observation\":\"File patched: src/app.ts\",\"status\":\"ok\",\"tool\":\"patch_file\",\"workspace\":{\"notes.txt\":\"item 1\\nitem 2\\n\",\"src/app.ts\":\"const x = 42;\\nconsole.log(x);\\n\"}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "dispatch-read-missing-file",
+      "name": "Captura error de archivo inexistente como observación",
+      "stdin": "{\"op\": \"dispatch\", \"workspace\": {\"src/app.ts\": \"const x = 1;\\nconsole.log(x);\\n\", \"notes.txt\": \"item 1\\nitem 2\\n\"}, \"call\": {\"tool\": \"read_file\", \"args\": {\"path\": \"ghost.ts\"}}}\n",
+      "expect": {
+        "stdout_equals": "{\"error\":\"file_not_found\",\"status\":\"error\",\"tool\":\"read_file\",\"workspace\":{\"notes.txt\":\"item 1\\nitem 2\\n\",\"src/app.ts\":\"const x = 1;\\nconsole.log(x);\\n\"}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "dispatch-patch-ambiguous",
+      "name": "Captura error de parche ambiguo como observación",
+      "stdin": "{\"op\": \"dispatch\", \"workspace\": {\"dup.txt\": \"a\\na\\n\"}, \"call\": {\"tool\": \"patch_file\", \"args\": {\"path\": \"dup.txt\", \"old_str\": \"a\", \"new_str\": \"b\"}}}\n",
+      "expect": {
+        "stdout_equals": "{\"error\":\"ambiguous_match\",\"status\":\"error\",\"tool\":\"patch_file\",\"workspace\":{\"dup.txt\":\"a\\na\\n\"}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "dispatch-patch-not-found",
+      "name": "Captura error de texto no encontrado como observación",
+      "stdin": "{\"op\": \"dispatch\", \"workspace\": {\"src/app.ts\": \"const x = 1;\\nconsole.log(x);\\n\", \"notes.txt\": \"item 1\\nitem 2\\n\"}, \"call\": {\"tool\": \"patch_file\", \"args\": {\"path\": \"notes.txt\", \"old_str\": \"missing\", \"new_str\": \"replacement\"}}}\n",
+      "expect": {
+        "stdout_equals": "{\"error\":\"old_str_not_found\",\"status\":\"error\",\"tool\":\"patch_file\",\"workspace\":{\"notes.txt\":\"item 1\\nitem 2\\n\",\"src/app.ts\":\"const x = 1;\\nconsole.log(x);\\n\"}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "reject-unsupported-tool",
+      "name": "Rechaza herramienta no soportada",
+      "stdin": "{\"op\": \"dispatch\", \"workspace\": {\"src/app.ts\": \"const x = 1;\\nconsole.log(x);\\n\", \"notes.txt\": \"item 1\\nitem 2\\n\"}, \"call\": {\"tool\": \"drop_database\", \"args\": {}}}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "reject-unknown-op",
+      "name": "Rechaza operación distinta a dispatch",
+      "stdin": "{\"op\": \"bad_op\", \"workspace\": {\"src/app.ts\": \"const x = 1;\\nconsole.log(x);\\n\", \"notes.txt\": \"item 1\\nitem 2\\n\"}, \"call\": {\"tool\": \"read_file\", \"args\": {\"path\": \"notes.txt\"}}}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "reject-malformed-json",
+      "name": "Rechaza JSON mal formado",
+      "stdin": "{\"op\": \"dispatch\", \n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}

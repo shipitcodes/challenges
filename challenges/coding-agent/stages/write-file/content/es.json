@@ -1,0 +1,15 @@
+{
+  "title": "Creación y escritura de archivos",
+  "summary": "Implementa la capacidad del agente para generar archivos nuevos y sobreescribir archivos existentes en el workspace.",
+  "testLabels": {
+    "write-new-file": "Crea un archivo nuevo en un workspace vacío",
+    "write-overwrite-file": "Sobreescribe el contenido de un archivo existente",
+    "write-multiline-content": "Escribe contenido que abarca múltiples líneas",
+    "write-nested-path": "Crea archivos con rutas relativas anidadas",
+    "write-empty-content": "Permite crear archivos con contenido vacío",
+    "preserve-existing-files": "Conserva todos los demás archivos del workspace sin alteraciones",
+    "reject-missing-path": "Rechaza solicitudes sin una ruta de archivo válida",
+    "reject-unknown-op": "Rechaza operaciones que no sean write_file",
+    "reject-malformed-json": "Rechaza entradas con sintaxis JSON inválida"
+  }
+}
