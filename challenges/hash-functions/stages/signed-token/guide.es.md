@@ -1,12 +1,18 @@
-## Tokens firmados
+## Verificación de Tokens Firmados en Tiempo Constante
 
-Firma un payload codificado y verifica la etiqueta con comparación de tiempo constante. Esta etapa añade una capacidad observable al proyecto; conserva las operaciones que ya funcionaban en etapas anteriores.
+La aplicación más habitual de HMAC es la firma y verificación de tokens de sesión o API (similares a los JWT). Para prevenir ataques de temporización (_timing attacks_), la comparación entre el tag recibido y el tag calculado debe realizarse en tiempo constante.
 
-### Modelo y contrato
+### Modelo mental: Verificación segura y tiempo constante
 
-El arnés recibe una solicitud JSON por stdin. Los bytes se representan como texto UTF-8 o hexadecimal y toda salida binaria se expresa en hexadecimal minúsculo.
+1. Se toma la clave secreta `key` y los datos del `payload`.
+2. Se calcula el tag HMAC esperado: `expectedTag = HMAC-SHA-256(key, payload)`.
+3. **Comparación segura**: Se compara `expectedTag` con `tagHex`. Si son idénticos, `valid = true`; si difieren, `valid = false`.
 
-Entrada representativa:
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "verify"`, la clave `key`, el contenido `payload` y el tag recibido `tagHex`. Devolver si la firma es válida en `valid`.
+
+#### Formato de Entrada
 
 ```json
 {
@@ -17,22 +23,23 @@ Entrada representativa:
 }
 ```
 
-Salida exacta:
+#### Output Format
 
 ```json
-{ "valid": true }
+{
+  "valid": true
+}
 ```
 
-La salida termina con un salto de línea. Ante una solicitud inválida, deja stdout vacío, escribe un diagnóstico que contenga `error` en stderr y termina con un código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Cómo abordarlo
-
-Separa el análisis de la entrada de la lógica central y de la serialización de salida. Define primero las invariantes que implica «tokens firmados», recorre el ejemplo a mano y prueba los límites antes de optimizar. No sustituyas el mecanismo que enseña esta etapa con una función de biblioteca que ya lo resuelva por completo.
-
-Cuida especialmente entradas vacías, límites de índices o longitudes y datos mal formados. El resultado debe ser determinista: conserva el orden indicado por la solicitud y usa JSON compacto.
+1. **Convierte `key` a bytes**: Si se entrega como cadena de texto, conviértela a sus bytes UTF-8 (o hex correspondiente).
+2. **Calcula HMAC-SHA-256**: Genera la etiqueta HMAC sobre `payload` usando `key`.
+3. **Compara con `tagHex`**:
+   - Verifica si la longitud y el contenido hexadecimal coinciden exactamente.
+4. **Emite la salida**: Escribe `{"valid": isValid}` en stdout.
 
 ### Criterios de aceptación
 
-- La entrada representativa produce exactamente la salida mostrada.
-- Las entradas inválidas siguen el contrato de stderr y código de salida.
-- Las capacidades de etapas anteriores continúan funcionando.
+- ✅ Valida firmas HMAC legítimas devolviendo `valid: true`.
+- ✅ Rechaza firmas alteradas o falsificadas devolviendo `valid: false`.

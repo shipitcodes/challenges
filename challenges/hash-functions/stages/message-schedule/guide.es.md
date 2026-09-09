@@ -1,12 +1,22 @@
-## Expansión del mensaje
+## Expansión del Horario de Mensaje (Message Schedule: $sigma_0$ y $sigma_1$)
 
-Expande dieciséis palabras iniciales a las sesenta y cuatro palabras de cada bloque. Esta etapa añade una capacidad observable al proyecto; conserva las operaciones que ya funcionaban en etapas anteriores.
+A partir de las 16 palabras iniciales ($W_0 dots W_{15}$), SHA-256 expande el bloque hasta generar **64 palabras** ($W_0 dots W_{63}$) utilizando funciones de rotación y desplazamiento de bits.
 
-### Modelo y contrato
+### Modelo mental: La fórmula de expansión de SHA-256
 
-El arnés recibe una solicitud JSON por stdin. Los bytes se representan como texto UTF-8 o hexadecimal y toda salida binaria se expresa en hexadecimal minúsculo.
+Para cualquier índice $i ge 16$:
+$$W_i = sigma_1(W_{i-2}) + W_{i-7} + sigma_0(W_{i-15}) + W_{i-16} pmod{2^{32}}$$
+Donde las funciones auxiliares se definen con rotaciones hacia la derecha (`ROTR`) y desplazamientos lógicos (`SHR`):
 
-Entrada representativa:
+- $sigma_0(x) = 	ext{ROTR}^7(x) oplus 	ext{ROTR}^{18}(x) oplus 	ext{SHR}^3(x)$
+- $sigma_1(x) = 	ext{ROTR}^{17}(x) oplus 	ext{ROTR}^{19}(x) oplus 	ext{SHR}^{10}(x)$
+  Todas las sumas son módulo $2^{32}$ (usando `(a + b) >>> 0`).
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "schedule-word"`, la lista de palabras anteriores `words` y el `index` $i$ a calcular ($i ge 16$). Devolver el valor de la palabra calculada $W_i$ en `word`.
+
+#### Formato de Entrada
 
 ```json
 {
@@ -16,22 +26,28 @@ Entrada representativa:
 }
 ```
 
-Salida exacta:
+#### Formato de Salida
 
 ```json
-{ "word": 0 }
+{
+  "word": 0
+}
 ```
 
-La salida termina con un salto de línea. Ante una solicitud inválida, deja stdout vacío, escribe un diagnóstico que contenga `error` en stderr y termina con un código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Cómo abordarlo
-
-Separa el análisis de la entrada de la lógica central y de la serialización de salida. Define primero las invariantes que implica «expansión del mensaje», recorre el ejemplo a mano y prueba los límites antes de optimizar. No sustituyas el mecanismo que enseña esta etapa con una función de biblioteca que ya lo resuelva por completo.
-
-Cuida especialmente entradas vacías, límites de índices o longitudes y datos mal formados. El resultado debe ser determinista: conserva el orden indicado por la solicitud y usa JSON compacto.
+1. **Implementa ROTR y SHR para 32 bits**:
+   - `ROTR(x, n) = ((x >>> n) | (x << (32 - n))) >>> 0`
+   - `SHR(x, n) = (x >>> n)`
+2. **Implementa $sigma_0(x)$ y $sigma_1(x)$**:
+   - `s0(x) = (ROTR(x, 7) ^ ROTR(x, 18) ^ SHR(x, 3)) >>> 0`
+   - `s1(x) = (ROTR(x, 17) ^ ROTR(x, 19) ^ SHR(x, 10)) >>> 0`
+3. **Calcula $W_i$**:
+   - Toma $W_{i-2}, W_{i-7}, W_{i-15}, W_{i-16}$ de `words`.
+   - Suma: `(s1(w_im2) + w_im7 + s0(w_im15) + w_im16) >>> 0`.
+4. **Emite la salida**: Escribe `{"word": resultado}` en stdout.
 
 ### Criterios de aceptación
 
-- La entrada representativa produce exactamente la salida mostrada.
-- Las entradas inválidas siguen el contrato de stderr y código de salida.
-- Las capacidades de etapas anteriores continúan funcionando.
+- ✅ Implementa con exactitud las funciones $sigma_0$ y $sigma_1$.
+- ✅ Realiza aritmética módulo $2^{32}$.

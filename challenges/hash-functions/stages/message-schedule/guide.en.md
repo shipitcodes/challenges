@@ -1,12 +1,22 @@
-## Message schedule
+## Message Schedule Expansion ($sigma_0$ and $sigma_1$)
 
-Expand sixteen initial words into the sixty-four words for each block. This stage adds one observable capability to the project; keep every operation from earlier stages working.
+From the initial 16 words ($W_0 dots W_{15}$), SHA-256 expands the schedule to **64 words** ($W_0 dots W_{63}$) using bitwise rotations and shifts.
 
-### Model and contract
+### Mental Model: Schedule Recurrence Relation
 
-The harness reads one JSON request from stdin. Bytes are represented as UTF-8 text or hexadecimal, and all binary output uses lowercase hexadecimal.
+For any index $i ge 16$:
+$$W_i = sigma_1(W_{i-2}) + W_{i-7} + sigma_0(W_{i-15}) + W_{i-16} pmod{2^{32}}$$
+Where:
 
-Representative input:
+- $sigma_0(x) = 	ext{ROTR}^7(x) oplus 	ext{ROTR}^{18}(x) oplus 	ext{SHR}^3(x)$
+- $sigma_1(x) = 	ext{ROTR}^{17}(x) oplus 	ext{ROTR}^{19}(x) oplus 	ext{SHR}^{10}(x)$
+  All additions are modulo $2^{32}$.
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "schedule-word"`, previous `words`, and target `index`. Compute $W_i$ under `"word"`.
+
+#### Input Format
 
 ```json
 {
@@ -16,22 +26,22 @@ Representative input:
 }
 ```
 
-Exact output:
+#### Output Format
 
 ```json
-{ "word": 0 }
+{
+  "word": 0
+}
 ```
 
-The output ends with a newline. For an invalid request, leave stdout empty, write a diagnostic containing `error` to stderr, and exit with a non-zero status.
+### Step-by-Step Implementation Guide
 
-### How to approach it
+1. **Bitwise helpers**: Define 32-bit `ROTR` and `SHR`.
+2. **Define $sigma_0$ and $sigma_1$**: Apply XOR bitwise combinations.
+3. **Calculate word**: Sum mod $2^{32}$ using `>>> 0`.
+4. **Emit output**: Print JSON with `word`.
 
-Keep input parsing, core logic, and output serialization separate. First write down the invariants behind “message schedule”, walk through the example by hand, and exercise boundaries before optimizing. Do not replace the mechanism taught by this stage with a library function that solves it completely.
+### Acceptance Criteria
 
-Pay particular attention to empty inputs, index or length boundaries, and malformed data. The result must be deterministic: preserve the ordering required by the request and emit compact JSON.
-
-### Acceptance criteria
-
-- The representative input produces exactly the output shown.
-- Invalid input follows the stderr and exit-status contract.
-- Capabilities from earlier stages keep working.
+- ✅ Exact implementation of $sigma_0$ and $sigma_1$.
+- ✅ Strict modulo $2^{32}$ unsigned arithmetic.

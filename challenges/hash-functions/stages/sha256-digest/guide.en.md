@@ -1,33 +1,47 @@
-## Complete digest
+## Full SHA-256 Hash Digest
 
-Chain all 64 rounds and validate the complete SHA-256 digest. This stage adds one observable capability to the project; keep every operation from earlier stages working.
+In this stage, you assemble all building blocks into the complete **SHA-256** implementation: padding, initial state vectors $H_0 dots H_7$, schedule expansion, and 64 compression rounds per block.
 
-### Model and contract
+### Mental Model: The SHA-256 Pipeline
 
-The harness reads one JSON request from stdin. Bytes are represented as UTF-8 text or hexadecimal, and all binary output uses lowercase hexadecimal.
+1. **Initial Vector**: First 32 bits of the fractional parts of square roots of first 8 primes ($H_0 dots H_7$).
+2. **Padding**: Pad input UTF-8 bytes to multiple of 512 bits.
+3. **Block Processing**:
+   - Expand 16 words to 64.
+   - Run 64 rounds with constants $K_0 dots K_{63}$.
+   - Additive update to $H_0 dots H_7$.
+4. **Final Digest**: 64-character lowercase hexadecimal string.
 
-Representative input:
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "sha256"` and `text`. Return the 64-character hex digest under `"hex"`.
+
+#### Input Format
 
 ```json
-{ "op": "sha256", "text": "abc" }
+{
+  "op": "sha256",
+  "text": "abc"
+}
 ```
 
-Exact output:
+#### Output Format
 
 ```json
-{ "hex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad" }
+{
+  "hex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+}
 ```
 
-The output ends with a newline. For an invalid request, leave stdout empty, write a diagnostic containing `error` to stderr, and exit with a non-zero status.
+### Step-by-Step Implementation Guide
 
-### How to approach it
+1. **Encode to UTF-8 bytes**: Convert input text.
+2. **Apply padding**: Align to 512-bit blocks.
+3. **Execute compression rounds**: Process blocks through rounds.
+4. **Format hex digest**: Join $H_0 dots H_7$ zero-padded to 8 hex digits each.
+5. **Emit output**: Print JSON object.
 
-Keep input parsing, core logic, and output serialization separate. First write down the invariants behind “complete digest”, walk through the example by hand, and exercise boundaries before optimizing. Do not replace the mechanism taught by this stage with a library function that solves it completely.
+### Acceptance Criteria
 
-Pay particular attention to empty inputs, index or length boundaries, and malformed data. The result must be deterministic: preserve the ordering required by the request and emit compact JSON.
-
-### Acceptance criteria
-
-- The representative input produces exactly the output shown.
-- Invalid input follows the stderr and exit-status contract.
-- Capabilities from earlier stages keep working.
+- ✅ Matches NIST standard test vectors.
+- ✅ Produces 64-character lowercase hex digest.

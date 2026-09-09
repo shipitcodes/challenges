@@ -1,33 +1,42 @@
-## One compression round
+## Compression Logic: Choice Function ($	ext{Ch}$)
 
-Compute the boolean functions, rotations, and modular addition for one round. This stage adds one observable capability to the project; keep every operation from earlier stages working.
+During each of SHA-256's 64 compression rounds, non-linear bitwise functions mix state variables. The **Choice** function selects bits from $y$ or $z$ conditioned on $x$.
 
-### Model and contract
+### Mental Model: Choice Definition
 
-The harness reads one JSON request from stdin. Bytes are represented as UTF-8 text or hexadecimal, and all binary output uses lowercase hexadecimal.
+$$ ext{Ch}(x, y, z) = (x land y) oplus (
+eg x land z)$$
+- If bit $k$ of $x$ is 1, bit $k$ of $y$ is selected.
+- If bit $k$ of $x$ is 0, bit $k$ of $z$ is selected.
 
-Representative input:
+### Your Goal in this Stage
 
+Read a JSON object from **stdin** with `op: "choice"` and 32-bit unsigned integers `x`, `y`, `z`. Return evaluated Choice in `value`.
+
+#### Input Format
 ```json
-{ "op": "choice", "x": 4294967295, "y": 2863311530, "z": 1431655765 }
+{
+  "op": "choice",
+  "x": 4294967295,
+  "y": 2863311530,
+  "z": 1431655765
+}
 ```
 
-Exact output:
-
+#### Output Format
 ```json
-{ "value": 2863311530 }
+{
+  "value": 2863311530
+}
 ```
 
-The output ends with a newline. For an invalid request, leave stdout empty, write a diagnostic containing `error` to stderr, and exit with a non-zero status.
+### Step-by-Step Implementation Guide
 
-### How to approach it
+1. **Evaluate**: `((x & y) ^ (~x & z)) >>> 0`.
+2. **Emit output**: Print JSON with `value`.
 
-Keep input parsing, core logic, and output serialization separate. First write down the invariants behind “one compression round”, walk through the example by hand, and exercise boundaries before optimizing. Do not replace the mechanism taught by this stage with a library function that solves it completely.
+### Acceptance Criteria
 
-Pay particular attention to empty inputs, index or length boundaries, and malformed data. The result must be deterministic: preserve the ordering required by the request and emit compact JSON.
-
-### Acceptance criteria
-
-- The representative input produces exactly the output shown.
-- Invalid input follows the stderr and exit-status contract.
-- Capabilities from earlier stages keep working.
+- ✅ Precise 32-bit Choice evaluation.
+- ✅ Preserves unsigned integer format.
+$$

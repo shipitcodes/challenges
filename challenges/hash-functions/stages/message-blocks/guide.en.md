@@ -1,33 +1,43 @@
-## Blocks and words
+## 32-Bit Message Words Decomposition
 
-Split the padded message into blocks and read big-endian 32-bit words. This stage adds one observable capability to the project; keep every operation from earlier stages working.
+SHA-256 operates on 32-bit big-endian unsigned words. Each 64-byte block decomposes into **16 32-bit words** ($W_0, dots, W_{15}$).
 
-### Model and contract
+### Mental Model: 4 Bytes per Word
 
-The harness reads one JSON request from stdin. Bytes are represented as UTF-8 text or hexadecimal, and all binary output uses lowercase hexadecimal.
+Each word spans 4 bytes (8 hex characters):
+`"0000000100000002"`:
 
-Representative input:
+- Word 0: `"00000001"` -> 1
+- Word 1: `"00000002"` -> 2
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "words"` and a `hex` string. Slice into 32-bit unsigned words.
+
+#### Input Format
 
 ```json
-{ "op": "words", "hex": "0000000100000002" }
+{
+  "op": "words",
+  "hex": "0000000100000002"
+}
 ```
 
-Exact output:
+#### Output Format
 
 ```json
-{ "words": [1, 2] }
+{
+  "words": [1, 2]
+}
 ```
 
-The output ends with a newline. For an invalid request, leave stdout empty, write a diagnostic containing `error` to stderr, and exit with a non-zero status.
+### Step-by-Step Implementation Guide
 
-### How to approach it
+1. **Validate length**: `hex.length` must be a multiple of 8.
+2. **Parse 8-char slices**: Parse each slice as unsigned 32-bit integer (`parseInt(slice, 16) >>> 0`).
+3. **Emit output**: Print JSON with `words`.
 
-Keep input parsing, core logic, and output serialization separate. First write down the invariants behind “blocks and words”, walk through the example by hand, and exercise boundaries before optimizing. Do not replace the mechanism taught by this stage with a library function that solves it completely.
+### Acceptance Criteria
 
-Pay particular attention to empty inputs, index or length boundaries, and malformed data. The result must be deterministic: preserve the ordering required by the request and emit compact JSON.
-
-### Acceptance criteria
-
-- The representative input produces exactly the output shown.
-- Invalid input follows the stderr and exit-status contract.
-- Capabilities from earlier stages keep working.
+- ✅ Slices hex into 32-bit big-endian words.
+- ✅ Handles full 32-bit unsigned range without negative values.

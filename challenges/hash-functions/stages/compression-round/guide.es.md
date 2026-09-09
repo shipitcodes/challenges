@@ -1,33 +1,44 @@
-## Una ronda de compresión
+## Funciones Lógicas de Compresión: Choice ($	ext{Ch}$) y Majority ($	ext{Maj}$)
 
-Calcula las funciones booleanas, rotaciones y suma modular de una ronda. Esta etapa añade una capacidad observable al proyecto; conserva las operaciones que ya funcionaban en etapas anteriores.
+En cada una de las 64 rondas de compresión de SHA-256, se utilizan funciones lógicas no lineales bit a bit para mezclar las variables de estado. La función **Choice** ($	ext{Ch}$) elige bits de $y$ o $z$ según el valor de $x$.
 
-### Modelo y contrato
+### Modelo mental: La función Choice ($	ext{Ch}$)
 
-El arnés recibe una solicitud JSON por stdin. Los bytes se representan como texto UTF-8 o hexadecimal y toda salida binaria se expresa en hexadecimal minúsculo.
+$$ ext{Ch}(x, y, z) = (x land y) oplus (
+eg x land z)$$
+- Para cada posición de bit:
+  - Si el bit de $x$ es 1, se toma el bit correspondiente de $y$.
+  - Si el bit de $x$ es 0, se toma el bit correspondiente de $z$.
 
-Entrada representativa:
+### Tu objetivo en esta etapa
 
+Leer por **stdin** un JSON con `op: "choice"` y los enteros de 32 bits sin signo `x`, `y`, `z`. Calcular el resultado de la función Choice y devolverlo como entero sin signo en `value`.
+
+#### Formato de Entrada
 ```json
-{ "op": "choice", "x": 4294967295, "y": 2863311530, "z": 1431655765 }
+{
+  "op": "choice",
+  "x": 4294967295,
+  "y": 2863311530,
+  "z": 1431655765
+}
 ```
 
-Salida exacta:
-
+#### Formato de Salida
 ```json
-{ "value": 2863311530 }
+{
+  "value": 2863311530
+}
 ```
 
-La salida termina con un salto de línea. Ante una solicitud inválida, deja stdout vacío, escribe un diagnóstico que contenga `error` en stderr y termina con un código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Cómo abordarlo
-
-Separa el análisis de la entrada de la lógica central y de la serialización de salida. Define primero las invariantes que implica «una ronda de compresión», recorre el ejemplo a mano y prueba los límites antes de optimizar. No sustituyas el mecanismo que enseña esta etapa con una función de biblioteca que ya lo resuelva por completo.
-
-Cuida especialmente entradas vacías, límites de índices o longitudes y datos mal formados. El resultado debe ser determinista: conserva el orden indicado por la solicitud y usa JSON compacto.
+1. **Calcula Choice bit a bit**:
+   - `res = ((x & y) ^ (~x & z)) >>> 0`.
+2. **Emite la salida**: Escribe `{"value": res}` en stdout.
 
 ### Criterios de aceptación
 
-- La entrada representativa produce exactamente la salida mostrada.
-- Las entradas inválidas siguen el contrato de stderr y código de salida.
-- Las capacidades de etapas anteriores continúan funcionando.
+- ✅ Evalúa la función Choice a nivel de bit sobre enteros de 32 bits.
+- ✅ Conserva el resultado en el rango sin signo $[0, 2^{32}-1]$.
+$$
