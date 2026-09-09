@@ -1,35 +1,53 @@
-## POST y JSON
+## Recepción de datos JSON en peticiones POST
 
-Valida Content-Type, decodifica el cuerpo y devuelve errores sin filtrar detalles internos. Conserva el comportamiento aceptado en etapas anteriores.
+En las APIs REST modernas, los clientes envían datos estructurados en formato JSON dentro del cuerpo de peticiones POST o PUT. En esta etapa validarás el tipo de contenido y deserializarás el cuerpo de forma segura.
 
-### Contrato observable
+### Modelo mental: Validación de Content-Type y parseo robusto
 
-El arnés recibe en JSON bytes de una petición HTTP y devuelve el resultado parseado o los bytes de respuesta. Así se prueba el protocolo sin abrir puertos.
+No basta con recibir texto:
+
+1. Se debe comprobar que la cabecera declare `Content-Type: application/json`. Si el cliente envía `text/plain` o cualquier otro tipo, la petición debe rechazarse.
+2. El cuerpo debe ser un documento JSON válido. Si está vacío, truncado o contiene errores de sintaxis, se debe abortar con un error controlado.
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "json-body"`, `contentType` y la cadena `body`. Deserializar el JSON y emitir el objeto o arreglo resultante en el campo `value`.
+
+#### Formato de Entrada
 
 ```json
 {
   "op": "json-body",
   "contentType": "application/json",
-  "body": "{\"name\":\"Ana\"}"
+  "body": "{"name":"Ana"}"
 }
 ```
 
-produce exactamente:
+#### Formato de Salida
 
 ```json
-{ "value": { "name": "Ana" } }
+{
+  "value": {
+    "name": "Ana"
+  }
+}
 ```
 
-La respuesta JSON es compacta y termina con salto de línea. Si la solicitud del arnés es inválida, deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Implementación
-
-Mantén separados el framing, el parser HTTP, el enrutado y el transporte. Cuenta bytes, no caracteres, para Content-Length; conserva CRLF donde el protocolo lo exige y aplica límites a línea, cabeceras, cuerpo y tiempo. Los fixtures sustituyen el socket, no la lógica HTTP.
-
-Añade casos manuales con lecturas parciales, cabeceras repetidas, cuerpos incompletos y targets maliciosos. Evita que un error de un cliente contamine el estado de otro.
+1. **Valida la cabecera `contentType`**:
+   - Debe ser exactamente `"application/json"`.
+   - Si es diferente (ej. `"text/plain"`) o está ausente, escribe `error` en stderr y sal con código 1.
+2. **Valida el cuerpo**:
+   - Si `body` está vacío o solo contiene espacios, emite `error` en stderr y sal con código 1.
+3. **Parseo seguro de JSON**:
+   - Intenta deserializar `body` con el parser de tu lenguaje.
+   - Si la cadena JSON está malformada (ej. `"{\"unclosed"`), captura la excepción, emite `error` en stderr y sal con código 1.
+4. **Emite la salida**:
+   - Envuelve el valor parseado en `{"value": <objeto_o_arreglo>}` y emítelo en stdout.
 
 ### Criterios de aceptación
 
-- El caso representativo produce la salida exacta.
-- Las entradas incompletas fallan sin bloquearse.
-- El resultado no depende del orden de mapas del lenguaje.
+- ✅ Deserializa objetos, arreglos y tipos primitivos válidos en JSON.
+- ✅ Exige `Content-Type: application/json`.
+- ✅ Falla con código 1 y `error` en stderr ante JSON malformado o cuerpo vacío.

@@ -1,10 +1,28 @@
 ## Respuesta HTTP mínima
 
-Construye una respuesta HTTP/1.1 200 con longitud exacta y separación CRLF. Conserva el comportamiento aceptado en etapas anteriores.
+En esta etapa construirás una respuesta HTTP/1.1 completa a partir de sus componentes básicos: código de estado, cabeceras y cuerpo. Aprenderás cómo viaja una respuesta HTTP a través de la red como texto sin formato.
 
-### Contrato observable
+### Modelo mental: La anatomía de una respuesta HTTP
 
-El arnés recibe en JSON bytes de una petición HTTP y devuelve el resultado parseado o los bytes de respuesta. Así se prueba el protocolo sin abrir puertos.
+Una respuesta HTTP no es un objeto mágico; es una secuencia de texto estructurada en tres partes separadas por saltos de línea especiales llamados **CRLF** (`\r\n`):
+
+```text
+HTTP/1.1 <código> <razón>
+          <-- Línea de estado
+<Nombre-Cabecera>: <valor>
+         <-- Cabeceras
+Content-Length: <longitud_en_bytes>
+ <-- Longitud obligatoria
+
+                                   <-- Línea vacía obligatoria (separador)
+<cuerpo_del_mensaje>                   <-- Cuerpo (opcional)
+```
+
+### Tu objetivo en esta etapa
+
+Tu programa debe leer por **stdin** un objeto JSON con la operación `"respond"` y generar por **stdout** un JSON compacto con la respuesta HTTP cruda en el campo `"raw"`.
+
+#### Formato de Entrada
 
 ```json
 {
@@ -15,7 +33,12 @@ El arnés recibe en JSON bytes de una petición HTTP y devuelve el resultado par
 }
 ```
 
-produce exactamente:
+- `op`: Debe ser exactamente `"respond"`.
+- `status` (entero): El código de estado HTTP (ej. 200, 404).
+- `body` (cadena): El contenido del cuerpo de la respuesta.
+- `headers` (objeto): Pares clave-valor de cabeceras adicionales.
+
+#### Formato de Salida
 
 ```json
 {
@@ -23,16 +46,42 @@ produce exactamente:
 }
 ```
 
-La respuesta JSON es compacta y termina con salto de línea. Si la solicitud del arnés es inválida, deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Implementación
+1. **Lee y valida la entrada**: Parsea el JSON de stdin. Si el JSON es inválido o si `op` no es `"respond"`, emite un mensaje con la palabra `error` en stderr y sal con código 1.
+2. **Mapea el código de estado a su frase estándar**: Si el código no está en la tabla de códigos soportados, reporta `error` en stderr y sal con código 1:
+   - `200` -> `"OK"`
+   - `201` -> `"Created"`
+   - `204` -> `"No Content"`
+   - `301` -> `"Moved Permanently"`
+   - `302` -> `"Found"`
+   - `400` -> `"Bad Request"`
+   - `403` -> `"Forbidden"`
+   - `404` -> `"Not Found"`
+   - `405` -> `"Method Not Allowed"`
+   - `500` -> `"Internal Server Error"`
+   - `503` -> `"Service Unavailable"`
+3. **Calcula `Content-Length` en bytes**: Calcula la longitud en **bytes UTF-8** del cuerpo (`body`). ¡Cuidado! Caracteres con tilde o emojis ocupan más de 1 byte (por ejemplo, `¡Éxito!` tiene 7 caracteres pero 9 bytes).
+4. **Arma las cabeceras**:
+   - Incluye las cabeceras recibidas en `headers`.
+   - Agrega `Content-Length: <bytes>`.
+   - Si `headers` no incluye explícitamente la cabecera `Connection`, añade por defecto `Connection: close`.
+5. **Ensambla el mensaje crudo**:
+   - Línea de estado: `HTTP/1.1 <status> <razón>\r\n`
+   - Cabeceras: cada una en su propia línea terminada en `\r\n`.
+   - Una línea en blanco extra (`\r\n`) que separa cabeceras del cuerpo.
+   - El contenido de `body`.
+6. **Imprime el JSON resultante**: Emite `{"raw": "<texto_crudo>"}` en stdout seguido de un salto de línea.
 
-Mantén separados el framing, el parser HTTP, el enrutado y el transporte. Cuenta bytes, no caracteres, para Content-Length; conserva CRLF donde el protocolo lo exige y aplica límites a línea, cabeceras, cuerpo y tiempo. Los fixtures sustituyen el socket, no la lógica HTTP.
+### Errores comunes que debes evitar
 
-Añade casos manuales con lecturas parciales, cabeceras repetidas, cuerpos incompletos y targets maliciosos. Evita que un error de un cliente contamine el estado de otro.
+- **Usar `\n` en lugar de `\r\n`**: El protocolo HTTP exige retornos de carro CRLF para delimitar líneas de control.
+- **Medir caracteres en lugar de bytes**: Usar `body.length` en lenguajes como JavaScript o Python cuando hay caracteres especiales (como acentos) causará un `Content-Length` erróneo.
+- **Olvidar la línea vacía final**: Siempre debe haber un doble CRLF (`\r\n\r\n`) antes del cuerpo, incluso si el cuerpo está vacío.
 
 ### Criterios de aceptación
 
-- El caso representativo produce la salida exacta.
-- Las entradas incompletas fallan sin bloquearse.
-- El resultado no depende del orden de mapas del lenguaje.
+- ✅ La línea de estado usa el protocolo HTTP/1.1 y la frase correspondiente al código.
+- ✅ La cabecera `Content-Length` refleja los bytes exactos del cuerpo.
+- ✅ Si no se especifica `Connection`, se agrega `Connection: close`.
+- ✅ Códigos de estado desconocidos u operaciones inválidas emiten un diagnóstico con `error` en stderr y código de salida 1.

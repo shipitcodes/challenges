@@ -1,10 +1,21 @@
-## Headers
+## HTTP headers
 
-Normalize names without changing values, combine repeatable fields, and reject invalid lines. Keep behaviour accepted in earlier stages working.
+Headers supply critical metadata about an HTTP request: content types, authorization tokens, cookies, and body size. In this stage, you will implement an HTTP header parser following RFC normalization rules.
 
-### Observable contract
+### Mental Model: Normalization and Multi-value Headers
 
-The harness receives HTTP request bytes inside JSON and returns either the parsed result or response bytes. This tests the protocol without opening ports.
+Each header line follows the syntax `Header-Name: Value\r\n`.
+The HTTP specification defines key rules:
+
+1. **Case-insensitivity**: `Host`, `HOST`, and `host` identify the same header. Standard parsers normalize keys to **lowercase**.
+2. **Repeatable headers**: If a header appears multiple times (such as `Set-Cookie` or `X-Tag`), all values are collected in an ordered **array**.
+3. **Strict syntax**: Whitespace is strictly forbidden before the colon (`Header : value` is malformed).
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "parse-headers"` and a `raw` string of header lines. Return a map where every key is lowercased and maps to an array of trimmed string values.
+
+#### Input Format
 
 ```json
 {
@@ -13,22 +24,35 @@ The harness receives HTTP request bytes inside JSON and returns either the parse
 }
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
-{ "headers": { "host": ["example.test"], "x-tag": ["a", "b"] } }
+{
+  "headers": {
+    "host": ["example.test"],
+    "x-tag": ["a", "b"]
+  }
+}
 ```
 
-The compact JSON response ends with a newline. If the harness request is invalid, leave stdout empty, include `error` on stderr, and exit non-zero.
+### Step-by-Step Implementation Guide
 
-### Implementation
+1. **Empty case check**: If `raw` is an empty string `""`, immediately output `{"headers": {}}`.
+2. **Split lines**: Split `raw` by `"\r\n"`, filtering out any empty trailing fragment.
+3. **Parse each header line**:
+   - Locate the first colon `:`. If missing, write `error` to stderr and exit with code 1.
+   - Header name (before `:`):
+     - Must not have trailing whitespace before the colon.
+     - Must not be empty.
+     - Convert to lowercase: `name.toLowerCase()`.
+   - Header value (after `:`):
+     - Strip leading and trailing whitespace (`trim()`).
+   - Group values into arrays under their lowercased key.
+4. **Emit output**: Print the JSON object with `headers` to stdout.
 
-Keep framing, the HTTP parser, routing, and transport separate. Count bytes, not characters, for Content-Length; preserve CRLF where the protocol requires it and bound line, header, body, and time resources. Fixtures replace the socket, not HTTP logic.
+### Acceptance Criteria
 
-Add manual cases for partial reads, repeated headers, incomplete bodies, and malicious targets. Never let one client's error contaminate another client's state.
-
-### Acceptance criteria
-
-- The representative case produces the exact output.
-- Incomplete input fails without hanging.
-- Results do not depend on language map ordering.
+- ✅ Normalizes all header keys to lowercase.
+- ✅ Trims header values.
+- ✅ Collects multiple values for duplicate keys in arrival order.
+- ✅ Rejects malformed headers with exit code 1 and stderr `error`.

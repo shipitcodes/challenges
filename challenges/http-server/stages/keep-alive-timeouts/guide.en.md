@@ -1,10 +1,22 @@
 ## Keep-alive and timeouts
 
-Process several requests per connection and close slow clients according to explicit limits. Keep behaviour accepted in earlier stages working.
+Establishing new TCP connections for every single asset is costly. HTTP/1.1 introduced persistent connections (_Keep-Alive_) by default, but servers must enforce idle timeouts to prevent connection exhaustion.
 
-### Observable contract
+### Mental Model: Connection Policy Rules
 
-The harness receives HTTP request bytes inside JSON and returns either the parsed result or response bytes. This tests the protocol without opening ports.
+Determining whether to keep a connection open depends on three factors:
+
+1. **Idle timeout**: If client has been idle longer than allowed (`idleMs > timeoutMs`), close connection due to `"idle-timeout"`.
+2. **Explicit close**: If client sends `Connection: close`, close immediately with `"client-close"`.
+3. **Protocol version defaults**:
+   - In **HTTP/1.1**: Connections are persistent by default (`"active"`), unless closed or timed out.
+   - In **HTTP/1.0**: Connections close by default (`"default-close"`), unless `Connection: keep-alive` was requested.
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "connection-policy"`, `version`, `headers`, `idleMs`, and `timeoutMs`. Output whether the connection remains alive (`keepAlive`) and the underlying `reason`.
+
+#### Input Format
 
 ```json
 {
@@ -16,22 +28,35 @@ The harness receives HTTP request bytes inside JSON and returns either the parse
 }
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
-{ "keepAlive": false, "reason": "idle-timeout" }
+{
+  "keepAlive": false,
+  "reason": "idle-timeout"
+}
 ```
 
-The compact JSON response ends with a newline. If the harness request is invalid, leave stdout empty, include `error` on stderr, and exit non-zero.
+### Step-by-Step Implementation Guide
 
-### Implementation
+1. **Time parameter validation**:
+   - `idleMs` and `timeoutMs` must be non-negative ($ge 0$).
+   - If either is negative, write `error` to stderr and exit with code 1.
+2. **Evaluate policy in priority order**:
+   - **Step A: Check Timeout**: If `idleMs > timeoutMs`:
+     `keepAlive = false`, `reason = "idle-timeout"`.
+   - **Step B: Check Client Close**: If header has `Connection: close`:
+     `keepAlive = false`, `reason = "client-close"`.
+   - **Step C: Check HTTP/1.0**:
+     - If `Connection: keep-alive`: `keepAlive = true`, `reason = "active"`.
+     - Otherwise: `keepAlive = false`, `reason = "default-close"`.
+   - **Step D: Check HTTP/1.1**:
+     - Default persistent: `keepAlive = true`, `reason = "active"`.
+3. **Emit output**: Print compact JSON with boolean `keepAlive` and string `reason`.
 
-Keep framing, the HTTP parser, routing, and transport separate. Count bytes, not characters, for Content-Length; preserve CRLF where the protocol requires it and bound line, header, body, and time resources. Fixtures replace the socket, not HTTP logic.
+### Acceptance Criteria
 
-Add manual cases for partial reads, repeated headers, incomplete bodies, and malicious targets. Never let one client's error contaminate another client's state.
-
-### Acceptance criteria
-
-- The representative case produces the exact output.
-- Incomplete input fails without hanging.
-- Results do not depend on language map ordering.
+- ✅ Closes with `idle-timeout` when idle time exceeds threshold.
+- ✅ Honors client `Connection: close` requests.
+- ✅ Correctly differentiates HTTP/1.0 and HTTP/1.1 defaults.
+- ✅ Rejects negative time parameters with exit code 1 and stderr `error`.
