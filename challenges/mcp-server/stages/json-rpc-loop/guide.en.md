@@ -1,13 +1,37 @@
-# One message per line
+## JSON-RPC 2.0 Framing Loop (Ping)
 
-Your server is a persistent process. Read stdin line by line, parse every non-empty line as a JSON object, and write exactly one compact response per request.
+The Model Context Protocol (MCP) relies on **JSON-RPC 2.0** over standard input/output streams (`stdin` / `stdout`), framed by newline delimiters (`\n`).
 
-At this stage accept `{"jsonrpc":"2.0","id":1,"method":"ping"}` and answer `{"jsonrpc":"2.0","id":1,"result":{}}`. Preserve the `id` without turning numbers into strings. Do not print diagnostics to stdout.
+### Mental Model: Stdio JSON-RPC Communication
 
-Keep transport, method dispatch, and response construction separate. You will reuse all three later.
+- **Client Request**: Arrives via stdin: `{"jsonrpc": "2.0", "id": 1, "method": "ping"}`.
+- **Request ID**: Can be numeric or string (`1` or `"p-2"`). The response must echo the exact ID.
+- **Ping Response**: Responds with an empty object under `result`: `{"jsonrpc": "2.0", "id": <id>, "result": {}}`.
 
-## Acceptance criteria
+### Your Goal in this Stage
 
-- Process every message until EOF.
-- `ping` returns an empty result.
-- Each response ends in a newline and contains no extra spaces.
+Listen on **stdin** line by line, handle `"ping"` requests, and emit matching JSON-RPC responses to **stdout**.
+
+#### Input Format
+
+```json
+{ "jsonrpc": "2.0", "id": 1, "method": "ping" }
+```
+
+#### Output Format
+
+```json
+{ "jsonrpc": "2.0", "id": 1, "result": {} }
+```
+
+### Step-by-Step Implementation Guide
+
+1. **Line reader**: Process newline-separated lines from stdin.
+2. **Parse JSON**: Extract `jsonrpc`, `id`, and `method`.
+3. **Handle `"ping"`**: Construct response with matching `id` and empty `result: {}`.
+4. **Emit output**: Print JSON string with trailing newline to stdout.
+
+### Acceptance Criteria
+
+- ✅ Echoes the incoming `id` (supports number and string types).
+- ✅ Returns `result: {}` for `"ping"` requests.

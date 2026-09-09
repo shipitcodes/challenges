@@ -1,13 +1,58 @@
-# The handshake
+## MCP Handshake (Initialize Negotiation)
 
-`initialize` is the first MCP request. This project supports only revision `2025-06-18` and advertises `tools` and `resources` as empty capability objects.
+Before calling tools, an MCP client initiates an exchange via `initialize` to negotiate protocol versions and discover capabilities.
 
-The response preserves the id and includes `protocolVersion`, `capabilities`, and `serverInfo` in that order. Use name `shipcode-mcp` and version `1.0.0`. Order matters because stdout is a byte-level contract.
+### Mental Model: Initialize Handshake
 
-The client may then send the `notifications/initialized` notification. A notification has no `id` and never gets a response; you will complete its validation in the final stage.
+1. **Initialize Request**: Supplies `protocolVersion`, `capabilities`, and `clientInfo`.
+2. **Initialize Response**:
+   - Echoes `protocolVersion: "2025-06-18"`.
+   - Declares `capabilities: {"tools": {}, "resources": {}}`.
+   - Identifies server via `serverInfo: {"name": "shipcode-mcp", "version": "1.0.0"}`.
 
-## Acceptance criteria
+### Your Goal in this Stage
 
-- `initialize` returns the exact revision and capabilities.
-- `ping` still works.
-- Every request is handled independently.
+Handle `"initialize"` requests and return server capability metadata.
+
+#### Input Format
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "initialize",
+  "params": {
+    "protocolVersion": "2025-06-18",
+    "capabilities": {},
+    "clientInfo": { "name": "tests", "version": "1" }
+  }
+}
+```
+
+#### Output Format
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "protocolVersion": "2025-06-18",
+    "capabilities": { "tools": {}, "resources": {} },
+    "serverInfo": { "name": "shipcode-mcp", "version": "1.0.0" }
+  }
+}
+```
+
+### Step-by-Step Implementation Guide
+
+1. **Match `"initialize"` method**:
+2. **Assemble response result**:
+   - `protocolVersion: "2025-06-18"`
+   - `capabilities: { tools: {}, resources: {} }`
+   - `serverInfo: { name: "shipcode-mcp", version: "1.0.0" }`
+3. **Emit output**: Print JSON response with matching `id`.
+
+### Acceptance Criteria
+
+- ✅ Returns standard MCP initialize payload.
+- ✅ Preserves ping capability.

@@ -1,13 +1,40 @@
-# Un mensaje por línea
+## Bucle Base de Mensajes JSON-RPC 2.0 (Ping)
 
-Tu servidor es un proceso persistente. Lee stdin línea por línea, interpreta cada línea no vacía como un objeto JSON y escribe exactamente una respuesta compacta por petición.
+El protocolo Model Context Protocol (MCP) utiliza **JSON-RPC 2.0** como capa de transporte sobre la entrada y salida estándar (`stdin` y `stdout`), separando cada mensaje con un salto de línea (`\n`).
 
-En esta etapa acepta `{"jsonrpc":"2.0","id":1,"method":"ping"}` y responde `{"jsonrpc":"2.0","id":1,"result":{}}`. Conserva el `id` sin convertir números en texto. No escribas diagnósticos en stdout.
+### Modelo mental: Mensajes JSON-RPC sobre stdin/stdout
 
-Mantén separados el transporte, el despacho por `method` y la construcción de respuestas. Más adelante reutilizarás los tres.
+- **Petición del cliente**: Llega por stdin como una línea con formato `{"jsonrpc": "2.0", "id": 1, "method": "ping"}`.
+- **Identificador (`id`)**: Puede ser un número o una cadena (ej. `1` o `"p-2"`). La respuesta debe incluir exactamente el mismo identificador.
+- **Respuesta estándar**: Para el método `"ping"`, el servidor responde con un objeto vacío en `result`: `{"jsonrpc": "2.0", "id": <mismoId>, "result": {}}`.
 
-## Criterios de aceptación
+### Tu objetivo en esta etapa
 
-- Procesas todos los mensajes hasta EOF.
-- `ping` devuelve un resultado vacío.
-- La respuesta termina con un salto de línea y no contiene espacios adicionales.
+Leer mensajes JSON línea por línea desde **stdin**, procesar peticiones con método `"ping"` y emitir la respuesta correspondiente por **stdout** terminada en salto de línea.
+
+#### Formato de Entrada
+
+```json
+{ "jsonrpc": "2.0", "id": 1, "method": "ping" }
+```
+
+#### Formato de Salida
+
+```json
+{ "jsonrpc": "2.0", "id": 1, "result": {} }
+```
+
+### Qué debes hacer paso a paso
+
+1. **Lee línea por línea**: Configura un lector de líneas sobre `stdin` (por ejemplo, con `readline` en Node.js o iterando sobre líneas en Python/Rust/Go).
+2. **Parsea cada línea como JSON**:
+   - Extrae `jsonrpc`, `id` y `method`.
+3. **Maneja el método `"ping"`**:
+   - Construye el objeto de respuesta: `{ jsonrpc: "2.0", id: req.id, result: {} }`.
+4. **Serializa y emite la respuesta**: Escribe la cadena JSON en `stdout` seguida de un salto de línea (`\n`).
+
+### Criterios de aceptación
+
+- ✅ Responde con `jsonrpc: "2.0"` y el mismo `id` recibido.
+- ✅ Para el método `"ping"`, devuelve `result: {}`.
+- ✅ Soporta identificadores numéricos y alfanuméricos.
