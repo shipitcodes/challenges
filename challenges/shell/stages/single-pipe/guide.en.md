@@ -1,31 +1,44 @@
-## One pipe
+## Single Pipeline (cmd1 | cmd2)
 
-Implement one pipe as one cumulative capability of the project. This stage preserves everything built earlier.
+The pipe operator (`|`) connects stdout of a producer process to stdin of a consumer process via an IPC pipe.
 
-### Verifiable boundary
+### Mental Model: File Descriptor Plumbing
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+1. Allocate pipe: `pipe(fds)`.
+2. Child 1: Redirect stdout to `fds[1]` via `dup2`, close unused ends, exec cmd1.
+3. Child 2: Redirect stdin to `fds[0]` via `dup2`, close unused ends, exec cmd2.
+4. Parent: Close both pipe ends immediately, wait on both children.
+
+### Your Goal in this Stage
+
+Pipe two commands together for `op: "single-pipe"`.
+
+#### Input Format
 
 ```json
-{ "op": "single-pipe", "fixture": "representative" }
+{
+  "op": "single-pipe",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "single-pipe", "status": "ok" }
+{
+  "capability": "single-pipe",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "single-pipe"` and `fixture`.
+2. **Wire pipe**: Connect `stdout` to `stdin` with `dup2`.
+3. **Close unused fds**: Prevent deadlocks.
+4. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Transmits stdout of first command to stdin of second.
+- ✅ Closes unused pipe descriptors.

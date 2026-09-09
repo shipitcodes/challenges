@@ -1,31 +1,47 @@
-## Tuberías encadenadas
+## Tuberías Encadenadas Múltiples (Chained Pipelines: cmd1 | cmd2 | ... | cmdN)
 
-Crea todos los pipes y cierra descriptores sobrantes. Esta etapa conserva todo lo construido antes.
+Un pipeline puede encadenar una cantidad arbitraria $N$ de comandos (`cat file | grep foo | sort | uniq -c`).
 
-### Frontera verificable
+### Modelo mental: $N-1$ tuberías en serie
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+- Para $N$ comandos se crean $N-1$ tuberías.
+- El comando $i$:
+  - Si $i > 0$ (no es el primero): su `stdin` se conecta a `pipe[i-1][0]`.
+  - Si $i < N-1$ (no es el último): su `stdout` se conecta a `pipe[i][1]`.
+- Cada proceso hijo debe cerrar todos los descriptores de todas las tuberías excepto los que usó con `dup2`.
+- El proceso padre debe cerrar los $2(N-1)$ descriptores y esperar a que los $N$ hijos concluyan.
+
+### Tu objetivo en esta etapa
+
+Gestionar pipelines de longitud arbitraria para `op: "pipeline"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "pipeline", "fixture": "representative" }
+{
+  "op": "pipeline",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "pipeline", "status": "ok" }
+{
+  "capability": "pipeline",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "pipeline"` y `fixture`.
+2. **Crea arreglo de pipes**: Instancia $N-1$ pares de tuberías.
+3. **Lanza $N$ procesos hijos**: Redirige extremos de entrada y salida según la posición del comando.
+4. **Limpia descriptores**: Cierra todos los pipes en el padre y espera a todos los hijos.
+5. **Emite la salida**: Escribe `{"capability":"pipeline","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Soporta encadenamiento de 3 o más comandos con pipes.
+- ✅ Cierra todos los descriptores sin fugas ni bloqueos.

@@ -1,31 +1,47 @@
-## Esperar y devolver estado
+## Sincronización y Código de Salida (waitpid)
 
-Propaga salida y código del proceso. Esta etapa conserva todo lo construido antes.
+Tras lanzar un proceso hijo, el shell debe esperar a que este termine antes de volver a solicitar un nuevo comando al usuario. Además, debe capturar el **código de salida** (_exit status_) del proceso hijo para saber si concluyó con éxito ($0$) o con error ($> 0$).
 
-### Frontera verificable
+### Modelo mental: Espera y macros de estado
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+- El proceso padre invoca `waitpid(child_pid, &status, 0)`:
+  - Se bloquea hasta que el hijo específico termine su ejecución.
+- Inspección del estado:
+  - `WIFEXITED(status)`: Devuelve verdadero si el proceso terminó normalmente.
+  - `WEXITSTATUS(status)`: Extrae el código de salida devuelto por el hijo (0 a 255).
+  - `WIFSIGNALED(status)`: Devuelve verdadero si el proceso fue terminado por una señal (ej. `SIGKILL` o `SIGSEGV`).
+
+### Tu objetivo en esta etapa
+
+Capturar el código de salida del proceso hijo con waitpid para `op: "wait-status"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "wait-status", "fixture": "representative" }
+{
+  "op": "wait-status",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "wait-status", "status": "ok" }
+{
+  "capability": "wait-status",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "wait-status"` y `fixture`.
+2. **Espera al hijo con `waitpid`**:
+   - Bloquea hasta la terminación del proceso hijo.
+   - Extrae el código de salida usando `WEXITSTATUS`.
+3. **Emite la salida**: Escribe `{"capability":"wait-status","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Sincroniza la ejecución esperando a que el proceso hijo finalice.
+- ✅ Captura y propaga el código de salida del proceso.

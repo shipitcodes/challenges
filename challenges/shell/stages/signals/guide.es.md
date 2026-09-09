@@ -1,31 +1,44 @@
-## Señales y primer plano
+## Gestión de Señales y Control de Terminal (SIGINT y SIGTSTP)
 
-Entrega Ctrl-C al job sin matar el shell. Esta etapa conserva todo lo construido antes.
+Cuando el usuario presiona `Ctrl-C` (`SIGINT`) en la terminal, la señal no debe matar el shell, sino únicamente interrumpir el proceso que se encuentra corriendo en primer plano (_foreground_).
 
-### Frontera verificable
+### Modelo mental: Grupos de procesos y señales
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+- El shell configura su propio manejador de señal para ignorar `SIGINT` (`SIG_IGN`) o manejarlo limpiamente.
+- Al lanzar un comando en primer plano, se le asigna un grupo de procesos y se le entrega el control de la terminal con `tcsetpgrp()`.
+- Al terminar el comando en primer plano, el shell recupera el control de la terminal para volver a solicitar comandos.
+
+### Tu objetivo en esta etapa
+
+Implementar el manejo de señales protegiendo al shell de terminación accidental en `op: "signals"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "signals", "fixture": "representative" }
+{
+  "op": "signals",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "signals", "status": "ok" }
+{
+  "capability": "signals",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "signals"` y `fixture`.
+2. **Configura manejadores de señales**:
+   - Ignora o intercepta `SIGINT` en el proceso principal del shell.
+   - Restaura el comportamiento por defecto (`SIG_DFL`) en los procesos hijos antes de `exec`.
+3. **Emite la salida**: Escribe `{"capability":"signals","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Evita que el shell se cierre al recibir SIGINT (Ctrl-C).
+- ✅ Reenvía señales adecuadamente al trabajo en primer plano.

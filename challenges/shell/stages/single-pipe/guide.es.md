@@ -1,31 +1,57 @@
-## Una tubería
+## Tubería Simple entre Dos Procesos (Single Pipe: cmd1 | cmd2)
 
-Conecta stdout de un proceso con stdin de otro. Esta etapa conserva todo lo construido antes.
+El operador tubería (`|`) conecta la salida estándar (`stdout`) del primer comando con la entrada estándar (`stdin`) del segundo comando, permitiendo componer programas Unix.
 
-### Frontera verificable
+### Modelo mental: Descriptores de archivo y dup2
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+1. Se crea un pipe con `pipe(pipefd)`:
+   - `pipefd[0]`: extremo de lectura.
+   - `pipefd[1]`: extremo de escritura.
+2. **Hijo 1 (`cmd1`)**:
+   - Conecta `stdout` al extremo de escritura: `dup2(pipefd[1], STDOUT_FILENO)`.
+   - Cierra ambos extremos `pipefd[0]` y `pipefd[1]`.
+   - Ejecuta `cmd1`.
+3. **Hijo 2 (`cmd2`)**:
+   - Conecta `stdin` al extremo de lectura: `dup2(pipefd[0], STDIN_FILENO)`.
+   - Cierra ambos extremos `pipefd[0]` y `pipefd[1]`.
+   - Ejecuta `cmd2`.
+4. **Padre**:
+   - **Crucial**: Debe cerrar ambos extremos `pipefd[0]` y `pipefd[1]` en el proceso padre. De no hacerlo, el extremo de escritura permanecerá abierto y el hijo 2 nunca recibirá la señal de fin de archivo (EOF), bloqueándose indefinidamente.
+   - Espera a ambos hijos con `waitpid`.
+
+### Tu objetivo en esta etapa
+
+Implementar la tubería simple `cmd1 | cmd2` para `op: "single-pipe"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "single-pipe", "fixture": "representative" }
+{
+  "op": "single-pipe",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "single-pipe", "status": "ok" }
+{
+  "capability": "single-pipe",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "single-pipe"` y `fixture`.
+2. **Crea el pipe**: Llama a `pipe()`.
+3. **Bifurca ambos hijos**:
+   - Redirige descriptores con `dup2`.
+   - Cierra descriptores no utilizados.
+4. **Cierra descriptores en el padre**: Cierra extremos del pipe y espera con `waitpid`.
+5. **Emite la salida**: Escribe `{"capability":"single-pipe","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Conecta stdout de cmd1 con stdin de cmd2.
+- ✅ Cierra todos los descriptores sobrantes evitando bloqueos por EOF.

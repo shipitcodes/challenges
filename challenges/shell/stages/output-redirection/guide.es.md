@@ -1,31 +1,48 @@
-## Redirección de salida
+## Redirección de Salida a Archivos (> y >>)
 
-Implementa > y >> con modos correctos. Esta etapa conserva todo lo construido antes.
+La redirección de salida permite enviar los resultados de un comando directamente a un archivo en disco:
 
-### Frontera verificable
+- **Sobrescritura (`>`)**: Si el archivo existe, lo trunca a cero bytes. Si no existe, lo crea.
+- **Anexado (`>>`)**: Si el archivo existe, añade los nuevos datos al final sin borrar lo previo. Si no existe, lo crea.
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+### Modelo mental: Banderas de apertura de archivo
+
+- Para `>`: `open(filename, O_WRONLY | O_CREAT | O_TRUNC, 0644)`.
+- Para `>>`: `open(filename, O_WRONLY | O_CREAT | O_APPEND, 0644)`.
+- En el proceso hijo, se sustituye `stdout` con el descriptor del archivo mediante `dup2(fd, STDOUT_FILENO)` y luego se cierra `fd`.
+
+### Tu objetivo en esta etapa
+
+Implementar redirección de salida con sobrescritura y modo append para `op: "output-redirection"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "output-redirection", "fixture": "representative" }
+{
+  "op": "output-redirection",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "output-redirection", "status": "ok" }
+{
+  "capability": "output-redirection",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "output-redirection"` y `fixture`.
+2. **Detecta operadores `>` y `>>`**:
+   - Extrae el nombre del archivo destino de los tokens.
+   - Abre el archivo con las banderas adecuadas (`O_TRUNC` o `O_APPEND`).
+3. **Redirige stdout con `dup2`**: Conecta el descriptor al canal 1.
+4. **Emite la salida**: Escribe `{"capability":"output-redirection","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Redirige la salida a archivos con `>` y `>>`.
+- ✅ Aplica permisos estándar de archivo (`0644`).

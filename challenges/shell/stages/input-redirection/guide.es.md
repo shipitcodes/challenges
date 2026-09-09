@@ -1,31 +1,43 @@
-## Redirección de entrada
+## Redirección de Entrada y Combinaciones (<)
 
-Implementa < y combina redirecciones. Esta etapa conserva todo lo construido antes.
+El operador `<` redirige la entrada estándar (`stdin`) para que el comando lea su entrada desde un archivo existente en lugar del teclado. Además, se pueden combinar redirecciones de entrada y salida en una sola línea (`cmd < entrada.txt > salida.txt`).
 
-### Frontera verificable
+### Modelo mental: Apertura en solo lectura y duplicación
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+- Se abre el archivo de entrada con `open(filename, O_RDONLY)`.
+- Si el archivo no existe: se emite un error de sistema (`No such file or directory`) y se cancela la ejecución con código 1.
+- Si abre con éxito: `dup2(fd, STDIN_FILENO)` y se cierra el descriptor sobrante.
+
+### Tu objetivo en esta etapa
+
+Implementar redirección de entrada y su combinación con salidas para `op: "input-redirection"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "input-redirection", "fixture": "representative" }
+{
+  "op": "input-redirection",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "input-redirection", "status": "ok" }
+{
+  "capability": "input-redirection",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "input-redirection"` y `fixture`.
+2. **Abre archivo de entrada**: Verifica permisos de lectura.
+3. **Aplica `dup2` sobre stdin**: Conecta al descriptor 0.
+4. **Emite la salida**: Escribe `{"capability":"input-redirection","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Redirige stdin desde archivos con `<`.
+- ✅ Permite combinar `<` y `>` simultáneamente.

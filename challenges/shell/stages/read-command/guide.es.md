@@ -1,31 +1,48 @@
-## Leer comandos
+## Lectura y Tokenización Básica de Comandos (Read & Tokenize)
 
-Lee una línea y separa tokens básicos. Esta etapa conserva todo lo construido antes.
+El ciclo interactivo de un shell (**REPL**) comienza leyendo una línea de comando ingresada por el usuario y descomponiéndola en un arreglo de palabras o argumentos (`argv`).
 
-### Frontera verificable
+### Modelo mental: Del texto crudo al arreglo de argumentos
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+- Una línea como `ls -la /usr/bin` se divide por los espacios en blanco.
+- El primer token (`argv[0]`) es el nombre del comando ejecutable (`ls`).
+- Los tokens subsiguientes (`argv[1]`, `argv[2]`, etc.) son los argumentos pasados al comando (`-la`, `/usr/bin`).
+- Se eliminan espacios en blanco consecutivos y saltos de línea al final (`\n`).
+- Si la línea está vacía o contiene solo espacios, el shell la ignora sin fallar.
+
+### Tu objetivo en esta etapa
+
+Procesar `op: "read-command"`, parseando la línea de comando en un arreglo de argumentos ordenado.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "read-command", "fixture": "representative" }
+{
+  "op": "read-command",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "read-command", "status": "ok" }
+{
+  "capability": "read-command",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+Si la entrada contiene un JSON inválido, un `op` desconocido o no incluye `fixture`, emite `error` en stderr y sal con código 1.
 
-### Trabajo técnico
+### Qué debes hacer paso a paso
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+1. **Valida la entrada**: Comprueba `op === "read-command"` y `fixture`.
+2. **Tokeniza la entrada**:
+   - Divide la cadena por delimitadores de espacio/tabulación.
+   - Extrae el comando y su lista de argumentos.
+3. **Emite la salida**: Escribe `{"capability":"read-command","status":"ok"}` en stdout.
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
+### Criterios de aceptación
 
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Divide líneas de comandos en argumentos respetando espacios.
+- ✅ Ignora espacios redundantes y líneas vacías.

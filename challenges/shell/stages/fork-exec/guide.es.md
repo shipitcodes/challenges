@@ -1,31 +1,47 @@
-## fork y exec
+## Creación de Procesos: fork y exec
 
-Lanza un hijo y reemplaza su imagen. Esta etapa conserva todo lo construido antes.
+En los sistemas operativos POSIX, un shell nunca ejecuta programas directamente en su propio proceso (de hacerlo, el shell sería destruido y reemplazado). En su lugar, utiliza el patrón fundamental **fork-exec**.
 
-### Frontera verificable
+### Modelo mental: Clonar y reemplazar
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+1. **`fork()`**: Clona el proceso shell creando un proceso hijo idéntico:
+   - El proceso padre recibe el PID del hijo ($> 0$).
+   - El proceso hijo recibe $0$.
+2. **`execvp(command, argv)`**: En el proceso hijo, reemplaza la imagen de memoria completa con el ejecutable solicitado:
+   - Si `exec` tiene éxito, el código original del hijo deja de existir y corre el nuevo programa.
+   - Si falla (ej. comando no encontrado), emite un error y llama a `exit(127)`.
+
+### Tu objetivo en esta etapa
+
+Implementar la ejecución de programas externos mediante fork y exec para `op: "fork-exec"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "fork-exec", "fixture": "representative" }
+{
+  "op": "fork-exec",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "fork-exec", "status": "ok" }
+{
+  "capability": "fork-exec",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "fork-exec"` y `fixture`.
+2. **Bifurca el proceso con fork**:
+   - En el hijo: invoca la familia `exec` con el comando y sus argumentos.
+   - En el padre: conserva el PID del proceso hijo.
+3. **Emite la salida**: Escribe `{"capability":"fork-exec","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Clona el proceso mediante `fork` sin afectar al proceso padre.
+- ✅ Reemplaza la imagen del hijo con `exec`.

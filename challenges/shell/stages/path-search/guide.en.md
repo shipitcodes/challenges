@@ -1,31 +1,42 @@
-## PATH lookup
+## Executable PATH Resolution
 
-Implement path lookup as one cumulative capability of the project. This stage preserves everything built earlier.
+Resolving command names (e.g. `cat`) traverses colon-delimited directories in `$PATH` checking execution permissions.
 
-### Verifiable boundary
+### Mental Model: Directory Candidate Walk
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+1. If command contains slash `/`, bypass `PATH` and probe directly.
+2. Otherwise, split `$PATH` by `:`.
+3. Probe candidate paths with `access(path, X_OK)`.
+4. If missing across all directories, yield `command not found` (exit code 127).
+
+### Your Goal in this Stage
+
+Implement PATH lookup for `op: "path-search"`.
+
+#### Input Format
 
 ```json
-{ "op": "path-search", "fixture": "representative" }
+{
+  "op": "path-search",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "path-search", "status": "ok" }
+{
+  "capability": "path-search",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "path-search"` and `fixture`.
+2. **Scan PATH**: Check executable permissions across candidate paths.
+3. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Resolves commands across `$PATH` directories.

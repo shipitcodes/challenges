@@ -1,31 +1,44 @@
-## Built-ins
+## Shell Built-in Commands (cd, pwd, exit)
 
-Implement built-ins as one cumulative capability of the project. This stage preserves everything built earlier.
+Commands altering shell process state cannot run in a child fork and must execute directly in the parent process.
 
-### Verifiable boundary
+### Mental Model: Pre-Fork Interception
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+Before `fork()`, check if `argv[0]` matches a builtin:
+
+- `cd`: Mutates working directory via `chdir()`.
+- `pwd`: Queries active directory via `getcwd()`.
+- `exit`: Terminates the shell process.
+
+### Your Goal in this Stage
+
+Execute built-in commands for `op: "builtins"`.
+
+#### Input Format
 
 ```json
-{ "op": "builtins", "fixture": "representative" }
+{
+  "op": "builtins",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "builtins", "status": "ok" }
+{
+  "capability": "builtins",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "builtins"` and `fixture`.
+2. **Execute builtins**: Implement `cd`, `pwd`, and `exit` in parent.
+3. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Changes working directory via `cd`.
+- ✅ Runs builtins without spawning child processes.

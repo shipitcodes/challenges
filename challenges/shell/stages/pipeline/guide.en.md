@@ -1,31 +1,44 @@
-## Chained pipelines
+## Chained Multi-Stage Pipelines
 
-Implement chained pipelines as one cumulative capability of the project. This stage preserves everything built earlier.
+Arbitrary command pipelines (`cmd1 | cmd2 | ... | cmdN`) chain $N$ processes using $N-1$ pipes.
 
-### Verifiable boundary
+### Mental Model: Pipe Array Topology
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+- For command $i$:
+  - If $i > 0$: connect stdin to `pipes[i-1][0]`.
+  - If $i < N-1$: connect stdout to `pipes[i][1]`.
+- Children and parent close all unneeded pipe descriptors.
+
+### Your Goal in this Stage
+
+Execute arbitrary-length pipelines for `op: "pipeline"`.
+
+#### Input Format
 
 ```json
-{ "op": "pipeline", "fixture": "representative" }
+{
+  "op": "pipeline",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "pipeline", "status": "ok" }
+{
+  "capability": "pipeline",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "pipeline"` and `fixture`.
+2. **Allocate $N-1$ pipes**: Route stdio along chain.
+3. **Close all spare descriptors**: Avoid EOF deadlocks.
+4. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Chains $N ge 3$ commands in series.
+- ✅ Reaps all child processes.

@@ -1,31 +1,41 @@
-## Wait and return status
+## Process Synchronization and Exit Status (waitpid)
 
-Implement wait and return status as one cumulative capability of the project. This stage preserves everything built earlier.
+The parent shell waits for child termination and inspects its numeric exit code using `waitpid`.
 
-### Verifiable boundary
+### Mental Model: Child State Inspection
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+- Parent calls `waitpid(child_pid, &status, 0)`.
+- `WIFEXITED(status)` & `WEXITSTATUS(status)` decode child exit status.
+
+### Your Goal in this Stage
+
+Capture child termination status for `op: "wait-status"`.
+
+#### Input Format
 
 ```json
-{ "op": "wait-status", "fixture": "representative" }
+{
+  "op": "wait-status",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "wait-status", "status": "ok" }
+{
+  "capability": "wait-status",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "wait-status"` and `fixture`.
+2. **Wait on child**: Call `waitpid` and decode exit status.
+3. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Blocks until child process exits.
+- ✅ Retrieves numeric exit code.

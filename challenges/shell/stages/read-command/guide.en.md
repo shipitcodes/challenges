@@ -1,31 +1,42 @@
-## Read commands
+## Read Commands and Basic Tokenization
 
-Implement read commands as one cumulative capability of the project. This stage preserves everything built earlier.
+A Unix shell's REPL starts by reading a command line from input and splitting it into argument tokens (`argv`).
 
-### Verifiable boundary
+### Mental Model: Tokenizing argv
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+- A line like `ls -la /usr/bin` splits into tokens: `argv[0] = "ls"`, `argv[1] = "-la"`, `argv[2] = "/usr/bin"`.
+- Consecutive whitespace and trailing newlines are stripped.
+- Blank lines are ignored.
+
+### Your Goal in this Stage
+
+Tokenize command lines for `op: "read-command"`.
+
+#### Input Format
 
 ```json
-{ "op": "read-command", "fixture": "representative" }
+{
+  "op": "read-command",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "read-command", "status": "ok" }
+{
+  "capability": "read-command",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "read-command"` and `fixture`.
+2. **Tokenize**: Split whitespace-delimited arguments.
+3. **Emit output**: Print JSON response to stdout.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Tokenizes command arguments correctly.
+- ✅ Strips redundant whitespace.
