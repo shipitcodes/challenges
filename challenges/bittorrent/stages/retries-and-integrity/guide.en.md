@@ -1,10 +1,18 @@
-## Retries and integrity
+## Retry Handling and Peer Penalization
 
-Reassign timeouts and corrupt pieces without immediately trusting the same peer. The implementation is cumulative and must preserve earlier operations.
+When a peer sends corrupt data failing hash verification, the client penalizes the bad peer and reassigns the piece to an alternate candidate.
 
-### Observable contract
+### Mental Model: Penalization and Fallback Selection
 
-The harness reads JSON and represents binary data as hexadecimal. Tracker and peer replies are supplied as fixtures to avoid external networking and randomness.
+1. The `failedPeer` is added to `penalized`.
+2. The first non-penalized peer in `candidates` is chosen.
+3. The piece is retried with the selected peer.
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "retry"`, `piece`, `failedPeer`, `reason`, and `candidates`. Return alternate `peer` and updated `penalized` list.
+
+#### Input Format
 
 ```json
 {
@@ -16,22 +24,22 @@ The harness reads JSON and represents binary data as hexadecimal. Tracker and pe
 }
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
-{ "peer": "b", "penalized": ["a"] }
+{
+  "peer": "b",
+  "penalized": ["a"]
+}
 ```
 
-Emit compact JSON and a final newline. Invalid requests leave stdout empty, include `error` on stderr, and exit non-zero.
+### Step-by-Step Implementation Guide
 
-### Implementation
+1. **Penalize peer**: Add `failedPeer` to `penalized`.
+2. **Choose alternative**: Find first candidate not in `penalized`.
+3. **Emit output**: Print JSON object.
 
-Keep binary data as bytes: do not turn hashes, peer IDs, or pieces into text except where the protocol says so. Separate framing, peer state, scheduling, and integrity. Verify lengths and hashes before publishing a piece as complete.
+### Acceptance Criteria
 
-Walk through the fixture by offsets and test fragmentation, duplicate messages, timeouts, and peers advertising inconsistent data. Tests do not use the Internet; connect the same logic to real sockets outside the harness.
-
-### Acceptance criteria
-
-- The representative case produces the exact output.
-- No unverified data reaches the final file.
-- Scheduling is deterministic for the same input.
+- ✅ Penalizes the offending peer.
+- ✅ Reassigns to the first eligible candidate.

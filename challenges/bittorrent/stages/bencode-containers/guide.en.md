@@ -1,31 +1,48 @@
-## Bencode lists and dictionaries
+## Bencode Containers: Lists and Dictionaries
 
-Decode nested containers and require dictionary keys to be byte-sorted. The implementation is cumulative and must preserve earlier operations.
+Beyond scalars, Bencode supports nested collections: ordered lists and string-keyed dictionaries.
 
-### Observable contract
+### Mental Model: Container Delimiters
 
-The harness reads JSON and represents binary data as hexadecimal. Tracker and peer replies are supplied as fixtures to avoid external networking and randomness.
+- **Lists (`l...e`)**: Starts with `l`, followed by sequential Bencode elements, closed by `e`.
+  - Example: `"li1ei2ee"` -> `[1, 2]`
+- **Dictionaries (`d...e`)**: Starts with `d`, alternating string keys and values, closed by `e`.
+  - Example: `"d3:cow3:mooe"` -> `{"cow": "moo"}`
+
+### Your Goal in this Stage
+
+Build a full recursive Bencode parser handling arbitrarily nested lists and dictionaries.
+
+#### Input Format
 
 ```json
-{ "op": "bdecode", "data": "d3:cow3:moo4:spamli1ei2eee" }
+{
+  "op": "bdecode",
+  "data": "d3:cow3:moo4:spamli1ei2eee"
+}
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
-{ "value": { "cow": "moo", "spam": [1, 2] }, "consumed": 26 }
+{
+  "value": {
+    "cow": "moo",
+    "spam": [1, 2]
+  },
+  "consumed": 26
+}
 ```
 
-Emit compact JSON and a final newline. Invalid requests leave stdout empty, include `error` on stderr, and exit non-zero.
+### Step-by-Step Implementation Guide
 
-### Implementation
+1. **Recursive parser**: `parseValue(data, offset)`:
+   - Route on first character (`i`, digit, `l`, `d`).
+   - For `l`: consume until `e`, aggregating items into an array.
+   - For `d`: consume alternating keys and values until `e`, populating an object.
+2. **Output**: Return parsed native structure and total consumed count.
 
-Keep binary data as bytes: do not turn hashes, peer IDs, or pieces into text except where the protocol says so. Separate framing, peer state, scheduling, and integrity. Verify lengths and hashes before publishing a piece as complete.
+### Acceptance Criteria
 
-Walk through the fixture by offsets and test fragmentation, duplicate messages, timeouts, and peers advertising inconsistent data. Tests do not use the Internet; connect the same logic to real sockets outside the harness.
-
-### Acceptance criteria
-
-- The representative case produces the exact output.
-- No unverified data reaches the final file.
-- Scheduling is deterministic for the same input.
+- ✅ Decodes deeply nested lists and dictionaries.
+- ✅ Correctly calculates consumed character bounds.

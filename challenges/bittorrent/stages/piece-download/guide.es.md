@@ -1,10 +1,21 @@
-## Descarga de una pieza
+## Ensamblaje y Verificación de Integridad de Piezas (SHA-1)
 
-Planifica bloques, asocia respuestas con offsets y verifica SHA-1 antes de aceptar la pieza. La implementación es acumulativa y debe conservar las operaciones previas.
+Las piezas no se descargan de golpe: se solicitan en bloques más pequeños (típicamente de 16 KB) indicando el desplazamiento (_offset_). En esta etapa ensamblarás los bloques en el orden correcto y verificarás su hash SHA-1.
 
-### Contrato observable
+### Modelo mental: Ensamblaje de bloques por offset
 
-El arnés recibe JSON y representa datos binarios como hexadecimal. Las respuestas de tracker y peer se suministran como fixtures para evitar red externa y aleatoriedad.
+Cada bloque se entrega como `[offset, blockHex]`:
+
+1. Se crea un buffer de `length` bytes.
+2. Cada bloque se escribe en su posición `offset` correspondiente.
+3. Se calcula el hash SHA-1 del buffer completo.
+4. Se compara el hash resultante con el hash esperado (`sha1`). Si coinciden, `verified = true`.
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "assemble-piece"`, la longitud esperada `length`, los bloques `blocks` y el hash esperado `sha1`. Reconstruir la pieza en hexadecimal y certificar su validez.
+
+#### Formato de Entrada
 
 ```json
 {
@@ -18,22 +29,28 @@ El arnés recibe JSON y representa datos binarios como hexadecimal. Las respuest
 }
 ```
 
-produce exactamente:
+#### Formato de Salida
 
 ```json
-{ "hex": "616263646566", "verified": true }
+{
+  "hex": "616263646566",
+  "verified": true
+}
 ```
 
-Emite JSON compacto y un salto final. Las solicitudes inválidas dejan stdout vacío, incluyen `error` en stderr y terminan con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Implementación
-
-Conserva los datos binarios como bytes: no conviertas hashes, peer IDs o piezas a texto salvo donde el protocolo lo indique. Separa framing, estado del peer, planificación e integridad. Verifica longitudes y hashes antes de publicar una pieza como completa.
-
-Recorre el fixture por offsets y prueba fragmentación, mensajes duplicados, timeouts y peers que anuncian datos inconsistentes. Las pruebas no usan Internet; conecta la misma lógica a sockets reales fuera del arnés.
+1. **Crea el buffer de la pieza**: Inicializa un buffer de tamaño `length` bytes.
+2. **Escribe cada bloque**:
+   - Para cada `[offset, blockHex]` en `blocks`:
+     - Convierte `blockHex` a bytes.
+     - Escribe los bytes a partir de la posición `offset` en el buffer.
+3. **Verifica integridad con SHA-1**:
+   - Calcula el hash SHA-1 de los bytes ensamblados en formato hex minúsculo.
+   - Comprueba si coincide exactamente con el `sha1` proporcionado (`verified = (computedHash === sha1)`).
+4. **Emite la salida**: Escribe `{"hex": "<pieza_en_hex>", "verified": verified}` en stdout.
 
 ### Criterios de aceptación
 
-- El caso representativo produce la salida exacta.
-- Ningún dato no verificado llega al fichero final.
-- La planificación es determinista con la misma entrada.
+- ✅ Ensambla bloques desordenados en su posición exacta por offset.
+- ✅ Calcula el hash SHA-1 de la pieza completa y valida la integridad.

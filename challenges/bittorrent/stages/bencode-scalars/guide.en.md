@@ -1,31 +1,50 @@
-## Bencode scalars
+## Bencode Decoding: Scalars (Integers and Strings)
 
-Decode integers and byte strings with canonical lengths and safe offsets. The implementation is cumulative and must preserve earlier operations.
+BitTorrent uses the **Bencode** serialization format to encode torrent metadata and protocol messages. In this stage, you will parse the two fundamental scalar types: integers and byte strings.
 
-### Observable contract
+### Mental Model: Bencode Scalar Syntax
 
-The harness reads JSON and represents binary data as hexadecimal. Tracker and peer replies are supplied as fixtures to avoid external networking and randomness.
+- **Integers (`i<number>e`)**: Starts with `i`, followed by base-10 digits (with optional negative sign), terminated by `e`.
+  - Example: `"i-42e"` -> `-42`
+- **Byte Strings (`<length>:<content>`)**: Starts with the length in base 10, a colon `:`, and exactly that many characters/bytes.
+  - Example: `"4:spam"` -> `"spam"`
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "bdecode"` and `data`. Decode the scalar value and report the count of `consumed` characters.
+
+#### Input Format
 
 ```json
-{ "op": "bdecode", "data": "i-42e" }
+{
+  "op": "bdecode",
+  "data": "i-42e"
+}
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
-{ "value": -42, "consumed": 5 }
+{
+  "value": -42,
+  "consumed": 5
+}
 ```
 
-Emit compact JSON and a final newline. Invalid requests leave stdout empty, include `error` on stderr, and exit non-zero.
+### Step-by-Step Implementation Guide
 
-### Implementation
+1. **Input validation**: Ensure `op === "bdecode"` and `data` is present.
+2. **Integer parsing (`'i'`)**:
+   - Find closing `'e'`. Parse intermediate string as integer.
+   - Compute `consumed` length.
+3. **String parsing (`0-9`)**:
+   - Read length before `:`.
+   - Slice exactly that number of following characters.
+   - Fail if string is truncated.
+4. **Emit output**: Print JSON with `value` and `consumed`.
 
-Keep binary data as bytes: do not turn hashes, peer IDs, or pieces into text except where the protocol says so. Separate framing, peer state, scheduling, and integrity. Verify lengths and hashes before publishing a piece as complete.
+### Acceptance Criteria
 
-Walk through the fixture by offsets and test fragmentation, duplicate messages, timeouts, and peers advertising inconsistent data. Tests do not use the Internet; connect the same logic to real sockets outside the harness.
-
-### Acceptance criteria
-
-- The representative case produces the exact output.
-- No unverified data reaches the final file.
-- Scheduling is deterministic for the same input.
+- ✅ Parses positive and negative integers.
+- ✅ Parses length-prefixed strings.
+- ✅ Emits accurate consumed character count.

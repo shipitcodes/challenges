@@ -1,10 +1,18 @@
-## Peer-aware scheduler
+## Download Scheduling and Peer Dispatch
 
-Assign pieces only to peers that have them and bound in-flight requests. The implementation is cumulative and must preserve earlier operations.
+Clients schedule downloads to optimize swarm throughput. In this stage, you will assign pending pieces to capable peers while respecting a maximum workload limit per peer (`maxPerPeer`).
 
-### Observable contract
+### Mental Model: Deterministic Dispatch
 
-The harness reads JSON and represents binary data as hexadecimal. Tracker and peer replies are supplied as fixtures to avoid external networking and randomness.
+1. Iterate pieces in requested order.
+2. Assign each piece to the first candidate peer possessing the piece whose active count is below `maxPerPeer`.
+3. Unassigned pieces collect in `pending`.
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "schedule"`, `pieces`, peer availability `peers`, and `maxPerPeer`. Output `assignments` and `pending` pieces.
+
+#### Input Format
 
 ```json
 {
@@ -18,7 +26,7 @@ The harness reads JSON and represents binary data as hexadecimal. Tracker and pe
 }
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
 {
@@ -30,16 +38,16 @@ produces exactly:
 }
 ```
 
-Emit compact JSON and a final newline. Invalid requests leave stdout empty, include `error` on stderr, and exit non-zero.
+### Step-by-Step Implementation Guide
 
-### Implementation
+1. **Track peer load**: Maintain active counts per peer.
+2. **Dispatch pieces**:
+   - Match each piece with the first eligible peer possessing it.
+   - If found, increment peer load and record assignment.
+   - If not found, append piece to `pending`.
+3. **Emit output**: Print JSON with `assignments` and `pending`.
 
-Keep binary data as bytes: do not turn hashes, peer IDs, or pieces into text except where the protocol says so. Separate framing, peer state, scheduling, and integrity. Verify lengths and hashes before publishing a piece as complete.
+### Acceptance Criteria
 
-Walk through the fixture by offsets and test fragmentation, duplicate messages, timeouts, and peers advertising inconsistent data. Tests do not use the Internet; connect the same logic to real sockets outside the harness.
-
-### Acceptance criteria
-
-- The representative case produces the exact output.
-- No unverified data reaches the final file.
-- Scheduling is deterministic for the same input.
+- ✅ Honors `maxPerPeer` limits.
+- ✅ Records unassigned pieces into `pending`.

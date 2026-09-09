@@ -1,10 +1,19 @@
-## Final assembly
+## Final File Assembly
 
-Place verified pieces at exact offsets, trim the last one, and report stable progress. The implementation is cumulative and must preserve earlier operations.
+Once all pieces are downloaded and validated, the client concatenates them in numerical order to reconstruct the target file.
 
-### Observable contract
+### Mental Model: In-Order Piece Splicing
 
-The harness reads JSON and represents binary data as hexadecimal. Tracker and peer replies are supplied as fixtures to avoid external networking and randomness.
+Pieces may arrive out of order:
+
+- `[[2, "6768"], [0, "616263"], [1, "646566"]]`
+  Sort pieces by index (`0, 1, 2`) and concatenate their hex strings to produce the full file.
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "assemble-file"`, `length`, `pieceLength`, and `pieces`. Reconstruct the full `hex` file payload.
+
+#### Input Format
 
 ```json
 {
@@ -19,22 +28,24 @@ The harness reads JSON and represents binary data as hexadecimal. Tracker and pe
 }
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
-{ "hex": "6162636465666768", "completed": 3, "total": 3 }
+{
+  "hex": "6162636465666768",
+  "completed": 3,
+  "total": 3
+}
 ```
 
-Emit compact JSON and a final newline. Invalid requests leave stdout empty, include `error` on stderr, and exit non-zero.
+### Step-by-Step Implementation Guide
 
-### Implementation
+1. **Calculate total pieces**: `total = Math.ceil(length / pieceLength)`.
+2. **Sort pieces**: Sort by index (`p[0]`).
+3. **Concatenate**: Join hex slices.
+4. **Emit output**: Print JSON object with `hex`, `completed`, and `total`.
 
-Keep binary data as bytes: do not turn hashes, peer IDs, or pieces into text except where the protocol says so. Separate framing, peer state, scheduling, and integrity. Verify lengths and hashes before publishing a piece as complete.
+### Acceptance Criteria
 
-Walk through the fixture by offsets and test fragmentation, duplicate messages, timeouts, and peers advertising inconsistent data. Tests do not use the Internet; connect the same logic to real sockets outside the harness.
-
-### Acceptance criteria
-
-- The representative case produces the exact output.
-- No unverified data reaches the final file.
-- Scheduling is deterministic for the same input.
+- ✅ Restores in-order sequence from arbitrary arrival orders.
+- ✅ Produces exact concatenated file hex.

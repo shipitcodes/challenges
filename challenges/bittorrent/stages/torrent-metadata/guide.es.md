@@ -1,10 +1,21 @@
-## Metadatos e infohash
+## Metadatos del Torrent y Disposición de Piezas (Piece Layout)
 
-Extrae announce, longitud de piezas y hashes, y calcula SHA-1 sobre los bytes exactos de info. La implementación es acumulativa y debe conservar las operaciones previas.
+Un archivo torrent divide el archivo completo en piezas de tamaño uniforme (`pieceLength`). La última pieza suele ser más pequeña si el tamaño del archivo no es múltiplo exacto de `pieceLength`. Cada pieza se valida con un hash SHA-1 de 20 bytes (40 caracteres hex).
 
-### Contrato observable
+### Modelo mental: División de piezas y concatenación de hashes
 
-El arnés recibe JSON y representa datos binarios como hexadecimal. Las respuestas de tracker y peer se suministran como fixtures para evitar red externa y aleatoriedad.
+- Si el archivo mide 10 bytes y `pieceLength = 4`:
+  - Pieza 0: 4 bytes
+  - Pieza 1: 4 bytes
+  - Pieza 2: 2 bytes (última pieza con el remanente)
+  - Lista de longitudes: `[4, 4, 2]`.
+- El campo `piecesHex` contiene los hashes SHA-1 concatenados, donde cada hash mide exactamente **40 caracteres hexadecimales** (20 bytes).
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "piece-layout"`, la longitud total `length`, el tamaño de pieza `pieceLength` y la cadena de hashes `piecesHex`. Devolver las longitudes de cada pieza y la lista de hashes SHA-1 individuales.
+
+#### Formato de Entrada
 
 ```json
 {
@@ -15,7 +26,7 @@ El arnés recibe JSON y representa datos binarios como hexadecimal. Las respuest
 }
 ```
 
-produce exactamente:
+#### Formato de Salida
 
 ```json
 {
@@ -28,16 +39,18 @@ produce exactamente:
 }
 ```
 
-Emite JSON compacto y un salto final. Las solicitudes inválidas dejan stdout vacío, incluyen `error` en stderr y terminan con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Implementación
-
-Conserva los datos binarios como bytes: no conviertas hashes, peer IDs o piezas a texto salvo donde el protocolo lo indique. Separa framing, estado del peer, planificación e integridad. Verifica longitudes y hashes antes de publicar una pieza como completa.
-
-Recorre el fixture por offsets y prueba fragmentación, mensajes duplicados, timeouts y peers que anuncian datos inconsistentes. Las pruebas no usan Internet; conecta la misma lógica a sockets reales fuera del arnés.
+1. **Calcula las longitudes de las piezas**:
+   - Calcula cuántas piezas completas hay y cuánto mide la última pieza:
+     - Resta `pieceLength` sucesivamente de `length` hasta agotar los bytes.
+     - Cada pieza estándar mide `pieceLength`; la última mide `length % pieceLength` (o `pieceLength` si es múltiplo exacto).
+2. **Divide `piecesHex` en bloques de 40 caracteres**:
+   - Cada hash SHA-1 mide exactamente 40 caracteres hex (20 bytes).
+   - Corta `piecesHex` en trozos de 40 caracteres y agrégalos a `pieceHashes`.
+3. **Emite la salida**: Escribe `{"pieceLengths": [...], "pieceHashes": [...]}` en stdout.
 
 ### Criterios de aceptación
 
-- El caso representativo produce la salida exacta.
-- Ningún dato no verificado llega al fichero final.
-- La planificación es determinista con la misma entrada.
+- ✅ Calcula la longitud exacta de todas las piezas, incluyendo la última.
+- ✅ Divide `piecesHex` en bloques de 40 caracteres hexadecimales.

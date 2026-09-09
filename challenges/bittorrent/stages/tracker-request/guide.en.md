@@ -1,10 +1,23 @@
-## Tracker request
+## Tracker Request (Announce URL)
 
-Build percent-encoded parameters without changing infohash or peer-ID bytes. The implementation is cumulative and must preserve earlier operations.
+To discover peers sharing a torrent, BitTorrent clients send an HTTP GET request to the tracker. In this stage, you will construct the announce query string, correctly percent-encoding the binary `info_hash`.
 
-### Observable contract
+### Mental Model: Binary Byte Percent-Encoding
 
-The harness reads JSON and represents binary data as hexadecimal. Tracker and peer replies are supplied as fixtures to avoid external networking and randomness.
+The `info_hash` consists of 20 raw bytes. In query parameters, each byte must be formatted as uppercase hex percent-encoding (`%XX`):
+
+- `info_hash`: Percent-encoded byte string.
+- `peer_id`: Client peer ID.
+- `port`: Client listening port.
+- `uploaded=0`, `downloaded=0`
+- `left`: Remaining bytes to download.
+- `compact=1`: Request compact binary peer format.
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "tracker-url"`, `base` URL, `infoHashHex`, `peerId`, `port`, and `left`. Construct the final query URL.
+
+#### Input Format
 
 ```json
 {
@@ -17,7 +30,7 @@ The harness reads JSON and represents binary data as hexadecimal. Tracker and pe
 }
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
 {
@@ -25,16 +38,13 @@ produces exactly:
 }
 ```
 
-Emit compact JSON and a final newline. Invalid requests leave stdout empty, include `error` on stderr, and exit non-zero.
+### Step-by-Step Implementation Guide
 
-### Implementation
+1. **Encode info_hash**: Convert each 2-character hex slice to `%XX` in uppercase.
+2. **Assemble query string**: Include `info_hash`, `peer_id`, `port`, `uploaded=0`, `downloaded=0`, `left`, and `compact=1`.
+3. **Emit output**: Print JSON with full `url`.
 
-Keep binary data as bytes: do not turn hashes, peer IDs, or pieces into text except where the protocol says so. Separate framing, peer state, scheduling, and integrity. Verify lengths and hashes before publishing a piece as complete.
+### Acceptance Criteria
 
-Walk through the fixture by offsets and test fragmentation, duplicate messages, timeouts, and peers advertising inconsistent data. Tests do not use the Internet; connect the same logic to real sockets outside the harness.
-
-### Acceptance criteria
-
-- The representative case produces the exact output.
-- No unverified data reaches the final file.
-- Scheduling is deterministic for the same input.
+- ✅ Percent-encodes every byte of `infoHashHex`.
+- ✅ Assembles all standard tracker query parameters.

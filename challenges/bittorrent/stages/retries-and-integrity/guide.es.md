@@ -1,10 +1,18 @@
-## Reintentos e integridad
+## Gestión de Reintentos y Penalización de Peers
 
-Reasigna timeouts y piezas corruptas sin confiar inmediatamente en el mismo peer. La implementación es acumulativa y debe conservar las operaciones previas.
+Si una pieza descargada de un peer falla la verificación de hash SHA-1 o se produce un error de red, el cliente no debe descartar la pieza: debe penalizar al peer infractor y reasignar la pieza a otro candidato disponible.
 
-### Contrato observable
+### Modelo mental: Penalización y selección de alternativa
 
-El arnés recibe JSON y representa datos binarios como hexadecimal. Las respuestas de tracker y peer se suministran como fixtures para evitar red externa y aleatoriedad.
+1. El peer infractor (`failedPeer`) se incluye en la lista de peers penalizados (`penalized`).
+2. Se selecciona el primer peer candidato en `candidates` que **no** esté en la lista de penalizados.
+3. Se devuelve el peer alternativo asignado para la reintento.
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "retry"`, la pieza `piece`, el `failedPeer`, la razón `reason` y la lista de `candidates`. Determinar el nuevo peer y la lista de penalizados.
+
+#### Formato de Entrada
 
 ```json
 {
@@ -16,22 +24,24 @@ El arnés recibe JSON y representa datos binarios como hexadecimal. Las respuest
 }
 ```
 
-produce exactamente:
+#### Formato de Salida
 
 ```json
-{ "peer": "b", "penalized": ["a"] }
+{
+  "peer": "b",
+  "penalized": ["a"]
+}
 ```
 
-Emite JSON compacto y un salto final. Las solicitudes inválidas dejan stdout vacío, incluyen `error` en stderr y terminan con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Implementación
-
-Conserva los datos binarios como bytes: no conviertas hashes, peer IDs o piezas a texto salvo donde el protocolo lo indique. Separa framing, estado del peer, planificación e integridad. Verifica longitudes y hashes antes de publicar una pieza como completa.
-
-Recorre el fixture por offsets y prueba fragmentación, mensajes duplicados, timeouts y peers que anuncian datos inconsistentes. Las pruebas no usan Internet; conecta la misma lógica a sockets reales fuera del arnés.
+1. **Registra la penalización**: Agrega `failedPeer` a la lista `penalized`.
+2. **Selecciona un candidato alternativo**:
+   - Recorre `candidates` en orden.
+   - Elige el primer peer que no esté en `penalized`.
+3. **Emite la salida**: Escribe `{"peer": chosenPeer, "penalized": penalized}` en stdout.
 
 ### Criterios de aceptación
 
-- El caso representativo produce la salida exacta.
-- Ningún dato no verificado llega al fichero final.
-- La planificación es determinista con la misma entrada.
+- ✅ Penaliza al peer fallido.
+- ✅ Reasigna la descarga al siguiente candidato no penalizado.

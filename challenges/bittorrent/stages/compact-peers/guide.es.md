@@ -1,16 +1,29 @@
-## Lista compacta de pares
+## Decodificación de Peers en Formato Compacto
 
-Decodifica grupos de seis bytes como IPv4 y puerto big-endian, eliminando duplicados. La implementación es acumulativa y debe conservar las operaciones previas.
+Cuando un tracker responde a una solicitud con `compact=1`, devuelve una cadena binaria donde cada peer ocupa exactamente **6 bytes**: 4 bytes para la dirección IPv4 y 2 bytes para el puerto en orden big-endian.
 
-### Contrato observable
+### Modelo mental: 6 bytes por Peer
 
-El arnés recibe JSON y representa datos binarios como hexadecimal. Las respuestas de tracker y peer se suministran como fixtures para evitar red externa y aleatoriedad.
+Cada bloque de 6 bytes (12 caracteres hexadecimales) representa:
+`"7f0000011ae1"`:
+
+- **IPv4 (4 bytes = 8 caracteres hex)**: `7f 00 00 01` -> `127.0.0.1`
+- **Puerto (2 bytes = 4 caracteres hex)**: `1ae1` -> `0x1ae1` = `6881`
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "compact-peers"` y una cadena `hex`. Decodificar todos los peers en pares `[ip, puerto]`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "compact-peers", "hex": "7f0000011ae17f0000011ae2" }
+{
+  "op": "compact-peers",
+  "hex": "7f0000011ae17f0000011ae2"
+}
 ```
 
-produce exactamente:
+#### Formato de Salida
 
 ```json
 {
@@ -21,16 +34,22 @@ produce exactamente:
 }
 ```
 
-Emite JSON compacto y un salto final. Las solicitudes inválidas dejan stdout vacío, incluyen `error` en stderr y terminan con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Implementación
-
-Conserva los datos binarios como bytes: no conviertas hashes, peer IDs o piezas a texto salvo donde el protocolo lo indique. Separa framing, estado del peer, planificación e integridad. Verifica longitudes y hashes antes de publicar una pieza como completa.
-
-Recorre el fixture por offsets y prueba fragmentación, mensajes duplicados, timeouts y peers que anuncian datos inconsistentes. Las pruebas no usan Internet; conecta la misma lógica a sockets reales fuera del arnés.
+1. **Valida la longitud**: La longitud de `hex` debe ser múltiplo exacto de 12 (6 bytes por peer). Si no, emite `error` en stderr y sal con código 1.
+2. **Para cada bloque de 12 caracteres**:
+   - Extrae los primeros 8 caracteres para la IP:
+     - Byte 0: `parseInt(hex.slice(i, i+2), 16)`
+     - Byte 1: `parseInt(hex.slice(i+2, i+4), 16)`
+     - Byte 2: `parseInt(hex.slice(i+4, i+6), 16)`
+     - Byte 3: `parseInt(hex.slice(i+6, i+8), 16)`
+     - Forma la IP: `"${b0}.${b1}.${b2}.${b3}"`.
+   - Extrae los siguientes 4 caracteres para el puerto:
+     - `parseInt(hex.slice(i+8, i+12), 16)`.
+   - Agrega `[ip, port]` a la lista `peers`.
+3. **Emite la salida**: Escribe `{"peers": [...]}` en stdout.
 
 ### Criterios de aceptación
 
-- El caso representativo produce la salida exacta.
-- Ningún dato no verificado llega al fichero final.
-- La planificación es determinista con la misma entrada.
+- ✅ Decodifica múltiples peers en bloques de 6 bytes.
+- ✅ Parsea correctamente la IP y el puerto de 16 bits en orden big-endian.

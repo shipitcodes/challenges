@@ -1,31 +1,54 @@
-## Estado choking y bitfield
+## Estado de Piezas: Mensaje Bitfield
 
-Mantiene disponibilidad y valida bits sobrantes según el número de piezas. La implementación es acumulativa y debe conservar las operaciones previas.
+Para saber qué piezas tiene descargadas un peer, este envía un mensaje de tipo **bitfield** donde cada bit representa una pieza (1 = disponible, 0 = ausente).
 
-### Contrato observable
+### Modelo mental: Orden de bits en un byte
 
-El arnés recibe JSON y representa datos binarios como hexadecimal. Las respuestas de tracker y peer se suministran como fixtures para evitar red externa y aleatoriedad.
+En BitTorrent, el bit más significativo (MSB) representa el índice menor:
+
+- Byte 0:
+  - Bit 7: Pieza 0
+  - Bit 6: Pieza 1
+  - Bit 5: Pieza 2
+  - ...
+  - Bit 0: Pieza 7
+- Byte 1:
+  - Bit 7: Pieza 8, etc.
+- Los bits de relleno al final del último byte que superen `pieceCount` deben **ignorarse**.
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "bitfield"`, el total de piezas del torrent `pieceCount` y la cadena hexadecimal del bitfield `hex`. Devolver una lista ordenada con los índices de las piezas disponibles.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "bitfield", "pieceCount": 10, "hex": "a040" }
+{
+  "op": "bitfield",
+  "pieceCount": 10,
+  "hex": "a040"
+}
 ```
 
-produce exactamente:
+#### Formato de Salida
 
 ```json
-{ "pieces": [0, 2, 9] }
+{
+  "pieces": [0, 2, 9]
+}
 ```
 
-Emite JSON compacto y un salto final. Las solicitudes inválidas dejan stdout vacío, incluyen `error` en stderr y terminan con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Implementación
-
-Conserva los datos binarios como bytes: no conviertas hashes, peer IDs o piezas a texto salvo donde el protocolo lo indique. Separa framing, estado del peer, planificación e integridad. Verifica longitudes y hashes antes de publicar una pieza como completa.
-
-Recorre el fixture por offsets y prueba fragmentación, mensajes duplicados, timeouts y peers que anuncian datos inconsistentes. Las pruebas no usan Internet; conecta la misma lógica a sockets reales fuera del arnés.
+1. **Parsea cada byte del bitfield**:
+   - Itera por cada byte en `hex` (cada par de 2 caracteres).
+   - Para cada byte, inspecciona los bits del 7 al 0:
+     - El índice de pieza correspondiente es `pieceIndex = byteIndex * 8 + (7 - bit)`.
+     - Si `pieceIndex >= pieceCount`: termina (bits sobrantes de relleno).
+     - Si el bit está encendido (`(byteVal & (1 << bit)) !== 0`): agrega `pieceIndex` a `pieces`.
+2. **Emite la salida**: Escribe `{"pieces": [...]}` en stdout.
 
 ### Criterios de aceptación
 
-- El caso representativo produce la salida exacta.
-- Ningún dato no verificado llega al fichero final.
-- La planificación es determinista con la misma entrada.
+- ✅ Identifica las piezas activas siguiendo el orden de bits MSB a LSB.
+- ✅ Ignora los bits de relleno más allá de `pieceCount`.
