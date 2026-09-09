@@ -1,31 +1,42 @@
-## SQLite header
+## SQLite Database Header (Magic String and Page Size)
 
-Implement sqlite header as one cumulative capability of the project. This stage preserves everything built earlier.
+SQLite 3 databases begin with an exact 100-byte file header governing file-wide configuration.
 
-### Verifiable boundary
+### Mental Model: First 100 Bytes Layout
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+- **Magic String (bytes 0..15)**: Exact null-terminated ASCII string `"SQLite format 3\000"`.
+- **Page Size (bytes 16..17)**: 16-bit big-endian integer.
+  - Value `1` denotes $65536$ ($2^{16}$) bytes. Otherwise standard values (e.g. 4096).
+
+### Your Goal in this Stage
+
+Validate the SQLite header for `op: "database-header"`.
+
+#### Input Format
 
 ```json
-{ "op": "database-header", "fixture": "representative" }
+{
+  "op": "database-header",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "database-header", "status": "ok" }
+{
+  "capability": "database-header",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "database-header"` and `fixture`.
+2. **Read header**: Verify 16-byte magic string and decode page size.
+3. **Emit output**: Print JSON response to stdout.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Verifies magic string `SQLite format 3\0`.
+- ✅ Decodes big-endian page size.

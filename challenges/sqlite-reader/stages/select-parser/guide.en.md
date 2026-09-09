@@ -1,31 +1,42 @@
-## SELECT parser
+## SELECT Query Parser
 
-Implement select parser as one cumulative capability of the project. This stage preserves everything built earlier.
+Parse simple SQL queries: `SELECT col1, col2 FROM table WHERE col = 'value'`.
 
-### Verifiable boundary
+### Mental Model: Query AST Components
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+- Target projections (`col1, col2` or `*`).
+- Source table name.
+- Optional `WHERE` equality predicate.
+
+### Your Goal in this Stage
+
+Extract query components for `op: "select-parser"`.
+
+#### Input Format
 
 ```json
-{ "op": "select-parser", "fixture": "representative" }
+{
+  "op": "select-parser",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "select-parser", "status": "ok" }
+{
+  "capability": "select-parser",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "select-parser"` and `fixture`.
+2. **Parse SQL tokens**: Separate columns, table, and WHERE filter.
+3. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Parses projection list and source table.
+- ✅ Extracts WHERE predicate.

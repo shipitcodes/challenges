@@ -1,31 +1,42 @@
-## Page access
+## Page Access and Offsets
 
-Implement page access as one cumulative capability of the project. This stage preserves everything built earlier.
+SQLite partitions the database file into fixed-size 1-indexed pages.
 
-### Verifiable boundary
+### Mental Model: 1-Indexed Page Math
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+$$\text{Disk Offset} = (N - 1) \times \text{page\_size}$$
+
+- **Page 1**: Starts at byte 0, with first 100 bytes reserved for file header.
+- **Pages $N \ge 2$**: Starts at $(N - 1) \times \text{page\_size}$.
+
+### Your Goal in this Stage
+
+Access database pages safely by 1-indexed number for `op: "page-access"`.
+
+#### Input Format
 
 ```json
-{ "op": "page-access", "fixture": "representative" }
+{
+  "op": "page-access",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "page-access", "status": "ok" }
+{
+  "capability": "page-access",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "page-access"` and `fixture`.
+2. **Page offset calculation**: Map page $N$ to byte offset $(N-1) \times \text{page\_size}$.
+3. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Computes accurate byte offsets for 1-indexed pages.

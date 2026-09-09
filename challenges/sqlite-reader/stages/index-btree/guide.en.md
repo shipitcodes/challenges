@@ -1,31 +1,40 @@
-## Index B-tree
+## Index B-Tree Probing
 
-Implement index b-tree as one cumulative capability of the project. This stage preserves everything built earlier.
+Secondary indices store indexed keys paired with corresponding table `rowid` pointers.
 
-### Verifiable boundary
+### Mental Model: Index Binary Search
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+Probe index pages (`0x02` interior, `0x0a` leaf) via binary search to resolve matching `rowid` values.
+
+### Your Goal in this Stage
+
+Probe secondary index B-trees for `op: "index-btree"`.
+
+#### Input Format
 
 ```json
-{ "op": "index-btree", "fixture": "representative" }
+{
+  "op": "index-btree",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "index-btree", "status": "ok" }
+{
+  "capability": "index-btree",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "index-btree"` and `fixture`.
+2. **Traverse index**: Binary search index pages to extract matching rowids.
+3. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Resolves keys in index B-trees.
+- ✅ Extracts candidate rowid values.

@@ -1,31 +1,47 @@
-## Escaneo y filtro
+## Escaneo Completo de Tablas y Filtrado (Full Table Scan)
 
-Recorre hojas, filtra y proyecta columnas. Esta etapa conserva todo lo construido antes.
+Para resolver una consulta sin índices, el motor realiza un **escaneo secuencial de la tabla (Table Scan)**: visita todas las páginas hoja del árbol B-tree de la tabla, decodifica cada registro, evalúa el predicado `WHERE` y proyecta las columnas solicitadas.
 
-### Frontera verificable
+### Modelo mental: Recorrido del árbol B-tree
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+1. Se obtiene la `rootpage` de la tabla desde `sqlite_schema`.
+2. Si la página es interior (`0x05`):
+   - Se recorren recursivamente todas sus páginas hijas.
+3. Si la página es hoja (`0x0d`):
+   - Se decodifica cada celda como un registro.
+   - Si se especificó un `WHERE`, se comprueba si el registro cumple la condición.
+   - Si cumple, se proyectan las columnas solicitadas para el resultado final.
+
+### Tu objetivo en esta etapa
+
+Implementar el escaneo completo de tablas y evaluación de predicados para `op: "table-scan"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "table-scan", "fixture": "representative" }
+{
+  "op": "table-scan",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "table-scan", "status": "ok" }
+{
+  "capability": "table-scan",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "table-scan"` y `fixture`.
+2. **Recorre hojas B-tree**: Visita todas las páginas hoja de la tabla.
+3. **Filtra y proyecta**: Aplica el filtro `WHERE` y extrae las columnas requeridas.
+4. **Emite la salida**: Escribe `{"capability":"table-scan","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Recorre todas las hojas del B-tree de la tabla.
+- ✅ Filtra registros según el predicado y proyecta columnas.

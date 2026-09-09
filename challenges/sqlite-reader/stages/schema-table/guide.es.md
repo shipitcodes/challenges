@@ -1,31 +1,47 @@
-## Tabla sqlite_schema
+## La Tabla de Esquema del Sistema (sqlite_schema)
 
-Extrae nombres, root pages y SQL del esquema. Esta etapa conserva todo lo construido antes.
+La página 1 de una base de datos SQLite siempre contiene la tabla del sistema `sqlite_schema` (antiguamente llamada `sqlite_master`). Esta tabla almacena las definiciones de todas las tablas e índices creados en la base de datos.
 
-### Frontera verificable
+### Modelo mental: Columnas de sqlite_schema
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+Cada fila de la tabla de esquema contiene 5 columnas:
+
+1. `type`: Cadena (`"table"`, `"index"`, `"view"` o `"trigger"`).
+2. `name`: Nombre de la tabla o índice (ej. `"users"`).
+3. `tbl_name`: Nombre de la tabla asociada (ej. `"users"`).
+4. `rootpage`: Número entero de la página raíz donde inicia el árbol B-tree de esa tabla.
+5. `sql`: La sentencia DDL textual utilizada para crear la tabla (ej. `CREATE TABLE users (id integer, name text)`).
+
+### Tu objetivo en esta etapa
+
+Leer y extraer los metadatos de las tablas desde `sqlite_schema` para `op: "schema-table"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "schema-table", "fixture": "representative" }
+{
+  "op": "schema-table",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "schema-table", "status": "ok" }
+{
+  "capability": "schema-table",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "schema-table"` y `fixture`.
+2. **Lee la página 1**: Parsea las celdas de la tabla de esquema en la página 1.
+3. **Extrae metadatos**: Obtén el nombre de las tablas y sus correspondientes `rootpage`.
+4. **Emite la salida**: Escribe `{"capability":"schema-table","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Extrae nombres de tablas y números de página raíz del esquema.
+- ✅ Parsea la definición SQL de cada tabla.
