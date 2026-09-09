@@ -1,31 +1,44 @@
-## Range scans
+## Range Scans (K-Way Merge Iterator)
 
-Implement range scans as one cumulative capability of the project. This stage preserves everything built earlier.
+A range query `Scan(start, end)` yields sorted records across Memtable and SSTables via a multi-way merge iterator (min-heap).
 
-### Verifiable boundary
+### Mental Model: Multi-Way Merge
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+1. Instantiate cursor on Memtable and each relevant SSTable.
+2. Advance min-heap by key order.
+3. Deduplicate matching keys by favoring the newest source.
+4. Suppress tombstones.
+
+### Your Goal in this Stage
+
+Implement multi-level range scanning for `op: "range-scan"`.
+
+#### Input Format
 
 ```json
-{ "op": "range-scan", "fixture": "representative" }
+{
+  "op": "range-scan",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "range-scan", "status": "ok" }
+{
+  "capability": "range-scan",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "range-scan"` and `fixture`.
+2. **K-way merge**: Combine cursors in sorted order.
+3. **Deduplicate**: Discard superseded older versions.
+4. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Yields sorted results in range.
+- ✅ Deduplicates older versions accurately.

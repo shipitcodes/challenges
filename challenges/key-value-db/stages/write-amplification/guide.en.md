@@ -1,31 +1,41 @@
-## Measure the cost
+## Write Amplification Measurement
 
-Implement measure the cost as one cumulative capability of the project. This stage preserves everything built earlier.
+The **Write Amplification Factor (WAF)** measures physical disk writes relative to logical user writes:
+$$	ext{WAF} = rac{	ext{Total Bytes Written to Disk (WAL + SSTables + Compaction)}}{	ext{Logical User Bytes Ingested}}$$
 
-### Verifiable boundary
+### Mental Model: I/O Accounting
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+Track logical user payload bytes against disk writes across WAL append, initial flush, and recurring compaction rewrites.
+
+### Your Goal in this Stage
+
+Track and report write amplification metrics for `op: "write-amplification"`.
+
+#### Input Format
 
 ```json
-{ "op": "write-amplification", "fixture": "representative" }
+{
+  "op": "write-amplification",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "write-amplification", "status": "ok" }
+{
+  "capability": "write-amplification",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "write-amplification"` and `fixture`.
+2. **Compute metrics**: Track physical bytes written vs user bytes.
+3. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Tracks physical vs logical writes accurately.
+- ✅ Evaluates write amplification factor.

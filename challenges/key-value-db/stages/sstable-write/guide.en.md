@@ -1,31 +1,44 @@
-## Write SSTables
+## SSTable Serialization (Writing Immutable SSTables)
 
-Implement write sstables as one cumulative capability of the project. This stage preserves everything built earlier.
+When the Memtable reaches capacity, it flushes to an immutable on-disk file: the **Sorted String Table (SSTable)**.
 
-### Verifiable boundary
+### Mental Model: Sequential Disk Layout
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+1. Iterate Memtable in sorted key order.
+2. Append records: `[key_len, key, val_len, value]`.
+3. Mark SSTable file as immutable.
+4. Reset memtable.
+
+### Your Goal in this Stage
+
+Flush sorted entries into immutable SSTables for `op: "sstable-write"`.
+
+#### Input Format
 
 ```json
-{ "op": "sstable-write", "fixture": "representative" }
+{
+  "op": "sstable-write",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "sstable-write", "status": "ok" }
+{
+  "capability": "sstable-write",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "sstable-write"` and `fixture`.
+2. **Sequential flush**: Write sorted records to disk.
+3. **Seal file**: Ensure immutability.
+4. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Flushes sorted keys sequentially.
+- ✅ Creates immutable SSTables.

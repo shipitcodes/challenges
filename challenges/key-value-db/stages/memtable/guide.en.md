@@ -1,31 +1,42 @@
-## Sorted memtable
+## Sorted Memtable and Tombstones
 
-Implement sorted memtable as one cumulative capability of the project. This stage preserves everything built earlier.
+LSM engines stage writes into a **sorted in-memory table (Memtable)** (SkipList or balanced BST), enabling efficient sequential flushes to disk.
 
-### Verifiable boundary
+### Mental Model: Lexicographical Ordering and Deletion Markers
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+- Keys sort by raw byte order.
+- Deletions append a **tombstone** record shadowing older historical versions on disk.
+
+### Your Goal in this Stage
+
+Maintain a sorted memtable with tombstone tracking for `op: "memtable"`.
+
+#### Input Format
 
 ```json
-{ "op": "memtable", "fixture": "representative" }
+{
+  "op": "memtable",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "memtable", "status": "ok" }
+{
+  "capability": "memtable",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Check `op === "memtable"` and `fixture`.
+2. **Order keys**: Maintain sorted tree/skiplist.
+3. **Record tombstones**: Flag deleted keys with deletion sentinel.
+4. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Keeps keys sorted.
+- ✅ Uses tombstones for deletions.

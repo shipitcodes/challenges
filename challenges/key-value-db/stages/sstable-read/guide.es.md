@@ -1,31 +1,47 @@
-## Leer SSTables
+## Leer SSTables y Validación de Integridad (Offsets y Checksums)
 
-Busca claves validando offsets y checksums. Esta etapa conserva todo lo construido antes.
+Para leer un valor desde una SSTable sin tener que escanear todo el archivo de principio a fin, el lector utiliza desplazamientos de bytes (_offsets_) y valida sumas de verificación (_checksums_) para garantizar que ningún bloque esté dañado.
 
-### Frontera verificable
+### Modelo mental: Búsqueda con validación de bloque
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+1. A partir de la posición o índice del bloque:
+   - Se lee el bloque de datos correspondiente.
+   - Se calcula el CRC32 de los bytes leídos y se compara con el checksum almacenado.
+   - Si el checksum falla, se rechaza la lectura por corrupción de datos.
+2. Dentro del bloque verificado, se busca la clave solicitada y se extrae su valor.
+
+### Tu objetivo en esta etapa
+
+Implementar la lectura de claves desde archivos SSTable validando offsets y checksums para `op: "sstable-read"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "sstable-read", "fixture": "representative" }
+{
+  "op": "sstable-read",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "sstable-read", "status": "ok" }
+{
+  "capability": "sstable-read",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "sstable-read"` y `fixture`.
+2. **Abre el archivo SSTable**:
+   - Lee el bloque mediante su offset.
+   - Verifica el checksum CRC32.
+   - Localiza la clave deseada y extrae su valor.
+3. **Emite la salida**: Escribe `{"capability":"sstable-read","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Lee pares clave-valor usando offsets exactos.
+- ✅ Valida la integridad de bloques con sumas de comprobación.

@@ -1,31 +1,44 @@
-## Protocolo de comandos
+## Protocolo de Comandos por Entrada Estándar (CLI / JSON)
 
-Define operaciones por stdin con respuestas estables. Esta etapa conserva todo lo construido antes.
+Para interactuar con la base de datos de manera uniforme, se establece una interfaz de comandos sobre `stdin` y `stdout` que procesa operaciones secuenciales y reporta respuestas estructuradas.
 
-### Frontera verificable
+### Modelo mental: Enrutamiento y validación de operaciones
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+- Cada solicitud recibida por stdin se deserializa como JSON.
+- Se valida la existencia del campo `op` y sus parámetros requeridos.
+- Si la operación es soportada, se ejecuta sobre el motor y se emite la respuesta correspondiente con salto de línea.
+- Si el mensaje no es JSON válido o la operación no existe, se rechaza inmediatamente con un mensaje en `stderr` y salida de error.
+
+### Tu objetivo en esta etapa
+
+Implementar el adaptador de protocolo de comandos para `op: "command-protocol"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "command-protocol", "fixture": "representative" }
+{
+  "op": "command-protocol",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "command-protocol", "status": "ok" }
+{
+  "capability": "command-protocol",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "command-protocol"` y `fixture`.
+2. **Despacha comandos**: Enruta comandos reconocidos al módulo correspondiente.
+3. **Manejo de errores**: Si un comando es desconocido o tiene argumentos incompletos, escribe en stderr y sal con código 1.
+4. **Emite la salida**: Escribe `{"capability":"command-protocol","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Procesa solicitudes JSON sobre stdin.
+- ✅ Emite respuestas JSON deterministas con salto de línea.

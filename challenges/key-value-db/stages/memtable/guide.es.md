@@ -1,31 +1,43 @@
-## Memtable ordenada
+## Memtable Ordenada y Lápidas (Tombstones)
 
-Mantiene claves ordenadas y tombstones. Esta etapa conserva todo lo construido antes.
+En una arquitectura LSM-Tree, las escrituras en memoria no van a una tabla hash común, sino a una estructura en memoria **ordenada** llamada **Memtable** (típicamente una SkipList o un árbol Red-Black). Mantener las claves ordenadas alfabéticamente en memoria es lo que permite volcarlas a disco de forma ultrarrápida en bloques secuenciales.
 
-### Frontera verificable
+### Modelo mental: Orden lexicográfico y marcas de borrado
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+- Las claves se insertan manteniendo en todo momento el orden lexicográfico de bytes ($A < B < C$).
+- **Lápida (Tombstone)**: Cuando se elimina una clave, no se borra inmediatamente el nodo (porque versiones anteriores podrían existir en archivos más antiguos en disco). En su lugar, se inserta una entrada especial llamada _tombstone_ que enmascara cualquier versión previa.
+
+### Tu objetivo en esta etapa
+
+Implementar una Memtable ordenada con soporte de tombstones para `op: "memtable"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "memtable", "fixture": "representative" }
+{
+  "op": "memtable",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "memtable", "status": "ok" }
+{
+  "capability": "memtable",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "memtable"` y `fixture`.
+2. **Estructura ordenada**:
+   - Almacena entradas ordenadas por clave.
+   - Si se elimina una clave, márcala con un valor especial o bandera `tombstone = true`.
+3. **Emite la salida**: Escribe `{"capability":"memtable","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Mantiene claves en estricto orden lexicográfico.
+- ✅ Registra eliminaciones mediante marcadores tombstone.

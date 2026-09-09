@@ -1,31 +1,46 @@
-## Índice disperso
+## Índice Disperso en Memoria (Sparse Index)
 
-Acota el bloque que puede contener una clave. Esta etapa conserva todo lo construido antes.
+Para no cargar toda la SSTable en memoria ni hacer búsquedas lineales en disco, se mantiene un **Índice Disperso (Sparse Index)**: almacena una muestra de claves (por ejemplo, la primera clave de cada bloque de 4 KB) junto con su desplazamiento (_offset_) de inicio en el archivo.
 
-### Frontera verificable
+### Modelo mental: Acotamiento de rango por búsqueda binaria
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+- El índice disperso contiene pares `[clave, offset]`:
+  - `["apple", 0]`, `["mango", 4096]`, `["zebra", 8192]`
+- Para buscar la clave `"lemon"`:
+  - Se realiza una búsqueda binaria en el índice disperso en memoria.
+  - Como `"apple" <= "lemon" < "mango"`, la clave **solo** puede estar en el bloque que inicia en el offset `0`.
+  - El motor solo necesita leer ese bloque de 4 KB de disco.
+
+### Tu objetivo en esta etapa
+
+Implementar el índice disperso para reducir las lecturas a disco en `op: "sparse-index"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "sparse-index", "fixture": "representative" }
+{
+  "op": "sparse-index",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "sparse-index", "status": "ok" }
+{
+  "capability": "sparse-index",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "sparse-index"` y `fixture`.
+2. **Construye el índice disperso**: Registra claves representativas y sus offsets al escribir la SSTable.
+3. **Búsqueda binaria**: Localiza el bloque candidato acotando los offsets de inicio y fin.
+4. **Emite la salida**: Escribe `{"capability":"sparse-index","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Acota el bloque contenedor mediante búsqueda binaria en el índice disperso.
+- ✅ Minimiza el volumen de bytes leídos desde disco.

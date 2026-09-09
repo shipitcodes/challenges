@@ -1,31 +1,43 @@
-## Bloom filter
+## Bloom Filter (Zero False-Negative Probing)
 
-Implement bloom filter as one cumulative capability of the project. This stage preserves everything built earlier.
+A **Bloom Filter** is a space-efficient probabilistic structure that tests whether a key definitely does not exist in an SSTable, skipping disk I/O.
 
-### Verifiable boundary
+### Mental Model: Probabilistic Bitset
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+- $m$-bit array with $k$ independent hash functions.
+- If **any** computed hash bit is 0: the key is **guaranteed absent** from the SSTable (0% false negatives).
+- If all bits are 1: the key is likely present; proceed to disk lookup.
+
+### Your Goal in this Stage
+
+Implement Bloom filter evaluation for `op: "bloom-filter"`.
+
+#### Input Format
 
 ```json
-{ "op": "bloom-filter", "fixture": "representative" }
+{
+  "op": "bloom-filter",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "bloom-filter", "status": "ok" }
+{
+  "capability": "bloom-filter",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "bloom-filter"` and `fixture`.
+2. **Bitset operations**: Map keys across $k$ hash bit offsets.
+3. **Probe**: Skip SSTable on bit mismatch.
+4. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Zero false negatives guaranteed.
+- ✅ Skips absent keys before disk reads.

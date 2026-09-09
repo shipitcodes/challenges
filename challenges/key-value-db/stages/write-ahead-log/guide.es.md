@@ -1,31 +1,48 @@
-## Write-ahead log
+## Registro de Escritura Adelantada (Write-Ahead Log - WAL)
 
-Registra cada mutación antes de confirmarla. Esta etapa conserva todo lo construido antes.
+La memoria RAM es volátil; si el proceso se detiene abruptamente, los datos en memoria se pierden. Un **Write-Ahead Log (WAL)** garantiza durabilidad escribiendo secuencialmente cada mutación (`put` o `delete`) a un archivo en disco **antes** de aplicarla en la estructura en memoria.
 
-### Frontera verificable
+### Modelo mental: Registro binario y Checksum
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+Cada entrada añadida al archivo de registro contiene:
+
+1. **Longitud de la clave y del valor**: Enteros que indican cuántos bytes ocupa cada campo.
+2. **Tipo de operación**: Bandera que indica inserción (`PUT`) o eliminación (`DELETE`).
+3. **Checksum (CRC32)**: Suma de verificación calculada sobre los datos para detectar corrupción en disco.
+4. **Contenido**: Bytes de la clave y del valor.
+   La escritura es de tipo _append-only_ (solo agregar al final), lo que maximiza el rendimiento de escritura en disco.
+
+### Tu objetivo en esta etapa
+
+Implementar el registro persistente de mutaciones en el WAL para `op: "write-ahead-log"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "write-ahead-log", "fixture": "representative" }
+{
+  "op": "write-ahead-log",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Output Format
 
 ```json
-{ "capability": "write-ahead-log", "status": "ok" }
+{
+  "capability": "write-ahead-log",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "write-ahead-log"` y `fixture`.
+2. **Formatea registros WAL**:
+   - Codifica cada mutación con tipo, longitud de clave, longitud de valor, datos y checksum CRC32.
+3. **Agrega al archivo de log**: Añade el registro binario al final del archivo WAL.
+4. **Emite la salida**: Escribe `{"capability":"write-ahead-log","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Escribe mutaciones secuencialmente en el archivo WAL.
+- ✅ Incluye sumas de comprobación para garantizar integridad.

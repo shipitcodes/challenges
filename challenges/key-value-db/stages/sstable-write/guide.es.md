@@ -1,31 +1,46 @@
-## Escribir SSTables
+## Volcado a Disco: Escribir SSTables (Sorted String Tables)
 
-Vuelca pares ordenados a un archivo inmutable. Esta etapa conserva todo lo construido antes.
+Cuando la Memtable alcanza cierto tamaño límite (ej. 2 MB o 4 MB), se congela y se vuelca secuencialmente a disco como un archivo inmutable llamado **SSTable (Sorted String Table)**.
 
-### Frontera verificable
+### Modelo mental: Estructura física de una SSTable
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+Al escribir la SSTable:
+
+1. Las entradas de la Memtable se recorren en orden estricto de clave.
+2. Cada entrada se escribe en el bloque de datos: `[key_len, key, val_len, value]`.
+3. Al finalizar el volcado, el archivo queda sellado como inmutable (nunca se modifica in-situ; solo se crea o se destruye en compactación).
+4. La Memtable activa se vacía y se crea un nuevo archivo WAL limpio.
+
+### Tu objetivo en esta etapa
+
+Implementar el volcado secuencial de la Memtable a un archivo SSTable inmutable para `op: "sstable-write"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "sstable-write", "fixture": "representative" }
+{
+  "op": "sstable-write",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "sstable-write", "status": "ok" }
+{
+  "capability": "sstable-write",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "sstable-write"` y `fixture`.
+2. **Recorre la memtable ordenada**: Escribe los pares clave-valor secuencialmente en el archivo SSTable.
+3. **Sella el archivo**: Cierra el archivo y asegúrate de que no se modifique.
+4. **Emite la salida**: Escribe `{"capability":"sstable-write","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Vuelca entradas ordenadas a archivos SSTable inmutables.
+- ✅ Serializa longitudes y contenidos en formato binario consistente.

@@ -1,31 +1,42 @@
-## Sparse index
+## In-Memory Sparse Index
 
-Implement sparse index as one cumulative capability of the project. This stage preserves everything built earlier.
+To avoid full scans, a **Sparse Index** samples keys at regular block intervals (e.g. every 4 KB), recording their file offset.
 
-### Verifiable boundary
+### Mental Model: Binary Search Bounding
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+- Samples: `["apple", 0]`, `["mango", 4096]`, `["zebra", 8192]`.
+- Searching for `"lemon"` bounds the probe between `"apple"` and `"mango"` (reading only the block at offset 0).
+
+### Your Goal in this Stage
+
+Build and probe sparse index records for `op: "sparse-index"`.
+
+#### Input Format
 
 ```json
-{ "op": "sparse-index", "fixture": "representative" }
+{
+  "op": "sparse-index",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "sparse-index", "status": "ok" }
+{
+  "capability": "sparse-index",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "sparse-index"` and `fixture`.
+2. **Index construction**: Record key samples and block offsets.
+3. **Binary search**: Locate enclosing block range in-memory.
+4. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Bounds block locations with in-memory sparse index.
+- ✅ Minimizes disk I/O.

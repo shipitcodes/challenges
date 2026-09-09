@@ -1,31 +1,42 @@
-## In-memory store
+## In-Memory Key-Value Store (Put, Get, Delete)
 
-Implement in-memory store as one cumulative capability of the project. This stage preserves everything built earlier.
+A key-value engine manages byte-string key and value pairs. In this foundational stage, build an in-memory dictionary handling insertion, retrieval, and deletion.
 
-### Verifiable boundary
+### Mental Model: Core Operations
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+- **Put(key, value)**: Binds key to value; overwrites preexisting values.
+- **Get(key)**: Fetches value; returns missing indicator if absent.
+- **Delete(key)**: Unbinds key idempotently.
+
+### Your Goal in this Stage
+
+Implement `op: "memory-store"` providing read-your-writes in-memory semantics.
+
+#### Input Format
 
 ```json
-{ "op": "memory-store", "fixture": "representative" }
+{
+  "op": "memory-store",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "memory-store", "status": "ok" }
+{
+  "capability": "memory-store",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "memory-store"` and `fixture`.
+2. **Dictionary operations**: Maintain `Map` of key-value associations.
+3. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Accurate `put`, `get`, and `delete` semantics.
+- ✅ Rejects invalid input with non-zero exit code.

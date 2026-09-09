@@ -1,31 +1,42 @@
-## Command protocol
+## Command Protocol (Standard IO Dispatch)
 
-Implement command protocol as one cumulative capability of the project. This stage preserves everything built earlier.
+Expose a deterministic command-line / stdio interface receiving JSON commands and responding with structured results.
 
-### Verifiable boundary
+### Mental Model: Protocol Router
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+- Decode commands from stdin.
+- Validate payload structure and parameter completeness.
+- Route to engine core and serialize responses.
+
+### Your Goal in this Stage
+
+Implement the command adapter for `op: "command-protocol"`.
+
+#### Input Format
 
 ```json
-{ "op": "command-protocol", "fixture": "representative" }
+{
+  "op": "command-protocol",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "command-protocol", "status": "ok" }
+{
+  "capability": "command-protocol",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "command-protocol"` and `fixture`.
+2. **Dispatch**: Route recognized requests.
+3. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Processes JSON commands over stdin.
+- ✅ Handles unknown commands with stderr error.

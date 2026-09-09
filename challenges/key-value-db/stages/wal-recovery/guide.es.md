@@ -1,31 +1,47 @@
-## Recuperación del WAL
+## Recuperación tras Caídas (WAL Recovery)
 
-Reproduce registros completos e ignora una cola truncada. Esta etapa conserva todo lo construido antes.
+Al arrancar, la base de datos debe leer el archivo WAL desde el principio y reproducir todas las mutaciones para reconstruir el estado en memoria tal como estaba antes del reinicio. Si el sistema colapsó mientras se escribía un registro, la cola del archivo puede estar truncada o corrupta.
 
-### Frontera verificable
+### Modelo mental: Reproducción tolerante a truncamiento
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+1. Se lee el archivo WAL registro por registro desde el inicio.
+2. Para cada registro:
+   - Se valida su longitud y su checksum CRC32.
+   - Si el checksum coincide: se aplica la mutación (`put` o `delete`) a la estructura en memoria.
+   - Si se encuentra un registro incompleto o cuyo checksum no coincide al final del archivo (cola truncada por caída abrupta): se ignora esa cola dañada y se detiene la recuperación limpiamente sin colapsar.
+
+### Tu objetivo en esta etapa
+
+Implementar la recuperación del estado reproduciendo el WAL y manejando colas truncadas para `op: "wal-recovery"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "wal-recovery", "fixture": "representative" }
+{
+  "op": "wal-recovery",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "wal-recovery", "status": "ok" }
+{
+  "capability": "wal-recovery",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "wal-recovery"` y `fixture`.
+2. **Lee el archivo WAL**:
+   - Itera por las entradas binarias.
+   - Valida el checksum de cada entrada. Si es válida, aplica la operación al almacén.
+   - Si detectas fin de archivo prematuro o checksum corrupto en el último registro, descártalo y finaliza la recuperación.
+3. **Emite la salida**: Escribe `{"capability":"wal-recovery","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Reconstruye el estado en memoria a partir de los registros del WAL.
+- ✅ Tolera y descarta registros truncados al final del archivo.
