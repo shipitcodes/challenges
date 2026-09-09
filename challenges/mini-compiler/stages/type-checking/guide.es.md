@@ -1,31 +1,45 @@
-## Comprobación de tipos
+## Comprobación Semántica de Tipos (Type Checking)
 
-Valida operadores, asignaciones y retornos. Esta etapa conserva todo lo construido antes.
+El comprobador de tipos valida que los tipos de las expresiones sean compatibles antes de la compilación, impidiendo errores como sumar un entero con un booleano o asignar un valor incorrecto a una variable.
 
-### Frontera verificable
+### Modelo mental: Reglas de inferencia y compatibilidad
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+- **Operadores aritméticos (`+`, `-`, `*`, `/`)**: Ambos operandos deben ser numéricos (`int`) y el resultado es `int`.
+- **Operadores de comparación (`<`, `>`, `==`)**: Operan sobre tipos compatibles y su resultado es `bool`.
+- **Asignaciones**: El tipo de la expresión debe coincidir con el tipo declarado de la variable.
+- **Retorno de funciones**: La expresión de `return` debe coincidir con el tipo de retorno declarado en la firma de la función.
+
+### Tu objetivo en esta etapa
+
+Validar la coherencia de tipos estáticos en el AST para `op: "type-checking"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "type-checking", "fixture": "representative" }
+{
+  "op": "type-checking",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "type-checking", "status": "ok" }
+{
+  "capability": "type-checking",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "type-checking"` y `fixture`.
+2. **Infiere y valida tipos recursivamente**:
+   - Verifica compatibilidad de operandos en expresiones.
+   - Verifica asignaciones y tipos de retorno de funciones.
+3. **Emite la salida**: Escribe `{"capability":"type-checking","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Valida compatibilidad de tipos en operaciones y asignaciones.
+- ✅ Comprueba coherencia entre firmas de funciones y sus retornos.

@@ -1,31 +1,44 @@
-## Stack VM
+## Stack-Based Virtual Machine Loop
 
-Implement stack vm as one cumulative capability of the project. This stage preserves everything built earlier.
+The Virtual Machine executes compiled bytecode in a classic fetch-decode-execute loop with an instruction pointer (`IP`) and operand stack.
 
-### Verifiable boundary
+### Mental Model: Execution Cycle
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+1. Read `code[ip++]`.
+2. Dispatch opcode:
+   - `OP_CONST`: push constant.
+   - Arithmetic: pop operands, execute operation, push result.
+   - Jumps: modify `ip`.
+3. Loop until halt.
+
+### Your Goal in this Stage
+
+Implement the virtual machine interpreter loop for `op: "stack-vm"`.
+
+#### Input Format
 
 ```json
-{ "op": "stack-vm", "fixture": "representative" }
+{
+  "op": "stack-vm",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "stack-vm", "status": "ok" }
+{
+  "capability": "stack-vm",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "stack-vm"` and `fixture`.
+2. **VM loop**: Execute bytecode instructions against operand stack.
+3. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Executes bytecode operations correctly on operand stack.

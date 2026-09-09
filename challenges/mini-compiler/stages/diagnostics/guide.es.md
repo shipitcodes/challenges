@@ -1,31 +1,43 @@
-## Diagnósticos útiles
+## Emisión de Diagnósticos Estructurados
 
-Emite errores ordenados con span y contexto. Esta etapa conserva todo lo construido antes.
+Cuando ocurre un error (sintáctico, de tipos o de flujo), el compilador no debe colapsar con un fallo inesperado, sino emitir diagnósticos estructurados y ordenados que incluyan la línea, la columna, el mensaje descriptivo y el contexto del código.
 
-### Frontera verificable
+### Modelo mental: Diagnósticos con contexto de span
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+- Cada error contiene: `line`, `column`, `message` y la etiqueta de la fase donde se detectó (`lexer`, `parser`, `typecheck`).
+- Los errores se ordenan por número de línea y columna ascendente.
+- El compilador puede recopilar múltiples errores independientes antes de detenerse.
+
+### Tu objetivo en esta etapa
+
+Emitir diagnósticos legibles y estructurados para `op: "diagnostics"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "diagnostics", "fixture": "representative" }
+{
+  "op": "diagnostics",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "diagnostics", "status": "ok" }
+{
+  "capability": "diagnostics",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "diagnostics"` y `fixture`.
+2. **Formatea diagnósticos**: Asocia cada mensaje con su línea y columna exactas.
+3. **Ordena los diagnósticos**: Ordena por posición geográfica en el código fuente.
+4. **Emite la salida**: Escribe `{"capability":"diagnostics","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Asocia errores con coordenadas exactas de línea y columna.
+- ✅ Ordena diagnósticos de manera determinista.

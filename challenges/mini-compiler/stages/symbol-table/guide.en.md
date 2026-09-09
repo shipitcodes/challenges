@@ -1,31 +1,42 @@
-## Symbol table
+## Symbol Table and Lexical Scoping
 
-Implement symbol table as one cumulative capability of the project. This stage preserves everything built earlier.
+The symbol table manages a stack of scope frames, resolving identifiers to their declaring context.
 
-### Verifiable boundary
+### Mental Model: Scope Stack and Shadowing
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+- Blocks and functions push new scope frames.
+- Identifiers look up from inner frames outwards. Inner bindings shadow outer names.
+- Frame pops on block exit.
+
+### Your Goal in this Stage
+
+Resolve variable bindings across scopes for `op: "symbol-table"`.
+
+#### Input Format
 
 ```json
-{ "op": "symbol-table", "fixture": "representative" }
+{
+  "op": "symbol-table",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "symbol-table", "status": "ok" }
+{
+  "capability": "symbol-table",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "symbol-table"` and `fixture`.
+2. **Traverse scopes**: Push on block entry, pop on exit, lookup from top.
+3. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Resolves variable names through nested scopes.
+- ✅ Flags undeclared variables.

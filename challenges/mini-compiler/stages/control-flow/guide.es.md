@@ -1,31 +1,51 @@
-## Control de flujo
+## Control de Flujo: Condicionales (if/else) y Bucles (while)
 
-Representa if y while en el AST. Esta etapa conserva todo lo construido antes.
+Las estructuras de control de flujo permiten bifurcar la ejecución o repetir bloques de código basándose en condiciones booleanas.
 
-### Frontera verificable
+### Modelo mental: Nodos de bifurcación y bucles en el AST
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+- **Condicional (`IfStmt`)**:
+  - Expresión condicional (`condition`).
+  - Bloque ejecutado si es verdadero (`thenBranch`).
+  - Bloque opcional ejecutado si es falso (`elseBranch`, que puede ser otro `if` anidado o un bloque directo).
+- **Bucle (`WhileStmt`)**:
+  - Expresión condicional que se evalúa antes de cada iteración.
+  - Bloque de cuerpo (`body`) que se repite mientras la condición sea verdadera.
+
+### Tu objetivo en esta etapa
+
+Integrar nodos de control de flujo `if` y `while` en el AST para `op: "control-flow"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "control-flow", "fixture": "representative" }
+{
+  "op": "control-flow",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "control-flow", "status": "ok" }
+{
+  "capability": "control-flow",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "control-flow"` y `fixture`.
+2. **Parsea `if`**:
+   - Consume la condición entre paréntesis o delimitada.
+   - Parsea el bloque `then`.
+   - Si el siguiente token es `else`, parsea la rama correspondiente.
+3. **Parsea `while`**:
+   - Consume la condición y parsea el bloque de cuerpo.
+4. **Emite la salida**: Escribe `{"capability":"control-flow","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Parsea `if` con ramas `else` opcionales.
+- ✅ Parsea bucles `while`.

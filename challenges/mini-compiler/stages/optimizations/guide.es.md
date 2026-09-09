@@ -1,31 +1,45 @@
-## Optimizaciones
+## Optimizaciones de Compilador: Plegado de Constantes y Código Muerto
 
-Pliega constantes y elimina saltos inútiles. Esta etapa conserva todo lo construido antes.
+La última fase de un compilador optimiza el código para que sea más rápido y compacto. Dos optimizaciones fundamentales son:
 
-### Frontera verificable
+1. **Plegado de Constantes (Constant Folding)**: Evaluar en tiempo de compilación expresiones cuyos operandos son conocidos (por ejemplo, `2 + 3` se pliega directamente al valor `5` en el AST antes de generar bytecode).
+2. **Eliminación de Saltos Inútiles y Código Muerto**: Suprimir instrucciones de salto redundantes o ramas inalcanzables (como un `if (false)`).
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+### Modelo mental: Simplificación de árboles AST
+
+- Recorrido del AST de abajo hacia arriba:
+  - Si un nodo binario `op` tiene como hijo izquierdo un literal numérico y como hijo derecho otro literal numérico, se calcula el resultado aritmético y se reemplaza el nodo binario por un único nodo literal con el resultado precalculado.
+
+### Tu objetivo en esta etapa
+
+Implementar optimizaciones de plegado de constantes y simplificación para `op: "optimizations"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "optimizations", "fixture": "representative" }
+{
+  "op": "optimizations",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "optimizations", "status": "ok" }
+{
+  "capability": "optimizations",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "optimizations"` y `fixture`.
+2. **Implementa plegado de constantes**: Evalúa operaciones aritméticas entre literales constantes en el AST.
+3. **Elimina código muerto**: Simplifica condicionales con condiciones constantes predecibles.
+4. **Emite la salida**: Escribe `{"capability":"optimizations","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Pliega expresiones constantes aritméticas en tiempo de compilación.
+- ✅ Simplifica ramas condicionales muertas.

@@ -1,31 +1,45 @@
-## Sentencias
+## Sentencias, Asignaciones y Bloques
 
-Añade declaraciones, asignaciones y bloques. Esta etapa conserva todo lo construido antes.
+A diferencia de las expresiones (que evalúan a un valor), las **sentencias (statements)** ejecutan acciones y modifican el estado: declarar variables (`let x = 5;`), reasignar valores (`x = 10;`) o agrupar sentencias dentro de bloques delimitados por llaves (`{ ... }`).
 
-### Frontera verificable
+### Modelo mental: Nodos de sentencia en el AST
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+- **Declaración (`LetStmt`)**: Introduce un nuevo identificador en el ámbito, opcionalmente con un tipo explícito y una expresión inicializadora.
+- **Asignación (`AssignStmt`)**: Actualiza el valor de una variable existente.
+- **Bloque (`BlockStmt`)**: Contiene una lista de sentencias delimitadas por `{` y `}`, estableciendo un nuevo nivel de ámbito léxico.
+
+### Tu objetivo en esta etapa
+
+Parsear declaraciones, asignaciones y bloques de código para `op: "statements"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "statements", "fixture": "representative" }
+{
+  "op": "statements",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "statements", "status": "ok" }
+{
+  "capability": "statements",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "statements"` y `fixture`.
+2. **Distingue tipos de sentencias**:
+   - Si inicia con `let`: parsea identificador, tipo opcional y valor inicial terminado en `;`.
+   - Si inicia con `{`: parsea lista de sentencias hasta encontrar `}`.
+   - Si es un identificador seguido de `=`: parsea asignación terminada en `;`.
+3. **Emite la salida**: Escribe `{"capability":"statements","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Parsea declaraciones `let` y asignaciones.
+- ✅ Parsea bloques delimitados por llaves.

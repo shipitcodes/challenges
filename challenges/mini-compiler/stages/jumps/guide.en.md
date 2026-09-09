@@ -1,31 +1,42 @@
-## Jumps and patching
+## Jump Instructions and Backpatching
 
-Implement jumps and patching as one cumulative capability of the project. This stage preserves everything built earlier.
+Conditional and loop constructs compile into jump opcodes (`OP_JUMP_IF_FALSE`, `OP_JUMP`). Because forward targets are unknown until bodies are compiled, the compiler uses **backpatching**.
 
-### Verifiable boundary
+### Mental Model: Placeholder Patching
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+1. Emit jump with dummy offset placeholder; record bytecode index.
+2. Compile nested statement body.
+3. Calculate real jump delta and rewrite dummy offset in-place.
+
+### Your Goal in this Stage
+
+Implement jump compilation and backpatching for `op: "jumps"`.
+
+#### Input Format
 
 ```json
-{ "op": "jumps", "fixture": "representative" }
+{
+  "op": "jumps",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "jumps", "status": "ok" }
+{
+  "capability": "jumps",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "jumps"` and `fixture`.
+2. **Emit placeholder jumps**: Track target patch offsets.
+3. **Backpatch**: Write accurate jump deltas.
+4. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Accurately computes forward and backward jump offsets.

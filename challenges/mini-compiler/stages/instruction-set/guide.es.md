@@ -1,31 +1,49 @@
-## Conjunto de instrucciones
+## Arquitectura de Bytecode (Instruction Set Architecture - ISA)
 
-Define bytecode, operandos y constantes. Esta etapa conserva todo lo construido antes.
+Para ejecutar el código compilado en una Máquina Virtual de pila, se define un conjunto de instrucciones de bytecode con opcodes compactos y una tabla de constantes (_constant pool_).
 
-### Frontera verificable
+### Modelo mental: Instrucciones basadas en pila
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+- **Literales y Constantes**:
+  - `OP_CONST <index>`: Carga la constante del índice a la cima de la pila.
+- **Aritmética y Lógica**:
+  - `OP_ADD`, `OP_SUB`, `OP_MUL`, `OP_DIV`: Desapilan los dos operandos superiores, aplican la operación y apilan el resultado.
+  - `OP_EQUAL`, `OP_LESS`, `OP_GREATER`: Comparaciones.
+- **Variables**:
+  - `OP_GET_LOCAL <slot>`, `OP_SET_LOCAL <slot>`: Leen o escriben variables locales por índice de ranura.
+- **Control**:
+  - `OP_JUMP <offset>`, `OP_JUMP_IF_FALSE <offset>`, `OP_CALL`, `OP_RETURN`.
+
+### Tu objetivo en esta etapa
+
+Definir y codificar las instrucciones del bytecode para `op: "instruction-set"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "instruction-set", "fixture": "representative" }
+{
+  "op": "instruction-set",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "instruction-set", "status": "ok" }
+{
+  "capability": "instruction-set",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "instruction-set"` y `fixture`.
+2. **Define los opcodes**: Establece constantes numéricas para cada instrucción de bytecode.
+3. **Define el pool de constantes**: Estructura para almacenar literales numéricos o cadenas referenciadas por índice.
+4. **Emite la salida**: Escribe `{"capability":"instruction-set","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Define el conjunto de instrucciones para la máquina virtual de pila.
+- ✅ Codifica operandos e índices del pool de constantes.
