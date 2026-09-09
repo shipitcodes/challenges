@@ -1,31 +1,42 @@
-## Capacity and backpressure
+## Backpressure and Bounded Queue Limits
 
-Bound the queue and define blocking submission and non-blocking rejection. Preserve earlier capabilities and use the fixture only to make observation deterministic.
+Unbounded queues risk OutOfMemory failures when ingestion outpaces processing. **Backpressure** bounds queue depth to `capacity`, rejecting submissions when saturated.
 
-### Contract
+### Mental Model: Queue Admission Policy
 
-The harness receives pure tasks with simulated duration and result. The implementation must use real threads, while output is sorted by ID to remove scheduler variation.
+- If `queued < capacity`: accept task (`{"accepted": true}`).
+- If `queued >= capacity`: reject submission (`{"accepted": false, "reason": "full"}`).
+
+### Your Goal in this Stage
+
+Evaluate whether an incoming submission is admitted or rejected under backpressure.
+
+#### Input Format
 
 ```json
-{ "op": "try-submit", "capacity": 2, "queued": 2 }
+{
+  "op": "try-submit",
+  "capacity": 2,
+  "queued": 2
+}
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
-{ "accepted": false, "reason": "full" }
+{
+  "accepted": false,
+  "reason": "full"
+}
 ```
 
-Emit compact JSON with a final newline. Invalid input leaves stdout empty, writes `error` to stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Design and limits
+1. **Check saturation**: Compare `queued` against `capacity`.
+2. **Formulate response**: Return `accepted: true` or `accepted: false` with `reason: "full"`.
+3. **Emit output**: Print JSON object.
 
-Separate policy, mutable state, and system effects. Make resource ownership, cleanup order, and pre/post-operation invariants explicit. Do not replace the central mechanism with a simulation: the fixture controls inputs and time while your code implements isolation, memory, or synchronisation as appropriate.
+### Acceptance Criteria
 
-Test empty boundaries, mid-operation failures, and idempotent cleanup. Sort output only at the presentation boundary.
-
-### Acceptance
-
-- The example produces the exact output.
-- Resources are not leaked and work is not duplicated.
-- Failure leaves the system coherent.
+- ✅ Admits tasks below capacity.
+- ✅ Enforces backpressure when queue is full.

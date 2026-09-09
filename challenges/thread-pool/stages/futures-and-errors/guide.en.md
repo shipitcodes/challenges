@@ -1,10 +1,19 @@
-## Results and errors
+## Futures and Error Propagation (Join)
 
-Deliver future results and propagate errors or panics to the correct consumer. Preserve earlier capabilities and use the fixture only to make observation deterministic.
+Asynchronous execution yields **Futures**. If an individual task throws an exception, the thread pool must capture the error without terminating the worker thread.
 
-### Contract
+### Mental Model: Success/Failure Partitioning
 
-The harness receives pure tasks with simulated duration and result. The implementation must use real threads, while output is sorted by ID to remove scheduler variation.
+Tasks conclude with `outcomes: [[id, status, payload], ...]`:
+
+- `"ok"` maps to `results: [[id, payload], ...]`.
+- `"error"` maps to `errors: [[id, errorMessage], ...]`.
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "join"` and `outcomes`. Separate successes and errors.
+
+#### Input Format
 
 ```json
 {
@@ -16,22 +25,22 @@ The harness receives pure tasks with simulated duration and result. The implemen
 }
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
-{ "results": [[0, 4]], "errors": [[1, "boom"]] }
+{
+  "results": [[0, 4]],
+  "errors": [[1, "boom"]]
+}
 ```
 
-Emit compact JSON with a final newline. Invalid input leaves stdout empty, writes `error` to stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Design and limits
+1. **Initialize lists**: `results = []`, `errors = []`.
+2. **Partition outcomes**: By `status` flag.
+3. **Emit output**: Print JSON object.
 
-Separate policy, mutable state, and system effects. Make resource ownership, cleanup order, and pre/post-operation invariants explicit. Do not replace the central mechanism with a simulation: the fixture controls inputs and time while your code implements isolation, memory, or synchronisation as appropriate.
+### Acceptance Criteria
 
-Test empty boundaries, mid-operation failures, and idempotent cleanup. Sort output only at the presentation boundary.
-
-### Acceptance
-
-- The example produces the exact output.
-- Resources are not leaked and work is not duplicated.
-- Failure leaves the system coherent.
+- ✅ Captures task failures cleanly.
+- ✅ Partitions results and errors into distinct arrays.

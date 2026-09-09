@@ -1,31 +1,47 @@
-## Condition variable
+## Condition Variables (Wait / Notify Scheduling)
 
-Put workers to sleep without polling and recheck the predicate after every wake. Preserve earlier capabilities and use the fixture only to make observation deterministic.
+Idle worker threads should sleep on a **Condition Variable** rather than spin in busy-wait loops consuming CPU cycles.
 
-### Contract
+### Mental Model: Proportional Wakeup Heuristic
 
-The harness receives pure tasks with simulated duration and result. The implementation must use real threads, while output is sorted by ID to remove scheduler variation.
+Given `waiting` sleeping threads and `enqueued` incoming tasks:
+
+- **Notify count**: Awaken only as many threads as there are tasks to consume:
+  `notify = Math.min(waiting, enqueued)`
+- **Runnable threads**: `runnable = notify`
+- **Remaining sleeping threads**: `stillWaiting = waiting - notify`
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "wake-plan"`, `waiting`, and `enqueued`. Output the wakeup distribution.
+
+#### Input Format
 
 ```json
-{ "op": "wake-plan", "waiting": 3, "enqueued": 2 }
+{
+  "op": "wake-plan",
+  "waiting": 3,
+  "enqueued": 2
+}
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
-{ "notify": 2, "runnable": 2, "stillWaiting": 1 }
+{
+  "notify": 2,
+  "runnable": 2,
+  "stillWaiting": 1
+}
 ```
 
-Emit compact JSON with a final newline. Invalid input leaves stdout empty, writes `error` to stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Design and limits
+1. **Compute notification count**: `notify = Math.min(waiting, enqueued)`.
+2. **Compute remaining**: `stillWaiting = waiting - notify`.
+3. **Emit output**: Print JSON with `notify`, `runnable`, and `stillWaiting`.
 
-Separate policy, mutable state, and system effects. Make resource ownership, cleanup order, and pre/post-operation invariants explicit. Do not replace the central mechanism with a simulation: the fixture controls inputs and time while your code implements isolation, memory, or synchronisation as appropriate.
+### Acceptance Criteria
 
-Test empty boundaries, mid-operation failures, and idempotent cleanup. Sort output only at the presentation boundary.
-
-### Acceptance
-
-- The example produces the exact output.
-- Resources are not leaked and work is not duplicated.
-- Failure leaves the system coherent.
+- ✅ Prevents thundering herds by sizing wakeups to available work.
+- ✅ Computes correct thread states.

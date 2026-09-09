@@ -1,31 +1,42 @@
-## The queue race
+## Shared Queue Race Condition Avoidance
 
-Reproduce and remove duplicate dequeue from a shared queue. Preserve earlier capabilities and use the fixture only to make observation deterministic.
+When multiple worker threads concurrently pop from a shared queue, race conditions can cause double-claiming or dropped tasks unless synchronized atomically.
 
-### Contract
+### Mental Model: Atomic Dequeue
 
-The harness receives pure tasks with simulated duration and result. The implementation must use real threads, while output is sorted by ID to remove scheduler variation.
+- Items sit in `items: [0, 1, 2]` with competing `workers`.
+- Synchronization ensures every item is claimed once and duplicates remain empty.
+
+### Your Goal in this Stage
+
+Simulate safe shared dequeue without race duplicates.
+
+#### Input Format
 
 ```json
-{ "op": "dequeue", "items": [0, 1, 2], "workers": 4 }
+{
+  "op": "dequeue",
+  "items": [0, 1, 2],
+  "workers": 4
+}
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
-{ "claimed": [0, 1, 2], "duplicates": [] }
+{
+  "claimed": [0, 1, 2],
+  "duplicates": []
+}
 ```
 
-Emit compact JSON with a final newline. Invalid input leaves stdout empty, writes `error` to stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Design and limits
+1. **Atomic pop**: Transfer items to `claimed` list.
+2. **Validate uniqueness**: Verify no task ID duplicates.
+3. **Emit output**: Print JSON with `claimed` and `duplicates: []`.
 
-Separate policy, mutable state, and system effects. Make resource ownership, cleanup order, and pre/post-operation invariants explicit. Do not replace the central mechanism with a simulation: the fixture controls inputs and time while your code implements isolation, memory, or synchronisation as appropriate.
+### Acceptance Criteria
 
-Test empty boundaries, mid-operation failures, and idempotent cleanup. Sort output only at the presentation boundary.
-
-### Acceptance
-
-- The example produces the exact output.
-- Resources are not leaked and work is not duplicated.
-- Failure leaves the system coherent.
+- ✅ Claims all items in FIFO order.
+- ✅ Emits empty `duplicates` list.

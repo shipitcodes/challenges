@@ -1,31 +1,49 @@
-## Work stealing and metrics
+## Work-Stealing Architecture
 
-Use local queues, steal from the opposite end, and report comparable contention. Preserve earlier capabilities and use the fixture only to make observation deterministic.
+In advanced thread pools (e.g. Tokio, Go runtime, Java ForkJoinPool), each thread possesses a local queue. When a thread runs out of work, it **steals** tasks from the most heavily loaded worker to rebalance execution.
 
-### Contract
+### Mental Model: Victim Selection and Task Transfer
 
-The harness receives pure tasks with simulated duration and result. The implementation must use real threads, while output is sorted by ID to remove scheduler variation.
+Given an `idleWorker` index and local `queues`:
+
+1. Find the worker with the longest queue (`stealFrom`).
+2. Pop the front task from the victim's queue.
+3. Transfer the task into `idleWorker`'s queue.
+4. Output updated `queueSizes`.
+
+### Your Goal in this Stage
+
+Implement load rebalancing by stealing work for an idle thread.
+
+#### Input Format
 
 ```json
-{ "op": "rebalance", "queues": [[0, 1, 2], [], [3]], "idleWorker": 1 }
+{
+  "op": "rebalance",
+  "queues": [[0, 1, 2], [], [3]],
+  "idleWorker": 1
+}
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
-{ "stealFrom": 0, "task": 0, "queueSizes": [2, 1, 1] }
+{
+  "stealFrom": 0,
+  "task": 0,
+  "queueSizes": [2, 1, 1]
+}
 ```
 
-Emit compact JSON with a final newline. Invalid input leaves stdout empty, writes `error` to stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Design and limits
+1. **Locate victim**: Pick index of longest queue in `queues`.
+2. **Shift task**: Remove task from victim and append to idle worker.
+3. **Compute lengths**: Get `queueSizes = queues.map(q => q.length)`.
+4. **Emit output**: Print JSON object.
 
-Separate policy, mutable state, and system effects. Make resource ownership, cleanup order, and pre/post-operation invariants explicit. Do not replace the central mechanism with a simulation: the fixture controls inputs and time while your code implements isolation, memory, or synchronisation as appropriate.
+### Acceptance Criteria
 
-Test empty boundaries, mid-operation failures, and idempotent cleanup. Sort output only at the presentation boundary.
-
-### Acceptance
-
-- The example produces the exact output.
-- Resources are not leaked and work is not duplicated.
-- Failure leaves the system coherent.
+- ✅ Identifies the most loaded worker.
+- ✅ Moves task to idle worker.
+- ✅ Accurately computes new queue lengths.

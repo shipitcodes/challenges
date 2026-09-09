@@ -1,31 +1,55 @@
-## Robo de trabajo y métricas
+## Robo de Trabajo (Work-Stealing Architecture)
 
-Usa colas locales, roba del extremo opuesto y reporta contención comparable. Conserva las capacidades anteriores y usa el fixture solo para hacer determinista la observación.
+En arquitecturas avanzadas de pools de hilos (como en Go, Tokio o Java ForkJoinPool), cada hilo tiene su propia cola local de tareas. Si un hilo agota sus tareas y queda ocioso (_idle_), le **roba** tareas de la cola a otro hilo sobrecargado para balancear la carga automáticamente.
 
-### Contrato
+### Modelo mental: Selección de víctima y robo de tarea
 
-El arnés recibe tareas puras con duración y resultado simulados. Debes usar hilos reales en la implementación, pero la salida se ordena por id para eliminar variaciones del scheduler.
+Dado un hilo ocioso `idleWorker` (ej. 1) y las colas de todos los hilos `queues`:
+
+1. **Identifica a la víctima (`stealFrom`)**: Se elige el hilo que tenga la cola más larga (más tareas pendientes).
+2. **Roba la primera tarea disponible**: Se extrae el primer elemento del inicio de la cola de la víctima (`task = victimQueue[0]`).
+3. **Rebalanceo**:
+   - La cola de la víctima reduce su tamaño en 1.
+   - La cola del trabajador ocioso recibe la tarea robada (tamaño 1).
+   - Se devuelven los nuevos tamaños de todas las colas en `queueSizes`.
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "rebalance"`, las `queues` de los hilos y el índice `idleWorker`. Devolver de quién se robó la tarea, qué tarea fue robada y los nuevos tamaños de las colas.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "rebalance", "queues": [[0, 1, 2], [], [3]], "idleWorker": 1 }
+{
+  "op": "rebalance",
+  "queues": [[0, 1, 2], [], [3]],
+  "idleWorker": 1
+}
 ```
 
-produce exactamente:
+#### Formato de Salida
 
 ```json
-{ "stealFrom": 0, "task": 0, "queueSizes": [2, 1, 1] }
+{
+  "stealFrom": 0,
+  "task": 0,
+  "queueSizes": [2, 1, 1]
+}
 ```
 
-Emite JSON compacto con salto final. Una solicitud inválida deja stdout vacío, escribe `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Diseño y límites
+1. **Encuentra la cola con mayor número de elementos**:
+   - Itera sobre `queues` encontrando el índice con mayor `queue.length`. Llámalo `victimIdx`.
+2. **Roba la tarea**:
+   - `stolenTask = queues[victimIdx].shift()`.
+   - `queues[idleWorker].push(stolenTask)`.
+3. **Calcula los nuevos tamaños**:
+   - `queueSizes = queues.map(q => q.length)`.
+4. **Emite la salida**: Escribe `{"stealFrom": victimIdx, "task": stolenTask, "queueSizes": queueSizes}` en stdout.
 
-Separa política, estado mutable y efectos del sistema. Haz explícitos el propietario de cada recurso, el orden de limpieza y las invariantes que deben mantenerse antes y después de la operación. No sustituyas el mecanismo central con una simulación: el fixture controla entradas y tiempo, mientras tu código implementa aislamiento, memoria o sincronización según corresponda.
+### Criterios de aceptación
 
-Prueba límites vacíos, fallos a mitad de operación y limpieza idempotente. Ordena la salida solo en la frontera de presentación.
-
-### Aceptación
-
-- El ejemplo produce la salida exacta.
-- No se filtran recursos ni se duplica trabajo.
-- Un error deja el sistema en estado coherente.
+- ✅ Selecciona como víctima al hilo con mayor número de tareas pendientes.
+- ✅ Transfiere la tarea al hilo ocioso.
+- ✅ Reporta los tamaños de cola rebalanceados con exactitud.

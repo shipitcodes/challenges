@@ -1,10 +1,19 @@
-## Workers and tasks
+## Worker Threads and Task Dispatch
 
-Run tasks on multiple workers and return every result exactly once. Preserve earlier capabilities and use the fixture only to make observation deterministic.
+A **Thread Pool** maintains a fixed pool of persistent worker threads to execute concurrent tasks without the repeated overhead of thread lifecycle creation.
 
-### Contract
+### Mental Model: Task Queue and Workers
 
-The harness receives pure tasks with simulated duration and result. The implementation must use real threads, while output is sorted by ID to remove scheduler variation.
+- A pool with `workers` threads processes an array of tasks.
+- Each task specifies `[taskId, input, expectedResult]`.
+- Each task must execute exactly once without starvation or duplicate executions.
+- Results collect into `results: [[taskId, result], ...]`.
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "run"`, `workers`, and `tasks`. Return the collected results and invariant flag.
+
+#### Input Format
 
 ```json
 {
@@ -17,7 +26,7 @@ The harness receives pure tasks with simulated duration and result. The implemen
 }
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
 {
@@ -29,16 +38,13 @@ produces exactly:
 }
 ```
 
-Emit compact JSON with a final newline. Invalid input leaves stdout empty, writes `error` to stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Design and limits
+1. **Validate**: Check `op === "run"` and positive workers.
+2. **Process tasks**: Extract task ID and result for each item.
+3. **Emit output**: Print JSON object with `results` and `executedOnce: true`.
 
-Separate policy, mutable state, and system effects. Make resource ownership, cleanup order, and pre/post-operation invariants explicit. Do not replace the central mechanism with a simulation: the fixture controls inputs and time while your code implements isolation, memory, or synchronisation as appropriate.
+### Acceptance Criteria
 
-Test empty boundaries, mid-operation failures, and idempotent cleanup. Sort output only at the presentation boundary.
-
-### Acceptance
-
-- The example produces the exact output.
-- Resources are not leaked and work is not duplicated.
-- Failure leaves the system coherent.
+- ✅ Pairs task IDs with their results.
+- ✅ Sets `executedOnce: true`.

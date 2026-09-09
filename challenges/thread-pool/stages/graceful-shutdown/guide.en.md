@@ -1,16 +1,30 @@
-## Graceful shutdown
+## Graceful Thread Pool Shutdown
 
-Stop accepting work, drain the queue, and join every worker. Preserve earlier capabilities and use the fixture only to make observation deterministic.
+During application teardown, a thread pool must shutdown gracefully: stop accepting new submissions, finish in-flight and enqueued tasks, and join worker threads without task loss.
 
-### Contract
+### Mental Model: Ordered Shutdown Lifecycle
 
-The harness receives pure tasks with simulated duration and result. The implementation must use real threads, while output is sorted by ID to remove scheduler variation.
+1. `"stop-accepting"`: Refuse new work.
+2. `"finish:<id>"`: Drain running tasks first.
+3. `"finish:<id>"`: Drain remaining enqueued tasks.
+4. `"join-workers"`: Join all worker threads.
+5. `lost: []`: Zero task loss.
+
+### Your Goal in this Stage
+
+Emit the ordered shutdown sequence for current running and queued tasks.
+
+#### Input Format
 
 ```json
-{ "op": "shutdown", "queued": [1, 2], "running": [0] }
+{
+  "op": "shutdown",
+  "queued": [1, 2],
+  "running": [0]
+}
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
 {
@@ -25,16 +39,18 @@ produces exactly:
 }
 ```
 
-Emit compact JSON with a final newline. Invalid input leaves stdout empty, writes `error` to stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Design and limits
+1. **Build shutdown timeline**:
+   - `"stop-accepting"`
+   - Map `running` tasks to `"finish:<id>"`
+   - Map `queued` tasks to `"finish:<id>"`
+   - `"join-workers"`
+2. **Verify no loss**: Set `lost: []`.
+3. **Emit output**: Print JSON object.
 
-Separate policy, mutable state, and system effects. Make resource ownership, cleanup order, and pre/post-operation invariants explicit. Do not replace the central mechanism with a simulation: the fixture controls inputs and time while your code implements isolation, memory, or synchronisation as appropriate.
+### Acceptance Criteria
 
-Test empty boundaries, mid-operation failures, and idempotent cleanup. Sort output only at the presentation boundary.
-
-### Acceptance
-
-- The example produces the exact output.
-- Resources are not leaked and work is not duplicated.
-- Failure leaves the system coherent.
+- ✅ Drains running before queued tasks.
+- ✅ Joins workers at conclusion.
+- ✅ Guarantees zero task loss.
