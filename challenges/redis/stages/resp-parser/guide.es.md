@@ -1,31 +1,53 @@
-## Parser RESP
+## Parser del Protocolo RESP (Redis Serialization Protocol)
 
-Parsea simple strings, errores, enteros, bulk strings nulos y arrays con lectura incremental. Mantén compatibles los comandos incorporados antes.
+Redis se comunica con sus clientes mediante un protocolo de texto simple y de alto rendimiento llamado RESP. En esta etapa construirás el analizador sintáctico elemental capaz de decodificar cadenas simples, enteros, cadenas seguras (bulk strings) y arrays.
 
-### Contrato observable
+### Modelo mental: Tipos de datos en RESP
 
-El arnés recibe JSON; los valores RESP crudos se escapan dentro de cadenas. El mismo parser y ejecutor deben poder conectarse después a un socket real.
+Cada mensaje RESP comienza con un byte de control que identifica su tipo, seguido de datos y terminado en CRLF (`\r\n`):
+
+- **Cadenas simples (`+`)**: `+OK\r\n` -> Representa texto breve o estados de éxito.
+- **Enteros (`:`)**: `:1000\r\n` -> Números enteros con signo.
+- **Cadenas seguras / Bulk strings (`$`)**: `$4\r\nhola\r\n` -> Comienza con la longitud en bytes (`$4`), un CRLF, el contenido (`hola`) y otro CRLF. Cadenas nulas se representan como `$-1\r\n`.
+- **Arrays (`*`)**: `*2\r\n$4\r\nECHO\r\n$3\r\nhey\r\n` -> Comienza con el número de elementos (`*2`), seguido de la serialización de cada elemento.
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con la operación `"parse-resp"` y una cadena `raw`. Deserializar el valor RESP y reportar el valor nativo decodificado y cuántos caracteres/bytes se consumieron.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "parse-resp", "raw": "*2\r\n$4\r\nECHO\r\n$3\r\nhey\r\n" }
+{
+  "op": "parse-resp",
+  "raw": "*2\r\n$4\r\nECHO\r\n$3\r\nhey\r\n"
+}
 ```
 
-produce:
+#### Formato de Salida
 
 ```json
-{ "value": ["ECHO", "hey"], "consumed": 23 }
+{
+  "value": ["ECHO", "hey"],
+  "consumed": 23
+}
 ```
 
-Emite JSON compacto con salto final. Una solicitud inválida deja stdout vacío, escribe `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Implementación
-
-Separa el parser incremental de RESP, el despacho de comandos, el almacén y la serialización. Los tamaños RESP cuentan bytes. Cada cliente necesita su propio buffer y estado transaccional; el diccionario de datos no debe guardar una respuesta a medio construir.
-
-Prueba fragmentación en cualquier byte, valores nulos, aridad incorrecta y comandos en distintas mayúsculas. Cuando intervenga el tiempo, usa exclusivamente el reloj recibido por el arnés.
+1. **Lectura y validación**: Lee el JSON de stdin. Si `op` no es `"parse-resp"` o `raw` está ausente, emite `error` en stderr y sal con código 1.
+2. **Identifica el prefijo del primer byte**:
+   - `+`: Lee hasta el primer `\r\n`. El valor es la cadena intermedia.
+   - `:`: Lee hasta el primer `\r\n`. Parsea el número como entero.
+   - `$`: Lee la longitud. Si es `-1`, el valor es `null`. Si es $ge 0$, lee exactamente esa cantidad de bytes y verifica el `\r\n` de cierre.
+   - `*`: Lee el conteo de elementos. Para cada elemento, invoca recursivamente el parser RESP.
+3. **Calcula `consumed`**: Cuenta exactamente cuántos caracteres o bytes del string `raw` fueron leídos para decodificar el valor completo (incluyendo prefijos y CRLFs).
+4. **Manejo de errores**: Si la sintaxis de `raw` no corresponde a RESP o está truncada, emite `error` en stderr y sal con código 1.
+5. **Emite la salida**: Imprime `{"value": <valor>, "consumed": <conteo>}` en stdout.
 
 ### Criterios de aceptación
 
-- El ejemplo produce la respuesta exacta.
-- Un comando fallido no corrompe datos.
-- Las colecciones y snapshots tienen orden determinista.
+- ✅ Decodifica cadenas simples, enteros, bulk strings y arrays anidados.
+- ✅ Representa bulk strings nulos (`$-1\r\n`) como `null`.
+- ✅ Calcula con precisión el número de bytes consumidos.
+- ✅ Rechaza entradas corruptas con código 1 y `error` en stderr.

@@ -1,10 +1,22 @@
-## TTL
+## Key Time-To-Live: EXPIRE and TTL
 
-Implement EXPIRE, TTL, and PTTL with an injected clock and defined rounding. Keep commands added earlier compatible.
+Redis allows setting key expiration times. In this stage, you will implement `EXPIRE` and `TTL` using deterministic simulated timestamps.
 
-### Observable contract
+### Mental Model: Timestamp Calculation and TTL States
 
-The harness reads JSON; raw RESP values are escaped inside strings. The same parser and executor should later be usable with a real socket.
+The harness provides a virtual clock `nowMs` to guarantee reproducibility:
+
+- **EXPIRE <key> <seconds>**: Sets expiration at `nowMs + seconds * 1000`. Returns `:1\r\n` if key exists, else `:0\r\n`.
+- **TTL <key>**:
+  - Key does not exist or expired: returns `:-2\r\n`.
+  - Key exists without expiry: returns `:-1\r\n`.
+  - Key has active expiry: returns remaining seconds as integer `:<seconds>\r\n`.
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "execute-at"`, virtual clock `nowMs`, and `commands`. Process operations and calculate TTL.
+
+#### Input Format
 
 ```json
 {
@@ -18,22 +30,23 @@ The harness reads JSON; raw RESP values are escaped inside strings. The same par
 }
 ```
 
-produces:
+#### Output Format
 
 ```json
-{ "replies": ["+OK\r\n", ":1\r\n", ":2\r\n"] }
+{
+  "replies": ["+OK\r\n", ":1\r\n", ":2\r\n"]
+}
 ```
 
-Emit compact JSON with a final newline. An invalid request leaves stdout empty, writes `error` to stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Implementation
+1. **Track expiration**: Attach an optional timestamp `expiresAt` to keys.
+2. **Lazy eviction**: Before accessing a key, check if `nowMs >= expiresAt`. If so, evict it.
+3. **Handle EXPIRE**: Set expiry timestamp or return 0 if key is absent.
+4. **Handle TTL**: Check existence and expiry, returning -2, -1, or remaining seconds.
+5. **Emit output**: Print JSON object with `replies`.
 
-Separate the incremental RESP parser, command dispatch, store, and serialization. RESP sizes count bytes. Every client needs its own input buffer and transaction state; the data dictionary must never hold a half-built reply.
+### Acceptance Criteria
 
-Test fragmentation at every byte, null values, wrong arity, and mixed command casing. Whenever time is involved, use only the clock supplied by the harness.
-
-### Acceptance criteria
-
-- The example produces the exact response.
-- A failed command does not corrupt data.
-- Collections and snapshots use deterministic ordering.
+- ✅ `EXPIRE` sets timestamp correctly.
+- ✅ `TTL` returns -2 for missing/expired, -1 for persistent, positive integer for active keys.

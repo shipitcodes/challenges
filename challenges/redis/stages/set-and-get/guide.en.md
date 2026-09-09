@@ -1,10 +1,21 @@
-## SET and GET
+## Key-Value Storage: SET and GET
 
-Store bytes without coercion and represent missing keys as null bulk strings. Keep commands added earlier compatible.
+The core identity of Redis is an in-memory key-value store. In this stage, you will implement mutable state to support `SET` and `GET`.
 
-### Observable contract
+### Mental Model: The Data Dictionary
 
-The harness reads JSON; raw RESP values are escaped inside strings. The same parser and executor should later be usable with a real socket.
+Redis keeps a dictionary mapping string keys to stored values:
+
+- **SET <key> <value>**: Stores or overwrites the key's value. Always responds with simple string `+OK\r\n`.
+- **GET <key>**:
+  - If found: returns value formatted as bulk string `$<len>\r\n<val>\r\n`.
+  - If not found: returns RESP null bulk string `$-1\r\n`.
+
+### Your Goal in this Stage
+
+Process a sequence of `commands` containing `SET` and `GET`, maintaining store mutations across the batch.
+
+#### Input Format
 
 ```json
 {
@@ -17,22 +28,26 @@ The harness reads JSON; raw RESP values are escaped inside strings. The same par
 }
 ```
 
-produces:
+#### Output Format
 
 ```json
-{ "replies": ["+OK\r\n", "$1\r\n1\r\n", "$-1\r\n"] }
+{
+  "replies": ["+OK\r\n", "$1\r\n1\r\n", "$-1\r\n"]
+}
 ```
 
-Emit compact JSON with a final newline. An invalid request leaves stdout empty, writes `error` to stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Implementation
+1. **Initialize store**: Create a dictionary/map structure (`store = {}`).
+2. **Execute commands sequentially**:
+   - Normalize command name to uppercase.
+   - **SET key value**: Set `store[key] = value`. Reply `"+OK\r\n"`.
+   - **GET key**: If present, reply with bulk string. If missing, reply with `"$-1\r\n"`.
+3. **Preserve prior commands**: Keep `PING` and `ECHO` operational.
+4. **Emit output**: Print JSON object with `replies` to stdout.
 
-Separate the incremental RESP parser, command dispatch, store, and serialization. RESP sizes count bytes. Every client needs its own input buffer and transaction state; the data dictionary must never hold a half-built reply.
+### Acceptance Criteria
 
-Test fragmentation at every byte, null values, wrong arity, and mixed command casing. Whenever time is involved, use only the clock supplied by the harness.
-
-### Acceptance criteria
-
-- The example produces the exact response.
-- A failed command does not corrupt data.
-- Collections and snapshots use deterministic ordering.
+- ✅ `SET` updates store and returns `+OK\r\n`.
+- ✅ `GET` retrieves stored value or returns `$-1\r\n`.
+- ✅ Key overwriting operates cleanly.

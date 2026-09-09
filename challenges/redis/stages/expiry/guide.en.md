@@ -1,10 +1,21 @@
-## Lazy and active expiry
+## Active Expiration Cycle
 
-Discard expired keys when read and through sampling without blocking the server. Keep commands added earlier compatible.
+To avoid leaking memory on keys that are never read again, Redis runs an active expiration cycle that periodically samples keys and purges expired entries.
 
-### Observable contract
+### Mental Model: Sampling and Purging Expired Keys
 
-The harness reads JSON; raw RESP values are escaped inside strings. The same parser and executor should later be usable with a real socket.
+In an active maintenance cycle:
+
+1. A sample of candidate keys is inspected.
+2. Each key's expiration timestamp is checked against `nowMs`.
+3. Keys where `expiresAt <= nowMs` are purged and tracked in `deleted`.
+4. Active keys are preserved and tracked in `remaining`.
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "expire-cycle"`, current clock `nowMs`, key registry `keys`, and the candidate `sample`. Output `deleted` and `remaining` lists.
+
+#### Input Format
 
 ```json
 {
@@ -19,22 +30,26 @@ The harness reads JSON; raw RESP values are escaped inside strings. The same par
 }
 ```
 
-produces:
+#### Output Format
 
 ```json
-{ "deleted": ["a", "c"], "remaining": ["b"] }
+{
+  "deleted": ["a", "c"],
+  "remaining": ["b"]
+}
 ```
 
-Emit compact JSON with a final newline. An invalid request leaves stdout empty, writes `error` to stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Implementation
+1. **Load key metadata**: Store keys and expiration times.
+2. **Process sample**:
+   - For each key in `sample`:
+     - If `expiresAt <= nowMs`, append to `deleted`.
+     - Otherwise, append to `remaining`.
+3. **Emit output**: Print JSON object with `deleted` and `remaining`.
 
-Separate the incremental RESP parser, command dispatch, store, and serialization. RESP sizes count bytes. Every client needs its own input buffer and transaction state; the data dictionary must never hold a half-built reply.
+### Acceptance Criteria
 
-Test fragmentation at every byte, null values, wrong arity, and mixed command casing. Whenever time is involved, use only the clock supplied by the harness.
-
-### Acceptance criteria
-
-- The example produces the exact response.
-- A failed command does not corrupt data.
-- Collections and snapshots use deterministic ordering.
+- ✅ Accurately identifies all expired keys.
+- ✅ Preserves active keys.
+- ✅ Operates deterministically relative to `nowMs`.
