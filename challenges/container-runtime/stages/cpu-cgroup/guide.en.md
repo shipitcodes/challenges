@@ -1,10 +1,20 @@
-## CPU limit
+## CPU Limits with cgroups v2 (Quota and Period)
 
-Convert a relative quota into cpu.max and define behaviour when exhausted. Preserve earlier capabilities and use the fixture only to make observation deterministic.
+CPU bandwidth in cgroups v2 is controlled via `cpu.max`, taking two values: max allowed CPU runtime and period in microseconds (`"<quotaUs> <periodUs>"`).
 
-### Contract
+### Mental Model: Proportional CPU Quota Calculation
 
-The harness receives a JSON process description and returns a syscall, mount, and limit plan. Real privileged execution stays outside the runner, but the plan must match Linux.
+Given `quota = 0.5` and `periodUs = 100000`:
+
+- Allowed CPU quota: `Math.round(quota * periodUs) = 50000` us.
+- Value written to `cpu.max`: `"50000 100000"`.
+- Register process in `cgroup.procs`.
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "cpu-limit"`, `name`, `pid`, `quota`, and `periodUs`. Output planned `writes`.
+
+#### Input Format
 
 ```json
 {
@@ -16,7 +26,7 @@ The harness receives a JSON process description and returns a syscall, mount, an
 }
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
 {
@@ -27,16 +37,15 @@ produces exactly:
 }
 ```
 
-Emit compact JSON with a final newline. Invalid input leaves stdout empty, writes `error` to stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Design and limits
+1. **Compute microsecond quota**: `quotaUs = Math.round(quota * periodUs)`.
+2. **Build writes**:
+   - `["${name}/cpu.max", "${quotaUs} ${periodUs}"]`
+   - `["${name}/cgroup.procs", String(pid)]`
+3. **Emit output**: Print JSON object.
 
-Separate policy, mutable state, and system effects. Make resource ownership, cleanup order, and pre/post-operation invariants explicit. Do not replace the central mechanism with a simulation: the fixture controls inputs and time while your code implements isolation, memory, or synchronisation as appropriate.
+### Acceptance Criteria
 
-Test empty boundaries, mid-operation failures, and idempotent cleanup. Sort output only at the presentation boundary.
-
-### Acceptance
-
-- The example produces the exact output.
-- Resources are not leaked and work is not duplicated.
-- Failure leaves the system coherent.
+- ✅ Correctly calculates microsecond quota.
+- ✅ Sets `cpu.max` and `cgroup.procs`.

@@ -1,31 +1,46 @@
-## Container init process
+## Container PID 1 Init Process
 
-Prepare hostname, private mount propagation, and child reaping. Preserve earlier capabilities and use the fixture only to make observation deterministic.
+The first process running inside a PID namespace becomes the container's **PID 1**. It bears critical system responsibilities: setting the hostname, isolating mount propagation, and reaping zombie child processes.
 
-### Contract
+### Mental Model: PID 1 Startup Sequence
 
-The harness receives a JSON process description and returns a syscall, mount, and limit plan. Real privileged execution stays outside the runner, but the plan must match Linux.
+To cleanly boot the container environment:
+
+1. `"sethostname:<hostname>"`: Sets container network identity.
+2. `"mount-propagation:private"`: Prevents internal mount changes from leaking to the host.
+3. `"reap-children"`: Registers the process as a subreaper to adopt and harvest orphaned children.
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "init-plan"` and container `hostname`. Emit the ordered lifecycle `steps`.
+
+#### Input Format
 
 ```json
-{ "op": "init-plan", "hostname": "box" }
+{
+  "op": "init-plan",
+  "hostname": "box"
+}
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
-{ "steps": ["sethostname:box", "mount-propagation:private", "reap-children"] }
+{
+  "steps": ["sethostname:box", "mount-propagation:private", "reap-children"]
+}
 ```
 
-Emit compact JSON with a final newline. Invalid input leaves stdout empty, writes `error` to stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Design and limits
+1. **Validate**: Check `op === "init-plan"` and non-empty string `hostname`.
+2. **Assemble steps**:
+   - `"sethostname:" + hostname`
+   - `"mount-propagation:private"`
+   - `"reap-children"`
+3. **Emit output**: Print JSON object to stdout.
 
-Separate policy, mutable state, and system effects. Make resource ownership, cleanup order, and pre/post-operation invariants explicit. Do not replace the central mechanism with a simulation: the fixture controls inputs and time while your code implements isolation, memory, or synchronisation as appropriate.
+### Acceptance Criteria
 
-Test empty boundaries, mid-operation failures, and idempotent cleanup. Sort output only at the presentation boundary.
-
-### Acceptance
-
-- The example produces the exact output.
-- Resources are not leaked and work is not duplicated.
-- Failure leaves the system coherent.
+- ✅ Emits the 3 init steps in exact order.
+- ✅ Injects specified hostname correctly.

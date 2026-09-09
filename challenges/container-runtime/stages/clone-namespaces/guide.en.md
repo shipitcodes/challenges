@@ -1,31 +1,48 @@
-## Creating namespaces
+## Linux Namespaces (Clone Flags)
 
-Configure clone to isolate PID, UTS, and mounts. Preserve earlier capabilities and use the fixture only to make observation deterministic.
+Containers in Linux are regular processes isolated via **Namespaces**. When spawning a container process via the `clone()` syscall, specific bit flags isolate kernel subsystems.
 
-### Contract
+### Mental Model: Mapping Subsystems to Kernel Constants
 
-The harness receives a JSON process description and returns a syscall, mount, and limit plan. Real privileged execution stays outside the runner, but the plan must match Linux.
+Each isolated subsystem corresponds to a Linux kernel flag:
+
+- `"pid"` -> `"CLONE_NEWPID"` (Process ID isolation; container sees itself as PID 1).
+- `"uts"` -> `"CLONE_NEWUTS"` (Host and domain name isolation).
+- `"mount"` -> `"CLONE_NEWNS"` (Mount point tree isolation).
+- `"ipc"` -> `"CLONE_NEWIPC"` (System V IPC and POSIX message queues).
+- `"net"` -> `"CLONE_NEWNET"` (Network devices, routing tables, and ports).
+- `"user"` -> `"CLONE_NEWUSER"` (UID and GID mappings).
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "clone-flags"` and a list of `namespaces`. Output the corresponding `flags` array in arrival order.
+
+#### Input Format
 
 ```json
-{ "op": "clone-flags", "namespaces": ["pid", "uts", "mount"] }
+{
+  "op": "clone-flags",
+  "namespaces": ["pid", "uts", "mount"]
+}
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
-{ "flags": ["CLONE_NEWPID", "CLONE_NEWUTS", "CLONE_NEWNS"] }
+{
+  "flags": ["CLONE_NEWPID", "CLONE_NEWUTS", "CLONE_NEWNS"]
+}
 ```
 
-Emit compact JSON with a final newline. Invalid input leaves stdout empty, writes `error` to stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Design and limits
+1. **Validate**: Check `op === "clone-flags"` and valid array.
+2. **Lookup flags**: Map each string to its corresponding `CLONE_NEW*` constant.
+3. **Handle invalid namespaces**: Exit non-zero with stderr `error` on unknown strings.
+4. **Emit output**: Print JSON with `flags`.
 
-Separate policy, mutable state, and system effects. Make resource ownership, cleanup order, and pre/post-operation invariants explicit. Do not replace the central mechanism with a simulation: the fixture controls inputs and time while your code implements isolation, memory, or synchronisation as appropriate.
+### Acceptance Criteria
 
-Test empty boundaries, mid-operation failures, and idempotent cleanup. Sort output only at the presentation boundary.
-
-### Acceptance
-
-- The example produces the exact output.
-- Resources are not leaked and work is not duplicated.
-- Failure leaves the system coherent.
+- ✅ Correctly translates all 6 Linux namespace types.
+- ✅ Preserves input order.
+- ✅ Rejects unknown namespaces.

@@ -1,10 +1,22 @@
-## Rootfs and layers
+## Union Filesystem Layers (OverlayFS and Whiteouts)
 
-Apply layers in order and honour whiteouts while building the rootfs. Preserve earlier capabilities and use the fixture only to make observation deterministic.
+Container images are composed of stacked layers. When layering filesystems (like OverlayFS), file deletions in upper layers are marked using **whiteout** files prefixed with `.wh.<filename>`.
 
-### Contract
+### Mental Model: Layer Merging and Whiteouts
 
-The harness receives a JSON process description and returns a syscall, mount, and limit plan. Real privileged execution stays outside the runner, but the plan must match Linux.
+Layers apply sequentially from base to top:
+
+1. Each layer maps file paths to contents: `{ "a": "1", "x": "old" }`.
+2. Upper layers overwrite existing files or add new ones.
+3. A key starting with `".wh."` (e.g. `".wh.x"`):
+   - Deletes target file `"x"` from the merged view.
+   - The whiteout marker itself is never exposed in the merged view.
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "merge-layers"` and `layers`. Return the merged state in `files`.
+
+#### Input Format
 
 ```json
 {
@@ -16,22 +28,26 @@ The harness receives a JSON process description and returns a syscall, mount, an
 }
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
-{ "files": { "a": "1", "b": "2" } }
+{
+  "files": {
+    "a": "1",
+    "b": "2"
+  }
+}
 ```
 
-Emit compact JSON with a final newline. Invalid input leaves stdout empty, writes `error` to stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Design and limits
+1. **Initialize merged map**: `files = {}`.
+2. **Process layers**:
+   - If key starts with `".wh."`: delete `files[key.slice(4)]`.
+   - Else: assign `files[key] = value`.
+3. **Emit output**: Print JSON with `files`.
 
-Separate policy, mutable state, and system effects. Make resource ownership, cleanup order, and pre/post-operation invariants explicit. Do not replace the central mechanism with a simulation: the fixture controls inputs and time while your code implements isolation, memory, or synchronisation as appropriate.
+### Acceptance Criteria
 
-Test empty boundaries, mid-operation failures, and idempotent cleanup. Sort output only at the presentation boundary.
-
-### Acceptance
-
-- The example produces the exact output.
-- Resources are not leaked and work is not duplicated.
-- Failure leaves the system coherent.
+- ✅ Merges layers in ascending order.
+- ✅ Correctly deletes files targeted by `.wh.*` whiteout markers.
