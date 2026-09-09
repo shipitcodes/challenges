@@ -1,31 +1,42 @@
-## Sphere intersection
+## Ray-Sphere Intersection (Quadratic Solutions)
 
-Implement sphere intersection as one cumulative capability of the project. This stage preserves everything built earlier.
+A sphere with center $\mathbf{C}$ and radius $R$ satisfies $(\mathbf{P} - \mathbf{C}) \cdot (\mathbf{P} - \mathbf{C}) = R^2$. Substituting ray $\mathbf{P}(t)$ yields quadratic $a t^2 + b t + c = 0$.
 
-### Verifiable boundary
+### Mental Model: Quadratic Roots and Bounding
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+- Discriminant $\Delta = b^2 - 4ac$.
+- If $\Delta < 0$: ray misses.
+- If $\Delta \ge 0$: select smallest positive $t$ within $[t_{\min}, t_{\max}]$.
+
+### Your Goal in this Stage
+
+Compute ray-sphere intersection roots for `op: "sphere-hit"`.
+
+#### Input Format
 
 ```json
-{ "op": "sphere-hit", "fixture": "representative" }
+{
+  "op": "sphere-hit",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "sphere-hit", "status": "ok" }
+{
+  "capability": "sphere-hit",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "sphere-hit"` and `fixture`.
+2. **Solve quadratic**: Find valid root $t$ inside $[t_{\min}, t_{\max}]$.
+3. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Solves ray-sphere intersections accurately.
+- ✅ Selects the nearest valid positive root.

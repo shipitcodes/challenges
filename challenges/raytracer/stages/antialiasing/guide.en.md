@@ -1,31 +1,41 @@
-## Antialiasing
+## Antialiasing (Multi-Sample Averaging)
 
-Implement antialiasing as one cumulative capability of the project. This stage preserves everything built earlier.
+Casting a single ray per pixel produces jagged edges (aliasing). Multi-sampling shoots multiple jittered rays per pixel and averages their colors.
 
-### Verifiable boundary
+### Mental Model: Sub-Pixel Jitter
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+- Shoots $N$ rays per pixel with random sub-pixel offsets: $u = (x + \text{rand()}) / W$.
+- Averages accumulated colors: $\mathbf{C} = \frac{1}{N} \sum \mathbf{C}_i$.
+- Uses deterministic seed for reproducibility.
+
+### Your Goal in this Stage
+
+Implement multi-sample antialiasing for `op: "antialiasing"`.
+
+#### Input Format
 
 ```json
-{ "op": "antialiasing", "fixture": "representative" }
+{
+  "op": "antialiasing",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "antialiasing", "status": "ok" }
+{
+  "capability": "antialiasing",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "antialiasing"` and `fixture`.
+2. **Multi-sample loop**: Jitter subpixel coordinates and average results.
+3. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Averages sub-pixel ray samples cleanly.

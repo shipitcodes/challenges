@@ -1,31 +1,43 @@
-## Rays and camera
+## Ray and Virtual Camera Model
 
-Implement rays and camera as one cumulative capability of the project. This stage preserves everything built earlier.
+A ray is a parametric 3D line: $\mathbf{P}(t) = \mathbf{origin} + t \cdot \mathbf{direction}$. The camera projects image pixels into 3D world rays through a virtual viewport.
 
-### Verifiable boundary
+### Mental Model: Screen-to-World Projection
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+1. Camera eye at origin.
+2. Viewport rectangle positioned at focal length.
+3. Maps pixel coordinates $(u, v)$ to world ray direction vectors.
+
+### Your Goal in this Stage
+
+Cast primary camera rays for `op: "rays-camera"`.
+
+#### Input Format
 
 ```json
-{ "op": "rays-camera", "fixture": "representative" }
+{
+  "op": "rays-camera",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "rays-camera", "status": "ok" }
+{
+  "capability": "rays-camera",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "rays-camera"` and `fixture`.
+2. **Implement Ray**: Position and direction functions.
+3. **Camera projection**: Convert pixel offsets to world ray directions.
+4. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Evaluates ray equations $\mathbf{P}(t)$.
+- ✅ Projects screen coordinates through viewport.

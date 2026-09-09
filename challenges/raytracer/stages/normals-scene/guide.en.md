@@ -1,31 +1,42 @@
-## Normals and scene
+## Surface Normals and Scene Aggregation
 
-Implement normals and scene as one cumulative capability of the project. This stage preserves everything built earlier.
+Surface normals determine lighting orientation. A scene contains multiple objects and resolves the closest hit along each ray.
 
-### Verifiable boundary
+### Mental Model: Sphere Normal and Closest Hit
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+1. Normal at hit point $\mathbf{P}$: $\mathbf{N} = (\mathbf{P} - \mathbf{C}) / R$.
+2. Scene traversal updates $t_{\max}$ to the closest hit found so far, implementing natural depth occlusion.
+
+### Your Goal in this Stage
+
+Calculate unit normals and aggregate scene intersections for `op: "normals-scene"`.
+
+#### Input Format
 
 ```json
-{ "op": "normals-scene", "fixture": "representative" }
+{
+  "op": "normals-scene",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "normals-scene", "status": "ok" }
+{
+  "capability": "normals-scene",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "normals-scene"` and `fixture`.
+2. **Compute unit normal**: $\mathbf{N} = (\mathbf{P} - \mathbf{C}) / R$.
+3. **Scene traversal**: Update $t_{\max}$ upon each hit to resolve nearest object.
+4. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Computes outward surface normals.
+- ✅ Correctly occludes farther scene objects.

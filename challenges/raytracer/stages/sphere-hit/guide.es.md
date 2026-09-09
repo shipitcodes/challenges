@@ -1,31 +1,58 @@
-## Intersección con esfera
+## Intersección Rayo-Esfera (Cálculo de Raíces Cuadráticas)
 
-Elige la raíz válida más cercana. Esta etapa conserva todo lo construido antes.
+La esfera es la figura geométrica más común en trazadores de rayos debido a su elegante formulación matemática mediante una ecuación cuadrática.
 
-### Frontera verificable
+### Modelo mental: Deducción matemática de la colisión
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+Una esfera con centro $\mathbf{C}$ y radio $R$ cumple $(\mathbf{P} - \mathbf{C}) \cdot (\mathbf{P} - \mathbf{C}) = R^2$.
+Sustituyendo el rayo $\mathbf{P}(t) = \mathbf{A} + t \mathbf{b}$:
+$$a t^2 + b t + c = 0$$
+Donde:
+
+- $\mathbf{oc} = \mathbf{A} - \mathbf{C}$
+- $a = \mathbf{b} \cdot \mathbf{b}$
+- $b = 2 (\mathbf{oc} \cdot \mathbf{b})$
+- $c = (\mathbf{oc} \cdot \mathbf{oc}) - R^2$
+- Discriminante: $\Delta = b^2 - 4ac$
+
+**Evaluación del discriminante**:
+
+- $\Delta < 0$: El rayo no toca la esfera.
+- $\Delta \ge 0$: El rayo intersecta en $t = \frac{-b \pm \sqrt{\Delta}}{2a}$.
+- **Selección de raíz**: Se debe seleccionar la menor raíz $t$ que se encuentre dentro del intervalo válido $[t_{\min}, t_{\max}]$ (descartando intersecciones detrás de la cámara con $t < t_{\min}$).
+
+### Tu objetivo en esta etapa
+
+Calcular la intersección exacta entre rayos y esferas para `op: "sphere-hit"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "sphere-hit", "fixture": "representative" }
+{
+  "op": "sphere-hit",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "sphere-hit", "status": "ok" }
+{
+  "capability": "sphere-hit",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "sphere-hit"` y `fixture`.
+2. **Resuelve la ecuación cuadrática**:
+   - Calcula coeficientes $a$, $b$, $c$ y el discriminante.
+   - Si $\Delta < 0$, no hay colisión.
+   - Evalúa la raíz cercana $t_1$; si cae fuera de $[t_{\min}, t_{\max}]$, prueba con la raíz lejana $t_2$.
+3. **Emite la salida**: Escribe `{"capability":"sphere-hit","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Resuelve colisiones rayo-esfera con precisión analítica.
+- ✅ Elige la raíz válida más cercana dentro de $[t_{\min}, t_{\max}]$.
