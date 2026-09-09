@@ -1,12 +1,16 @@
-## Recursión de cola
+## Optimización de Llamadas de Cola (Tail Call Optimization - TCO)
 
-Reutiliza el marco de llamada en posición de cola para programas profundos. Esta etapa añade una capacidad observable al proyecto; conserva las operaciones que ya funcionaban en etapas anteriores.
+En lenguajes funcionales como Scheme/Lisp, los bucles se expresan mediante recursión. Para que una recursión profunda (como 10,000 iteraciones) no agote la pila de llamadas (_stack overflow_), el intérprete debe implementar **Tail Call Optimization (TCO)**.
 
-### Modelo y contrato
+### Modelo mental: Reutilización de marcos en posición de cola
 
-El ejecutable recibe una expresión o programa Lisp por stdin y responde con una representación canónica del valor. Para estas pruebas, una solicitud JSON permite seleccionar operaciones del lector y del evaluador.
+Si una llamada a una función es la última operación que realiza una función antes de retornar (posición de cola), no es necesario apilar un nuevo marco en la pila del host: se pueden actualizar los parámetros del entorno actual y saltar de nuevo al inicio del cuerpo en un bucle `while` iterativo.
 
-Entrada representativa:
+### Tu objetivo en esta etapa
+
+Evaluar recursiones en posición de cola sin desbordar la pila de llamadas nativa.
+
+#### Formato de Entrada
 
 ```json
 {
@@ -15,22 +19,22 @@ Entrada representativa:
 }
 ```
 
-Salida exacta:
+#### Formato de Salida
 
 ```json
-{ "value": 10000 }
+{
+  "value": 10000
+}
 ```
 
-La salida termina con un salto de línea. Ante una solicitud inválida, deja stdout vacío, escribe un diagnóstico que contenga `error` en stderr y termina con un código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Cómo abordarlo
-
-Separa el análisis de la entrada de la lógica central y de la serialización de salida. Define primero las invariantes que implica «recursión de cola», recorre el ejemplo a mano y prueba los límites antes de optimizar. No sustituyas el mecanismo que enseña esta etapa con una función de biblioteca que ya lo resuelva por completo.
-
-Cuida especialmente entradas vacías, límites de índices o longitudes y datos mal formados. El resultado debe ser determinista: conserva el orden indicado por la solicitud y usa JSON compacto.
+1. **Bucle de trampolín o evaluación iterativa**:
+   - Transforma el evaluador principal en un bucle `while`: en lugar de invocar recursivamente a `evaluate` para la llamada de cola, actualiza la expresión actual `ast` y el `env` y continúa la siguiente iteración del bucle.
+2. **Posición de cola en `if`**: Las ramas `then` y `else` de un `if` heredan la posición de cola.
+3. **Posición de cola en `begin`**: La última expresión de un `begin` hereda la posición de cola.
+4. **Emite la salida**: Escribe `{"value": resultado}` en stdout.
 
 ### Criterios de aceptación
 
-- La entrada representativa produce exactamente la salida mostrada.
-- Las entradas inválidas siguen el contrato de stderr y código de salida.
-- Las capacidades de etapas anteriores continúan funcionando.
+- ✅ Ejecuta recursiones de 10,000 o más llamadas sin desbordamiento de pila.

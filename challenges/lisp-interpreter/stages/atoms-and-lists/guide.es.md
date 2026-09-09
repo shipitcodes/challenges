@@ -1,33 +1,53 @@
-## Átomos y listas
+## Parser S-Expression: Átomos y Listas Anidadas
 
-Convierte tokens en átomos y listas anidadas mediante un lector recursivo. Esta etapa añade una capacidad observable al proyecto; conserva las operaciones que ya funcionaban en etapas anteriores.
+Una vez que el código está tokenizado, el lector (_Reader_) transforma la secuencia plana de tokens en un Árbol de Sintaxis Abstracta (AST) compuesto por átomos (números, símbolos, booleanos) y listas anidadas representadas como arreglos.
 
-### Modelo y contrato
+### Modelo mental: Tipos de datos en el AST
 
-El ejecutable recibe una expresión o programa Lisp por stdin y responde con una representación canónica del valor. Para estas pruebas, una solicitud JSON permite seleccionar operaciones del lector y del evaluador.
+- **Números**: Si un token coincide con un patrón numérico entero (ej. `"12"`, `"-3"`), se convierte a tipo numérico (`12`, `-3`).
+- **Símbolos**: Cadenas de identificadores que no son números (ej. `"+"`, `"list"`, `"x"`) se conservan como cadenas.
+- **Listas**: Una secuencia iniciada por `"("` y terminada por `")"` se convierte en un arreglo que contiene los elementos parseados recursivamente.
+- **Ejemplo**: `"(+ 1 (* 2 3))"` -> `["+", 1, ["*", 2, 3]]`.
 
-Entrada representativa:
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "read"` y `source`. Parsear la expresión S-Expression y devolver el árbol en `ast`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "read", "source": "(+ 1 (* 2 3))" }
+{
+  "op": "read",
+  "source": "(+ 1 (* 2 3))"
+}
 ```
 
-Salida exacta:
+#### Formato de Salida
 
 ```json
-{ "ast": ["+", 1, ["*", 2, 3]] }
+{
+  "ast": ["+", 1, ["*", 2, 3]]
+}
 ```
 
-La salida termina con un salto de línea. Ante una solicitud inválida, deja stdout vacío, escribe un diagnóstico que contenga `error` en stderr y termina con un código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Cómo abordarlo
-
-Separa el análisis de la entrada de la lógica central y de la serialización de salida. Define primero las invariantes que implica «átomos y listas», recorre el ejemplo a mano y prueba los límites antes de optimizar. No sustituyas el mecanismo que enseña esta etapa con una función de biblioteca que ya lo resuelva por completo.
-
-Cuida especialmente entradas vacías, límites de índices o longitudes y datos mal formados. El resultado debe ser determinista: conserva el orden indicado por la solicitud y usa JSON compacto.
+1. **Tokeniza la entrada**: Usa el tokenizador de la etapa anterior para obtener el arreglo de tokens.
+2. **Parser recursivo `readFromTokens(tokens)`**:
+   - Si no quedan tokens: error de fin inesperado.
+   - Extrae el primer token: `t = tokens.shift()`.
+   - Si `t === "("`:
+     - Inicializa una lista vacía `list = []`.
+     - Mientras el siguiente token no sea `")"`:
+       - Añade recursivamente `readFromTokens(tokens)` a `list`.
+     - Consume el `")"` de cierre.
+     - Devuelve `list`.
+   - Si `t` es un número: devuelve `Number(t)`.
+   - De lo contrario: devuelve el símbolo `t` como cadena.
+3. **Emite la salida**: Escribe `{"ast": ast}` en stdout.
 
 ### Criterios de aceptación
 
-- La entrada representativa produce exactamente la salida mostrada.
-- Las entradas inválidas siguen el contrato de stderr y código de salida.
-- Las capacidades de etapas anteriores continúan funcionando.
+- ✅ Convierte tokens numéricos a valores numéricos nativos.
+- ✅ Construye listas anidadas usando arreglos nativos.
+- ✅ Preserva los nombres de símbolos intactos.

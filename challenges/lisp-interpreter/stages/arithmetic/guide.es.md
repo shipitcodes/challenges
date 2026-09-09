@@ -1,33 +1,55 @@
-## Aritmética y comparación
+## Evaluación de Expresiones Aritméticas (+, -, *, /)
 
-Evalúa llamadas a primitivas numéricas y comparaciones con aridad validada. Esta etapa añade una capacidad observable al proyecto; conserva las operaciones que ya funcionaban en etapas anteriores.
+En esta etapa construirás el evaluador recursivo (`eval`) para expresiones aritméticas en notación prefija (_prefix notation_).
 
-### Modelo y contrato
+### Modelo mental: Notación prefija y evaluación recursiva
 
-El ejecutable recibe una expresión o programa Lisp por stdin y responde con una representación canónica del valor. Para estas pruebas, una solicitud JSON permite seleccionar operaciones del lector y del evaluador.
+En notación prefija, el operador siempre precede a los operandos:
+`(+ 1 (* 2 3))` ->
 
-Entrada representativa:
+1. Evalúa el primer operando: `1`.
+2. Evalúa el segundo operando: `(* 2 3)` -> $2 	imes 3 = 6$.
+3. Aplica la suma: $1 + 6 = 7$.
+   Las operaciones soportan número variable de argumentos:
+
+- `(+ 1 2 3 4)` -> 10
+- `(* 2 3 4)` -> 24
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "eval"` y el código `source`. Evaluar las expresiones aritméticas y devolver el resultado numérico en `value`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "eval", "source": "(+ 1 (* 2 3))" }
+{
+  "op": "eval",
+  "source": "(+ 1 (* 2 3))"
+}
 ```
 
-Salida exacta:
+#### Formato de Salida
 
 ```json
-{ "value": 7 }
+{
+  "value": 7
+}
 ```
 
-La salida termina con un salto de línea. Ante una solicitud inválida, deja stdout vacío, escribe un diagnóstico que contenga `error` en stderr y termina con un código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Cómo abordarlo
-
-Separa el análisis de la entrada de la lógica central y de la serialización de salida. Define primero las invariantes que implica «aritmética y comparación», recorre el ejemplo a mano y prueba los límites antes de optimizar. No sustituyas el mecanismo que enseña esta etapa con una función de biblioteca que ya lo resuelva por completo.
-
-Cuida especialmente entradas vacías, límites de índices o longitudes y datos mal formados. El resultado debe ser determinista: conserva el orden indicado por la solicitud y usa JSON compacto.
+1. **Parsea la expresión**: Lee `source` para obtener el AST.
+2. **Implementa `evaluate(ast, env)`**:
+   - Si es un número: devuélvelo tal cual.
+   - Si es una lista `[op, ...args]`:
+     - Evalúa recursivamente cada argumento en `args`.
+     - Si `op === "+"`: suma todos los argumentos evaluados (`args.reduce((a, b) => a + b, 0)`).
+     - Si `op === "*"`: multiplica todos los argumentos (`args.reduce((a, b) => a * b, 1)`).
+     - Si `op === "-"`: resta los operandos sucesivos del primero.
+     - Si `op === "/"`: divide los operandos sucesivos del primero.
+3. **Emite la salida**: Escribe `{"value": resultado}` en stdout.
 
 ### Criterios de aceptación
 
-- La entrada representativa produce exactamente la salida mostrada.
-- Las entradas inválidas siguen el contrato de stderr y código de salida.
-- Las capacidades de etapas anteriores continúan funcionando.
+- ✅ Evalúa expresiones aritméticas anidadas arbitrariamente.
+- ✅ Soporta operaciones con múltiples argumentos.

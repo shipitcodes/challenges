@@ -1,33 +1,53 @@
-## Tokenizer
+## Lisp Lexical Tokenizer
 
-Split parentheses, symbols, numbers, strings, and comments without losing escapes. This stage adds one observable capability to the project; keep every operation from earlier stages working.
+Lisp interpreters consume S-expressions framed by parentheses. In this first stage, you will build a lexical scanner dividing source text into tokens: parentheses, strings, numbers, and symbols while skipping whitespaces and line comments.
 
-### Model and contract
+### Mental Model: Token Classes and Comments
 
-The executable reads a Lisp expression or program from stdin and returns a canonical value representation. For these tests, a JSON request selects reader and evaluator operations.
+- **Parentheses (`(` and `)`)**: Standalone single-character tokens.
+- **Quoted Strings (`"a b"`)**: Spanned by double quotes; spaces inside are preserved as a single string token.
+- **Line Comments (`;...`)**: Start with a semicolon and run until `\n`. Stripped during tokenization.
+- **Symbols and Numbers**: Contiguous non-whitespace characters bounded by spaces, parens, or semicolons.
 
-Representative input:
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "tokenize"` and `source`. Output the token sequence in `tokens`.
+
+#### Input Format
 
 ```json
-{ "op": "tokenize", "source": "(list 12 \"a b\") ; fin" }
+{
+  "op": "tokenize",
+  "source": "(list 12 \"a b\") ; fin"
+}
 ```
 
-Exact output:
+#### Output Format
 
 ```json
-{ "tokens": ["(", "list", "12", "\"a b\"", ")"] }
+{
+  "tokens": [
+    "(",
+    "list",
+    "12",
+    ""a b"",
+    ")"
+  ]
+}
 ```
 
-The output ends with a newline. For an invalid request, leave stdout empty, write a diagnostic containing `error` to stderr, and exit with a non-zero status.
+### Step-by-Step Implementation Guide
 
-### How to approach it
+1. **Scan loop**:
+   - Skip whitespaces.
+   - Skip `;` comments until newline.
+   - Emit `(` or `)` tokens.
+   - Capture quoted strings `"..."`.
+   - Accumulate atom symbols/numbers.
+2. **Emit output**: Print JSON object with `tokens`.
 
-Keep input parsing, core logic, and output serialization separate. First write down the invariants behind “tokenizer”, walk through the example by hand, and exercise boundaries before optimizing. Do not replace the mechanism taught by this stage with a library function that solves it completely.
+### Acceptance Criteria
 
-Pay particular attention to empty inputs, index or length boundaries, and malformed data. The result must be deterministic: preserve the ordering required by the request and emit compact JSON.
-
-### Acceptance criteria
-
-- The representative input produces exactly the output shown.
-- Invalid input follows the stderr and exit-status contract.
-- Capabilities from earlier stages keep working.
+- ✅ Separates parens cleanly.
+- ✅ Handles quoted strings with internal whitespace.
+- ✅ Discards comments following semicolons.

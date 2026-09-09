@@ -1,12 +1,16 @@
-## Tail recursion
+## Tail Call Optimization (TCO)
 
-Reuse the call frame in tail position for deep programs. This stage adds one observable capability to the project; keep every operation from earlier stages working.
+In Lisp, iteration is expressed via recursion. To support deep recursion without call stack exhaustion, the interpreter must implement **Tail Call Optimization**.
 
-### Model and contract
+### Mental Model: Tail-Position Frame Reuse
 
-The executable reads a Lisp expression or program from stdin and returns a canonical value representation. For these tests, a JSON request selects reader and evaluator operations.
+When a function call is the final action before returning, instead of pushing a host stack frame, update arguments in-place and jump back to the body loop.
 
-Representative input:
+### Your Goal in this Stage
+
+Evaluate deep tail recursions without exceeding native stack limits.
+
+#### Input Format
 
 ```json
 {
@@ -15,22 +19,20 @@ Representative input:
 }
 ```
 
-Exact output:
+#### Output Format
 
 ```json
-{ "value": 10000 }
+{
+  "value": 10000
+}
 ```
 
-The output ends with a newline. For an invalid request, leave stdout empty, write a diagnostic containing `error` to stderr, and exit with a non-zero status.
+### Step-by-Step Implementation Guide
 
-### How to approach it
+1. **Iterative trampoline**: Wrap evaluation in a loop; update current `ast` and `env` on tail calls.
+2. **Propagate tail position**: Pass tail context through `if` branches and terminal expressions of `begin`.
+3. **Emit output**: Print JSON object.
 
-Keep input parsing, core logic, and output serialization separate. First write down the invariants behind “tail recursion”, walk through the example by hand, and exercise boundaries before optimizing. Do not replace the mechanism taught by this stage with a library function that solves it completely.
+### Acceptance Criteria
 
-Pay particular attention to empty inputs, index or length boundaries, and malformed data. The result must be deterministic: preserve the ordering required by the request and emit compact JSON.
-
-### Acceptance criteria
-
-- The representative input produces exactly the output shown.
-- Invalid input follows the stderr and exit-status contract.
-- Capabilities from earlier stages keep working.
+- ✅ Executes 10,000+ deep recursive steps without stack overflow.

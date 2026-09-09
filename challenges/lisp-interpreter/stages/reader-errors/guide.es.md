@@ -1,33 +1,41 @@
-## Errores del lector
+## Errores del Reader: Paréntesis Desbalanceados
 
-Detecta cierres sobrantes, listas incompletas y texto posterior inesperado. Esta etapa añade una capacidad observable al proyecto; conserva las operaciones que ya funcionaban en etapas anteriores.
+Cuando el código Lisp tiene errores de sintaxis en sus delimitadores, el lector no debe colapsar con una excepción no controlada, sino emitir un error estructurado específico.
 
-### Modelo y contrato
+### Modelo mental: Tipos de errores del lector
 
-El ejecutable recibe una expresión o programa Lisp por stdin y responde con una representación canónica del valor. Para estas pruebas, una solicitud JSON permite seleccionar operaciones del lector y del evaluador.
+- **`"unexpected-eof"`**: Se abre un paréntesis `(` pero se agotan los tokens antes de encontrar el paréntesis de cierre `)` correspondiente (ej. `"(+ 1 2"`).
+- **`"unexpected-close"`**: Se encuentra un paréntesis de cierre `)` huérfano sin un paréntesis de apertura previo correspondiente (ej. `"(+ 1 2))"`).
 
-Entrada representativa:
+### Tu objetivo en esta etapa
+
+Detectar paréntesis desbalanceados y devolver un objeto JSON con el campo `error`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "read", "source": "(+ 1 2" }
+{
+  "op": "read",
+  "source": "(+ 1 2"
+}
 ```
 
-Salida exacta:
+#### Formato de Salida
 
 ```json
-{ "error": "unexpected-eof" }
+{
+  "error": "unexpected-eof"
+}
 ```
 
-La salida termina con un salto de línea. Ante una solicitud inválida, deja stdout vacío, escribe un diagnóstico que contenga `error` en stderr y termina con un código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Cómo abordarlo
-
-Separa el análisis de la entrada de la lógica central y de la serialización de salida. Define primero las invariantes que implica «errores del lector», recorre el ejemplo a mano y prueba los límites antes de optimizar. No sustituyas el mecanismo que enseña esta etapa con una función de biblioteca que ya lo resuelva por completo.
-
-Cuida especialmente entradas vacías, límites de índices o longitudes y datos mal formados. El resultado debe ser determinista: conserva el orden indicado por la solicitud y usa JSON compacto.
+1. **Valida el balance de paréntesis durante el parseo**:
+   - Si encuentras un `")"` en un punto donde esperabas el inicio de una expresión: reporta `{"error": "unexpected-close"}`.
+   - Si se acaban los tokens mientras estabas dentro de una lista abierta: reporta `{"error": "unexpected-eof"}`.
+2. **Emite la salida**: Escribe el objeto con `error` en stdout (código de salida 0 para errores reconocidos del lenguaje).
 
 ### Criterios de aceptación
 
-- La entrada representativa produce exactamente la salida mostrada.
-- Las entradas inválidas siguen el contrato de stderr y código de salida.
-- Las capacidades de etapas anteriores continúan funcionando.
+- ✅ Detecta fin de archivo inesperado devolviendo `"unexpected-eof"`.
+- ✅ Detecta paréntesis de cierre sobrantes devolviendo `"unexpected-close"`.

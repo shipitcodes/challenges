@@ -1,33 +1,54 @@
-## Tokenizador
+## Tokenizador Léxico para Lisp
 
-Separa paréntesis, símbolos, números, cadenas y comentarios sin perder escapes. Esta etapa añade una capacidad observable al proyecto; conserva las operaciones que ya funcionaban en etapas anteriores.
+Los intérpretes de Lisp procesan expresiones simbólicas (S-expressions) delimitadas por paréntesis. En esta primera etapa construirás el analizador léxico (_tokenizer_) que divide el código fuente en una lista de tokens reconocibles: paréntesis, números, cadenas de texto literales y símbolos, ignorando espacios y comentarios.
 
-### Modelo y contrato
+### Modelo mental: Tipos de tokens y comentarios
 
-El ejecutable recibe una expresión o programa Lisp por stdin y responde con una representación canónica del valor. Para estas pruebas, una solicitud JSON permite seleccionar operaciones del lector y del evaluador.
+- **Paréntesis (`(` y `)`)**: Cada uno constituye un token independiente de un carácter.
+- **Cadenas entre comillas (`"texto con espacios"`)**: Comienzan y terminan con comillas dobles; todo su interior (incluidos los espacios y comillas escapadas) forma un único token que conserva las comillas.
+- **Comentarios (`;...`)**: Comienzan con un punto y coma `;` y se extienden hasta el final de la línea (`\n`). El analizador debe **descartarlos** por completo.
+- **Símbolos y Números**: Secuencias de caracteres contiguos separados por espacios en blanco o paréntesis (ej. `list`, `12`, `+`, `my-var`).
 
-Entrada representativa:
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "tokenize"` y el código fuente `source`. Devolver la lista ordenada de tokens en el campo `tokens`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "tokenize", "source": "(list 12 \"a b\") ; fin" }
+{
+  "op": "tokenize",
+  "source": "(list 12 \"a b\") ; fin"
+}
 ```
 
-Salida exacta:
+#### Formato de Salida
 
 ```json
-{ "tokens": ["(", "list", "12", "\"a b\"", ")"] }
+{
+  "tokens": [
+    "(",
+    "list",
+    "12",
+    ""a b"",
+    ")"
+  ]
+}
 ```
 
-La salida termina con un salto de línea. Ante una solicitud inválida, deja stdout vacío, escribe un diagnóstico que contenga `error` en stderr y termina con un código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Cómo abordarlo
-
-Separa el análisis de la entrada de la lógica central y de la serialización de salida. Define primero las invariantes que implica «tokenizador», recorre el ejemplo a mano y prueba los límites antes de optimizar. No sustituyas el mecanismo que enseña esta etapa con una función de biblioteca que ya lo resuelva por completo.
-
-Cuida especialmente entradas vacías, límites de índices o longitudes y datos mal formados. El resultado debe ser determinista: conserva el orden indicado por la solicitud y usa JSON compacto.
+1. **Lectura y validación**: Verifica que `op === "tokenize"` y que `source` sea una cadena de texto.
+2. **Bucle de escaneo carácter por carácter**:
+   - Salta espacios en blanco (` `, `\t`, `\r`, `\n`).
+   - Si encuentras `;`: salta todos los caracteres hasta encontrar `\n` o el fin de la cadena.
+   - Si encuentras `(` o `)`: añade el paréntesis a `tokens` y avanza 1 posición.
+   - Si encuentras `"`: lee hasta la siguiente comilla doble de cierre no escapada, e incluye la cadena completa (con comillas) en `tokens`.
+   - De lo contrario: acumula caracteres hasta encontrar un espacio en blanco, un paréntesis, un punto y coma o el fin del texto. Añade el símbolo/número acumulado a `tokens`.
+3. **Emite la salida**: Escribe `{"tokens": tokens}` en stdout.
 
 ### Criterios de aceptación
 
-- La entrada representativa produce exactamente la salida mostrada.
-- Las entradas inválidas siguen el contrato de stderr y código de salida.
-- Las capacidades de etapas anteriores continúan funcionando.
+- ✅ Separa paréntesis como tokens individuales.
+- ✅ Preserva cadenas entre comillas intactas incluyendo sus espacios.
+- ✅ Descarta comentarios de una línea que comienzan con `;`.

@@ -1,12 +1,21 @@
-## Quote y macros
+## Metaprogramación: quote (') y Macros (define-macro)
 
-Representa código como datos y expande macros antes de evaluar el resultado. Esta etapa añade una capacidad observable al proyecto; conserva las operaciones que ya funcionaban en etapas anteriores.
+La propiedad homoicónica de Lisp significa que el código y los datos tienen la misma representación. Con `quote` (o el atajo `'`), una expresión se toma literalmente como datos sin evaluarse. Con `define-macro`, una función recibe el código de sus argumentos sin evaluar y devuelve un nuevo código que se evalúa en su lugar.
 
-### Modelo y contrato
+### Modelo mental: Expansión de Macros y Quote
 
-El ejecutable recibe una expresión o programa Lisp por stdin y responde con una representación canónica del valor. Para estas pruebas, una solicitud JSON permite seleccionar operaciones del lector y del evaluador.
+- `'x` o `(quote x)`: Devuelve el símbolo `"x"` sin buscarlo en el entorno.
+- `'(1 2 3)`: Devuelve la lista `[1, 2, 3]` tal cual.
+- `(define-macro name (lambda (args...) body))`:
+  - Al invocar `(name ...)`, los argumentos **no** se evalúan.
+  - Se ejecuta el cuerpo del macro para generar un nuevo AST (_macro expansion_).
+  - El AST resultante se evalúa inmediatamente.
 
-Entrada representativa:
+### Tu objetivo en esta etapa
+
+Soportar la forma especial `quote` y la definición y expansión de macros con `define-macro`.
+
+#### Formato de Entrada
 
 ```json
 {
@@ -15,22 +24,22 @@ Entrada representativa:
 }
 ```
 
-Salida exacta:
+#### Formato de Salida
 
 ```json
-{ "value": 42 }
+{
+  "value": 42
+}
 ```
 
-La salida termina con un salto de línea. Ante una solicitud inválida, deja stdout vacío, escribe un diagnóstico que contenga `error` en stderr y termina con un código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Cómo abordarlo
-
-Separa el análisis de la entrada de la lógica central y de la serialización de salida. Define primero las invariantes que implica «quote y macros», recorre el ejemplo a mano y prueba los límites antes de optimizar. No sustituyas el mecanismo que enseña esta etapa con una función de biblioteca que ya lo resuelva por completo.
-
-Cuida especialmente entradas vacías, límites de índices o longitudes y datos mal formados. El resultado debe ser determinista: conserva el orden indicado por la solicitud y usa JSON compacto.
+1. **Implementa `quote`**: Devuelve el argumento directamente sin evaluarlo.
+2. **Implementa `define-macro`**: Registra el macro en el entorno marcado con una bandera especial.
+3. **Expande macros**: Antes de evaluar una lista cuyo operador sea un macro, pasa los argumentos crudos al macro, obtén la expresión expandida y evalúala.
+4. **Emite la salida**: Escribe `{"value": resultado}` en stdout.
 
 ### Criterios de aceptación
 
-- La entrada representativa produce exactamente la salida mostrada.
-- Las entradas inválidas siguen el contrato de stderr y código de salida.
-- Las capacidades de etapas anteriores continúan funcionando.
+- ✅ `quote` trata expresiones como datos puros.
+- ✅ `define-macro` transforma código en tiempo de ejecución antes de evaluarlo.

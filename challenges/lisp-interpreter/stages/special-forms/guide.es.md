@@ -1,33 +1,51 @@
-## Definiciones y condicionales
+## Formas Especiales: define, if, begin y Comparaciones
 
-Implementa define, if, begin y set! como formas especiales de evaluación controlada. Esta etapa añade una capacidad observable al proyecto; conserva las operaciones que ya funcionaban en etapas anteriores.
+No todas las listas en Lisp evalúan todos sus argumentos de antemano. Las **formas especiales** tienen reglas de evaluación propias:
 
-### Modelo y contrato
+- `(define <var> <expr>)`: Evalúa la expresión y almacena el resultado en el entorno actual.
+- `(if <cond> <si-verdadero> <si-falso>)`: Evalúa la condición. Si es verdadera (`#t` o cualquier valor distinto de `#f`), evalúa únicamente la rama verdadera; si es falsa (`#f`), evalúa la rama falsa.
+- `(begin <expr1> <expr2> ...)`: Evalúa secuencialmente las expresiones y devuelve el resultado de la última.
+- Comparaciones numéricas: `>`, `<`, `=`, `>=`, `<=`.
 
-El ejecutable recibe una expresión o programa Lisp por stdin y responde con una representación canónica del valor. Para estas pruebas, una solicitud JSON permite seleccionar operaciones del lector y del evaluador.
+### Modelo mental: Evaluación perezosa y control de flujo
 
-Entrada representativa:
+A diferencia de una función ordinaria, `if` **no debe** evaluar ambas ramas: solo evalúa la rama seleccionada por la condición.
+
+### Tu objetivo en esta etapa
+
+Soportar las formas especiales `define`, `if`, `begin` y operadores relacionales.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "eval", "source": "(begin (define x 4) (if (> x 3) x 0))" }
+{
+  "op": "eval",
+  "source": "(begin (define x 4) (if (> x 3) x 0))"
+}
 ```
 
-Salida exacta:
+#### Formato de Salida
 
 ```json
-{ "value": 4 }
+{
+  "value": 4
+}
 ```
 
-La salida termina con un salto de línea. Ante una solicitud inválida, deja stdout vacío, escribe un diagnóstico que contenga `error` en stderr y termina con un código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Cómo abordarlo
-
-Separa el análisis de la entrada de la lógica central y de la serialización de salida. Define primero las invariantes que implica «definiciones y condicionales», recorre el ejemplo a mano y prueba los límites antes de optimizar. No sustituyas el mecanismo que enseña esta etapa con una función de biblioteca que ya lo resuelva por completo.
-
-Cuida especialmente entradas vacías, límites de índices o longitudes y datos mal formados. El resultado debe ser determinista: conserva el orden indicado por la solicitud y usa JSON compacto.
+1. **Interpreta `define`**: Evalúa el valor y guárdalo en el entorno actual.
+2. **Interpreta `if`**:
+   - Evalúa `cond`.
+   - Si `cond !== false && cond !== "#f"`: evalúa y devuelve `thenBranch`.
+   - De lo contrario: evalúa y devuelve `elseBranch`.
+3. **Interpreta `begin`**:
+   - Itera por las expresiones secundarias evaluándolas en orden. Devuelve el valor de la última.
+4. **Implementa comparadores**: `>`, `<`, `=`. Devuelven booleano (`true`/`false` o `#t`/`#f`).
+5. **Emite la salida**: Escribe `{"value": resultado}` en stdout.
 
 ### Criterios de aceptación
 
-- La entrada representativa produce exactamente la salida mostrada.
-- Las entradas inválidas siguen el contrato de stderr y código de salida.
-- Las capacidades de etapas anteriores continúan funcionando.
+- ✅ `define` introduce nuevas variables en el entorno.
+- ✅ `if` evalúa condicionalmente solo la rama correspondiente.
+- ✅ `begin` ejecuta secuencias de sentencias.
