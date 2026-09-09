@@ -1,12 +1,18 @@
-## Cuantificadores perezosos y reemplazo
+## Cuantificadores Perezosos (+?, *?) y Reemplazo de Texto
 
-Implementa repetición perezosa y expansión de capturas en reemplazos. Esta etapa añade una capacidad observable al proyecto; conserva las operaciones que ya funcionaban en etapas anteriores.
+Por defecto, los cuantificadores son codiciosos. Añadir un signo de interrogación `?` al cuantificador (`+?`, `*?`) lo convierte en **perezoso (lazy)**: coincide con el menor número posible de caracteres necesarios. Además, la operación `replace` sustituye coincidencias interpolando grupos capturados (`$1`, `$2`).
 
-### Modelo y contrato
+### Modelo mental: Cuantificador perezoso y sustitución con $N
 
-El arnés recibe JSON con el patrón y el texto. Los índices son offsets Unicode basados en cero y el motor debe implementar la sintaxis indicada sin usar regex del lenguaje.
+- `<.+>` sobre `"<a><b>"` (codicioso): coincide con `"<a><b>"` de extremo a extremo.
+- `<.+?>` sobre `"<a><b>"` (perezoso): coincide primero con `"<a>"` y luego con `"<b>"`.
+- Sustitución con `$1`: si el grupo 1 capturó `"a"`, el reemplazo `"[$1]"` produce `"[a]"`.
 
-Entrada representativa:
+### Tu objetivo en esta etapa
+
+Soportar cuantificadores perezosos y la operación `op: "replace"` con `all: true` y retro-referencias `$1`.
+
+#### Formato de Entrada
 
 ```json
 {
@@ -18,22 +24,25 @@ Entrada representativa:
 }
 ```
 
-Salida exacta:
+#### Formato de Salida
 
 ```json
-{ "text": "[a][b]" }
+{
+  "text": "[a][b]"
+}
 ```
 
-La salida termina con un salto de línea. Ante una solicitud inválida, deja stdout vacío, escribe un diagnóstico que contenga `error` en stderr y termina con un código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Cómo abordarlo
-
-Separa el análisis de la entrada de la lógica central y de la serialización de salida. Define primero las invariantes que implica «cuantificadores perezosos y reemplazo», recorre el ejemplo a mano y prueba los límites antes de optimizar. No sustituyas el mecanismo que enseña esta etapa con una función de biblioteca que ya lo resuelva por completo.
-
-Cuida especialmente entradas vacías, límites de índices o longitudes y datos mal formados. El resultado debe ser determinista: conserva el orden indicado por la solicitud y usa JSON compacto.
+1. **Implementa cuantificadores perezosos (`+?`, `*?`)**:
+   - En lugar de consumir el máximo número de repeticiones primero, intenta primero con la cantidad mínima (1 para `+?`, 0 para `*?`) y solo incrementa repeticiones si el resto del patrón falla.
+2. **Implementa la sustitución de grupos**:
+   - En `replacement`, sustituye `$1` por el texto del grupo 1, `$2` por el grupo 2, etc.
+3. **Bucle de reemplazo global (`all: true`)**:
+   - Encuentra todas las coincidencias disjuntas y sustitúyelas en orden.
+4. **Emite la salida**: Escribe `{"text": textoReemplazado}` en stdout.
 
 ### Criterios de aceptación
 
-- La entrada representativa produce exactamente la salida mostrada.
-- Las entradas inválidas siguen el contrato de stderr y código de salida.
-- Las capacidades de etapas anteriores continúan funcionando.
+- ✅ Soporta cuantificadores no codiciosos/perezosos (`+?`, `*?`).
+- ✅ Sustituye variables de captura `$1`, `$2` en la plantilla de reemplazo.

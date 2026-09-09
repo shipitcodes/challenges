@@ -1,33 +1,46 @@
-## Anchors and search
+## Anchors (^ and $) and Substring Search
 
-Distinguish matching from the start versus searching any position, and apply ^ and $. This stage adds one observable capability to the project; keep every operation from earlier stages working.
+Unlike prefix matching, `search` looks for pattern occurrences across arbitrary offsets unless constrained by anchors:
 
-### Model and contract
+- `^`: Anchors matching to text start (offset 0).
+- `$`: Anchors matching to text end.
 
-The harness receives JSON containing the pattern and text. Indices are zero-based Unicode offsets, and the engine must implement the stated syntax without the language regex library.
+### Mental Model: Sliding Offset and Anchors
 
-Representative input:
+- If prefixed with `^`: only evaluate at index 0.
+- Otherwise: slide starting index $i$ across text length.
+- If suffixed with `$`: ensure matching consumes text until end.
+
+### Your Goal in this Stage
+
+Implement `op: "search"` with `^` and `$` anchor support.
+
+#### Input Format
 
 ```json
-{ "op": "search", "pattern": "^cat$", "text": "a cat" }
+{
+  "op": "search",
+  "pattern": "^cat$",
+  "text": "a cat"
+}
 ```
 
-Exact output:
+#### Output Format
 
 ```json
-{ "matched": false }
+{
+  "matched": false
+}
 ```
 
-The output ends with a newline. For an invalid request, leave stdout empty, write a diagnostic containing `error` to stderr, and exit with a non-zero status.
+### Step-by-Step Implementation Guide
 
-### How to approach it
+1. **Parse anchors**: Extract leading `^` and trailing `$`.
+2. **Scan offsets**: Test match starting at each position.
+3. **Enforce `$`**: Ensure candidate match reaches string end.
+4. **Emit output**: Print JSON object.
 
-Keep input parsing, core logic, and output serialization separate. First write down the invariants behind “anchors and search”, walk through the example by hand, and exercise boundaries before optimizing. Do not replace the mechanism taught by this stage with a library function that solves it completely.
+### Acceptance Criteria
 
-Pay particular attention to empty inputs, index or length boundaries, and malformed data. The result must be deterministic: preserve the ordering required by the request and emit compact JSON.
-
-### Acceptance criteria
-
-- The representative input produces exactly the output shown.
-- Invalid input follows the stderr and exit-status contract.
-- Capabilities from earlier stages keep working.
+- ✅ Correctly enforces `^` and `$`.
+- ✅ Discovers substring matches anywhere in text when unanchored.

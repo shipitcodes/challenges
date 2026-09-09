@@ -1,33 +1,48 @@
-## Captures
+## Capture Groups
 
-Record the text and boundaries of every group during backtracking. This stage adds one observable capability to the project; keep every operation from earlier stages working.
+Parentheses also **capture** matching substrings for extraction.
 
-### Model and contract
+### Mental Model: Indexed Capture Vectors
 
-The harness receives JSON containing the pattern and text. Indices are zero-based Unicode offsets, and the engine must implement the stated syntax without the language regex library.
+Groups index by the position of their opening parenthesis:
 
-Representative input:
+- `(a+)(b)` over `"zaaab"`:
+  - Total span: `[1, 5]` (`"aaab"`).
+  - Group 1: `"aaa"`.
+  - Group 2: `"b"`.
+  - `groups: ["aaa", "b"]`.
+
+### Your Goal in this Stage
+
+Record substrings matched by each parenthesized group in `groups`.
+
+#### Input Format
 
 ```json
-{ "op": "search", "pattern": "(a+)(b)", "text": "zaaab" }
+{
+  "op": "search",
+  "pattern": "(a+)(b)",
+  "text": "zaaab"
+}
 ```
 
-Exact output:
+#### Output Format
 
 ```json
-{ "matched": true, "span": [1, 5], "groups": ["aaa", "b"] }
+{
+  "matched": true,
+  "span": [1, 5],
+  "groups": ["aaa", "b"]
+}
 ```
 
-The output ends with a newline. For an invalid request, leave stdout empty, write a diagnostic containing `error` to stderr, and exit with a non-zero status.
+### Step-by-Step Implementation Guide
 
-### How to approach it
+1. **Record group bounds**: Store start/end indices upon entering and leaving parens.
+2. **Extract slices**: Slice captured substrings.
+3. **Emit output**: Print JSON with `groups`.
 
-Keep input parsing, core logic, and output serialization separate. First write down the invariants behind “captures”, walk through the example by hand, and exercise boundaries before optimizing. Do not replace the mechanism taught by this stage with a library function that solves it completely.
+### Acceptance Criteria
 
-Pay particular attention to empty inputs, index or length boundaries, and malformed data. The result must be deterministic: preserve the ordering required by the request and emit compact JSON.
-
-### Acceptance criteria
-
-- The representative input produces exactly the output shown.
-- Invalid input follows the stderr and exit-status contract.
-- Capabilities from earlier stages keep working.
+- ✅ Captures text within parentheses.
+- ✅ Orders captures by opening parenthesis.

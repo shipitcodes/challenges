@@ -1,33 +1,45 @@
-## Alternancia
+## Alternancia y Ramificación: Operador Pipe (|)
 
-Construye alternativas con precedencia menor que la concatenación. Esta etapa añade una capacidad observable al proyecto; conserva las operaciones que ya funcionaban en etapas anteriores.
+El operador `|` permite especificar ramas alternativas (como `cat|dog`). Coincide si cualquiera de las ramas separadas por el pipe tiene éxito.
 
-### Modelo y contrato
+### Modelo mental: Evaluación de ramas ordenadas
 
-El arnés recibe JSON con el patrón y el texto. Los índices son offsets Unicode basados en cero y el motor debe implementar la sintaxis indicada sin usar regex del lenguaje.
+Al encontrar `ramaA|ramaB`:
 
-Entrada representativa:
+1. Se intenta cotejar `ramaA` en la posición actual.
+2. Si `ramaA` coincide, se toma esa bifurcación.
+3. Si `ramaA` no coincide, se retrocede al punto de inicio y se intenta `ramaB`.
+
+### Tu objetivo en esta etapa
+
+Soportar alternancia con `|` en `op: "search"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "search", "pattern": "cat|dog", "text": "a dog" }
+{
+  "op": "search",
+  "pattern": "cat|dog",
+  "text": "a dog"
+}
 ```
 
-Salida exacta:
+#### Formato de Salida
 
 ```json
-{ "matched": true, "span": [2, 5] }
+{
+  "matched": true,
+  "span": [2, 5]
+}
 ```
 
-La salida termina con un salto de línea. Ante una solicitud inválida, deja stdout vacío, escribe un diagnóstico que contenga `error` en stderr y termina con un código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Cómo abordarlo
-
-Separa el análisis de la entrada de la lógica central y de la serialización de salida. Define primero las invariantes que implica «alternancia», recorre el ejemplo a mano y prueba los límites antes de optimizar. No sustituyas el mecanismo que enseña esta etapa con una función de biblioteca que ya lo resuelva por completo.
-
-Cuida especialmente entradas vacías, límites de índices o longitudes y datos mal formados. El resultado debe ser determinista: conserva el orden indicado por la solicitud y usa JSON compacto.
+1. **Divide el patrón en alternativas**: Divide el patrón en las opciones separadas por `|` (fuera de grupos).
+2. **Prueba cada rama en orden**: Para cada rama, ejecuta el motor de cotejo; si una rama tiene éxito, devuelve la coincidencia.
+3. **Emite la salida**: Escribe el JSON en stdout.
 
 ### Criterios de aceptación
 
-- La entrada representativa produce exactamente la salida mostrada.
-- Las entradas inválidas siguen el contrato de stderr y código de salida.
-- Las capacidades de etapas anteriores continúan funcionando.
+- ✅ Coincide con cualquiera de las opciones separadas por `|`.
+- ✅ Reporta el `span` correspondiente a la rama que coincidió.

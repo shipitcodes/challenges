@@ -1,33 +1,51 @@
-## Anclas y búsqueda
+## Anclas de Inicio (^) y Fin ($), y Búsqueda en Subcadenas
 
-Distingue coincidencia desde el inicio de búsqueda en cualquier posición y aplica ^ y $. Esta etapa añade una capacidad observable al proyecto; conserva las operaciones que ya funcionaban en etapas anteriores.
+A diferencia de `match` (que exige coincidencia desde el inicio), la operación `search` busca la expresión en cualquier posición dentro del texto, a menos que esté restringida por anclas:
 
-### Modelo y contrato
+- `^`: Obliga a que la coincidencia empiece exactamente en el índice 0 del texto.
+- `$`: Obliga a que la coincidencia termine exactamente en el último carácter del texto.
 
-El arnés recibe JSON con el patrón y el texto. Los índices son offsets Unicode basados en cero y el motor debe implementar la sintaxis indicada sin usar regex del lenguaje.
+### Modelo mental: Ventana deslizante y anclas
 
-Entrada representativa:
+- Si el patrón inicia con `^`: solo se intenta cotejar en la posición inicial 0.
+- Si no tiene `^`: se intenta cotejar en cada posición $i = 0, 1, 2, dots, 	ext{text.length}$.
+- Si el patrón termina con `$`: la coincidencia solo es válida si consume el texto hasta su final.
+
+### Tu objetivo en esta etapa
+
+Soportar `op: "search"` con las anclas `^` y `$`. Si coincide, devolver `matched: true` y `span: [inicio, fin]`; si no, devolver `matched: false`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "search", "pattern": "^cat$", "text": "a cat" }
+{
+  "op": "search",
+  "pattern": "^cat$",
+  "text": "a cat"
+}
 ```
 
-Salida exacta:
+#### Formato de Salida
 
 ```json
-{ "matched": false }
+{
+  "matched": false
+}
 ```
 
-La salida termina con un salto de línea. Ante una solicitud inválida, deja stdout vacío, escribe un diagnóstico que contenga `error` en stderr y termina con un código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Cómo abordarlo
-
-Separa el análisis de la entrada de la lógica central y de la serialización de salida. Define primero las invariantes que implica «anclas y búsqueda», recorre el ejemplo a mano y prueba los límites antes de optimizar. No sustituyas el mecanismo que enseña esta etapa con una función de biblioteca que ya lo resuelva por completo.
-
-Cuida especialmente entradas vacías, límites de índices o longitudes y datos mal formados. El resultado debe ser determinista: conserva el orden indicado por la solicitud y usa JSON compacto.
+1. **Detecta anclas**:
+   - Revisa si el patrón comienza con `^` y retíralo para el cotejo interno.
+   - Revisa si el patrón termina con `$` (y no está escapado) y retíralo.
+2. **Búsqueda con ventana deslizante**:
+   - Si tiene `^`: intenta cotejar únicamente en el desplazamiento 0.
+   - Si no tiene `^`: itera el desplazamiento inicial `start` desde 0 hasta el final del texto.
+3. **Verificación de ancla final `$`**:
+   - Si tiene `$`, la coincidencia solo es exitosa si el índice final alcanza `text.length`.
+4. **Emite la salida**: Escribe el resultado en stdout.
 
 ### Criterios de aceptación
 
-- La entrada representativa produce exactamente la salida mostrada.
-- Las entradas inválidas siguen el contrato de stderr y código de salida.
-- Las capacidades de etapas anteriores continúan funcionando.
+- ✅ Respeta `^` para anclar al inicio y `$` para anclar al final.
+- ✅ Encuentra subcadenas en cualquier posición si no hay anclas.

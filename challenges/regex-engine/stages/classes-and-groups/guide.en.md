@@ -1,33 +1,48 @@
-## Classes and groups
+## Character Classes and Grouping
 
-Add classes, ranges, negation, and groups to control precedence. This stage adds one observable capability to the project; keep every operation from earlier stages working.
+Character classes bracket allowed characters:
 
-### Model and contract
+- Ranges: `[a-z]`, `[A-C]`.
+- Negation: `[^0-9]` (any non-digit).
+- Parentheses: `([A-C][^0-9])+` groups multi-token subpatterns under quantifiers.
 
-The harness receives JSON containing the pattern and text. Indices are zero-based Unicode offsets, and the engine must implement the stated syntax without the language regex library.
+### Mental Model: Per-Character Predicates
 
-Representative input:
+- `[A-C]`: tests character code range $A dots C$.
+- `[^0-9]`: inverts membership predicate.
+- `(...)+`: repeats the composite group.
+
+### Your Goal in this Stage
+
+Support character classes (ranges, negation) and grouped quantifier subexpressions.
+
+#### Input Format
 
 ```json
-{ "op": "search", "pattern": "([A-C][^0-9])+", "text": "xxAbCz7" }
+{
+  "op": "search",
+  "pattern": "([A-C][^0-9])+",
+  "text": "xxAbCz7"
+}
 ```
 
-Exact output:
+#### Output Format
 
 ```json
-{ "matched": true, "span": [2, 6] }
+{
+  "matched": true,
+  "span": [2, 6]
+}
 ```
 
-The output ends with a newline. For an invalid request, leave stdout empty, write a diagnostic containing `error` to stderr, and exit with a non-zero status.
+### Step-by-Step Implementation Guide
 
-### How to approach it
+1. **Parse bracket classes**: Extract ranges and negation flag.
+2. **Parse parentheses groups**: Treat inner sequence as composite atom.
+3. **Emit output**: Print JSON object.
 
-Keep input parsing, core logic, and output serialization separate. First write down the invariants behind “classes and groups”, walk through the example by hand, and exercise boundaries before optimizing. Do not replace the mechanism taught by this stage with a library function that solves it completely.
+### Acceptance Criteria
 
-Pay particular attention to empty inputs, index or length boundaries, and malformed data. The result must be deterministic: preserve the ordering required by the request and emit compact JSON.
-
-### Acceptance criteria
-
-- The representative input produces exactly the output shown.
-- Invalid input follows the stderr and exit-status contract.
-- Capabilities from earlier stages keep working.
+- ✅ Matches character classes and ranges.
+- ✅ Inverts negated classes.
+- ✅ Quantifies nested parenthesized groups.

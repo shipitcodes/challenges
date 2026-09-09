@@ -1,33 +1,54 @@
-## Clases y grupos
+## Clases de Caracteres ([abc], [A-Z], [^0-9]) y Agrupación
 
-Añade clases, rangos, negación y grupos para controlar precedencia. Esta etapa añade una capacidad observable al proyecto; conserva las operaciones que ya funcionaban en etapas anteriores.
+Las clases de caracteres entre corchetes coinciden con un único carácter de un conjunto:
 
-### Modelo y contrato
+- Rangos: `[a-z]`, `[0-9]`, `[A-C]`.
+- Negadas: `[^0-9]` (coincide con cualquier carácter que **no** sea dígito).
+- Agrupación con paréntesis: `([A-C][^0-9])+` permite aplicar cuantificadores a secuencias complejas.
 
-El arnés recibe JSON con el patrón y el texto. Los índices son offsets Unicode basados en cero y el motor debe implementar la sintaxis indicada sin usar regex del lenguaje.
+### Modelo mental: Conjunto de predicados por carácter
 
-Entrada representativa:
+Una clase `[A-C][^0-9]`:
+
+- Primer átomo: `[A-C]` -> carácter entre `'A'` y `'C'`.
+- Segundo átomo: `[^0-9]` -> cualquier carácter que no esté entre `'0'` y `'9'`.
+- Paréntesis `(...)+`: Agrupa los dos átomos anteriores para que el cuantificador `+` repita la pareja completa.
+
+### Tu objetivo en esta etapa
+
+Soportar clases de caracteres positivas, con rangos, negadas y grupos con cuantificadores.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "search", "pattern": "([A-C][^0-9])+", "text": "xxAbCz7" }
+{
+  "op": "search",
+  "pattern": "([A-C][^0-9])+",
+  "text": "xxAbCz7"
+}
 ```
 
-Salida exacta:
+#### Formato de Salida
 
 ```json
-{ "matched": true, "span": [2, 6] }
+{
+  "matched": true,
+  "span": [2, 6]
+}
 ```
 
-La salida termina con un salto de línea. Ante una solicitud inválida, deja stdout vacío, escribe un diagnóstico que contenga `error` en stderr y termina con un código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Cómo abordarlo
-
-Separa el análisis de la entrada de la lógica central y de la serialización de salida. Define primero las invariantes que implica «clases y grupos», recorre el ejemplo a mano y prueba los límites antes de optimizar. No sustituyas el mecanismo que enseña esta etapa con una función de biblioteca que ya lo resuelva por completo.
-
-Cuida especialmente entradas vacías, límites de índices o longitudes y datos mal formados. El resultado debe ser determinista: conserva el orden indicado por la solicitud y usa JSON compacto.
+1. **Parsea clases `[...]`**:
+   - Si inicia con `^`: es negada.
+   - Detecta rangos `x-y` comparando códigos de carácter (`char >= 'A' && char <= 'C'`).
+2. **Parsea grupos `(...)`**:
+   - Trata el contenido entre paréntesis como un sub-patrón compuesto.
+3. **Aplica cuantificadores sobre grupos o clases**.
+4. **Emite la salida**: Escribe el resultado en stdout.
 
 ### Criterios de aceptación
 
-- La entrada representativa produce exactamente la salida mostrada.
-- Las entradas inválidas siguen el contrato de stderr y código de salida.
-- Las capacidades de etapas anteriores continúan funcionando.
+- ✅ Interpreta clases simples y rangos alfanuméricos.
+- ✅ Interpreta clases negadas (`[^`...`]`).
+- ✅ Agrupa sub-expresiones con paréntesis y permite cuantificarlas.

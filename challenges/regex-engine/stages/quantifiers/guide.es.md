@@ -1,33 +1,49 @@
-## Cuantificadores
+## Cuantificadores Codiciosos: +, * y ?
 
-Parsea y ejecuta *, + y ? con repetición codiciosa. Esta etapa añade una capacidad observable al proyecto; conserva las operaciones que ya funcionaban en etapas anteriores.
+Los cuantificadores modifican el átomo anterior para indicar repetición codiciosa (_greedy_):
 
-### Modelo y contrato
+- `+`: Una o más repeticiones (mínimo 1).
+- `*`: Cero o más repeticiones (mínimo 0).
+- `?`: Cero o una repetición (opcional).
 
-El arnés recibe JSON con el patrón y el texto. Los índices son offsets Unicode basados en cero y el motor debe implementar la sintaxis indicada sin usar regex del lenguaje.
+### Modelo mental: Coincidencia codiciosa (_Greedy_) y Backtracking
 
-Entrada representativa:
+Los cuantificadores codiciosos intentan consumir la mayor cantidad posible de caracteres. Si el resto del patrón falla posteriormente, el motor retrocede (_backtracks_) paso a paso liberando un carácter hasta que el resto del patrón pueda coincidir.
+
+### Tu objetivo en esta etapa
+
+Soportar los cuantificadores `+`, `*`, `?` en `op: "search"`, devolviendo `span: [inicio, fin]`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "search", "pattern": "ab+c?", "text": "xxabbbczz" }
+{
+  "op": "search",
+  "pattern": "ab+c?",
+  "text": "xxabbbczz"
+}
 ```
 
-Salida exacta:
+#### Formato de Salida
 
 ```json
-{ "matched": true, "span": [2, 7] }
+{
+  "matched": true,
+  "span": [2, 7]
+}
 ```
 
-La salida termina con un salto de línea. Ante una solicitud inválida, deja stdout vacío, escribe un diagnóstico que contenga `error` en stderr y termina con un código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Cómo abordarlo
-
-Separa el análisis de la entrada de la lógica central y de la serialización de salida. Define primero las invariantes que implica «cuantificadores», recorre el ejemplo a mano y prueba los límites antes de optimizar. No sustituyas el mecanismo que enseña esta etapa con una función de biblioteca que ya lo resuelva por completo.
-
-Cuida especialmente entradas vacías, límites de índices o longitudes y datos mal formados. El resultado debe ser determinista: conserva el orden indicado por la solicitud y usa JSON compacto.
+1. **Parsea el patrón en unidades de átomo + cuantificador**:
+   - Cada átomo (literal o punto) puede ir seguido opcionalmente de `+`, `*` o `?`.
+2. **Implementa cotejo recursivo con retroceso (backtracking)**:
+   - Para `*`: consume el átomo codiciosamente tantas veces como sea posible, y si el resto falla, retrocede una repetición.
+   - Para `+`: exige al menos 1 coincidencia y luego procede como `*`.
+   - Para `?`: intenta primero coincidir 1 vez; si falla el resto, intenta con 0 coincidencias.
+3. **Emite la salida**: Escribe el objeto con `matched` y `span` en stdout.
 
 ### Criterios de aceptación
 
-- La entrada representativa produce exactamente la salida mostrada.
-- Las entradas inválidas siguen el contrato de stderr y código de salida.
-- Las capacidades de etapas anteriores continúan funcionando.
+- ✅ Resuelve `+`, `*` y `?` de forma codiciosa.
+- ✅ Aplica retroceso (backtracking) cuando sea necesario.
