@@ -1,31 +1,47 @@
-## Resource records
+## Resource Records (Type A RDATA)
 
-Walk sections and decode name, type, class, TTL, and RDATA with strict bounds. Keep the capabilities from earlier stages working.
+In DNS replies, `A` records hold IPv4 addresses packed into 4 raw bytes. In this stage, you will decode these bytes into standard dotted-decimal notation.
 
-### Observable contract
+### Mental Model: Four IPv4 Octets
 
-The harness uses JSON and represents DNS packets as lowercase hexadecimal. Network exchanges are modelled with responses supplied in the request so assessment stays deterministic.
+The 4 bytes correspond to IPv4 octets:
+`"5db8d822"` ->
+
+- Octet 1: `0x5d` = 93
+- Octet 2: `0xb8` = 184
+- Octet 3: `0xd8` = 216
+- Octet 4: `0x22` = 34
+  Result: `"93.184.216.34"`.
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "decode-a-rdata"` and an 8-character (4-byte) `hex` string. Output the dotted-decimal `address`.
+
+#### Input Format
 
 ```json
-{ "op": "decode-a-rdata", "hex": "5db8d822" }
+{
+  "op": "decode-a-rdata",
+  "hex": "5db8d822"
+}
 ```
 
-must produce exactly:
+#### Output Format
 
 ```json
-{ "address": "93.184.216.34" }
+{
+  "address": "93.184.216.34"
+}
 ```
 
-Output is compact JSON followed by a newline. Invalid input leaves stdout empty, writes a diagnostic containing `error` to stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Implementation
+1. **Validate length**: `hex` must be 8 characters.
+2. **Extract octets**: Parse four 2-character hex slices into integers.
+3. **Join with dots**: Form `o1.o2.o3.o4`.
+4. **Emit output**: Print JSON with `address`.
 
-Keep encoding, validation, and traversal separate. Check every length before advancing the cursor, interpret integers in network byte order, and bound all pointer or reference following. Fixtures replace transport only: the logic must later be reusable with real UDP.
+### Acceptance Criteria
 
-Also test truncated packets, overlong labels, out-of-range offsets, and cycles. Do not use the system DNS resolver for the mechanism taught in this stage.
-
-### Acceptance criteria
-
-- The example matches byte for byte.
-- Malformed data fails in a controlled way.
-- Record and result ordering is deterministic.
+- ✅ Converts 4 bytes into valid dotted-decimal IPv4 string.
+- ✅ Fails on invalid lengths.

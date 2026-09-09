@@ -1,10 +1,20 @@
-## Iterative resolution
+## Iterative Resolution and Next-Hop Selection
 
-Choose delegations and glue records until reaching an authoritative answer. Keep the capabilities from earlier stages working.
+An iterative resolver chases DNS delegations. When an intermediate server does not possess the answer, it returns NS records in `authority` and glue A records in `additional`.
 
-### Observable contract
+### Mental Model: Linking Authority NS to Additional Glue
 
-The harness uses JSON and represents DNS packets as lowercase hexadecimal. Network exchanges are modelled with responses supplied in the request so assessment stays deterministic.
+When evaluating a referral response:
+
+1. Find the `NS` record in `authority` and read its `target` hostname.
+2. Find the matching `A` glue record in `additional` where `name === target`.
+3. Extract its IP `address` as the next-hop `server` to query.
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "next-hop"`, `query`, `authority`, and `additional`. Determine the next hop target server IP.
+
+#### Input Format
 
 ```json
 {
@@ -19,22 +29,22 @@ The harness uses JSON and represents DNS packets as lowercase hexadecimal. Netwo
 }
 ```
 
-must produce exactly:
+#### Output Format
 
 ```json
-{ "server": "199.43.135.53", "query": "www.example.com" }
+{
+  "server": "199.43.135.53",
+  "query": "www.example.com"
+}
 ```
 
-Output is compact JSON followed by a newline. Invalid input leaves stdout empty, writes a diagnostic containing `error` to stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Implementation
+1. **Find NS target**: Select first `NS` record in `authority`.
+2. **Match glue**: Find `A` record in `additional` matching `target`.
+3. **Emit output**: Output `server` and `query` in JSON.
 
-Keep encoding, validation, and traversal separate. Check every length before advancing the cursor, interpret integers in network byte order, and bound all pointer or reference following. Fixtures replace transport only: the logic must later be reusable with real UDP.
+### Acceptance Criteria
 
-Also test truncated packets, overlong labels, out-of-range offsets, and cycles. Do not use the system DNS resolver for the mechanism taught in this stage.
-
-### Acceptance criteria
-
-- The example matches byte for byte.
-- Malformed data fails in a controlled way.
-- Record and result ordering is deterministic.
+- ✅ Resolves glue record for authority NS.
+- ✅ Preserves query string.

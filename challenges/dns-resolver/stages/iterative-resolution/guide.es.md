@@ -1,10 +1,21 @@
-## Resolución iterativa
+## Resolución Iterativa y Selección de Siguiente Salto (Next-Hop)
 
-Elige delegaciones y glue records hasta alcanzar una respuesta autoritativa. Conserva las capacidades de las etapas anteriores.
+Un resolver iterativo no delega en otros la consulta completa: si un servidor DNS no conoce la respuesta final, devuelve registros NS (_Authority_) indicando qué servidores podrían saberla, junto con registros A (_Glue Records_ en _Additional_) con las IPs de esos servidores.
 
-### Contrato observable
+### Modelo mental: Enlazar Authority con Additional
 
-El arnés usa JSON y representa paquetes DNS como hexadecimal minúsculo. Las consultas de red se modelan con respuestas proporcionadas en la solicitud para que la evaluación sea determinista.
+Cuando el resolver recibe una respuesta intermedia:
+
+1. Inspecciona la sección `authority` buscando un registro de tipo `NS` (servidor de nombres).
+2. Obtiene el nombre del servidor en `target` (ej. `"a.iana-servers.net"`).
+3. Busca en la sección `additional` un registro de tipo `A` cuyo `name` coincida con ese `target`.
+4. La dirección IP encontrada (`address`) es el siguiente salto (`server`) al que enviar la consulta `query`.
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "next-hop"`, la consulta `query`, y los arreglos `authority` y `additional`. Determinar la IP del siguiente servidor.
+
+#### Formato de Entrada
 
 ```json
 {
@@ -19,22 +30,22 @@ El arnés usa JSON y representa paquetes DNS como hexadecimal minúsculo. Las co
 }
 ```
 
-debe producir exactamente:
+#### Formato de Salida
 
 ```json
-{ "server": "199.43.135.53", "query": "www.example.com" }
+{
+  "server": "199.43.135.53",
+  "query": "www.example.com"
+}
 ```
 
-La salida es JSON compacto y termina con un salto de línea. Una entrada inválida deja stdout vacío, escribe un diagnóstico con `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Implementación
-
-Separa codificación, validación y recorrido. Comprueba cada longitud antes de avanzar el cursor, interpreta enteros en orden de red y limita cualquier seguimiento de punteros o referencias. Los fixtures sustituyen únicamente el transporte: la lógica debe poder reutilizarse después con UDP real.
-
-Prueba también paquetes truncados, etiquetas demasiado largas, offsets fuera de rango y ciclos. No uses el resolver DNS del sistema para resolver el mecanismo central de esta etapa.
+1. **Localiza el servidor NS objetivo**: Encuentra el primer registro en `authority` con `type === "NS"`. Toma su campo `target`.
+2. **Localiza la IP en Additional (Glue Record)**: Encuentra el registro en `additional` con `type === "A"` y cuyo campo `name` coincida con el `target` obtenido.
+3. **Genera la salida**: Devuelve el objeto con `server` (la dirección IP) y `query` (la consulta original).
 
 ### Criterios de aceptación
 
-- El ejemplo coincide byte por byte.
-- Los datos mal formados fallan de manera controlada.
-- El orden de registros y resultados es determinista.
+- ✅ Asocia correctamente el servidor NS de Authority con su registro Glue en Additional.
+- ✅ Conserva la consulta original sin alteraciones.

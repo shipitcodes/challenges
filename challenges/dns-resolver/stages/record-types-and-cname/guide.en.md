@@ -1,10 +1,20 @@
-## CNAME and common types
+## Record Types and CNAME Chains
 
-Decode A, AAAA, NS, MX, and TXT, and follow CNAME with a hop limit. Keep the capabilities from earlier stages working.
+A `CNAME` record is an alias pointing to another domain name. Resolvers follow CNAME chains to uncover the terminal canonical name and its corresponding IP addresses.
 
-### Observable contract
+### Mental Model: Chasing CNAME Aliases
 
-The harness uses JSON and represents DNS packets as lowercase hexadecimal. Network exchanges are modelled with responses supplied in the request so assessment stays deterministic.
+When resolving `"www.example.test"`:
+
+1. `CNAME: www.example.test -> origin.example.test`
+2. `A: origin.example.test -> 192.0.2.10`
+   The canonical name is `origin.example.test`, resolving to `["192.0.2.10"]`.
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "resolve-chain"`, query `name`, and `answers`. Output `canonical` name and resolved `addresses`.
+
+#### Input Format
 
 ```json
 {
@@ -21,22 +31,22 @@ The harness uses JSON and represents DNS packets as lowercase hexadecimal. Netwo
 }
 ```
 
-must produce exactly:
+#### Output Format
 
 ```json
-{ "canonical": "origin.example.test", "addresses": ["192.0.2.10"] }
+{
+  "canonical": "origin.example.test",
+  "addresses": ["192.0.2.10"]
+}
 ```
 
-Output is compact JSON followed by a newline. Invalid input leaves stdout empty, writes a diagnostic containing `error` to stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Implementation
+1. **Follow alias chain**: Follow CNAME targets until reaching a non-CNAME name (`canonical`).
+2. **Collect IPs**: Find all `A` records matching `canonical` and collect `address` values.
+3. **Emit output**: Print JSON object to stdout.
 
-Keep encoding, validation, and traversal separate. Check every length before advancing the cursor, interpret integers in network byte order, and bound all pointer or reference following. Fixtures replace transport only: the logic must later be reusable with real UDP.
+### Acceptance Criteria
 
-Also test truncated packets, overlong labels, out-of-range offsets, and cycles. Do not use the system DNS resolver for the mechanism taught in this stage.
-
-### Acceptance criteria
-
-- The example matches byte for byte.
-- Malformed data fails in a controlled way.
-- Record and result ordering is deterministic.
+- ✅ Resolves single and multi-hop CNAME chains.
+- ✅ Collects all matching IP addresses under canonical name.

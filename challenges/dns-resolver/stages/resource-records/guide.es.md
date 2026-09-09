@@ -1,31 +1,51 @@
-## Registros de recursos
+## Decodificación de Registros de Recursos (RDATA Tipo A)
 
-Recorre secciones y decodifica nombre, tipo, clase, TTL y RDATA con límites estrictos. Conserva las capacidades de las etapas anteriores.
+En una respuesta DNS, los registros de tipo `A` contienen direcciones IPv4 empaquetadas en exactamente 4 bytes binarios (_RDATA_). En esta etapa decodificarás esos 4 bytes a la representación estándar de puntos decimales.
 
-### Contrato observable
+### Modelo mental: Cuatro octetos IPv4
 
-El arnés usa JSON y representa paquetes DNS como hexadecimal minúsculo. Las consultas de red se modelan con respuestas proporcionadas en la solicitud para que la evaluación sea determinista.
+Los 4 bytes binarios representan los cuatro octetos de una dirección IP:
+`"5db8d822"` ->
+
+- Octeto 1: `0x5d` = 93
+- Octeto 2: `0xb8` = 184
+- Octeto 3: `0xd8` = 216
+- Octeto 4: `0x22` = 34
+  Dirección resultante: `"93.184.216.34"`.
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "decode-a-rdata"` y `hex` de 8 caracteres (4 bytes). Devolver la dirección en `address`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "decode-a-rdata", "hex": "5db8d822" }
+{
+  "op": "decode-a-rdata",
+  "hex": "5db8d822"
+}
 ```
 
-debe producir exactamente:
+#### Formato de Salida
 
 ```json
-{ "address": "93.184.216.34" }
+{
+  "address": "93.184.216.34"
+}
 ```
 
-La salida es JSON compacto y termina con un salto de línea. Una entrada inválida deja stdout vacío, escribe un diagnóstico con `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Implementación
-
-Separa codificación, validación y recorrido. Comprueba cada longitud antes de avanzar el cursor, interpreta enteros en orden de red y limita cualquier seguimiento de punteros o referencias. Los fixtures sustituyen únicamente el transporte: la lógica debe poder reutilizarse después con UDP real.
-
-Prueba también paquetes truncados, etiquetas demasiado largas, offsets fuera de rango y ciclos. No uses el resolver DNS del sistema para resolver el mecanismo central de esta etapa.
+1. **Validación**: Verifica que `hex` tenga exactamente 8 caracteres (4 bytes). Si no, emite `error` en stderr y sal con código 1.
+2. **Parsea cada octeto**:
+   - Octeto 1: `parseInt(hex.slice(0, 2), 16)`
+   - Octeto 2: `parseInt(hex.slice(2, 4), 16)`
+   - Octeto 3: `parseInt(hex.slice(4, 6), 16)`
+   - Octeto 4: `parseInt(hex.slice(6, 8), 16)`
+3. **Une con puntos**: Forma la cadena `"${o1}.${o2}.${o3}.${o4}"`.
+4. **Emite la salida**: Escribe `{"address": "<ip>"}` en stdout.
 
 ### Criterios de aceptación
 
-- El ejemplo coincide byte por byte.
-- Los datos mal formados fallan de manera controlada.
-- El orden de registros y resultados es determinista.
+- ✅ Convierte con precisión los 4 bytes a formato decimal separado por puntos.
+- ✅ Rechaza longitudes incorrectas con código 1 y `error` en stderr.
