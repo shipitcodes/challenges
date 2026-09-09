@@ -1,31 +1,50 @@
-## Tree format
+## Git Tree Object Format
 
-Implement tree format as one cumulative capability of the project. This stage preserves everything built earlier.
+A **tree** object represents a filesystem directory, mapping filenames to child blob/tree SHA-1 hashes and permission modes.
 
-### Verifiable boundary
+### Mental Model: Binary Tree Entries
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+1. **Header**: `tree <total_payload_bytes>\0`
+2. **Entry Record**:
+   - File mode in octal text (e.g. `100644` regular, `100755` executable, `40000` directory).
+   - Space separator ` `.
+   - Filename string.
+   - Null byte `\0`.
+   - **20 raw binary bytes** of the SHA-1 hash (not 40 hex characters).
+3. **Sort Order**: Entries sort by byte order of entry names.
+
+### Your Goal in this Stage
+
+Encode and validate binary Git tree structures for `op: "tree-format"`.
+
+#### Input Format
 
 ```json
-{ "op": "tree-format", "fixture": "representative" }
+{
+  "op": "tree-format",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "tree-format", "status": "ok" }
+{
+  "capability": "tree-format",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Ensure `op === "tree-format"` and `fixture`.
+2. **Construct binary entries**:
+   - Write mode and name ending in `\0`.
+   - Append 20 raw bytes of SHA-1 digest.
+3. **Enforce ordering**: Order entries canonically.
+4. **Emit output**: Print JSON response to stdout.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Encodes mode, name, null byte, and 20-byte raw SHA-1.
+- ✅ Sorts tree entries canonically.

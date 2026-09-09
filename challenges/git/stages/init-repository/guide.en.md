@@ -1,31 +1,49 @@
-## Initialize the repository
+## Initialize the Repository (.git)
 
-Implement initialize the repository as one cumulative capability of the project. This stage preserves everything built earlier.
+Git stores its entire version database (history, branches, and content objects) within a hidden `.git` directory at the repository root. In this stage, you create the filesystem scaffold required for a functional Git repository.
 
-### Verifiable boundary
+### Mental Model: The .git Anatomy
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+A freshly initialized Git repository requires:
+
+- `.git/objects/`: Houses content-addressed blob, tree, and commit objects.
+- `.git/refs/heads/`: Holds branch pointers.
+- `.git/HEAD`: A symbolic reference targeting the initial default branch:
+  `ref: refs/heads/main\n`
+
+### Your Goal in this Stage
+
+Read an `init-repository` JSON command from **stdin**, ensure the `.git` scaffold exists, and emit a capability success payload.
+
+#### Input Format
 
 ```json
-{ "op": "init-repository", "fixture": "representative" }
+{
+  "op": "init-repository",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "init-repository", "status": "ok" }
+{
+  "capability": "init-repository",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+If input contains invalid JSON, an unknown `op`, or omits `fixture`, emit `error` to **stderr** and exit with code 1.
 
-### Technical work
+### Step-by-Step Implementation Guide
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+1. **Parse and validate input**: Verify `op === "init-repository"` and present `fixture`.
+2. **Create directories**: Recursively ensure `.git/objects` and `.git/refs/heads` exist.
+3. **Write HEAD pointer**: Write `ref: refs/heads/main\n` to `.git/HEAD`.
+4. **Emit output**: Print JSON status object to stdout with trailing newline.
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
+### Acceptance Criteria
 
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Initializes `.git/objects` and `.git/refs/heads`.
+- ✅ Sets `.git/HEAD` to `ref: refs/heads/main\n`.
+- ✅ Rejects invalid input with non-zero exit code.

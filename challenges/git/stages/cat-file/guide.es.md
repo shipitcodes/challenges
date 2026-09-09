@@ -1,31 +1,53 @@
-## Leer objetos
+## Leer Objetos (cat-file y Descompresión)
 
-Valida y muestra objetos por hash. Esta etapa conserva todo lo construido antes.
+El comando de bajo nivel `cat-file` es la operación inversa a `hash-object`: localiza un objeto en disco por su hash SHA-1 de 40 caracteres, lo descomprime con zlib, inspecciona su cabecera para determinar su tipo (`blob`, `tree`, `commit`) y extrae su contenido.
 
-### Frontera verificable
+### Modelo mental: Descompresión e inspección de cabecera
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+1. **Localización**:
+   A partir del hash `e69de29bb2d1d6434b8b29ae775ad8c2e48c5391`, se abre el archivo en `.git/objects/e6/9de29bb2d1d6434b8b29ae775ad8c2e48c5391`.
+2. **Inflación (Zlib inflate)**:
+   Se descomprimen los bytes del archivo en memoria.
+3. **Parseo de la cabecera**:
+   - Se buscan los bytes hasta el primer espacio: indica el tipo (`blob`, `tree` o `commit`).
+   - Se leen los bytes siguientes hasta el byte nulo (`\0`): indica el tamaño en bytes como cadena decimal.
+   - El resto del búfer tras el byte nulo es el contenido puro del objeto.
+
+### Tu objetivo en esta etapa
+
+Implementar `op: "cat-file"`, localizando objetos por hash, descomprimiéndolos y validando su integridad.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "cat-file", "fixture": "representative" }
+{
+  "op": "cat-file",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "cat-file", "status": "ok" }
+{
+  "capability": "cat-file",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "cat-file"` y `fixture`.
+2. **Lee y descomprime el objeto**:
+   - Lee el archivo en `.git/objects/XX/YYYY...` y aplica descompresión zlib (inflate).
+3. **Separa cabecera y datos**:
+   - Localiza el byte nulo `0x00`.
+   - Extrae el tipo del objeto y su longitud declarada.
+   - Verifica que los datos posteriores al byte nulo tengan exactamente la longitud indicada en la cabecera.
+4. **Emite la salida**: Escribe `{"capability":"cat-file","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Descomprime objetos zlib del repositorio.
+- ✅ Extrae el tipo y tamaño de la cabecera delimitada por el byte nulo.
+- ✅ Valida la integridad del objeto extraído.

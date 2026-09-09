@@ -1,31 +1,47 @@
-## Safe checkout
+## Safe Tree Checkout (checkout-tree)
 
-Implement safe checkout as one cumulative capability of the project. This stage preserves everything built earlier.
+Switching commits via `checkout` materializes the target commit's root tree onto the working directory. It must be **safe**: aborting cleanly rather than overwriting unstaged local modifications.
 
-### Verifiable boundary
+### Mental Model: Tree Materialization and Collision Safety
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+1. Inspect target commit and load its root tree.
+2. Collision check: ensure local uncommitted work is not overwritten.
+3. Materialize: extract blobs into filesystem files with matching modes (`100644` or `100755`).
+4. Update HEAD pointer.
+
+### Your Goal in this Stage
+
+Implement safe working tree checkout for `op: "checkout-tree"`.
+
+#### Input Format
 
 ```json
-{ "op": "checkout-tree", "fixture": "representative" }
+{
+  "op": "checkout-tree",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "checkout-tree", "status": "ok" }
+{
+  "capability": "checkout-tree",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "checkout-tree"` and `fixture`.
+2. **Resolve target tree**: Extract hierarchy from commit.
+3. **Validate safety**: Abort if collision with uncommitted changes.
+4. **Write worktree**: Unpack blobs and preserve file modes.
+5. **Update HEAD**: Set active pointer.
+6. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Materializes working tree files matching tree records.
+- ✅ Preserves executable file permissions.
+- ✅ Prevents destructive overwrite of unsaved changes.

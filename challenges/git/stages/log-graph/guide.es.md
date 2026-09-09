@@ -1,31 +1,50 @@
-## Recorrer el historial
+## Recorrer el Historial de Commits (log-graph)
 
-Sigue padres y presenta un log determinista. Esta etapa conserva todo lo construido antes.
+El historial de Git forma un Grafo Acíclico Dirigido (DAG) donde cada commit apunta hacia atrás a sus commits padres. El comando `git log` recorre esta cadena de ancestros desde el commit actual hasta el commit inicial.
 
-### Frontera verificable
+### Modelo mental: Recorrido de punteros hacia atrás en el DAG
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+1. Se obtiene el commit de inicio resolviendo `HEAD`.
+2. Por cada commit en la secuencia:
+   - Se descomprime y parsea su objeto en `.git/objects/`.
+   - Se extrae el hash del commit, su autor, fecha y mensaje.
+   - Se localiza el hash indicado en la línea `parent`.
+3. Se repite el paso 2 siguiendo el puntero `parent` hasta llegar a un commit sin padre (el commit raíz del repositorio).
+
+### Tu objetivo en esta etapa
+
+Implementar `op: "log-graph"`, recorriendo la cadena de commits deterministamente.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "log-graph", "fixture": "representative" }
+{
+  "op": "log-graph",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "log-graph", "status": "ok" }
+{
+  "capability": "log-graph",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "log-graph"` y `fixture`.
+2. **Empieza en HEAD**: Resuelve el commit actual.
+3. **Recorre la cadena de padres**:
+   - Mientras haya un commit válido:
+     - Lee el objeto commit.
+     - Extrae su `parent` (si existe).
+     - Avanza al commit padre.
+4. **Emite la salida**: Escribe `{"capability":"log-graph","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Sigue correctamente las líneas `parent` de los commits.
+- ✅ Se detiene ordenadamente en el commit raíz sin bucles infinitos.

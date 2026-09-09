@@ -1,31 +1,51 @@
-## Checkout seguro
+## Checkout Seguro (checkout-tree y Protección de Cambios)
 
-Materializa un árbol y rechaza sobrescribir cambios. Esta etapa conserva todo lo construido antes.
+El comando `checkout` permite cambiar a otra rama o commit, actualizando los archivos del directorio de trabajo para reflejar con exactitud el árbol de la versión seleccionada. Debe ser **seguro**: si el usuario tiene cambios locales no guardados que serían sobrescritos por el checkout, la operación debe abortarse para evitar pérdida de datos.
 
-### Frontera verificable
+### Modelo mental: Materialización de archivos y salvaguarda
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+1. **Inspección del commit destino**:
+   - Se lee el commit de destino y se obtiene su `tree`.
+2. **Verificación de colisiones**:
+   - Se comprueba si algún archivo local modificado en el directorio de trabajo sería sobrescrito por un archivo del árbol destino.
+   - Si hay conflicto: se cancela la operación informando el error sin alterar ningún archivo.
+3. **Materialización**:
+   - Se crean o reemplazan los archivos con los contenidos de los blobs correspondientes y sus permisos exactos (`100644` o `100755`).
+   - Se actualiza `.git/HEAD` para apuntar a la nueva rama o commit.
+
+### Tu objetivo en esta etapa
+
+Implementar `op: "checkout-tree"`, materializando árboles de commits y rechazando sobrescrituras inseguras.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "checkout-tree", "fixture": "representative" }
+{
+  "op": "checkout-tree",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "checkout-tree", "status": "ok" }
+{
+  "capability": "checkout-tree",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "checkout-tree"` y `fixture`.
+2. **Inspecciona el árbol destino**: Lee recursivamente el árbol del commit objetivo.
+3. **Protege modificaciones locales**: Valida que ningún archivo modificado sea sobrescrito de forma destructiva.
+4. **Escribe los archivos**: Escribe los contenidos de los blobs respetando la estructura de directorios y permisos.
+5. **Actualiza HEAD**: Apunta `HEAD` a la nueva referencia o commit.
+6. **Emite la salida**: Escribe `{"capability":"checkout-tree","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Materializa archivos y directorios desde el árbol de objetos.
+- ✅ Conserva permisos de ejecutables (`100755`).
+- ✅ Protege cambios locales no guardados contra sobrescritura accidental.
