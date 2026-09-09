@@ -1,13 +1,70 @@
-# El handshake
+## Negociación Inicial del Protocolo MCP (Initialize Handshake)
 
-`initialize` es la primera petición MCP. Para este proyecto soporta exclusivamente la revisión `2025-06-18` y anuncia `tools` y `resources` como objetos de capacidad vacíos.
+Antes de invocar herramientas o recursos, el cliente MCP debe realizar un apretón de manos (_handshake_) mediante el método `initialize`, informando su versión del protocolo y recibiendo las capacidades del servidor.
 
-La respuesta debe conservar el id e incluir, en este orden, `protocolVersion`, `capabilities` y `serverInfo`. Usa el nombre `shipcode-mcp` y la versión `1.0.0`. El orden importa porque stdout es un contrato byte a byte.
+### Modelo mental: Parámetros y Respuesta de Initialize
 
-El cliente puede enviar después la notificación `notifications/initialized`. Una notificación no tiene `id` y nunca produce respuesta; implementarás su validación completa en la última etapa.
+1. **Petición `initialize`**:
+   - Recibe en `params`: `protocolVersion` (ej. `"2025-06-18"`), `capabilities` y `clientInfo`.
+2. **Respuesta del Servidor**:
+   - `protocolVersion`: Debe reflejar la versión negociada (`"2025-06-18"`).
+   - `capabilities`: Las funcionalidades soportadas por el servidor: `{"tools": {}, "resources": {}}`.
+   - `serverInfo`: Información de identidad del servidor: `{"name": "shipcode-mcp", "version": "1.0.0"}`.
 
-## Criterios de aceptación
+### Tu objetivo en esta etapa
 
-- `initialize` devuelve la revisión y capacidades exactas.
-- `ping` continúa funcionando.
-- Cada petición se atiende de manera independiente.
+Procesar el método `"initialize"` y responder con los metadatos de capacidades e información del servidor.
+
+#### Formato de Entrada
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "initialize",
+  "params": {
+    "protocolVersion": "2025-06-18",
+    "capabilities": {},
+    "clientInfo": { "name": "tests", "version": "1" }
+  }
+}
+```
+
+#### Formato de Salida
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "protocolVersion": "2025-06-18",
+    "capabilities": { "tools": {}, "resources": {} },
+    "serverInfo": { "name": "shipcode-mcp", "version": "1.0.0" }
+  }
+}
+```
+
+### Qué debes hacer paso a paso
+
+1. **Detecta el método `"initialize"`**:
+   - Extrae `protocolVersion` de `params` (por defecto `"2025-06-18"`).
+2. **Construye el objeto `result`**:
+   ```json
+   {
+     "protocolVersion": "2025-06-18",
+     "capabilities": {
+       "tools": {},
+       "resources": {}
+     },
+     "serverInfo": {
+       "name": "shipcode-mcp",
+       "version": "1.0.0"
+     }
+   }
+   ```
+3. **Emite la respuesta**: Envía la respuesta JSON-RPC con el mismo `id`. Continúa atendiendo peticiones subsecuentes (como `"ping"`).
+
+### Criterios de aceptación
+
+- ✅ Responde a `initialize` con `serverInfo` y capacidades de `tools` y `resources`.
+- ✅ Mantiene compatibilidad con el método `ping`.

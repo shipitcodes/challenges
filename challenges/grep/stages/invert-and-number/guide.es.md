@@ -1,12 +1,24 @@
-## Invertir y numerar
+## Invertir Coincidencias (-v) y Numeración de Líneas (-n)
 
-Combina selección invertida con números de línea basados en uno. Esta etapa añade una capacidad observable al proyecto; conserva las operaciones que ya funcionaban en etapas anteriores.
+Dos modificadores clásicos de `grep` son:
 
-### Modelo y contrato
+- `-v` (invertir coincidencia): Selecciona todas las líneas que **no** contienen el patrón.
+- `-n` (numerar líneas): Prefija cada línea coincidente con su número de línea 1-indexado (`"1:primera linea"`, `"2:segunda linea"`).
 
-El arnés recibe una solicitud JSON por stdin y devuelve una respuesta JSON compacta. La solicitud modela argumentos, archivos y texto sin depender del sistema de archivos del runner.
+### Modelo mental: Composición de banderas
 
-Entrada representativa:
+Las banderas pueden combinarse libremente (por ejemplo, `flags: ["v", "n"]`):
+
+1. Se evalúa cada línea con su número de línea natural comenzando en 1 (`lineNum = 1, 2, ...`).
+2. Se determina si la línea coincide o no.
+3. Si la bandera `"v"` está activa, la condición se invierte: se seleccionan las líneas que **no** coinciden.
+4. Si la bandera `"n"` está activa, la línea seleccionada se transforma en `"<lineNum>:<contenido>"`.
+
+### Tu objetivo en esta etapa
+
+Soportar las banderas `"v"` y `"n"` de forma individual o combinada.
+
+#### Formato de Entrada
 
 ```json
 {
@@ -17,22 +29,32 @@ Entrada representativa:
 }
 ```
 
-Salida exacta:
+#### Formato de Salida
 
 ```json
-{ "matches": ["2:fail"], "exit": 0 }
+{
+  "matches": ["2:fail"],
+  "exit": 0
+}
 ```
 
-La salida termina con un salto de línea. Ante una solicitud inválida, deja stdout vacío, escribe un diagnóstico que contenga `error` en stderr y termina con un código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Cómo abordarlo
-
-Separa el análisis de la entrada de la lógica central y de la serialización de salida. Define primero las invariantes que implica «invertir y numerar», recorre el ejemplo a mano y prueba los límites antes de optimizar. No sustituyas el mecanismo que enseña esta etapa con una función de biblioteca que ya lo resuelva por completo.
-
-Cuida especialmente entradas vacías, límites de índices o longitudes y datos mal formados. El resultado debe ser determinista: conserva el orden indicado por la solicitud y usa JSON compacto.
+1. **Inspecciona las banderas activas**: Verifica la presencia de `"v"`, `"n"` e `"i"` en `flags`.
+2. **Recorre las líneas con su índice**:
+   - Usa un contador `lineNum = 1`.
+   - Evalúa si la línea coincide con `pattern` (aplicando `"i"` si corresponde).
+   - Determina si la línea debe ser seleccionada:
+     - Sin `"v"`: `seleccionada = coincide`.
+     - Con `"v"`: `seleccionada = !coincide`.
+3. **Aplica formateo de número de línea**:
+   - Si la línea fue seleccionada y `"n"` está presente: añade `lineNum + ":" + line` a `matches`.
+   - Si la línea fue seleccionada y `"n"` no está presente: añade `line` a `matches`.
+   - Incrementa `lineNum` en cada línea procesada.
+4. **Calcula `exit` y emite salida**: `0` si hay elementos en `matches`, `1` si la lista está vacía.
 
 ### Criterios de aceptación
 
-- La entrada representativa produce exactamente la salida mostrada.
-- Las entradas inválidas siguen el contrato de stderr y código de salida.
-- Las capacidades de etapas anteriores continúan funcionando.
+- ✅ La bandera `"v"` invierte el criterio de selección.
+- ✅ La bandera `"n"` prefija con el número de línea 1-indexado (`"N:linea"`).
+- ✅ La combinación de `"v"` y `"n"` funciona correctamente.

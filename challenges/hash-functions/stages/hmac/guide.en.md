@@ -1,12 +1,25 @@
-## HMAC-SHA256
+## Message Authentication: HMAC-SHA-256
 
-Combine normalized keys with HMAC inner and outer pads. This stage adds one observable capability to the project; keep every operation from earlier stages working.
+**HMAC (Hash-based Message Authentication Code)** pairs a secret key with SHA-256 to ensure authenticity and integrity (RFC 2104).
 
-### Model and contract
+### Mental Model: The HMAC Formulation
 
-The harness reads one JSON request from stdin. Bytes are represented as UTF-8 text or hexadecimal, and all binary output uses lowercase hexadecimal.
+For 64-byte block size ($B = 64$):
 
-Representative input:
+1. **Key Normalization**:
+   - If key exceeds 64 bytes: hash down using SHA-256.
+   - If key under 64 bytes: zero-pad to 64 bytes.
+2. **Inner & Outer Pads**:
+   - `k_ipad = key ^ 0x36` (64 bytes).
+   - `k_opad = key ^ 0x5c` (64 bytes).
+3. **Two-Pass Hashing**:
+   $$	ext{HMAC}(K, m) = 	ext{SHA-256}(k_opad mathbin{Vert} 	ext{SHA-256}(k_ipad mathbin{Vert} m))$$
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "hmac-sha256"`, `keyHex`, and `text`. Output the authentication tag in `hex`.
+
+#### Input Format
 
 ```json
 {
@@ -16,22 +29,22 @@ Representative input:
 }
 ```
 
-Exact output:
+#### Output Format
 
 ```json
-{ "hex": "b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7" }
+{
+  "hex": "b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7"
+}
 ```
 
-The output ends with a newline. For an invalid request, leave stdout empty, write a diagnostic containing `error` to stderr, and exit with a non-zero status.
+### Step-by-Step Implementation Guide
 
-### How to approach it
+1. **Normalize key**: Pad or hash to 64 bytes.
+2. **Compute inner/outer pads**: XOR with `0x36` and `0x5c`.
+3. **Compute hashes**: Chain inner hash into outer hash.
+4. **Emit output**: Print JSON object.
 
-Keep input parsing, core logic, and output serialization separate. First write down the invariants behind “hmac-sha256”, walk through the example by hand, and exercise boundaries before optimizing. Do not replace the mechanism taught by this stage with a library function that solves it completely.
+### Acceptance Criteria
 
-Pay particular attention to empty inputs, index or length boundaries, and malformed data. The result must be deterministic: preserve the ordering required by the request and emit compact JSON.
-
-### Acceptance criteria
-
-- The representative input produces exactly the output shown.
-- Invalid input follows the stderr and exit-status contract.
-- Capabilities from earlier stages keep working.
+- ✅ Conforms to RFC 2104 / RFC 4231 standards.
+- ✅ Emits 64-character lowercase hex digest.

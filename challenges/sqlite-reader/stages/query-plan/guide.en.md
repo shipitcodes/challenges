@@ -1,31 +1,43 @@
-## Query plan
+## Query Planner (Index Scan vs Full Table Scan)
 
-Implement query plan as one cumulative capability of the project. This stage preserves everything built earlier.
+The query planner inspects query predicates against available schema indices to choose between Index Scan ($O(\log N)$) and Full Table Scan ($O(N)$).
 
-### Verifiable boundary
+### Mental Model: Plan Selection
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+1. Inspect WHERE filter column.
+2. Check `sqlite_schema` for matching index.
+3. Route query to index lookup or table scan.
+
+### Your Goal in this Stage
+
+Determine optimal execution plans for `op: "query-plan"`.
+
+#### Input Format
 
 ```json
-{ "op": "query-plan", "fixture": "representative" }
+{
+  "op": "query-plan",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "query-plan", "status": "ok" }
+{
+  "capability": "query-plan",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "query-plan"` and `fixture`.
+2. **Inspect schema**: Match indexed columns to WHERE predicate.
+3. **Select strategy**: Choose Index Scan or Table Scan.
+4. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Chooses Index Scan when matching index exists.
+- ✅ Falls back to Table Scan otherwise.

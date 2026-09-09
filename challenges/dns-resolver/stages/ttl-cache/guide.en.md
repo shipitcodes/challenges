@@ -1,10 +1,21 @@
-## TTL cache
+## TTL-Based DNS Cache
 
-Cache results until expiry, use injected time, and never reuse expired responses. Keep the capabilities from earlier stages working.
+To prevent redundant network requests, DNS resolvers cache resolved records for the duration of their Time-To-Live (TTL in seconds).
 
-### Observable contract
+### Mental Model: Expiration-Aware In-Memory Cache
 
-The harness uses JSON and represents DNS packets as lowercase hexadecimal. Network exchanges are modelled with responses supplied in the request so assessment stays deterministic.
+Processing cache actions:
+
+- `{"put": [name, ip, ttlSeconds]}`: Stores record with `expiresAt = now + ttlSeconds`. Returns `null`.
+- `{"get": [name, queryTime]}`:
+  - If record exists and `queryTime <= expiresAt`: returns `ip`.
+  - If record is missing or `queryTime > expiresAt`: returns `null`.
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "cache"`, initial timestamp `now`, and `actions`. Return the array of evaluation `results`.
+
+#### Input Format
 
 ```json
 {
@@ -18,22 +29,24 @@ The harness uses JSON and represents DNS packets as lowercase hexadecimal. Netwo
 }
 ```
 
-must produce exactly:
+#### Output Format
 
 ```json
-{ "results": [null, "192.0.2.1", null] }
+{
+  "results": [null, "192.0.2.1", null]
+}
 ```
 
-Output is compact JSON followed by a newline. Invalid input leaves stdout empty, writes a diagnostic containing `error` to stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Implementation
+1. **Cache map**: Initialize map tracking `{ ip, expiresAt }`.
+2. **Process actions**:
+   - For `put`: calculate `expiresAt = now + ttl`, store, and append `null` to results.
+   - For `get`: verify freshness against `queryTime`. Append IP or `null`.
+3. **Emit output**: Print JSON object with `results`.
 
-Keep encoding, validation, and traversal separate. Check every length before advancing the cursor, interpret integers in network byte order, and bound all pointer or reference following. Fixtures replace transport only: the logic must later be reusable with real UDP.
+### Acceptance Criteria
 
-Also test truncated packets, overlong labels, out-of-range offsets, and cycles. Do not use the system DNS resolver for the mechanism taught in this stage.
-
-### Acceptance criteria
-
-- The example matches byte for byte.
-- Malformed data fails in a controlled way.
-- Record and result ordering is deterministic.
+- ✅ Stores records with TTL expiration timestamps.
+- ✅ Serves valid cached entries.
+- ✅ Evicts or suppresses expired records.

@@ -1,10 +1,21 @@
-## Single-piece download
+## Piece Assembly and Integrity Verification (SHA-1)
 
-Schedule blocks, associate replies with offsets, and verify SHA-1 before accepting a piece. The implementation is cumulative and must preserve earlier operations.
+Pieces are downloaded in smaller blocks specified by byte offset. In this stage, you will assemble blocks and verify their SHA-1 hash.
 
-### Observable contract
+### Mental Model: Block Splicing and Checksumming
 
-The harness reads JSON and represents binary data as hexadecimal. Tracker and peer replies are supplied as fixtures to avoid external networking and randomness.
+Each block is given as `[offset, blockHex]`:
+
+1. Allocate a byte buffer of `length` bytes.
+2. Write each block into its designated `offset`.
+3. Compute SHA-1 hex digest over the assembled piece.
+4. Match against expected `sha1` (`verified = true`).
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "assemble-piece"`, piece `length`, `blocks`, and target `sha1`. Return reconstructed `hex` and `verified` boolean.
+
+#### Input Format
 
 ```json
 {
@@ -18,22 +29,23 @@ The harness reads JSON and represents binary data as hexadecimal. Tracker and pe
 }
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
-{ "hex": "616263646566", "verified": true }
+{
+  "hex": "616263646566",
+  "verified": true
+}
 ```
 
-Emit compact JSON and a final newline. Invalid requests leave stdout empty, include `error` on stderr, and exit non-zero.
+### Step-by-Step Implementation Guide
 
-### Implementation
+1. **Allocate buffer**: Size of `length` bytes.
+2. **Write blocks**: Splice each block at its specified `offset`.
+3. **Compute SHA-1**: Verify match against expected `sha1`.
+4. **Emit output**: Print JSON object with `hex` and `verified`.
 
-Keep binary data as bytes: do not turn hashes, peer IDs, or pieces into text except where the protocol says so. Separate framing, peer state, scheduling, and integrity. Verify lengths and hashes before publishing a piece as complete.
+### Acceptance Criteria
 
-Walk through the fixture by offsets and test fragmentation, duplicate messages, timeouts, and peers advertising inconsistent data. Tests do not use the Internet; connect the same logic to real sockets outside the harness.
-
-### Acceptance criteria
-
-- The representative case produces the exact output.
-- No unverified data reaches the final file.
-- Scheduling is deterministic for the same input.
+- ✅ Correctly places out-of-order blocks by offset.
+- ✅ Computes SHA-1 hash and validates piece integrity.

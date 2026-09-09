@@ -1,16 +1,28 @@
-## Memory limit
+## Memory Limits with cgroups v2
 
-Generate a cgroup v2 with memory.max and move the process into it. Preserve earlier capabilities and use the fixture only to make observation deterministic.
+**Control Groups (cgroups)** enforce resource boundaries. In cgroups v2, limits are applied by writing into files under `/sys/fs/cgroup`.
 
-### Contract
+### Mental Model: Memory cgroup v2 Files
 
-The harness receives a JSON process description and returns a syscall, mount, and limit plan. Real privileged execution stays outside the runner, but the plan must match Linux.
+1. Write max allowed memory in bytes into `<name>/memory.max`.
+2. Enlist process PID into `<name>/cgroup.procs`.
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "memory-limit"`, group `name`, `pid`, and `bytes`. Output planned file `writes`.
+
+#### Input Format
 
 ```json
-{ "op": "memory-limit", "name": "demo", "pid": 42, "bytes": 67108864 }
+{
+  "op": "memory-limit",
+  "name": "demo",
+  "pid": 42,
+  "bytes": 67108864
+}
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
 {
@@ -21,16 +33,15 @@ produces exactly:
 }
 ```
 
-Emit compact JSON with a final newline. Invalid input leaves stdout empty, writes `error` to stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Design and limits
+1. **Validate**: Ensure positive `pid` and `bytes`.
+2. **Construct writes**:
+   - `["${name}/memory.max", String(bytes)]`
+   - `["${name}/cgroup.procs", String(pid)]`
+3. **Emit output**: Print JSON object.
 
-Separate policy, mutable state, and system effects. Make resource ownership, cleanup order, and pre/post-operation invariants explicit. Do not replace the central mechanism with a simulation: the fixture controls inputs and time while your code implements isolation, memory, or synchronisation as appropriate.
+### Acceptance Criteria
 
-Test empty boundaries, mid-operation failures, and idempotent cleanup. Sort output only at the presentation boundary.
-
-### Acceptance
-
-- The example produces the exact output.
-- Resources are not leaked and work is not duplicated.
-- Failure leaves the system coherent.
+- ✅ Plans writes for `memory.max` and `cgroup.procs`.
+- ✅ Converts integers to string payloads.

@@ -1,31 +1,56 @@
-## Create commits
+## Create Commit Objects (commit-tree)
 
-Implement create commits as one cumulative capability of the project. This stage preserves everything built earlier.
+A Git **commit** is an immutable text object binding a root tree snapshot, parent commit hashes, author/committer provenance, and an explanatory message.
 
-### Verifiable boundary
+### Mental Model: Commit Text Serialization
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+```text
+commit <byte_count>\0tree <root_tree_sha>
+parent <parent_sha>
+author User <user@example.com> 1700000000 +0000
+committer User <user@example.com> 1700000000 +0000
 
-```json
-{ "op": "commit-object", "fixture": "representative" }
+Commit message body
 ```
 
-The implementation returns compact JSON with a final newline:
+- Initial root commits omit `parent`.
+- Metadata separates from commit message via a blank newline.
+- Framed with `commit <size>\0`, zlib-deflated, and stored under `.git/objects/`.
+
+### Your Goal in this Stage
+
+Construct and store commit objects for `op: "commit-object"`.
+
+#### Input Format
 
 ```json
-{ "capability": "commit-object", "status": "ok" }
+{
+  "op": "commit-object",
+  "fixture": "representative"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+#### Output Format
 
-### Technical work
+```json
+{
+  "capability": "commit-object",
+  "status": "ok"
+}
+```
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Step-by-Step Implementation Guide
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
+1. **Validate**: Verify `op === "commit-object"` and `fixture`.
+2. **Assemble commit payload**:
+   - Write `tree`, optional `parent`, `author`, and `committer` lines.
+   - Insert blank delimiter line `\n`.
+   - Append message body.
+3. **Frame and compress**: Prefix with `commit <len>\0`, deflate, and save.
+4. **Emit output**: Print JSON response to stdout.
 
-### Acceptance
+### Acceptance Criteria
 
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Formats commit metadata accurately.
+- ✅ Separates message with blank line.
+- ✅ Deflates and stores commit in object store.

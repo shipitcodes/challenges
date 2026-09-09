@@ -1,33 +1,50 @@
-## Capturas
+## Grupos de Captura (Capture Groups)
 
-Registra el texto y los límites de cada grupo durante backtracking. Esta etapa añade una capacidad observable al proyecto; conserva las operaciones que ya funcionaban en etapas anteriores.
+Los paréntesis en expresiones regulares no solo agrupan sintácticamente, sino que también **capturan** el texto coincidente de cada par de paréntesis para su posterior extracción.
 
-### Modelo y contrato
+### Modelo mental: Vector de capturas indexadas
 
-El arnés recibe JSON con el patrón y el texto. Los índices son offsets Unicode basados en cero y el motor debe implementar la sintaxis indicada sin usar regex del lenguaje.
+Los grupos de captura se indexan según el orden en que abren sus paréntesis `(`:
 
-Entrada representativa:
+- Para el patrón `(a+)(b)` sobre `"zaaab"`:
+  - Coincidencia total en el texto: `"aaab"` (`span: [1, 5]`).
+  - Grupo 1 (`a+`): `"aaa"`.
+  - Grupo 2 (`b`): `"b"`.
+  - `groups: ["aaa", "b"]`.
+
+### Tu objetivo en esta etapa
+
+Capturar las subcadenas correspondientes a cada grupo entre paréntesis y devolverlas en el arreglo `groups`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "search", "pattern": "(a+)(b)", "text": "zaaab" }
+{
+  "op": "search",
+  "pattern": "(a+)(b)",
+  "text": "zaaab"
+}
 ```
 
-Salida exacta:
+#### Formato de Salida
 
 ```json
-{ "matched": true, "span": [1, 5], "groups": ["aaa", "b"] }
+{
+  "matched": true,
+  "span": [1, 5],
+  "groups": ["aaa", "b"]
+}
 ```
 
-La salida termina con un salto de línea. Ante una solicitud inválida, deja stdout vacío, escribe un diagnóstico que contenga `error` en stderr y termina con un código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Cómo abordarlo
-
-Separa el análisis de la entrada de la lógica central y de la serialización de salida. Define primero las invariantes que implica «capturas», recorre el ejemplo a mano y prueba los límites antes de optimizar. No sustituyas el mecanismo que enseña esta etapa con una función de biblioteca que ya lo resuelva por completo.
-
-Cuida especialmente entradas vacías, límites de índices o longitudes y datos mal formados. El resultado debe ser determinista: conserva el orden indicado por la solicitud y usa JSON compacto.
+1. **Registra los inicios y fines de cada grupo**:
+   - Durante la coincidencia, guarda el índice de inicio del texto cuando se entra a un `(` y el índice final cuando se cierra `)`.
+2. **Extrae las subcadenas**:
+   - Al completar la coincidencia, extrae `text.slice(inicio, fin)` para cada grupo en orden de aparición de sus paréntesis.
+3. **Emite la salida**: Escribe `{"matched": true, "span": span, "groups": groups}` en stdout.
 
 ### Criterios de aceptación
 
-- La entrada representativa produce exactamente la salida mostrada.
-- Las entradas inválidas siguen el contrato de stderr y código de salida.
-- Las capacidades de etapas anteriores continúan funcionando.
+- ✅ Devuelve las subcadenas capturadas en `groups`.
+- ✅ Preserva el orden posicional de los grupos según su paréntesis de apertura.

@@ -1,10 +1,19 @@
-## DEL and EXISTS
+## Inspection and Deletion: DEL and EXISTS
 
-Delete multiple keys, count existing ones, and preserve idempotent semantics. Keep commands added earlier compatible.
+In this stage, you will implement key inspection and multi-key deletion with deterministic count replies.
 
-### Observable contract
+### Mental Model: Counting Affected Keys
 
-The harness reads JSON; raw RESP values are escaped inside strings. The same parser and executor should later be usable with a real socket.
+Both `DEL` and `EXISTS` accept one or more keys and return an integer RESP reply (`:N\r\n`):
+
+- **DEL k1 k2 ...**: Removes specified keys that exist in the store. Returns the **number of keys actually removed** (`:N\r\n`).
+- **EXISTS k1 k2 ...**: Counts how many of the specified keys exist in the store (`:N\r\n`).
+
+### Your Goal in this Stage
+
+Extend your command dispatcher to handle variable argument lists for `DEL` and `EXISTS`.
+
+#### Input Format
 
 ```json
 {
@@ -17,22 +26,27 @@ The harness reads JSON; raw RESP values are escaped inside strings. The same par
 }
 ```
 
-produces:
+#### Output Format
 
 ```json
-{ "replies": ["+OK\r\n", ":1\r\n", ":0\r\n"] }
+{
+  "replies": ["+OK\r\n", ":1\r\n", ":0\r\n"]
+}
 ```
 
-Emit compact JSON with a final newline. An invalid request leaves stdout empty, writes `error` to stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Implementation
+1. **Implement `DEL`**:
+   - Loop through arguments `cmd.slice(1)`.
+   - For each key, if present in store, delete it and increment `deletedCount`.
+   - Return `":" + deletedCount + "\r\n"`.
+2. **Implement `EXISTS`**:
+   - Loop through arguments, counting how many keys exist in store.
+   - Return `":" + count + "\r\n"`.
+3. **Emit output**: Print JSON object with `replies`.
 
-Separate the incremental RESP parser, command dispatch, store, and serialization. RESP sizes count bytes. Every client needs its own input buffer and transaction state; the data dictionary must never hold a half-built reply.
+### Acceptance Criteria
 
-Test fragmentation at every byte, null values, wrong arity, and mixed command casing. Whenever time is involved, use only the clock supplied by the harness.
-
-### Acceptance criteria
-
-- The example produces the exact response.
-- A failed command does not corrupt data.
-- Collections and snapshots use deterministic ordering.
+- ✅ `DEL` deletes existing keys and returns accurate count.
+- ✅ `DEL` on non-existent keys is idempotent.
+- ✅ `EXISTS` counts existing keys accurately.

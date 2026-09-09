@@ -1,10 +1,21 @@
-## Caché por TTL
+## Caché DNS con Expiración por TTL
 
-Guarda resultados hasta su expiración, usa tiempo inyectado y evita reutilizar respuestas vencidas. Conserva las capacidades de las etapas anteriores.
+Para evitar consultas repetitivas en la red, los resolvers almacenan los registros en una memoria caché durante el tiempo indicado por su TTL (_Time-To-Live_ en segundos).
 
-### Contrato observable
+### Modelo mental: Almacenamiento y caducidad temporal
 
-El arnés usa JSON y representa paquetes DNS como hexadecimal minúsculo. Las consultas de red se modelan con respuestas proporcionadas en la solicitud para que la evaluación sea determinista.
+Cuando se realiza una acción:
+
+- `{"put": [nombre, ip, ttlSegundos]}`: Guarda la entrada con `expiraEn = tiempoActual + ttlSegundos`. Esta acción no produce salida directa (`null`).
+- `{"get": [nombre, tiempoConsulta]}`:
+  - Si la entrada existe y `tiempoConsulta <= expiraEn`: devuelve la `ip`.
+  - Si la entrada no existe o `tiempoConsulta > expiraEn`: la entrada ha caducado, devuelve `null`.
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "cache"`, el tiempo inicial `now` y una lista de `actions` (`put` y `get`). Devolver un arreglo con los resultados de cada acción.
+
+#### Formato de Entrada
 
 ```json
 {
@@ -18,22 +29,29 @@ El arnés usa JSON y representa paquetes DNS como hexadecimal minúsculo. Las co
 }
 ```
 
-debe producir exactamente:
+#### Formato de Salida
 
 ```json
-{ "results": [null, "192.0.2.1", null] }
+{
+  "results": [null, "192.0.2.1", null]
+}
 ```
 
-La salida es JSON compacto y termina con un salto de línea. Una entrada inválida deja stdout vacío, escribe un diagnóstico con `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Implementación
-
-Separa codificación, validación y recorrido. Comprueba cada longitud antes de avanzar el cursor, interpreta enteros en orden de red y limita cualquier seguimiento de punteros o referencias. Los fixtures sustituyen únicamente el transporte: la lógica debe poder reutilizarse después con UDP real.
-
-Prueba también paquetes truncados, etiquetas demasiado largas, offsets fuera de rango y ciclos. No uses el resolver DNS del sistema para resolver el mecanismo central de esta etapa.
+1. **Estructura de caché**: Mantén un mapa en memoria `cache = {}`.
+2. **Procesa cada acción**:
+   - Si es `put: [name, ip, ttl]`:
+     - Guarda `cache[name] = { ip, expiresAt: now + ttl }`.
+     - Agrega `null` a `results`.
+   - Si es `get: [name, queryTime]`:
+     - Revisa si `name` existe en `cache`.
+     - Si existe y `queryTime <= cache[name].expiresAt`: agrega `cache[name].ip` a `results`.
+     - De lo contrario: agrega `null` a `results`.
+3. **Emite la salida**: Escribe `{"results": [...]}` en stdout.
 
 ### Criterios de aceptación
 
-- El ejemplo coincide byte por byte.
-- Los datos mal formados fallan de manera controlada.
-- El orden de registros y resultados es determinista.
+- ✅ Almacena entradas con su tiempo de expiración basado en TTL.
+- ✅ Recupera entradas vigentes.
+- ✅ Retorna `null` cuando el registro ha expirado o no existe.

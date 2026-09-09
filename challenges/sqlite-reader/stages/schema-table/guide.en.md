@@ -1,31 +1,45 @@
-## sqlite_schema table
+## Schema Table Parsing (sqlite_schema)
 
-Implement sqlite_schema table as one cumulative capability of the project. This stage preserves everything built earlier.
+Page 1 houses the `sqlite_schema` system table containing metadata for all tables and indices.
 
-### Verifiable boundary
+### Mental Model: Schema Columns
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+Each record defines:
+
+- `type`: `"table"` or `"index"`.
+- `name`: Target identifier.
+- `tbl_name`: Parent table name.
+- `rootpage`: Root page number where the table B-tree starts.
+- `sql`: `CREATE TABLE ...` SQL definition.
+
+### Your Goal in this Stage
+
+Extract table metadata from `sqlite_schema` for `op: "schema-table"`.
+
+#### Input Format
 
 ```json
-{ "op": "schema-table", "fixture": "representative" }
+{
+  "op": "schema-table",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "schema-table", "status": "ok" }
+{
+  "capability": "schema-table",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "schema-table"` and `fixture`.
+2. **Parse page 1**: Read schema table records and identify root pages.
+3. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Reads table names and rootpage offsets.

@@ -1,10 +1,16 @@
-## Root set
+## GC Root Identification
 
-Collect valid references from stack, registers, and globals without mistaking integers. Preserve earlier capabilities and use the fixture only to make observation deterministic.
+The GC needs to know where to begin object tracing. **GC Roots** are stack or global pointers referencing starting addresses of valid heap objects.
 
-### Contract
+### Mental Model: Candidate Address Validation
 
-The harness models the heap with JSON objects, integer addresses, and explicit references. Output sorts objects by address for deterministic results.
+Candidate values found on the thread stack can be arbitrary numbers or valid pointers. A candidate is a root if and only if it matches the starting address (`at`) of an allocated heap block.
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "roots"`, `heap: [[start, size], ...]`, and `candidates`. Filter and return valid `roots`.
+
+#### Input Format
 
 ```json
 {
@@ -17,22 +23,21 @@ The harness models the heap with JSON objects, integer addresses, and explicit r
 }
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
-{ "roots": [0, 16] }
+{
+  "roots": [0, 16]
+}
 ```
 
-Emit compact JSON with a final newline. Invalid input leaves stdout empty, writes `error` to stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Design and limits
+1. **Index valid starts**: Build a set of starting addresses from `heap`.
+2. **Filter candidates**: Retain only candidates present in the set.
+3. **Emit output**: Print JSON with `roots`.
 
-Separate policy, mutable state, and system effects. Make resource ownership, cleanup order, and pre/post-operation invariants explicit. Do not replace the central mechanism with a simulation: the fixture controls inputs and time while your code implements isolation, memory, or synchronisation as appropriate.
+### Acceptance Criteria
 
-Test empty boundaries, mid-operation failures, and idempotent cleanup. Sort output only at the presentation boundary.
-
-### Acceptance
-
-- The example produces the exact output.
-- Resources are not leaked and work is not duplicated.
-- Failure leaves the system coherent.
+- ✅ Keeps only addresses matching object boundaries.
+- ✅ Filters interior and out-of-heap pointers.

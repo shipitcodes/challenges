@@ -1,16 +1,28 @@
-## pivot_root and proc
+## Secure Rootfs Transition: pivot_root
 
-Change root, unmount the old root, and mount proc inside the namespace. Preserve earlier capabilities and use the fixture only to make observation deterministic.
+Modern container runtimes use the `pivot_root` system call rather than legacy `chroot` to securely isolate the container's filesystem without escape vectors.
 
-### Contract
+### Mental Model: The 4-Step pivot_root Recipe
 
-The harness receives a JSON process description and returns a syscall, mount, and limit plan. Real privileged execution stays outside the runner, but the plan must match Linux.
+1. `"bind:<rootfs>"`: Bind mounts new root on top of itself to ensure it is a valid mount point.
+2. `"pivot_root"`: Swaps current rootfs with new root.
+3. `"umount-old-root"`: Unmounts old host root to prevent container escape.
+4. `"mount:proc:/proc"`: Mounts fresh `/proc` filesystem reflection for the PID namespace.
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "root-plan"` and `rootfs`. Generate the execution plan in `steps`.
+
+#### Input Format
 
 ```json
-{ "op": "root-plan", "rootfs": "/containers/r" }
+{
+  "op": "root-plan",
+  "rootfs": "/containers/r"
+}
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
 {
@@ -23,16 +35,17 @@ produces exactly:
 }
 ```
 
-Emit compact JSON with a final newline. Invalid input leaves stdout empty, writes `error` to stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Design and limits
+1. **Validate**: Verify `rootfs` is an absolute path.
+2. **Assemble steps**:
+   - `"bind:" + rootfs`
+   - `"pivot_root"`
+   - `"umount-old-root"`
+   - `"mount:proc:/proc"`
+3. **Emit output**: Print JSON object.
 
-Separate policy, mutable state, and system effects. Make resource ownership, cleanup order, and pre/post-operation invariants explicit. Do not replace the central mechanism with a simulation: the fixture controls inputs and time while your code implements isolation, memory, or synchronisation as appropriate.
+### Acceptance Criteria
 
-Test empty boundaries, mid-operation failures, and idempotent cleanup. Sort output only at the presentation boundary.
-
-### Acceptance
-
-- The example produces the exact output.
-- Resources are not leaked and work is not duplicated.
-- Failure leaves the system coherent.
+- ✅ Emits the 4 canonical pivot_root steps in order.
+- ✅ Requires absolute rootfs paths.

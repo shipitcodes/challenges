@@ -1,31 +1,50 @@
-## Lectura entre niveles
+## Lectura entre Múltiples Niveles (Merged Reads)
 
-Elige la versión visible más reciente. Esta etapa conserva todo lo construido antes.
+En un LSM-Tree, un valor puede encontrarse en la Memtable activa o en cualquiera de las múltiples SSTables generadas a lo largo del tiempo. Una lectura (`get`) debe buscar a través de todos los niveles en orden cronológico estricto (del más reciente al más antiguo) para devolver la versión visible correcta.
 
-### Frontera verificable
+### Modelo mental: Cascada de búsqueda temporal
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+Orden de búsqueda para una clave $K$:
+
+1. **Memtable activa**: Si $K$ está presente, es la versión más reciente.
+   - Si es un valor: se devuelve inmediatamente.
+   - Si es una lápida (_tombstone_): la clave fue borrada; se retorna `not_found` inmediatamente sin buscar en disco.
+2. **SSTables más recientes (Nivel 0)**: Se busca de la más nueva a la más antigua.
+3. **SSTables de niveles superiores**: Se continúa hacia niveles más antiguos.
+4. Si se agotan todos los niveles sin encontrar la clave, se retorna `not_found`.
+
+### Tu objetivo en esta etapa
+
+Implementar la resolución unificada de lecturas respetando la precedencia temporal para `op: "merged-reads"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "merged-reads", "fixture": "representative" }
+{
+  "op": "merged-reads",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "merged-reads", "status": "ok" }
+{
+  "capability": "merged-reads",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "merged-reads"` y `fixture`.
+2. **Aplica el orden de precedencia**:
+   - Revisa primero la Memtable.
+   - Si no está, revisa las SSTables en orden de creación descendente.
+   - Detén la búsqueda en cuanto encuentres la clave o una lápida.
+3. **Emite la salida**: Escribe `{"capability":"merged-reads","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Devuelve siempre la versión más reciente de la clave.
+- ✅ Respeta los tombstones impidiendo lecturas de versiones obsoletas en disco.

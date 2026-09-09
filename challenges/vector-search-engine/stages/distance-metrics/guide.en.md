@@ -1,11 +1,40 @@
-# Two geometries
+## Vector Distance Metrics (Euclidean & Cosine)
 
-Add `distance`, a stateless command with `metric`, `a`, and `b`. Euclidean distance is the square root of the sum of squared differences. Cosine distance is `1 - dot(a,b)/(norm(a)*norm(b))`.
+Semantic similarity relies on vector distances measuring geometric separation.
 
-Round the result to six decimal places and serialize integers without `.0`. Cosine distance for a zero vector is undefined; return the exact error in the tests. Validate dimensions and finite numbers too.
+### Mental Model: Distance Equations
 
-## Acceptance criteria
+1. **Euclidean Distance ($L_2$)**:
+   $$d(a, b) = sqrt{sum_{i=1}^n (a_i - b_i)^2}$$
+2. **Cosine Distance**:
+   $$d_{	ext{cos}}(a, b) = 1 - rac{a cdot b}{|a| |b|}$$
+   - If either vector has zero magnitude ($|a| = 0$ or $|b| = 0$), return:
+     `{"error": "cosine distance is undefined for a zero vector"}`.
 
-- Both metrics follow their mathematical definitions.
-- Numeric formatting is portable across languages.
-- Errors never emit `NaN` or infinity in JSON.
+### Your Goal in this Stage
+
+Compute `"euclidean"` or `"cosine"` distance for `op: "distance"`.
+
+#### Input Format
+
+```json
+{ "op": "distance", "metric": "euclidean", "a": [0, 0], "b": [3, 4] }
+```
+
+#### Output Format
+
+```json
+{ "distance": 5 }
+```
+
+### Step-by-Step Implementation Guide
+
+1. **Euclidean**: Sum squared differences, take square root.
+2. **Cosine**: Compute dot product divided by product of norms. Return $1 - 	ext{similarity}$.
+3. **Zero vector check**: Reject zero-magnitude vectors for cosine distance.
+4. **Emit output**: Print JSON object.
+
+### Acceptance Criteria
+
+- ✅ Computes Euclidean and Cosine distances.
+- ✅ Handles zero-vector edge case for cosine distance.

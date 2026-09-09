@@ -1,33 +1,43 @@
-## Alternation
+## Alternation Operator (|)
 
-Build alternatives with lower precedence than concatenation. This stage adds one observable capability to the project; keep every operation from earlier stages working.
+The pipe operator `|` defines alternative branches (`cat|dog`), succeeding if either branch matches.
 
-### Model and contract
+### Mental Model: Branch Evaluation
 
-The harness receives JSON containing the pattern and text. Indices are zero-based Unicode offsets, and the engine must implement the stated syntax without the language regex library.
+1. Try branch A at the current offset.
+2. If it succeeds, return the match.
+3. If it fails, backtrack and evaluate branch B from the same offset.
 
-Representative input:
+### Your Goal in this Stage
+
+Support alternation with `|` in `op: "search"`.
+
+#### Input Format
 
 ```json
-{ "op": "search", "pattern": "cat|dog", "text": "a dog" }
+{
+  "op": "search",
+  "pattern": "cat|dog",
+  "text": "a dog"
+}
 ```
 
-Exact output:
+#### Output Format
 
 ```json
-{ "matched": true, "span": [2, 5] }
+{
+  "matched": true,
+  "span": [2, 5]
+}
 ```
 
-The output ends with a newline. For an invalid request, leave stdout empty, write a diagnostic containing `error` to stderr, and exit with a non-zero status.
+### Step-by-Step Implementation Guide
 
-### How to approach it
+1. **Split pattern**: Separate expressions by unescaped pipe `|`.
+2. **Evaluate branches in order**: Return on first matching alternative.
+3. **Emit output**: Print JSON with `matched` and `span`.
 
-Keep input parsing, core logic, and output serialization separate. First write down the invariants behind “alternation”, walk through the example by hand, and exercise boundaries before optimizing. Do not replace the mechanism taught by this stage with a library function that solves it completely.
+### Acceptance Criteria
 
-Pay particular attention to empty inputs, index or length boundaries, and malformed data. The result must be deterministic: preserve the ordering required by the request and emit compact JSON.
-
-### Acceptance criteria
-
-- The representative input produces exactly the output shown.
-- Invalid input follows the stderr and exit-status contract.
-- Capabilities from earlier stages keep working.
+- ✅ Dispatches correctly across alternative branches.
+- ✅ Reports valid `span` for successful branch.

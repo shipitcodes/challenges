@@ -1,10 +1,18 @@
-## Event loop and transactions
+## Atomic Transactions: MULTI and EXEC
 
-Keep per-client buffers isolated and execute MULTI/EXEC without interleaving other operations. Keep commands added earlier compatible.
+Redis provides atomic command grouping via `MULTI` and `EXEC`. Commands issued inside a transaction are queued rather than executed immediately, and commit sequentially upon `EXEC`.
 
-### Observable contract
+### Mental Model: Command Queuing and Atomic Commit
 
-The harness reads JSON; raw RESP values are escaped inside strings. The same parser and executor should later be usable with a real socket.
+1. **MULTI**: Enters transaction mode. Replies with `+OK\r\n`.
+2. **Inside transaction**: Regular commands are placed into a FIFO queue. The server immediately replies with `+QUEUED\r\n`.
+3. **EXEC**: Executes all queued commands in order and bundles their responses into a single RESP array (`*N\r\n...`).
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "transaction"`, an `initial` store dictionary, and `commands`. Manage the transactional queue and emit output replies.
+
+#### Input Format
 
 ```json
 {
@@ -14,7 +22,7 @@ The harness reads JSON; raw RESP values are escaped inside strings. The same par
 }
 ```
 
-produces:
+#### Output Format
 
 ```json
 {
@@ -27,16 +35,18 @@ produces:
 }
 ```
 
-Emit compact JSON with a final newline. An invalid request leaves stdout empty, writes `error` to stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Implementation
+1. **Initialize store**: Seed store with entries from `initial`.
+2. **Transaction state**: Maintain `inTransaction` boolean and a FIFO `queue`.
+3. **Dispatch commands**:
+   - **MULTI**: Set `inTransaction = true`, clear queue, return `"+OK\r\n"`.
+   - **Commands while in transaction**: Append command to `queue`, return `"+QUEUED\r\n"`.
+   - **EXEC**: Execute queued commands sequentially, bundle replies into a RESP array (`*N\r\n...`), and reset `inTransaction = false`.
+4. **Emit output**: Print JSON object with `replies`.
 
-Separate the incremental RESP parser, command dispatch, store, and serialization. RESP sizes count bytes. Every client needs its own input buffer and transaction state; the data dictionary must never hold a half-built reply.
+### Acceptance Criteria
 
-Test fragmentation at every byte, null values, wrong arity, and mixed command casing. Whenever time is involved, use only the clock supplied by the harness.
-
-### Acceptance criteria
-
-- The example produces the exact response.
-- A failed command does not corrupt data.
-- Collections and snapshots use deterministic ordering.
+- ✅ `MULTI` activates queuing mode with `+OK\r\n`.
+- ✅ Commands inside transaction return `+QUEUED\r\n`.
+- ✅ `EXEC` executes all queued commands and returns combined RESP array.

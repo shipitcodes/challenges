@@ -1,10 +1,20 @@
-## Usuarios y capabilities
+## Seguridad: User Namespaces y Capacidades de Linux
 
-Mapea un usuario sin privilegios y conserva solo las capabilities requeridas. Conserva las capacidades anteriores y usa el fixture solo para hacer determinista la observación.
+Para que un contenedor no comprometa el host en caso de ser vulnerado, se ejecutan dos mecanismos de seguridad fundamentales:
 
-### Contrato
+1. **User Namespaces**: Mapean un usuario no privilegiado del host (ej. UID 1000) al usuario root del contenedor (UID 0).
+2. **Capacidades de Linux (Capabilities)**: Se eliminan todas las capacidades privilegiadas del kernel excepto aquellas explícitamente permitidas (`keep`).
 
-El arnés recibe una descripción JSON del proceso y devuelve un plan de syscalls, montajes y límites. La ejecución privilegiada real queda fuera del runner, pero el plan debe corresponder a Linux.
+### Modelo mental: Mapeo de UID y política de capacidades
+
+- **uidMap**: Formato estándar de Linux `"<insideUid> <outsideUid> <count>"`. Por ejemplo, `"0 1000 1"` significa que el UID 0 dentro del contenedor corresponde al UID 1000 en el sistema anfitrión para 1 ID.
+- **drop**: Se establece en `"all-except"` para indicar que se descartan todos los privilegios excepto la lista blanca `keep`.
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "security-plan"`, `outsideUid`, `insideUid` y la lista de capacidades a conservar en `keep`. Devolver el plan de seguridad.
+
+#### Formato de Entrada
 
 ```json
 {
@@ -15,22 +25,27 @@ El arnés recibe una descripción JSON del proceso y devuelve un plan de syscall
 }
 ```
 
-produce exactamente:
+#### Formato de Salida
 
 ```json
-{ "uidMap": "0 1000 1", "drop": "all-except", "keep": ["CAP_NET_BIND_SERVICE"] }
+{
+  "uidMap": "0 1000 1",
+  "drop": "all-except",
+  "keep": ["CAP_NET_BIND_SERVICE"]
+}
 ```
 
-Emite JSON compacto con salto final. Una solicitud inválida deja stdout vacío, escribe `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Diseño y límites
+1. **Construye el mapa de UID**:
+   - Formato: `"${insideUid} ${outsideUid} 1"`.
+2. **Establece la política de descarte**:
+   - `drop = "all-except"`.
+3. **Preserva la lista de capacidades permitidas**:
+   - Asigna el arreglo `keep`.
+4. **Emite la salida**: Escribe `{"uidMap": uidMap, "drop": drop, "keep": keep}` en stdout.
 
-Separa política, estado mutable y efectos del sistema. Haz explícitos el propietario de cada recurso, el orden de limpieza y las invariantes que deben mantenerse antes y después de la operación. No sustituyas el mecanismo central con una simulación: el fixture controla entradas y tiempo, mientras tu código implementa aislamiento, memoria o sincronización según corresponda.
+### Criterios de aceptación
 
-Prueba límites vacíos, fallos a mitad de operación y limpieza idempotente. Ordena la salida solo en la frontera de presentación.
-
-### Aceptación
-
-- El ejemplo produce la salida exacta.
-- No se filtran recursos ni se duplica trabajo.
-- Un error deja el sistema en estado coherente.
+- ✅ Formatea la cadena `uidMap` con la sintaxis de Linux user namespaces.
+- ✅ Define la política de capacidades restrictiva.

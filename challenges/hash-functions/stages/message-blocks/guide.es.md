@@ -1,33 +1,47 @@
-## Bloques y palabras
+## Descomposición en Palabras de 32 bits (Message Words)
 
-Divide el mensaje preparado en bloques y lee palabras de 32 bits big-endian. Esta etapa añade una capacidad observable al proyecto; conserva las operaciones que ya funcionaban en etapas anteriores.
+SHA-256 opera sobre palabras de 32 bits sin signo en orden _big-endian_. Cada bloque de 64 bytes se divide en **16 palabras de 32 bits** ($W_0, W_1, dots, W_{15}$).
 
-### Modelo y contrato
+### Modelo mental: 4 bytes por palabra de 32 bits
 
-El arnés recibe una solicitud JSON por stdin. Los bytes se representan como texto UTF-8 o hexadecimal y toda salida binaria se expresa en hexadecimal minúsculo.
+Cada palabra de 32 bits está compuesta por 4 bytes (8 caracteres hexadecimales):
+`"0000000100000002"`:
 
-Entrada representativa:
+- Palabra 0: `"00000001"` -> `0x00000001` = 1
+- Palabra 1: `"00000002"` -> `0x00000002` = 2
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "words"` y una cadena `hex`. Descomponer la cadena en palabras de 32 bits sin signo en el arreglo `words`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "words", "hex": "0000000100000002" }
+{
+  "op": "words",
+  "hex": "0000000100000002"
+}
 ```
 
-Salida exacta:
+#### Formato de Salida
 
 ```json
-{ "words": [1, 2] }
+{
+  "words": [1, 2]
+}
 ```
 
-La salida termina con un salto de línea. Ante una solicitud inválida, deja stdout vacío, escribe un diagnóstico que contenga `error` en stderr y termina con un código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Cómo abordarlo
-
-Separa el análisis de la entrada de la lógica central y de la serialización de salida. Define primero las invariantes que implica «bloques y palabras», recorre el ejemplo a mano y prueba los límites antes de optimizar. No sustituyas el mecanismo que enseña esta etapa con una función de biblioteca que ya lo resuelva por completo.
-
-Cuida especialmente entradas vacías, límites de índices o longitudes y datos mal formados. El resultado debe ser determinista: conserva el orden indicado por la solicitud y usa JSON compacto.
+1. **Valida la longitud**: La longitud de `hex` debe ser múltiplo de 8 (4 bytes por palabra). Si no, sal con código 1 y `error` en stderr.
+2. **Parsea bloques de 8 caracteres**:
+   - Itera en saltos de 8 caracteres (`i = 0, 8, 16, ...`).
+   - Extrae `hex.slice(i, i + 8)`.
+   - Parsea como entero sin signo de 32 bits (`parseInt(slice, 16) >>> 0`).
+   - Agrégalo a `words`.
+3. **Emite la salida**: Escribe `{"words": words}` en stdout.
 
 ### Criterios de aceptación
 
-- La entrada representativa produce exactamente la salida mostrada.
-- Las entradas inválidas siguen el contrato de stderr y código de salida.
-- Las capacidades de etapas anteriores continúan funcionando.
+- ✅ Descompone cadenas hex en enteros de 32 bits big-endian sin signo.
+- ✅ Maneja enteros que superan `0x7FFFFFFF` manteniéndolos como positivos sin signo.

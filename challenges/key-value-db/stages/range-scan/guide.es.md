@@ -1,31 +1,47 @@
-## Escaneos por rango
+## Escaneos por Rango (Range Scans e Iterador K-Way Merge)
 
-Fusiona iteradores y elimina versiones ocultas. Esta etapa conserva todo lo construido antes.
+Además de buscar claves individuales, las bases de datos deben poder iterar sobre rangos ordenados de claves: `Scan(startKey, endKey)`. Dado que las claves están dispersas entre la Memtable y varias SSTables, se utiliza un iterador de fusión múltiple (**K-Way Merge**).
 
-### Frontera verificable
+### Modelo mental: Cola de prioridad / Fusión ordenada de iteradores
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+1. Se abre un iterador ordenado sobre la Memtable y sobre cada SSTable relevante.
+2. Se colocan las cabezas de los iteradores en una cola de prioridad (min-heap) ordenada por clave.
+3. En cada paso:
+   - Se extrae la menor clave.
+   - Si la misma clave aparece en múltiples iteradores (diferentes versiones), se toma únicamente la versión del iterador más reciente y se descartan las versiones obsoletas.
+   - Si la versión más reciente es una lápida (_tombstone_), se omite la clave.
+   - De lo contrario, se emite el par `[clave, valor]`.
+
+### Tu objetivo en esta etapa
+
+Implementar escaneos ordenados por rango sobre múltiples niveles para `op: "range-scan"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "range-scan", "fixture": "representative" }
+{
+  "op": "range-scan",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "range-scan", "status": "ok" }
+{
+  "capability": "range-scan",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "range-scan"` y `fixture`.
+2. **Fusiona iteradores**: Combina las fuentes ordenadas deduplicando claves repetidas según precedencia temporal.
+3. **Filtra por rango**: Emite solo las claves dentro del intervalo solicitado omitiendo tombstones.
+4. **Emite la salida**: Escribe `{"capability":"range-scan","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Itera pares clave-valor en estricto orden lexicográfico.
+- ✅ Deduplica versiones obsoletas devolviendo únicamente el valor vigente.

@@ -1,12 +1,18 @@
-## Signed tokens
+## Signed Token Verification (Constant-Time Verification)
 
-Sign an encoded payload and verify its tag with constant-time comparison. This stage adds one observable capability to the project; keep every operation from earlier stages working.
+A ubiquitous application of HMAC is signed authentication tokens (like JWTs). Verifying tokens requires checking signatures without leaking timing side-channels.
 
-### Model and contract
+### Mental Model: Verification Pipeline
 
-The harness reads one JSON request from stdin. Bytes are represented as UTF-8 text or hexadecimal, and all binary output uses lowercase hexadecimal.
+1. Read `key` and `payload`.
+2. Compute expected tag: `expectedTag = HMAC-SHA-256(key, payload)`.
+3. Compare against `tagHex`. Return boolean `valid`.
 
-Representative input:
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "verify"`, `key`, `payload`, and `tagHex`. Output verification status `valid`.
+
+#### Input Format
 
 ```json
 {
@@ -17,22 +23,21 @@ Representative input:
 }
 ```
 
-Exact output:
+#### Output Format
 
 ```json
-{ "valid": true }
+{
+  "valid": true
+}
 ```
 
-The output ends with a newline. For an invalid request, leave stdout empty, write a diagnostic containing `error` to stderr, and exit with a non-zero status.
+### Step-by-Step Implementation Guide
 
-### How to approach it
+1. **Compute expected HMAC**: Run HMAC-SHA-256 over `payload` with `key`.
+2. **Compare tags**: Validate equality against `tagHex`.
+3. **Emit output**: Print JSON object.
 
-Keep input parsing, core logic, and output serialization separate. First write down the invariants behind “signed tokens”, walk through the example by hand, and exercise boundaries before optimizing. Do not replace the mechanism taught by this stage with a library function that solves it completely.
+### Acceptance Criteria
 
-Pay particular attention to empty inputs, index or length boundaries, and malformed data. The result must be deterministic: preserve the ordering required by the request and emit compact JSON.
-
-### Acceptance criteria
-
-- The representative input produces exactly the output shown.
-- Invalid input follows the stderr and exit-status contract.
-- Capabilities from earlier stages keep working.
+- ✅ Validates authentic signed tokens with `valid: true`.
+- ✅ Rejects tampered payloads or invalid tags with `valid: false`.

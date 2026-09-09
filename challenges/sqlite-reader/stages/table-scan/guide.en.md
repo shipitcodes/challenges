@@ -1,31 +1,41 @@
-## Scan and filter
+## Full Table Scan and Filtering
 
-Implement scan and filter as one cumulative capability of the project. This stage preserves everything built earlier.
+Executing a query without indices scans all leaf pages of the table B-tree, decoding records and applying WHERE filters.
 
-### Verifiable boundary
+### Mental Model: B-Tree Traversal
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+Traverse tree from root page to all leaf pages (`0x0d`), decoding records and filtering matching rows.
+
+### Your Goal in this Stage
+
+Execute table scans for `op: "table-scan"`.
+
+#### Input Format
 
 ```json
-{ "op": "table-scan", "fixture": "representative" }
+{
+  "op": "table-scan",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "table-scan", "status": "ok" }
+{
+  "capability": "table-scan",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "table-scan"` and `fixture`.
+2. **Traverse table leaves**: Decode records across table pages.
+3. **Filter and project**: Evaluate WHERE condition.
+4. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Scans all table leaf records.
+- ✅ Evaluates WHERE clauses.

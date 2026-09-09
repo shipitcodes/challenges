@@ -1,10 +1,20 @@
-## Compactación medida
+## Compactación de Memoria (Sliding Compaction)
 
-Calcula nuevas direcciones, mueve objetos y actualiza todas las referencias. Conserva las capacidades anteriores y usa el fixture solo para hacer determinista la observación.
+Incluso con coalescencia, el heap puede sufrir fragmentación externa donde hay suficiente memoria total pero dispersa en huecos aislados. La **compactación** desplaza todos los objetos vivos hacia un extremo del heap para formar un único bloque contiguo libre.
 
-### Contrato
+### Modelo mental: Desplazamiento y actualización de punteros
 
-El arnés modela el heap con objetos JSON, direcciones enteras y referencias explícitas. La salida ordena objetos por dirección para ser determinista.
+1. **Deslizamiento (_Sliding_)**: Los objetos vivos se reubican secuencialmente a partir del offset 0:
+   - El primer objeto se mueve a la dirección `0`.
+   - El segundo objeto se mueve a `0 + tamañoPrimerObjeto`, y así sucesivamente.
+2. **Actualización de punteros (_Pointer Forwarding_)**: Todas las referencias internas (`refs`) que apuntaban a las direcciones anteriores deben actualizarse para que apunten a las nuevas direcciones de los objetos reubicados.
+3. **Métricas**: `movedBytes` cuenta cuántos bytes de objetos cambiaron efectivamente de ubicación.
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "compact"` y los objetos vivos `objects: [{"at": dir, "size": tam, "refs": [...]}, ...]`. Devolver los objetos reubicados con sus referencias actualizadas y los bytes desplazados.
+
+#### Formato de Entrada
 
 ```json
 {
@@ -16,7 +26,7 @@ El arnés modela el heap con objetos JSON, direcciones enteras y referencias exp
 }
 ```
 
-produce exactamente:
+#### Formato de Salida
 
 ```json
 {
@@ -28,16 +38,22 @@ produce exactamente:
 }
 ```
 
-Emite JSON compacto con salto final. Una solicitud inválida deja stdout vacío, escribe `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Diseño y límites
+1. **Calcula las nuevas direcciones (Forwarding Table)**:
+   - Inicializa `nextAt = 0`, `movedBytes = 0` y una tabla de mapeo `forwarding = {}`.
+   - Para cada objeto en `objects`:
+     - `forwarding[obj.at] = nextAt`.
+     - Si `obj.at !== nextAt`: incrementa `movedBytes += obj.size`.
+     - Avanza `nextAt += obj.size`.
+2. **Actualiza los objetos y sus referencias**:
+   - Para cada objeto:
+     - Asigna su nueva dirección: `at: forwarding[obj.at]`.
+     - Actualiza cada referencia en `refs`: `ref => forwarding[ref] ?? ref`.
+3. **Emite la salida**: Escribe `{"objects": newObjects, "movedBytes": movedBytes}` en stdout.
 
-Separa política, estado mutable y efectos del sistema. Haz explícitos el propietario de cada recurso, el orden de limpieza y las invariantes que deben mantenerse antes y después de la operación. No sustituyas el mecanismo central con una simulación: el fixture controla entradas y tiempo, mientras tu código implementa aislamiento, memoria o sincronización según corresponda.
+### Criterios de aceptación
 
-Prueba límites vacíos, fallos a mitad de operación y limpieza idempotente. Ordena la salida solo en la frontera de presentación.
-
-### Aceptación
-
-- El ejemplo produce la salida exacta.
-- No se filtran recursos ni se duplica trabajo.
-- Un error deja el sistema en estado coherente.
+- ✅ Compacta objetos contiguamente desde la dirección 0.
+- ✅ Actualiza todas las referencias de punteros a sus nuevas ubicaciones.
+- ✅ Calcula con precisión los bytes totales que cambiaron de posición.

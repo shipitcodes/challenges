@@ -1,31 +1,60 @@
-## Ficheros estáticos seguros
+## Servir ficheros estáticos de forma segura
 
-Resuelve paths bajo una raíz, bloquea traversal y asigna Content-Type determinista. Conserva el comportamiento aceptado en etapas anteriores.
+Un servidor web debe entregar recursos como CSS, JavaScript o imágenes, pero **nunca** debe permitir que un usuario malicioso acceda a archivos confidenciales del sistema operativo mediante ataques de salto de directorio (_Directory Traversal_).
 
-### Contrato observable
+### Modelo mental: Resolución segura y tipos MIME
 
-El arnés recibe en JSON bytes de una petición HTTP y devuelve el resultado parseado o los bytes de respuesta. Así se prueba el protocolo sin abrir puertos.
+Al servir un archivo estático:
+
+1. Se combina el directorio raíz (`root`) con la ruta solicitada (`target`).
+2. Se **normaliza** la ruta resultante (resolviendo `..` y `.`).
+3. **Validación de seguridad crítica**: La ruta normalizada debe comenzar **estrictamente** por la ruta `root`. Si intenta salir (ej. `/srv/public/../secret.txt` resolvería a `/srv/secret.txt`), el servidor debe abortar inmediatamente.
+4. Se determina la cabecera `Content-Type` determinista según la extensión.
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con la operación `"static"`, el directorio `root` y el `target` solicitado. Calcular la ruta absoluta segura y su `contentType`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "static", "root": "/srv/public", "target": "/css/app.css" }
+{
+  "op": "static",
+  "root": "/srv/public",
+  "target": "/css/app.css"
+}
 ```
 
-produce exactamente:
+#### Formato de Salida
 
 ```json
-{ "path": "/srv/public/css/app.css", "contentType": "text/css; charset=utf-8" }
+{
+  "path": "/srv/public/css/app.css",
+  "contentType": "text/css; charset=utf-8"
+}
 ```
 
-La respuesta JSON es compacta y termina con salto de línea. Si la solicitud del arnés es inválida, deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Implementación
-
-Mantén separados el framing, el parser HTTP, el enrutado y el transporte. Cuenta bytes, no caracteres, para Content-Length; conserva CRLF donde el protocolo lo exige y aplica límites a línea, cabeceras, cuerpo y tiempo. Los fixtures sustituyen el socket, no la lógica HTTP.
-
-Añade casos manuales con lecturas parciales, cabeceras repetidas, cuerpos incompletos y targets maliciosos. Evita que un error de un cliente contamine el estado de otro.
+1. **Validación de sintaxis**:
+   - El `target` debe empezar obligatoriamente con `/`. Si no empieza con `/` (ej. `"style.css"`), emite `error` en stderr y sal con código 1.
+2. **Normalización y prevención de traversal**:
+   - Une `root` con `target`: `fullPath = path.normalize(root + target)`.
+   - Comprueba que `fullPath` comience exactamente con `root`.
+   - Si alguien intenta usar `..` para escapar de la raíz (como `"/srv/public/../secret.txt"` o `"/static/../../etc/passwd"`), detecta la violación, escribe `error` en stderr y sal con código 1.
+3. **Mapeo de `Content-Type`**:
+   - Obtén la extensión del archivo y asigna el tipo MIME correspondiente:
+     - `.html` -> `"text/html; charset=utf-8"`
+     - `.css` -> `"text/css; charset=utf-8"`
+     - `.js` -> `"application/javascript; charset=utf-8"`
+     - `.json` -> `"application/json; charset=utf-8"`
+     - `.png` -> `"image/png"`
+     - `.jpg` o `.jpeg` -> `"image/jpeg"`
+4. **Emite la salida**: Escribe `{"path": fullPath, "contentType": contentType}` en stdout.
 
 ### Criterios de aceptación
 
-- El caso representativo produce la salida exacta.
-- Las entradas incompletas fallan sin bloquearse.
-- El resultado no depende del orden de mapas del lenguaje.
+- ✅ Resuelve la ruta canónica bajo la raíz especificada.
+- ✅ Asigna el `Content-Type` correcto según la extensión.
+- ✅ Bloquea cualquier intento de Directory Traversal (`..`) saliendo con código 1 y `error` en stderr.
+- ✅ Rechaza targets que no inicien con `/`.

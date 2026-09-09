@@ -1,31 +1,50 @@
-## Comando commit
+## El Flujo Completo del Comando Commit
 
-Conecta índice, árbol, commit y rama actual. Esta etapa conserva todo lo construido antes.
+El comando de alto nivel `git commit` orquesta todos los componentes construidos anteriormente en una única operación atómica: escribe el árbol del directorio de trabajo, crea el objeto commit enlazándolo con el commit actual como padre, y actualiza la rama activa.
 
-### Frontera verificable
+### Modelo mental: La tubería de creación de un commit
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+1. **Escribir el árbol (`write-tree`)**:
+   - Se crea el árbol del directorio actual y se obtiene el hash del árbol raíz (`root_tree_sha`).
+2. **Obtener el commit actual (padre)**:
+   - Se resuelve `HEAD` para encontrar el commit anterior. Si la rama es nueva y no tiene commits previos, no hay padre (_initial commit_).
+3. **Crear el objeto commit (`commit-object`)**:
+   - Se crea el commit con el `root_tree_sha`, el `parent_sha` (si existe), los datos de autor/confirmador y el mensaje.
+4. **Actualizar la referencia**:
+   - Se actualiza el archivo de la rama apuntada por `HEAD` (ej. `.git/refs/heads/main`) con el nuevo hash del commit creado.
+
+### Tu objetivo en esta etapa
+
+Implementar el flujo integral de `commit-command`, enlazando la instantánea del árbol con el grafo de historial.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "commit-command", "fixture": "representative" }
+{
+  "op": "commit-command",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "commit-command", "status": "ok" }
+{
+  "capability": "commit-command",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "commit-command"` y `fixture`.
+2. **Genera el nuevo árbol**: Recorre el working tree y genera el objeto `tree`.
+3. **Resuelve el padre**: Lee el commit actual a través de `HEAD`.
+4. **Crea y almacena el commit**: Construye el objeto commit y guárdalo comprimido.
+5. **Avanza la rama**: Escribe el nuevo hash en la rama actual.
+6. **Emite la salida**: Escribe `{"capability":"commit-command","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Conecta write-tree, creación de commit y avance de referencias.
+- ✅ Gestiona commits iniciales (sin padre) y commits posteriores (con padre).

@@ -1,31 +1,49 @@
-## Cabecera SQLite
+## Validación de Cabecera SQLite (Firma y Tamaño de Página)
 
-Valida la firma y decodifica tamaño de página. Esta etapa conserva todo lo construido antes.
+Un archivo de base de datos SQLite 3 comienza con una cabecera binaria de exactamente 100 bytes que describe las propiedades fundamentales del archivo.
 
-### Frontera verificable
+### Modelo mental: Campos clave de los primeros 100 bytes
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+- **Firma mágica (Bytes 0 a 15)**: Cadena exacta en formato ASCII terminada en byte nulo:
+  `"SQLite format 3\000"` (16 bytes). Si estos bytes no coinciden, el archivo no es una base de datos SQLite válida.
+- **Tamaño de página (Bytes 16 y 17)**: Entero de 16 bits en orden big-endian (_network byte order_):
+  - Típicamente `512`, `1024`, `2048`, `4096`, etc.
+  - **Caso especial**: Si el valor leído es `1` (`0x0001`), representa un tamaño de página de **65536 bytes** ($2^{16}$).
+
+### Tu objetivo en esta etapa
+
+Procesar `op: "database-header"`, validando la firma mágica y extrayendo el tamaño de página del archivo de base de datos.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "database-header", "fixture": "representative" }
+{
+  "op": "database-header",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "database-header", "status": "ok" }
+{
+  "capability": "database-header",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+Si la entrada contiene un JSON inválido, un `op` desconocido o no incluye `fixture`, emite `error` en stderr y sal con código 1.
 
-### Trabajo técnico
+### Qué debes hacer paso a paso
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+1. **Valida la entrada**: Comprueba `op === "database-header"` y `fixture`.
+2. **Lee la cabecera**:
+   - Lee los primeros 100 bytes del archivo.
+   - Comprueba que los primeros 16 bytes sean exactamente `SQLite format 3\000`.
+   - Lee los bytes 16 y 17 como big-endian uint16. Si vale 1, asigna 65536.
+3. **Emite la salida**: Escribe `{"capability":"database-header","status":"ok"}` en stdout.
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
+### Criterios de aceptación
 
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Valida la firma mágica de 16 bytes de SQLite 3.
+- ✅ Decodifica el tamaño de página big-endian (manejando el caso especial de 65536).

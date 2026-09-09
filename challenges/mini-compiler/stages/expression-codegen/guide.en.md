@@ -1,31 +1,43 @@
-## Compile expressions
+## Expression Bytecode Generation
 
-Implement compile expressions as one cumulative capability of the project. This stage preserves everything built earlier.
+The code generator walks expression AST nodes in post-order, emitting stack bytecode operations.
 
-### Verifiable boundary
+### Mental Model: Post-Order Stack Codegen
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+Compiling `2 * (3 + 4)`:
+
+1. Push 2 (`OP_CONST 2`).
+2. Push 3, Push 4, emit `OP_ADD` (evaluates to 7).
+3. Emit `OP_MUL` (evaluates $2 	imes 7 = 14$).
+
+### Your Goal in this Stage
+
+Compile expression trees into bytecode for `op: "expression-codegen"`.
+
+#### Input Format
 
 ```json
-{ "op": "expression-codegen", "fixture": "representative" }
+{
+  "op": "expression-codegen",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "expression-codegen", "status": "ok" }
+{
+  "capability": "expression-codegen",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "expression-codegen"` and `fixture`.
+2. **Post-order codegen**: Emit operand pushes before operator opcodes.
+3. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Generates post-order stack instructions for expressions.

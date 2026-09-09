@@ -1,31 +1,46 @@
-## Proceso init del contenedor
+## Inicialización del Proceso PID 1 en el Contenedor
 
-Prepara hostname, propagación privada y recolección de hijos. Conserva las capacidades anteriores y usa el fixture solo para hacer determinista la observación.
+El primer proceso que se ejecuta dentro del nuevo PID namespace se convierte en el **PID 1** del contenedor. Tiene responsabilidades críticas: configurar el hostname, asegurar que los puntos de montaje no se propaguen al host (_mount propagation private_) y cosechar procesos zombis (_reap children_).
 
-### Contrato
+### Modelo mental: La secuencia de arranque de PID 1
 
-El arnés recibe una descripción JSON del proceso y devuelve un plan de syscalls, montajes y límites. La ejecución privilegiada real queda fuera del runner, pero el plan debe corresponder a Linux.
+Para inicializar el contenedor de forma segura, el proceso PID 1 debe ejecutar una secuencia estricta de 3 pasos:
+
+1. `"sethostname:<hostname>"`: Fija el nombre de máquina del contenedor.
+2. `"mount-propagation:private"`: Convierte los montajes en privados para evitar que cambios internos afecten al sistema anfitrión.
+3. `"reap-children"`: Activa el bucle de recolección de procesos huérfanos/zombis.
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "init-plan"` y el `hostname`. Generar el plan de pasos ordenados en `steps`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "init-plan", "hostname": "box" }
+{
+  "op": "init-plan",
+  "hostname": "box"
+}
 ```
 
-produce exactamente:
+#### Formato de Salida
 
 ```json
-{ "steps": ["sethostname:box", "mount-propagation:private", "reap-children"] }
+{
+  "steps": ["sethostname:box", "mount-propagation:private", "reap-children"]
+}
 ```
 
-Emite JSON compacto con salto final. Una solicitud inválida deja stdout vacío, escribe `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Diseño y límites
+1. **Valida la entrada**: Comprueba que `op === "init-plan"` y que `hostname` sea una cadena válida no vacía.
+2. **Construye la lista de pasos**:
+   - `"sethostname:" + hostname`
+   - `"mount-propagation:private"`
+   - `"reap-children"`
+3. **Emite la salida**: Escribe `{"steps": steps}` en stdout.
 
-Separa política, estado mutable y efectos del sistema. Haz explícitos el propietario de cada recurso, el orden de limpieza y las invariantes que deben mantenerse antes y después de la operación. No sustituyas el mecanismo central con una simulación: el fixture controla entradas y tiempo, mientras tu código implementa aislamiento, memoria o sincronización según corresponda.
+### Criterios de aceptación
 
-Prueba límites vacíos, fallos a mitad de operación y limpieza idempotente. Ordena la salida solo en la frontera de presentación.
-
-### Aceptación
-
-- El ejemplo produce la salida exacta.
-- No se filtran recursos ni se duplica trabajo.
-- Un error deja el sistema en estado coherente.
+- ✅ Genera los 3 pasos de inicialización en el orden requerido.
+- ✅ Incorpora el hostname especificado en el primer paso.

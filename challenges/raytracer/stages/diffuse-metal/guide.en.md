@@ -1,31 +1,41 @@
-## Diffuse and metal
+## Diffuse and Metal Materials
 
-Implement diffuse and metal as one cumulative capability of the project. This stage preserves everything built earlier.
+Materials govern ray interactions: absorbing light, scattering randomly (diffuse), or bouncing mirror-like (specular reflection).
 
-### Verifiable boundary
+### Mental Model: Scattering and Reflection
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+1. **Lambertian Diffuse**: Scatters in random hemisphere direction $\mathbf{N} + \mathbf{randomUnitVector}$. Attenuates by albedo.
+2. **Metal**: Reflects across normal: $\mathbf{r} = \mathbf{v} - 2(\mathbf{v} \cdot \mathbf{N})\mathbf{N}$, with optional fuzz roughness.
+
+### Your Goal in this Stage
+
+Implement diffuse scattering and specular reflection for `op: "diffuse-metal"`.
+
+#### Input Format
 
 ```json
-{ "op": "diffuse-metal", "fixture": "representative" }
+{
+  "op": "diffuse-metal",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "diffuse-metal", "status": "ok" }
+{
+  "capability": "diffuse-metal",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "diffuse-metal"` and `fixture`.
+2. **Lambertian**: Implement diffuse hemisphere scatter.
+3. **Metal**: Implement ray reflection with fuzz parameter.
+4. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Simulates diffuse scattering and metal reflection.

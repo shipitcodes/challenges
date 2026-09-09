@@ -1,33 +1,47 @@
-## Literals and dot
+## Literal Characters and Dot Metacharacter (.)
 
-Match concatenated literals and the single-character wildcard. This stage adds one observable capability to the project; keep every operation from earlier stages working.
+A regular expression engine tests whether text satisfies a symbolic pattern. In this first stage, implement prefix matching for literal characters and the dot (`.`) wildcard matching any single character.
 
-### Model and contract
+### Mental Model: Parallel Pointers
 
-The harness receives JSON containing the pattern and text. Indices are zero-based Unicode offsets, and the engine must implement the stated syntax without the language regex library.
+For anchored prefix matching (`op: "match"`):
 
-Representative input:
+- Advance pointers across pattern and text simultaneously.
+- Dot (`.`) matches any character.
+- Literal characters must match verbatim.
+- If pattern reaches its end successfully, emit matched interval `span: [0, length]`.
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "match"`, `pattern`, and `text`. Return match status and `span`.
+
+#### Input Format
 
 ```json
-{ "op": "match", "pattern": "c.t", "text": "cat" }
+{
+  "op": "match",
+  "pattern": "c.t",
+  "text": "cat"
+}
 ```
 
-Exact output:
+#### Output Format
 
 ```json
-{ "matched": true, "span": [0, 3] }
+{
+  "matched": true,
+  "span": [0, 3]
+}
 ```
 
-The output ends with a newline. For an invalid request, leave stdout empty, write a diagnostic containing `error` to stderr, and exit with a non-zero status.
+### Step-by-Step Implementation Guide
 
-### How to approach it
+1. **Scan loop**: Compare each pattern character against text.
+2. **Handle dot**: Permit any character.
+3. **Emit output**: Print JSON with `matched` boolean and `span` array.
 
-Keep input parsing, core logic, and output serialization separate. First write down the invariants behind “literals and dot”, walk through the example by hand, and exercise boundaries before optimizing. Do not replace the mechanism taught by this stage with a library function that solves it completely.
+### Acceptance Criteria
 
-Pay particular attention to empty inputs, index or length boundaries, and malformed data. The result must be deterministic: preserve the ordering required by the request and emit compact JSON.
-
-### Acceptance criteria
-
-- The representative input produces exactly the output shown.
-- Invalid input follows the stderr and exit-status contract.
-- Capabilities from earlier stages keep working.
+- ✅ Matches literal strings.
+- ✅ Evaluates dot as single-character wildcard.
+- ✅ Emits `span: [0, N]`.

@@ -1,31 +1,45 @@
-## B-tree pages
+## B-Tree Page Headers and Cell Pointers
 
-Implement b-tree pages as one cumulative capability of the project. This stage preserves everything built earlier.
+SQLite structures data into B-tree pages of four types: `0x0d` (table leaf), `0x05` (table interior), `0x0a` (index leaf), and `0x02` (index interior).
 
-### Verifiable boundary
+### Mental Model: Page Header and Pointers
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+1. **Header**:
+   - Byte 0: Page type flag.
+   - Bytes 3..4: Cell count ($N$).
+   - Bytes 5..6: Content area start offset.
+   - Bytes 8..11 (interior only): Right-most child page pointer.
+2. **Cell Pointer Array**: $N$ 2-byte big-endian offsets to cell records.
+
+### Your Goal in this Stage
+
+Parse page headers and cell offsets for `op: "btree-pages"`.
+
+#### Input Format
 
 ```json
-{ "op": "btree-pages", "fixture": "representative" }
+{
+  "op": "btree-pages",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "btree-pages", "status": "ok" }
+{
+  "capability": "btree-pages",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "btree-pages"` and `fixture`.
+2. **Parse header and pointers**: Read type, cell count, and 16-bit cell offsets.
+3. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Identifies B-tree page types.
+- ✅ Extracts cell pointer offsets accurately.

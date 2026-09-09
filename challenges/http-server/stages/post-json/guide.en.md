@@ -1,35 +1,53 @@
 ## POST and JSON
 
-Validate Content-Type, decode the body, and return errors without leaking internals. Keep behaviour accepted in earlier stages working.
+In modern web APIs, clients send structured data formatted as JSON inside POST or PUT bodies. In this stage, you will validate the `Content-Type` header and safely deserialize the payload.
 
-### Observable contract
+### Mental Model: Content-Type Negotiation and Safe Deserialization
 
-The harness receives HTTP request bytes inside JSON and returns either the parsed result or response bytes. This tests the protocol without opening ports.
+When receiving JSON payloads:
+
+1. Verify that `contentType` equals `application/json`. If another type like `text/plain` is sent, reject the request.
+2. The payload must be well-formed JSON. If empty, truncated, or syntactically invalid, handle the failure cleanly.
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "json-body"`, `contentType`, and the `body` string. Parse the body and return it wrapped under `value`.
+
+#### Input Format
 
 ```json
 {
   "op": "json-body",
   "contentType": "application/json",
-  "body": "{\"name\":\"Ana\"}"
+  "body": "{"name":"Ana"}"
 }
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
-{ "value": { "name": "Ana" } }
+{
+  "value": {
+    "name": "Ana"
+  }
+}
 ```
 
-The compact JSON response ends with a newline. If the harness request is invalid, leave stdout empty, include `error` on stderr, and exit non-zero.
+### Step-by-Step Implementation Guide
 
-### Implementation
+1. **Validate `contentType`**:
+   - Must strictly be `"application/json"`.
+   - If different (e.g. `"text/plain"`) or missing, write `error` to stderr and exit with code 1.
+2. **Validate payload**:
+   - If `body` is empty, write `error` to stderr and exit with code 1.
+3. **Safe JSON parse**:
+   - Attempt to parse `body`.
+   - If malformed (e.g. syntax error or unclosed string), catch error, emit `error` to stderr and exit with code 1.
+4. **Emit output**:
+   - Wrap the parsed result into `{"value": <parsed_data>}` and print to stdout.
 
-Keep framing, the HTTP parser, routing, and transport separate. Count bytes, not characters, for Content-Length; preserve CRLF where the protocol requires it and bound line, header, body, and time resources. Fixtures replace the socket, not HTTP logic.
+### Acceptance Criteria
 
-Add manual cases for partial reads, repeated headers, incomplete bodies, and malicious targets. Never let one client's error contaminate another client's state.
-
-### Acceptance criteria
-
-- The representative case produces the exact output.
-- Incomplete input fails without hanging.
-- Results do not depend on language map ordering.
+- ✅ Deserializes JSON objects and arrays accurately.
+- ✅ Validates `application/json` Content-Type requirement.
+- ✅ Rejects empty bodies and malformed JSON with stderr `error` and non-zero exit code.

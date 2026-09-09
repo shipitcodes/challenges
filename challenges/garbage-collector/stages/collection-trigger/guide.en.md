@@ -1,10 +1,20 @@
-## Trigger and metrics
+## Collection Trigger Heuristics
 
-Trigger GC under heap pressure and record pause, live bytes, and reclaimed bytes. Preserve earlier capabilities and use the fixture only to make observation deterministic.
+Running GC on every allocation causes prohibitive overhead. Garbage collection triggers only when heap saturation reaches a threshold (e.g. 80% capacity).
 
-### Contract
+### Mental Model: Trigger Condition and Reclaimed Bytes
 
-The harness models the heap with JSON objects, integer addresses, and explicit references. Output sorts objects by address for deterministic results.
+- **Trigger evaluation**:
+  `usage = allocated / capacity`
+  If `usage >= threshold`, `collect = true`.
+- **Reclaimed memory**:
+  `reclaimed = allocated - liveAfter`
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "trigger"`, `allocated`, `capacity`, `threshold`, and `liveAfter`. Output GC trigger metrics.
+
+#### Input Format
 
 ```json
 {
@@ -16,22 +26,23 @@ The harness models the heap with JSON objects, integer addresses, and explicit r
 }
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
-{ "collect": true, "reclaimed": 50, "nextThreshold": 0.8 }
+{
+  "collect": true,
+  "reclaimed": 50,
+  "nextThreshold": 0.8
+}
 ```
 
-Emit compact JSON with a final newline. Invalid input leaves stdout empty, writes `error` to stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Design and limits
+1. **Evaluate ratio**: Compare `allocated / capacity` against `threshold`.
+2. **Compute reclaimed**: Calculate delta between allocated and surviving live bytes.
+3. **Emit output**: Print JSON object.
 
-Separate policy, mutable state, and system effects. Make resource ownership, cleanup order, and pre/post-operation invariants explicit. Do not replace the central mechanism with a simulation: the fixture controls inputs and time while your code implements isolation, memory, or synchronisation as appropriate.
+### Acceptance Criteria
 
-Test empty boundaries, mid-operation failures, and idempotent cleanup. Sort output only at the presentation boundary.
-
-### Acceptance
-
-- The example produces the exact output.
-- Resources are not leaked and work is not duplicated.
-- Failure leaves the system coherent.
+- ✅ Triggers when usage reaches threshold.
+- ✅ Calculates reclaimed memory correctly.

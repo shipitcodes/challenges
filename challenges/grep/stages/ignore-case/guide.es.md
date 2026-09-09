@@ -1,33 +1,50 @@
-## Mayúsculas y minúsculas
+## Modificador de Búsqueda: Búsqueda Insensible a Mayúsculas (-i)
 
-Implementa comparación sin distinguir mayúsculas con una bandera explícita. Esta etapa añade una capacidad observable al proyecto; conserva las operaciones que ya funcionaban en etapas anteriores.
+La bandera `-i` permite realizar búsquedas sin distinguir mayúsculas de minúsculas, de modo que `"error"` coincida con `"Error"`, `"ERROR"` o `"eRrOr"`.
 
-### Modelo y contrato
+### Modelo mental: Comparación normalizada
 
-El arnés recibe una solicitud JSON por stdin y devuelve una respuesta JSON compacta. La solicitud modela argumentos, archivos y texto sin depender del sistema de archivos del runner.
+Para hacer una búsqueda insensible a mayúsculas:
 
-Entrada representativa:
+- Se convierten tanto el patrón como cada línea a **minúsculas** antes de comparar:
+  `line.toLowerCase().includes(pattern.toLowerCase())`
+- **Importante**: La línea devuelta en `matches` debe conservar su texto y mayúsculas/minúsculas **originales** sin alterar.
+
+### Tu objetivo en esta etapa
+
+Soportar el campo opcional `flags: ["i"]` en la entrada JSON.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "search", "pattern": "error", "text": "OK\nError 42\n", "flags": ["i"] }
+{
+  "op": "search",
+  "pattern": "error",
+  "text": "OK\nError 42\n",
+  "flags": ["i"]
+}
 ```
 
-Salida exacta:
+#### Formato de Salida
 
 ```json
-{ "matches": ["Error 42"], "exit": 0 }
+{
+  "matches": ["Error 42"],
+  "exit": 0
+}
 ```
 
-La salida termina con un salto de línea. Ante una solicitud inválida, deja stdout vacío, escribe un diagnóstico que contenga `error` en stderr y termina con un código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Cómo abordarlo
-
-Separa el análisis de la entrada de la lógica central y de la serialización de salida. Define primero las invariantes que implica «mayúsculas y minúsculas», recorre el ejemplo a mano y prueba los límites antes de optimizar. No sustituyas el mecanismo que enseña esta etapa con una función de biblioteca que ya lo resuelva por completo.
-
-Cuida especialmente entradas vacías, límites de índices o longitudes y datos mal formados. El resultado debe ser determinista: conserva el orden indicado por la solicitud y usa JSON compacto.
+1. **Detecta la bandera `i`**: Revisa si el arreglo `flags` contiene la cadena `"i"`.
+2. **Aplica la normalización condicional**:
+   - Si `flags` contiene `"i"`: compara `line.toLowerCase()` contra `pattern.toLowerCase()`.
+   - Si no contiene `"i"`: realiza la comparación sensible a mayúsculas habitual.
+3. **Preserva el contenido original**: Si la línea coincide, agrega la versión original (no la minúscula) a `matches`.
+4. **Emite la salida**: Escribe el resultado con `matches` y `exit` en stdout.
 
 ### Criterios de aceptación
 
-- La entrada representativa produce exactamente la salida mostrada.
-- Las entradas inválidas siguen el contrato de stderr y código de salida.
-- Las capacidades de etapas anteriores continúan funcionando.
+- ✅ Coincide independientemente del caso cuando `"i"` está presente en `flags`.
+- ✅ Mantiene la sensibilidad a mayúsculas cuando `"i"` no está presente.
+- ✅ Devuelve las líneas originales intactas en `matches`.

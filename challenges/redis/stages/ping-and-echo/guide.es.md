@@ -1,31 +1,52 @@
-## PING y ECHO
+## Despacho de comandos básicos: PING y ECHO
 
-Despacha comandos sin distinguir mayúsculas y serializa respuestas RESP exactas. Mantén compatibles los comandos incorporados antes.
+En esta etapa construirás el motor de despacho de comandos de Redis y responderás a las dos operaciones de diagnóstico más comunes: `PING` y `ECHO`.
 
-### Contrato observable
+### Modelo mental: Despacho y serialización de respuestas
 
-El arnés recibe JSON; los valores RESP crudos se escapan dentro de cadenas. El mismo parser y ejecutor deben poder conectarse después a un socket real.
+Los comandos Redis no distinguen mayúsculas de minúsculas (`"PING"`, `"ping"` o `"Ping"` son idénticos).
+
+- **PING**: Si se llama sin argumentos, responde con la cadena simple `+PONG\r\n`. Si recibe un argumento adicional (ej. `PING mensaje`), responde devolviendo ese mensaje como bulk string.
+- **ECHO <mensaje>**: Devuelve el mensaje como una cadena segura (bulk string): `$<longitud>\r\n<mensaje>\r\n`.
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "execute"` y una lista de comandos `commands`. Ejecutar cada comando secuencialmente y devolver una lista `replies` con la serialización RESP exacta de cada respuesta.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "execute", "commands": [["PING"], ["ECHO", "hola"]] }
+{
+  "op": "execute",
+  "commands": [["PING"], ["ECHO", "hola"]]
+}
 ```
 
-produce:
+#### Formato de Salida
 
 ```json
-{ "replies": ["+PONG\r\n", "$4\r\nhola\r\n"] }
+{
+  "replies": ["+PONG\r\n", "$4\r\nhola\r\n"]
+}
 ```
 
-Emite JSON compacto con salto final. Una solicitud inválida deja stdout vacío, escribe `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Implementación
-
-Separa el parser incremental de RESP, el despacho de comandos, el almacén y la serialización. Los tamaños RESP cuentan bytes. Cada cliente necesita su propio buffer y estado transaccional; el diccionario de datos no debe guardar una respuesta a medio construir.
-
-Prueba fragmentación en cualquier byte, valores nulos, aridad incorrecta y comandos en distintas mayúsculas. Cuando intervenga el tiempo, usa exclusivamente el reloj recibido por el arnés.
+1. **Lectura y validación**: Verifica que `op === "execute"` y que `commands` sea un arreglo de arreglos de cadenas.
+2. **Para cada comando en `commands`**:
+   - Toma el primer elemento y normalízalo a mayúsculas: `name = cmd[0].toUpperCase()`.
+   - **Si es `PING`**:
+     - Si no hay argumentos: genera `"+PONG\r\n"`.
+     - Si hay un argumento `arg`: genera `"$" + arg.length + "\r\n" + arg + "\r\n"`.
+   - **Si es `ECHO`**:
+     - Toma el argumento `cmd[1]`.
+     - Genera la respuesta en formato bulk string: `"$" + cmd[1].length + "\r\n" + cmd[1] + "\r\n"`.
+   - Agrega la respuesta a la lista `replies`.
+3. **Emite la salida**: Escribe el objeto `{"replies": [...]}` como JSON compacto en stdout.
 
 ### Criterios de aceptación
 
-- El ejemplo produce la respuesta exacta.
-- Un comando fallido no corrompe datos.
-- Las colecciones y snapshots tienen orden determinista.
+- ✅ `PING` devuelve `+PONG\r\n`.
+- ✅ `ECHO` devuelve el texto en formato RESP Bulk String.
+- ✅ Los nombres de comando son insensibles a mayúsculas/minúsculas.
+- ✅ Respuestas inválidas o desconocidas emiten `error` en stderr y terminan con código 1.

@@ -1,31 +1,48 @@
-## Funciones en el AST
+## Funciones en el AST: Parámetros, Retorno y Llamadas
 
-Parsea parámetros, retorno y llamadas. Esta etapa conserva todo lo construido antes.
+Las funciones encapsulan unidades reutilizables de código con sus propios parámetros y tipo de retorno.
 
-### Frontera verificable
+### Modelo mental: Definiciones e invocaciones de funciones
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+- **Definición de Función (`FnDecl`)**:
+  - Nombre de la función.
+  - Lista de parámetros formales: cada uno con nombre y tipo (`x: int, y: int`).
+  - Tipo de retorno explícito o implícito (`-> int`).
+  - Bloque de cuerpo con sentencias.
+- **Sentencia Return (`ReturnStmt`)**: Expresión devuelta al llamador terminada en `;`.
+- **Expresión de Llamada (`CallExpr`)**: Identificador de función seguido de argumentos evaluados entre paréntesis: `add(1, 2)`.
+
+### Tu objetivo en esta etapa
+
+Parsear declaraciones de funciones, llamadas y sentencias return para `op: "functions-ast"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "functions-ast", "fixture": "representative" }
+{
+  "op": "functions-ast",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "functions-ast", "status": "ok" }
+{
+  "capability": "functions-ast",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "functions-ast"` y `fixture`.
+2. **Parsea declaraciones `fn`**:
+   - Lee el nombre, la lista de parámetros `(param: tipo, ...)`, el tipo de retorno y el cuerpo.
+3. **Parsea llamadas**: Reconoce identificadores seguidos de `(` como expresiones de llamada.
+4. **Emite la salida**: Escribe `{"capability":"functions-ast","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Parsea parámetros tipados y valores de retorno.
+- ✅ Construye expresiones de llamada con argumentos ordenados.

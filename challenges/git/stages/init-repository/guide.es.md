@@ -1,31 +1,58 @@
-## Inicializar el repositorio
+## Inicializar el Repositorio (.git)
 
-Crea la estructura .git y sus referencias iniciales. Esta etapa conserva todo lo construido antes.
+Git almacena todo su estado (historial, ramas y objetos de datos) dentro de una carpeta oculta llamada `.git` en la raíz del proyecto. En esta primera etapa inicializarás la estructura de directorios y archivos indispensables para que Git reconozca un repositorio válido.
 
-### Frontera verificable
+### Modelo mental: Estructura interna de .git
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+Un repositorio Git recién inicializado requiere:
+
+- Carpeta raíz: `.git/`
+- Carpeta de objetos: `.git/objects/` (donde se guardarán los blobs, trees y commits comprimidos con zlib).
+- Carpeta de referencias: `.git/refs/` y su subdirectorio `.git/refs/heads/` (donde residirán las ramas).
+- Archivo de referencia activa: `.git/HEAD`, cuyo contenido inicial debe ser la referencia simbólica a la rama principal:
+  `ref: refs/heads/main\n`
+- Archivo opcional de configuración: `.git/config` o descripción por defecto.
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** la solicitud JSON con la operación `init-repository` y el nombre del fixture. Crear o verificar la estructura interna del repositorio y responder con el estado de la capacidad.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "init-repository", "fixture": "representative" }
+{
+  "op": "init-repository",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "init-repository", "status": "ok" }
+{
+  "capability": "init-repository",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+Si la solicitud tiene un JSON malformado, un `op` desconocido o no incluye `fixture`, el programa debe emitir un mensaje de diagnóstico con la palabra `error` por **stderr** y salir con código distinto de cero (`1`).
 
-### Trabajo técnico
+### Qué debes hacer paso a paso
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+1. **Parsea y valida la entrada**:
+   - Lee todo el contenido de `stdin`. Si no es un JSON válido, imprime `error: invalid json` en stderr y sal con código 1.
+   - Verifica que `op === "init-repository"` y que `fixture` sea una cadena no vacía. Si no coinciden, sal con código 1.
+2. **Crea el árbol de directorios**:
+   - Crea el directorio `.git` (si ya existe, asegúrate de que sea idempotente y no falle).
+   - Crea los subdirectorios `.git/objects` y `.git/refs/heads`.
+3. **Escribe el puntero HEAD inicial**:
+   - Escribe en `.git/HEAD` el texto exacto: `ref: refs/heads/main\n`.
+4. **Emite la respuesta**:
+   - Imprime `{"capability":"init-repository","status":"ok"}` por stdout y finaliza con código 0.
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
+### Criterios de aceptación
 
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Crea los directorios `.git/objects` y `.git/refs/heads`.
+- ✅ Escribe el archivo `.git/HEAD` apuntando a `ref: refs/heads/main\n`.
+- ✅ Es idempotente si se ejecuta múltiples veces en el mismo directorio.
+- ✅ Rechaza entradas con JSON malformado o sin fixture saliendo con código 1.

@@ -1,31 +1,48 @@
-## Comillas y escapes
+## Parseo de Comillas y Escapes (POSIX Quoting)
 
-Parsea espacios literales y escapes. Esta etapa conserva todo lo construido antes.
+Los argumentos pueden contener espacios si están entrecomillados o escapados: `echo "hola mundo"` debe ser tratado como un único argumento `hola mundo`, no como dos palabras separadas.
 
-### Frontera verificable
+### Modelo mental: Estados del parser léxico
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+1. **Comillas simples (`'...`)**:
+   - Preservan literalmente todos los caracteres internos sin interpretar escapes ni variables.
+2. **Comillas dobles (`"..."`)**:
+   - Preservan espacios en blanco.
+   - Permiten secuencias de escape como `\"` para incluir una comilla doble literal, y `\\` para una barra invertida.
+3. **Escape fuera de comillas (`\ `)**:
+   - La barra invertida escapa el siguiente carácter individual (por ejemplo, `archivo\ con\ espacios.txt`).
+
+### Tu objetivo en esta etapa
+
+Implementar el parseo de comillas simples, dobles y escapes para `op: "quotes-and-escapes"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "quotes-and-escapes", "fixture": "representative" }
+{
+  "op": "quotes-and-escapes",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "quotes-and-escapes", "status": "ok" }
+{
+  "capability": "quotes-and-escapes",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "quotes-and-escapes"` y `fixture`.
+2. **Implementa autómata de estados**:
+   - Modos: normal, dentro de comilla simple, dentro de comilla doble.
+   - Agrupa caracteres en el argumento actual preservando espacios entre comillas.
+3. **Emite la salida**: Escribe `{"capability":"quotes-and-escapes","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Agrupa espacios dentro de comillas simples y dobles en un solo argumento.
+- ✅ Interpreta escapes con barra invertida `\`.

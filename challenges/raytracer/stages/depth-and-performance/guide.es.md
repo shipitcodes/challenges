@@ -1,31 +1,46 @@
-## Profundidad y rendimiento
+## Profundidad de Campo y Límite de Rebotes (Depth & Performance)
 
-Añade apertura, límite de rebotes y métricas. Esta etapa conserva todo lo construido antes.
+Para completar un trazador de rayos fotorrealista, se añaden dos elementos cruciales:
 
-### Frontera verificable
+1. **Profundidad de Campo (Defocus Blur)**: Simula lentes fotográficas reales con apertura física, desenfocando objetos alejados del plano focal.
+2. **Límite de Rebotes**: Acota la recursión de rayos rebotados (ej. máximo 50 rebotes) para evitar bucles infinitos entre espejos y optimizar el rendimiento.
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+### Modelo mental: Lente delgada y recursión acotada
+
+- **Lente delgada**: Los rayos no parten de un único punto de origen, sino de un disco de apertura física aleatorio alrededor del centro de la lente.
+- **Límite de profundidad**:
+  - Si un rayo alcanza `profundidad <= 0`, deja de rebotar y devuelve negro $(0, 0, 0)$.
+
+### Tu objetivo en esta etapa
+
+Integrar profundidad de campo y acotar la profundidad de rebotes para `op: "depth-and-performance"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "depth-and-performance", "fixture": "representative" }
+{
+  "op": "depth-and-performance",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "depth-and-performance", "status": "ok" }
+{
+  "capability": "depth-and-performance",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "depth-and-performance"` y `fixture`.
+2. **Limita rebotes recursivos**: Detén la dispersión de rayos cuando el contador de rebotes llegue a cero.
+3. **Simula lente fotográfica**: Muestrea el disco de apertura para generar rayos con desenfoque de profundidad.
+4. **Emite la salida**: Escribe `{"capability":"depth-and-performance","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Acota la recursión de rayos evitando desbordamientos de pila.
+- ✅ Simula apertura física y plano focal.

@@ -1,31 +1,46 @@
-## Filtro de Bloom
+## Filtro de Bloom (Descarte de Ausencias sin Falsos Negativos)
 
-Descarta ausencias sin falsos negativos. Esta etapa conserva todo lo construido antes.
+Si una clave no existe en la base de datos, buscar en cada SSTable en disco generaría múltiples lecturas costosas. Un **Filtro de Bloom** es una estructura probabilística compacta en memoria que puede determinar con certeza del 100% si una clave **no** está en la SSTable.
 
-### Frontera verificable
+### Modelo mental: Propiedades matemáticas del Filtro de Bloom
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+- Un arreglo de bits de tamaño $m$ y $k$ funciones de hash.
+- Para insertar una clave: se calculan sus $k$ hashes y se colocan en 1 los bits correspondientes.
+- Para consultar una clave:
+  - Si **al menos uno** de los $k$ bits está en 0: **es imposible que la clave exista** en la SSTable. Se descarta la tabla inmediatamente sin tocar el disco (cero falsos negativos).
+  - Si todos los $k$ bits están en 1: la clave **posiblemente** existe; se procede a leer el archivo en disco (posibles falsos positivos controlados).
+
+### Tu objetivo en esta etapa
+
+Implementar el filtro de Bloom asociado a cada SSTable para `op: "bloom-filter"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "bloom-filter", "fixture": "representative" }
+{
+  "op": "bloom-filter",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "bloom-filter", "status": "ok" }
+{
+  "capability": "bloom-filter",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "bloom-filter"` y `fixture`.
+2. **Inicializa el vector de bits**: Configura el vector de bits y las funciones de hash (ej. MurmurHash3 o hashes independientes).
+3. **Agrega claves y consulta**:
+   - Descarta inmediatamente claves ausentes cuando algún bit sea 0.
+4. **Emite la salida**: Escribe `{"capability":"bloom-filter","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Cero falsos negativos: nunca descarta una clave que realmente existe en la SSTable.
+- ✅ Evita lecturas innecesarias en disco para claves inexistentes.

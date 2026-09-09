@@ -1,16 +1,29 @@
-## Compact peer list
+## Compact Peer List Decoding
 
-Decode six-byte groups as IPv4 plus big-endian port and remove duplicates. The implementation is cumulative and must preserve earlier operations.
+With `compact=1`, trackers return a binary string where each peer occupies **6 bytes**: 4 bytes for the IPv4 address and 2 bytes for the big-endian port.
 
-### Observable contract
+### Mental Model: 6 Bytes per Peer
 
-The harness reads JSON and represents binary data as hexadecimal. Tracker and peer replies are supplied as fixtures to avoid external networking and randomness.
+Each 6-byte slice (12 hex characters):
+`"7f0000011ae1"`:
+
+- **IPv4 (4 bytes / 8 hex chars)**: `7f 00 00 01` -> `127.0.0.1`
+- **Port (2 bytes / 4 hex chars)**: `1ae1` -> `6881`
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "compact-peers"` and a `hex` string. Decode all peer `[ip, port]` tuples.
+
+#### Input Format
 
 ```json
-{ "op": "compact-peers", "hex": "7f0000011ae17f0000011ae2" }
+{
+  "op": "compact-peers",
+  "hex": "7f0000011ae17f0000011ae2"
+}
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
 {
@@ -21,16 +34,16 @@ produces exactly:
 }
 ```
 
-Emit compact JSON and a final newline. Invalid requests leave stdout empty, include `error` on stderr, and exit non-zero.
+### Step-by-Step Implementation Guide
 
-### Implementation
+1. **Validate**: Length must be a multiple of 12.
+2. **Loop 12-char chunks**:
+   - Decode four 1-byte decimal octets.
+   - Decode 2-byte big-endian port integer.
+   - Append `[ip, port]` to `peers`.
+3. **Emit output**: Print JSON object.
 
-Keep binary data as bytes: do not turn hashes, peer IDs, or pieces into text except where the protocol says so. Separate framing, peer state, scheduling, and integrity. Verify lengths and hashes before publishing a piece as complete.
+### Acceptance Criteria
 
-Walk through the fixture by offsets and test fragmentation, duplicate messages, timeouts, and peers advertising inconsistent data. Tests do not use the Internet; connect the same logic to real sockets outside the harness.
-
-### Acceptance criteria
-
-- The representative case produces the exact output.
-- No unverified data reaches the final file.
-- Scheduling is deterministic for the same input.
+- ✅ Converts 6-byte binary slices into `[ip, port]` entries.
+- ✅ Decodes big-endian port values.

@@ -1,31 +1,48 @@
-## Difusos y metales
+## Materiales Difusos (Lambertian) y Metálicos (Specular)
 
-Dispersa rayos y limita energía. Esta etapa conserva todo lo construido antes.
+Los materiales definen cómo interactúa un rayo de luz al chocar contra una superficie: absorbiendo energía, dispersándose de forma mate (_difuso_) o reflejándose como un espejo (_metálico_).
 
-### Frontera verificable
+### Modelo mental: Dispersión de rayos y conservación de energía
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+1. **Material Difuso (Lambertiano)**:
+   - La luz se dispersa en una dirección aleatoria en el hemisferio definido por la normal:
+     $$\mathbf{d}_{\text{dispersado}} = \mathbf{N} + \mathbf{S}_{\text{aleatorio}}$$
+   - Atenúa el color del rayo multiplicándolo por el albedo del material.
+2. **Material Metálico (Especular)**:
+   - La luz se refleja según la ley de reflexión:
+     $$\mathbf{r} = \mathbf{v} - 2 (\mathbf{v} \cdot \mathbf{N}) \mathbf{N}$$
+   - Soporta rugosidad (_fuzz_): perturba la dirección reflejada sumando una pequeña esfera aleatoria escalada por el parámetro de rugosidad.
+
+### Tu objetivo en esta etapa
+
+Implementar materiales Lambertianos y metálicos con reflexión para `op: "diffuse-metal"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "diffuse-metal", "fixture": "representative" }
+{
+  "op": "diffuse-metal",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "diffuse-metal", "status": "ok" }
+{
+  "capability": "diffuse-metal",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "diffuse-metal"` y `fixture`.
+2. **Implementa material Difuso**: Dispersa rayos en el hemisferio de la normal y atenúa por albedo.
+3. **Implementa material Metálico**: Refleja el vector del rayo con parámetro opcional de rugosidad.
+4. **Emite la salida**: Escribe `{"capability":"diffuse-metal","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Simula dispersión difusa lambertiana.
+- ✅ Simula reflexión especular metálica.

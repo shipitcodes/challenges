@@ -1,31 +1,54 @@
-## Representación de objetos
+## Disposición de Objetos en Memoria (Object Layout)
 
-Distingue campos puntero de datos escalares mediante metadatos precisos. Conserva las capacidades anteriores y usa el fixture solo para hacer determinista la observación.
+Cada objeto almacenado en el heap contiene una cabecera (_header_) con metadatos del recolector y un cuerpo de datos (_payload_) con sus campos.
 
-### Contrato
+### Modelo mental: Cabecera, campos y desplazamientos de punteros
 
-El arnés modela el heap con objetos JSON, direcciones enteras y referencias explícitas. La salida ordena objetos por dirección para ser determinista.
+- **Cabecera (`headerBytes`)**: Ocupa exactamente una palabra de máquina (`wordBytes`, típicamente 8 bytes en arquitecturas de 64 bits). Almacena la tabla de métodos y banderas de marcado del GC.
+- **Campos (`payloadBytes`)**: Cada campo de `fields` ocupa una palabra de máquina (`wordBytes`).
+  `payloadBytes = fields.length * wordBytes`
+- **Punteros a rastrear (`pointerOffsets`)**: Para que el recolector sepa qué campos contienen referencias a otros objetos del heap, debe registrar los desplazamientos (_offsets_) exactos de los campos de tipo `"ref"`:
+  - La cabecera ocupa de `0` a `wordBytes - 1`.
+  - El primer campo está en el desplazamiento `wordBytes`.
+  - El $i$-ésimo campo está en el desplazamiento `wordBytes + i * wordBytes`.
+  - Solo los campos con valor `"ref"` generan una entrada en `pointerOffsets`.
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "layout"`, el tipo de objeto `type`, la lista de tipos de campos `fields` y `wordBytes`. Calcular `headerBytes`, `payloadBytes` y los `pointerOffsets`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "layout", "type": "pair", "fields": ["ref", "int"], "wordBytes": 8 }
+{
+  "op": "layout",
+  "type": "pair",
+  "fields": ["ref", "int"],
+  "wordBytes": 8
+}
 ```
 
-produce exactamente:
+#### Formato de Salida
 
 ```json
-{ "headerBytes": 8, "payloadBytes": 16, "pointerOffsets": [8] }
+{
+  "headerBytes": 8,
+  "payloadBytes": 16,
+  "pointerOffsets": [8]
+}
 ```
 
-Emite JSON compacto con salto final. Una solicitud inválida deja stdout vacío, escribe `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Diseño y límites
+1. **Calcula la cabecera**: `headerBytes = wordBytes`.
+2. **Calcula la carga útil**: `payloadBytes = fields.length * wordBytes`.
+3. **Identifica los desplazamientos de punteros**:
+   - Itera sobre `fields` con índice $i$ desde 0 hasta `fields.length - 1`.
+   - Si `fields[i] === "ref"`: añade `headerBytes + i * wordBytes` a `pointerOffsets`.
+4. **Emite la salida**: Escribe el objeto con los tres campos en stdout.
 
-Separa política, estado mutable y efectos del sistema. Haz explícitos el propietario de cada recurso, el orden de limpieza y las invariantes que deben mantenerse antes y después de la operación. No sustituyas el mecanismo central con una simulación: el fixture controla entradas y tiempo, mientras tu código implementa aislamiento, memoria o sincronización según corresponda.
+### Criterios de aceptación
 
-Prueba límites vacíos, fallos a mitad de operación y limpieza idempotente. Ordena la salida solo en la frontera de presentación.
-
-### Aceptación
-
-- El ejemplo produce la salida exacta.
-- No se filtran recursos ni se duplica trabajo.
-- Un error deja el sistema en estado coherente.
+- ✅ Fija `headerBytes` como una palabra de máquina.
+- ✅ Calcula `payloadBytes` como la suma de palabras de los campos.
+- ✅ Identifica correctamente los desplazamientos de los campos de referencia (`ref`).

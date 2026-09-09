@@ -1,31 +1,42 @@
-## Depth and performance
+## Depth of Field and Bounce Limits
 
-Implement depth and performance as one cumulative capability of the project. This stage preserves everything built earlier.
+Finish the raytracer with camera defocus blur (thin-lens approximation) and recursion depth caps preventing infinite bounce loops.
 
-### Verifiable boundary
+### Mental Model: Lens Aperture and Recursion Bounds
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+- Ray origins jitter across lens disk aperture focused on focal plane.
+- Bounces terminate when depth limit reaches 0, returning black.
+
+### Your Goal in this Stage
+
+Support lens aperture defocus and bounce capping for `op: "depth-and-performance"`.
+
+#### Input Format
 
 ```json
-{ "op": "depth-and-performance", "fixture": "representative" }
+{
+  "op": "depth-and-performance",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "depth-and-performance", "status": "ok" }
+{
+  "capability": "depth-and-performance",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "depth-and-performance"` and `fixture`.
+2. **Cap recursion**: Decrement bounce counter.
+3. **Thin lens aperture**: Jitter ray origin on camera aperture disk.
+4. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Limits ray bounce depth.
+- ✅ Models thin-lens depth of field.

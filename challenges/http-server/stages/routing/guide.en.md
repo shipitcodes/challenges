@@ -1,10 +1,21 @@
 ## Routing
 
-Choose a route by method and path while separating query strings and parameters. Keep behaviour accepted in earlier stages working.
+The router matches incoming requests to handlers based on HTTP method and path, extracting path parameters (like `:id`) and query strings.
 
-### Observable contract
+### Mental Model: Route Patterns and Parameters
 
-The harness receives HTTP request bytes inside JSON and returns either the parsed result or response bytes. This tests the protocol without opening ports.
+Registered routes take the form `"METHOD /pattern"` (e.g. `"GET /users/:id"`).
+When a request arrives with target `"/users/42?full=1"`:
+
+1. Separate clean path (`"/users/42"`) from query string (`"full=1"`).
+2. Split path into segments: `["users", "42"]`.
+3. Match against patterns: colon-prefixed segments (`:id`) capture dynamic values (`{"id": "42"}`).
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "route"`, `method`, `target`, and registered `routes`. Find the matching route and return its `route` string, extracted `params`, and parsed `query`.
+
+#### Input Format
 
 ```json
 {
@@ -15,7 +26,7 @@ The harness receives HTTP request bytes inside JSON and returns either the parse
 }
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
 {
@@ -25,16 +36,25 @@ produces exactly:
 }
 ```
 
-The compact JSON response ends with a newline. If the harness request is invalid, leave stdout empty, include `error` on stderr, and exit non-zero.
+### Step-by-Step Implementation Guide
 
-### Implementation
+1. **Validation**:
+   - The `target` must start with `/`. If not (e.g. `"users/42"`), emit `error` on stderr and exit with code 1.
+   - If `method` is empty or `op` is not `"route"`, exit with code 1.
+2. **Split path and query**:
+   - Split at the first `?`.
+   - Left side is `path`. Right side is query string. Parse `key=value` pairs separated by `&` into `query: { key: value }`. Default to `{}`.
+3. **Match registered routes**:
+   - For each route in `routes`, split into registered method and pattern.
+   - If methods do not match, skip.
+   - Split path and pattern by `/`. If segment lengths differ, skip.
+   - Compare segment by segment: if pattern segment begins with `:`, capture `params[name] = segment`. Otherwise, strings must match identically.
+4. **Emit matched result**: Print compact JSON with `route`, `params`, and `query`.
+5. **No match**: If no registered route matches, write `error` to stderr and exit with code 1.
 
-Keep framing, the HTTP parser, routing, and transport separate. Count bytes, not characters, for Content-Length; preserve CRLF where the protocol requires it and bound line, header, body, and time resources. Fixtures replace the socket, not HTTP logic.
+### Acceptance Criteria
 
-Add manual cases for partial reads, repeated headers, incomplete bodies, and malicious targets. Never let one client's error contaminate another client's state.
-
-### Acceptance criteria
-
-- The representative case produces the exact output.
-- Incomplete input fails without hanging.
-- Results do not depend on language map ordering.
+- ✅ Matches static paths correctly.
+- ✅ Extracts dynamic path parameters with `:param`.
+- ✅ Parses query parameters into key-value map.
+- ✅ Rejects targets not starting with `/` with stderr `error` and exit code 1.

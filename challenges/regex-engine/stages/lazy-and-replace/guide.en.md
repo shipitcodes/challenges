@@ -1,12 +1,17 @@
-## Lazy quantifiers and replacement
+## Lazy Quantifiers (+?, *?) and Text Replacement
 
-Implement lazy repetition and capture expansion in replacements. This stage adds one observable capability to the project; keep every operation from earlier stages working.
+Appending `?` to a quantifier creates a **lazy** quantifier matching the fewest characters possible. The `replace` operation substitutes matches, substituting group placeholders like `$1`.
 
-### Model and contract
+### Mental Model: Minimal Expansion and $N Substitution
 
-The harness receives JSON containing the pattern and text. Indices are zero-based Unicode offsets, and the engine must implement the stated syntax without the language regex library.
+- `<.+?>` over `"<a><b>"`: stops at `"<a>"` rather than spanning to the final `>`.
+- Template `"[$1]"` injects group 1's capture `"a"` -> `"[a]"`.
 
-Representative input:
+### Your Goal in this Stage
+
+Implement lazy quantifiers and `op: "replace"` with `all: true` and group backreferences.
+
+#### Input Format
 
 ```json
 {
@@ -18,22 +23,22 @@ Representative input:
 }
 ```
 
-Exact output:
+#### Output Format
 
 ```json
-{ "text": "[a][b]" }
+{
+  "text": "[a][b]"
+}
 ```
 
-The output ends with a newline. For an invalid request, leave stdout empty, write a diagnostic containing `error` to stderr, and exit with a non-zero status.
+### Step-by-Step Implementation Guide
 
-### How to approach it
+1. **Lazy quantifiers**: Try minimum repetitions first, growing only when required.
+2. **String replacement**: Interpolate `$1`, `$2` with group captures.
+3. **Global replacement**: Repeat across text when `all: true`.
+4. **Emit output**: Print JSON object.
 
-Keep input parsing, core logic, and output serialization separate. First write down the invariants behind “lazy quantifiers and replacement”, walk through the example by hand, and exercise boundaries before optimizing. Do not replace the mechanism taught by this stage with a library function that solves it completely.
+### Acceptance Criteria
 
-Pay particular attention to empty inputs, index or length boundaries, and malformed data. The result must be deterministic: preserve the ordering required by the request and emit compact JSON.
-
-### Acceptance criteria
-
-- The representative input produces exactly the output shown.
-- Invalid input follows the stderr and exit-status contract.
-- Capabilities from earlier stages keep working.
+- ✅ Minimal matching with lazy quantifiers.
+- ✅ Replaces capture references `$1`, `$2`.

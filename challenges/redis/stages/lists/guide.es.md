@@ -1,10 +1,20 @@
-## Listas
+## Listas: LPUSH, RPUSH y LRANGE
 
-Añade LPUSH, RPUSH, LPOP y LRANGE con índices negativos. Mantén compatibles los comandos incorporados antes.
+Las listas en Redis son colecciones ordenadas de cadenas implementadas típicamente como listas doblemente enlazadas, optimizadas para inserción rápida en los extremos.
 
-### Contrato observable
+### Modelo mental: Operaciones por los extremos e índices negativos
 
-El arnés recibe JSON; los valores RESP crudos se escapan dentro de cadenas. El mismo parser y ejecutor deben poder conectarse después a un socket real.
+- **LPUSH <clave> <v1> <v2>...**: Inserta los elementos por la **izquierda** (al frente de la lista) uno por uno. Devuelve la nueva longitud de la lista como entero RESP (`:N\r\n`).
+- **RPUSH <clave> <v1> <v2>...**: Inserta los elementos por la **derecha** (al final de la lista). Devuelve la nueva longitud (`:N\r\n`).
+- **LRANGE <clave> <inicio> <fin>**: Devuelve los elementos en el rango indicado como un array RESP (`*N\r\n...`).
+  - Los índices pueden ser **negativos**: `-1` representa el último elemento, `-2` el penúltimo, etc.
+  - Si el rango supera los límites de la lista, se ajusta automáticamente sin dar error.
+
+### Tu objetivo en esta etapa
+
+Incorporar el soporte para estructuras de tipo lista con `LPUSH`, `RPUSH` y `LRANGE`.
+
+#### Formato de Entrada
 
 ```json
 {
@@ -17,22 +27,32 @@ El arnés recibe JSON; los valores RESP crudos se escapan dentro de cadenas. El 
 }
 ```
 
-produce:
+#### Formato de Salida
 
 ```json
-{ "replies": [":2\r\n", ":3\r\n", "*3\r\n$1\r\nz\r\n$1\r\na\r\n$1\r\nb\r\n"] }
+{
+  "replies": [":2\r\n", ":3\r\n", "*3\r\n$1\r\nz\r\n$1\r\na\r\n$1\r\nb\r\n"]
+}
 ```
 
-Emite JSON compacto con salto final. Una solicitud inválida deja stdout vacío, escribe `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Implementación
-
-Separa el parser incremental de RESP, el despacho de comandos, el almacén y la serialización. Los tamaños RESP cuentan bytes. Cada cliente necesita su propio buffer y estado transaccional; el diccionario de datos no debe guardar una respuesta a medio construir.
-
-Prueba fragmentación en cualquier byte, valores nulos, aridad incorrecta y comandos en distintas mayúsculas. Cuando intervenga el tiempo, usa exclusivamente el reloj recibido por el arnés.
+1. **Representación de listas**: Almacena las listas como arreglos nativos.
+2. **LPUSH / RPUSH**:
+   - Si la clave no existe, inicializa una lista vacía.
+   - Si la clave existe pero es de tipo string, emite el error `WRONGTYPE`.
+   - Para `RPUSH`: agrega cada valor al final de la lista (`.push(val)`).
+   - Para `LPUSH`: inserta cada valor al frente de la lista (`.unshift(val)`).
+   - Devuelve la longitud resultante en formato entero: `":" + list.length + "\r\n"`.
+3. **LRANGE**:
+   - Parsea los argumentos de inicio y fin como enteros.
+   - Normaliza índices negativos (ej. si `inicio < 0`, `inicio = list.length + inicio`).
+   - Extrae el subarreglo de elementos.
+   - Serializa los elementos resultantes como un array RESP (`*N\r\n...`), donde cada elemento es un bulk string (`$len\r\nvalor\r\n`).
+4. **Emite la salida**: Escribe el objeto `{"replies": [...]}` en stdout.
 
 ### Criterios de aceptación
 
-- El ejemplo produce la respuesta exacta.
-- Un comando fallido no corrompe datos.
-- Las colecciones y snapshots tienen orden determinista.
+- ✅ `LPUSH` y `RPUSH` insertan en el extremo correspondiente y devuelven la longitud de la lista.
+- ✅ `LRANGE` soporta índices positivos, negativos y rangos que exceden la longitud.
+- ✅ Devuelve `WRONGTYPE` si se aplican a claves de tipo diferente.

@@ -1,31 +1,49 @@
-## Compilar expresiones
+## Generación de Bytecode para Expresiones
 
-Traduce el AST a operaciones de pila. Esta etapa conserva todo lo construido antes.
+El generador de código (_code generator_) recorre el AST de expresiones en orden posterior (_post-order_) para emitir secuencias de bytecode que evalúan los cálculos en la pila.
 
-### Frontera verificable
+### Modelo mental: Traducción de AST a operaciones de pila
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+Para compilar `2 * (3 + 4)`:
+
+1. Compila subexpresión izquierda: emite `OP_CONST 2`.
+2. Compila subexpresión derecha (`3 + 4`):
+   - Emite `OP_CONST 3`.
+   - Emite `OP_CONST 4`.
+   - Emite `OP_ADD` (en tiempo de ejecución sumará 3 y 4 dejando 7 en la pila).
+3. Emite `OP_MUL` (multiplicará 2 y 7 dejando 14 en la pila).
+
+### Tu objetivo en esta etapa
+
+Generar bytecode para expresiones aritméticas y lógicas en `op: "expression-codegen"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "expression-codegen", "fixture": "representative" }
+{
+  "op": "expression-codegen",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "expression-codegen", "status": "ok" }
+{
+  "capability": "expression-codegen",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "expression-codegen"` y `fixture`.
+2. **Generación recursiva**:
+   - Para literales: agrega al pool de constantes y emite `OP_CONST`.
+   - Para expresiones binarias: compila operando izquierdo, compila operando derecho y emite el opcode de la operación.
+3. **Emite la salida**: Escribe `{"capability":"expression-codegen","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Traduce expresiones AST a secuencias de bytecode de pila.
+- ✅ Conserva el orden de evaluación correcto.

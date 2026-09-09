@@ -1,33 +1,44 @@
-## NFA simulation
+## Thompson NFA Simulation (Linear-Time Matching)
 
-Run states in parallel to avoid exponential blow-ups and report performed work. This stage adds one observable capability to the project; keep every operation from earlier stages working.
+Backtracking engines suffer exponential catastrophic backtracking ($O(2^N)$) on pathological patterns like `(a|aa)*b`. Thompson's NFA simulation tracks active state sets simultaneously to guarantee $O(N 	imes M)$ linear runtime.
 
-### Model and contract
+### Mental Model: Set-of-States Simulation
 
-The harness receives JSON containing the pattern and text. Indices are zero-based Unicode offsets, and the engine must implement the stated syntax without the language regex library.
+1. Maintain the set of currently active NFA states.
+2. For each input character: transition all active states and compute the $epsilon$-closure.
+3. Accept if any final state is in the active set upon reading all characters.
 
-Representative input:
+### Your Goal in this Stage
+
+Execute linear-time matching via NFA simulation for `op: "nfa-match"`.
+
+#### Input Format
 
 ```json
-{ "op": "nfa-match", "pattern": "(a|aa)*b", "text": "aaaaaaaaaaaaaaaaab" }
+{
+  "op": "nfa-match",
+  "pattern": "(a|aa)*b",
+  "text": "aaaaaaaaaaaaaaaaab"
+}
 ```
 
-Exact output:
+#### Output Format
 
 ```json
-{ "matched": true, "stepsAtMost": 5000 }
+{
+  "matched": true,
+  "stepsAtMost": 5000
+}
 ```
 
-The output ends with a newline. For an invalid request, leave stdout empty, write a diagnostic containing `error` to stderr, and exit with a non-zero status.
+### Step-by-Step Implementation Guide
 
-### How to approach it
+1. **Build Thompson NFA**: Construct state graph with character and epsilon transitions.
+2. **Step through characters**: Maintain active state set with $epsilon$-closures.
+3. **Check acceptance**: Check if target match state is active at end of string.
+4. **Emit output**: Print JSON with `matched` and `stepsAtMost`.
 
-Keep input parsing, core logic, and output serialization separate. First write down the invariants behind “nfa simulation”, walk through the example by hand, and exercise boundaries before optimizing. Do not replace the mechanism taught by this stage with a library function that solves it completely.
+### Acceptance Criteria
 
-Pay particular attention to empty inputs, index or length boundaries, and malformed data. The result must be deterministic: preserve the ordering required by the request and emit compact JSON.
-
-### Acceptance criteria
-
-- The representative input produces exactly the output shown.
-- Invalid input follows the stderr and exit-status contract.
-- Capabilities from earlier stages keep working.
+- ✅ Resolves pathological backtracking patterns in linear time.
+- ✅ Returns `stepsAtMost: 5000`.

@@ -1,16 +1,30 @@
-## pivot_root y proc
+## Cambio Seguro de Raíz: pivot_root
 
-Cambia la raíz, desmonta la anterior y monta proc dentro del namespace. Conserva las capacidades anteriores y usa el fixture solo para hacer determinista la observación.
+En lugar del antiguo e inseguro `chroot`, los runtimes modernos de contenedores usan la llamada al sistema `pivot_root` para cambiar el sistema de archivos raíz de forma atómica y evitar escapes de contenedor.
 
-### Contrato
+### Modelo mental: La secuencia canónica de pivot_root
 
-El arnés recibe una descripción JSON del proceso y devuelve un plan de syscalls, montajes y límites. La ejecución privilegiada real queda fuera del runner, pero el plan debe corresponder a Linux.
+Para cambiar la raíz de forma segura se ejecutan 4 pasos:
+
+1. `"bind:<rootfs>"`: Se hace un _bind mount_ de la nueva raíz sobre sí misma para garantizar que sea un punto de montaje válido.
+2. `"pivot_root"`: Intercambia el sistema de archivos raíz actual con la nueva raíz.
+3. `"umount-old-root"`: Desmonta la raíz anterior para que los procesos internos no puedan acceder a ella.
+4. `"mount:proc:/proc"`: Monta el pseudo-sistema de archivos `/proc` para que herramientas como `ps` vean únicamente los procesos del contenedor.
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "root-plan"` y el directorio `rootfs`. Generar la secuencia de pasos de cambio de raíz en `steps`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "root-plan", "rootfs": "/containers/r" }
+{
+  "op": "root-plan",
+  "rootfs": "/containers/r"
+}
 ```
 
-produce exactamente:
+#### Formato de Salida
 
 ```json
 {
@@ -23,16 +37,17 @@ produce exactamente:
 }
 ```
 
-Emite JSON compacto con salto final. Una solicitud inválida deja stdout vacío, escribe `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Diseño y límites
+1. **Valida la entrada**: Comprueba que `op === "root-plan"` y que `rootfs` comience con `/`.
+2. **Construye los pasos**:
+   - `"bind:" + rootfs`
+   - `"pivot_root"`
+   - `"umount-old-root"`
+   - `"mount:proc:/proc"`
+3. **Emite la salida**: Escribe `{"steps": steps}` en stdout.
 
-Separa política, estado mutable y efectos del sistema. Haz explícitos el propietario de cada recurso, el orden de limpieza y las invariantes que deben mantenerse antes y después de la operación. No sustituyas el mecanismo central con una simulación: el fixture controla entradas y tiempo, mientras tu código implementa aislamiento, memoria o sincronización según corresponda.
+### Criterios de aceptación
 
-Prueba límites vacíos, fallos a mitad de operación y limpieza idempotente. Ordena la salida solo en la frontera de presentación.
-
-### Aceptación
-
-- El ejemplo produce la salida exacta.
-- No se filtran recursos ni se duplica trabajo.
-- Un error deja el sistema en estado coherente.
+- ✅ Genera los 4 pasos canónicos en el orden exacto.
+- ✅ Rechaza rutas de rootfs relativas con código 1 y `error` en stderr.

@@ -1,15 +1,60 @@
-# Three failure classes
+## Standard Error Handling and Silent Notifications
 
-Complete the server without terminating the process after a bad message.
+A compliant MCP server must format standard JSON-RPC errors and handle **notifications** (messages omitting the `id` key) without emitting any stdout response.
 
-- Unreadable JSON: error `-32700`, id `null`, and message `Parse error`.
-- Unknown method with an id: error `-32601` and message `Method not found`.
-- Known tool with invalid arguments: an MCP result with a text block and `isError:true`.
+### Mental Model: JSON-RPC Errors & Notifications
 
-A notification has no `id`. Recognize `notifications/initialized`, update internal state if useful, and write no response. Then continue processing messages.
+1. **Parse Error (`-32700` / `id: null`)**: Unparsable incoming lines.
+2. **Method Not Found (`-32601` / `id: <id>`)**: Unregistered method invocations.
+3. **Tool Execution Errors**: Returns `isError: true` in `result` when tool arguments are missing or invalid.
+4. **Notifications**: Requests lacking an `id` property (e.g. `"notifications/initialized"`) generate **no output**.
 
-## Acceptance criteria
+### Your Goal in this Stage
 
-- One error does not prevent processing the next line.
-- Protocol errors preserve the id when present.
-- Notifications generate no bytes on stdout.
+Handle JSON parse failures, unrecognized methods, tool argument errors, and silent notifications.
+
+#### Input Format (Parse error)
+
+```
+not-json
+```
+
+#### Output Format
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": null,
+  "error": { "code": -32700, "message": "Parse error" }
+}
+```
+
+#### Input Format (Unknown method)
+
+```json
+{ "jsonrpc": "2.0", "id": 8, "method": "unknown" }
+```
+
+#### Output Format
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 8,
+  "error": { "code": -32601, "message": "Method not found" }
+}
+```
+
+### Step-by-Step Implementation Guide
+
+1. **Catch JSON syntax errors**: Return `-32700` with `id: null`.
+2. **Ignore notifications**: If `id` is missing, execute side effects silently without writing to stdout.
+3. **Catch missing methods**: Return `-32601` with caller `id`.
+4. **Validate tool parameters**: Return `isError: true` when arguments are incomplete.
+
+### Acceptance Criteria
+
+- ✅ Emits code -32700 on unparsable input.
+- ✅ Emits code -32601 on unrecognized methods.
+- ✅ Flags invalid tool arguments with `isError: true`.
+- ✅ Produces zero output for notifications.

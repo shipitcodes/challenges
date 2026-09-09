@@ -1,10 +1,22 @@
-## Metadata and infohash
+## Torrent Metadata and Piece Layout
 
-Extract announce, piece length, and hashes, and compute SHA-1 over the exact info bytes. The implementation is cumulative and must preserve earlier operations.
+Torrents partition a file into fixed-size chunks called pieces (`pieceLength`). The final piece takes the remainder. Every piece is guarded by a 20-byte (40-hex-character) SHA-1 hash.
 
-### Observable contract
+### Mental Model: Chunking and SHA-1 Hashes
 
-The harness reads JSON and represents binary data as hexadecimal. Tracker and peer replies are supplied as fixtures to avoid external networking and randomness.
+Given file size 10 and `pieceLength = 4`:
+
+- Piece 0: 4 bytes
+- Piece 1: 4 bytes
+- Piece 2: 2 bytes
+- Lengths array: `[4, 4, 2]`.
+- `piecesHex` strings together 40-character SHA-1 hex digests.
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "piece-layout"`, `length`, `pieceLength`, and `piecesHex`. Return individual `pieceLengths` and split `pieceHashes`.
+
+#### Input Format
 
 ```json
 {
@@ -15,7 +27,7 @@ The harness reads JSON and represents binary data as hexadecimal. Tracker and pe
 }
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
 {
@@ -28,16 +40,13 @@ produces exactly:
 }
 ```
 
-Emit compact JSON and a final newline. Invalid requests leave stdout empty, include `error` on stderr, and exit non-zero.
+### Step-by-Step Implementation Guide
 
-### Implementation
+1. **Calculate piece sizes**: Distribute `length` across chunks of size `pieceLength`.
+2. **Chunk SHA-1 hashes**: Slice `piecesHex` in 40-character steps.
+3. **Emit output**: Output JSON object with `pieceLengths` and `pieceHashes`.
 
-Keep binary data as bytes: do not turn hashes, peer IDs, or pieces into text except where the protocol says so. Separate framing, peer state, scheduling, and integrity. Verify lengths and hashes before publishing a piece as complete.
+### Acceptance Criteria
 
-Walk through the fixture by offsets and test fragmentation, duplicate messages, timeouts, and peers advertising inconsistent data. Tests do not use the Internet; connect the same logic to real sockets outside the harness.
-
-### Acceptance criteria
-
-- The representative case produces the exact output.
-- No unverified data reaches the final file.
-- Scheduling is deterministic for the same input.
+- ✅ Generates exact sizes for full and tail pieces.
+- ✅ Splits hashes into 40-character slices.

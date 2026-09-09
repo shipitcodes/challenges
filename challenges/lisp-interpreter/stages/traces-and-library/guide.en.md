@@ -1,33 +1,41 @@
-## Traces and library
+## Standard Library: map, filter, and list
 
-Produce errors with Lisp frames and load a small library written in the language itself. This stage adds one observable capability to the project; keep every operation from earlier stages working.
+To empower idiomatic programming, Lisp provides foundational higher-order list manipulation functions in its standard environment.
 
-### Model and contract
+### Mental Model: Higher-Order List Primitives
 
-The executable reads a Lisp expression or program from stdin and returns a canonical value representation. For these tests, a JSON request selects reader and evaluator operations.
+- `(list x y ...)`: Constructs a list from argument values.
+- `(map fn list)`: Applies function to each element, producing a mapped array.
+  - Example: `(map (lambda (x) (* x 2)) '(1 2 3))` -> `[2, 4, 6]`.
 
-Representative input:
+### Your Goal in this Stage
+
+Preload the standard primitives `list` and `map` into the base environment.
+
+#### Input Format
 
 ```json
-{ "op": "eval", "source": "(map (lambda (x) (* x 2)) '(1 2 3))" }
+{
+  "op": "eval",
+  "source": "(map (lambda (x) (* x 2)) '(1 2 3))"
+}
 ```
 
-Exact output:
+#### Output Format
 
 ```json
-{ "value": [2, 4, 6] }
+{
+  "value": [2, 4, 6]
+}
 ```
 
-The output ends with a newline. For an invalid request, leave stdout empty, write a diagnostic containing `error` to stderr, and exit with a non-zero status.
+### Step-by-Step Implementation Guide
 
-### How to approach it
+1. **Seed standard library**: Register native implementations for `list` and `map` in root environment.
+2. **Evaluate source**: Execute program with standard primitives available.
+3. **Emit output**: Print JSON with `value`.
 
-Keep input parsing, core logic, and output serialization separate. First write down the invariants behind “traces and library”, walk through the example by hand, and exercise boundaries before optimizing. Do not replace the mechanism taught by this stage with a library function that solves it completely.
+### Acceptance Criteria
 
-Pay particular attention to empty inputs, index or length boundaries, and malformed data. The result must be deterministic: preserve the ordering required by the request and emit compact JSON.
-
-### Acceptance criteria
-
-- The representative input produces exactly the output shown.
-- Invalid input follows the stderr and exit-status contract.
-- Capabilities from earlier stages keep working.
+- ✅ Supports built-in higher-order `map`.
+- ✅ Emits list structures as JSON arrays.

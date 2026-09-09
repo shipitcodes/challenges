@@ -1,12 +1,17 @@
-## Closures and lexical scope
+## Lexical Closures
 
-Capture the definition environment so variables survive after leaving the block. This stage adds one observable capability to the project; keep every operation from earlier stages working.
+When a `lambda` is created inside another function, it captures its defining lexical environment (_closure_), retaining access to outer variables even after the parent call has finished.
 
-### Model and contract
+### Mental Model: Function = Code + Captured Environment
 
-The executable reads a Lisp expression or program from stdin and returns a canonical value representation. For these tests, a JSON request selects reader and evaluator operations.
+`(define make (lambda (x) (lambda (y) (+ x y))))`
+Evaluating `((make 3) 4)` preserves `x = 3` in the closure environment, resolving `(+ x y)` to 7.
 
-Representative input:
+### Your Goal in this Stage
+
+Ensure `lambda` captures the defining environment to form proper lexical closures.
+
+#### Input Format
 
 ```json
 {
@@ -15,22 +20,20 @@ Representative input:
 }
 ```
 
-Exact output:
+#### Output Format
 
 ```json
-{ "value": 7 }
+{
+  "value": 7
+}
 ```
 
-The output ends with a newline. For an invalid request, leave stdout empty, write a diagnostic containing `error` to stderr, and exit with a non-zero status.
+### Step-by-Step Implementation Guide
 
-### How to approach it
+1. **Attach scope to closure**: Store current environment on lambda instantiation.
+2. **Chain execution**: Evaluate function call with parent pointer set to captured environment.
+3. **Emit output**: Print JSON object.
 
-Keep input parsing, core logic, and output serialization separate. First write down the invariants behind “closures and lexical scope”, walk through the example by hand, and exercise boundaries before optimizing. Do not replace the mechanism taught by this stage with a library function that solves it completely.
+### Acceptance Criteria
 
-Pay particular attention to empty inputs, index or length boundaries, and malformed data. The result must be deterministic: preserve the ordering required by the request and emit compact JSON.
-
-### Acceptance criteria
-
-- The representative input produces exactly the output shown.
-- Invalid input follows the stderr and exit-status contract.
-- Capabilities from earlier stages keep working.
+- ✅ Correctly preserves outer variable bindings across calls.

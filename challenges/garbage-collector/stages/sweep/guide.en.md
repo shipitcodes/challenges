@@ -1,10 +1,22 @@
-## Sweep
+## Sweep Phase
 
-Free unmarked objects and clear marks on survivors. Preserve earlier capabilities and use the fixture only to make observation deterministic.
+Following the mark phase, the sweep phase linearly walks the heap:
 
-### Contract
+- Objects with `marked === true` remain in `live`.
+- Unmarked objects (`marked === false`) are dead; their spans are collected into `free: [[start, size], ...]`.
 
-The harness models the heap with JSON objects, integer addresses, and explicit references. Output sorts objects by address for deterministic results.
+### Mental Model: Partitioning Live vs Dead
+
+Objects arrive as `[at, marked, size]`:
+
+- Marked entries contribute their address to `live`.
+- Unmarked entries contribute their `[at, size]` block to `free`.
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "sweep"` and `objects`. Output `live` and `free`.
+
+#### Input Format
 
 ```json
 {
@@ -17,22 +29,22 @@ The harness models the heap with JSON objects, integer addresses, and explicit r
 }
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
-{ "live": [0, 24], "free": [[16, 8]] }
+{
+  "live": [0, 24],
+  "free": [[16, 8]]
+}
 ```
 
-Emit compact JSON with a final newline. Invalid input leaves stdout empty, writes `error` to stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Design and limits
+1. **Initialize lists**: `live = []`, `free = []`.
+2. **Scan entries**: Partition on `marked` boolean flag.
+3. **Emit output**: Print JSON object.
 
-Separate policy, mutable state, and system effects. Make resource ownership, cleanup order, and pre/post-operation invariants explicit. Do not replace the central mechanism with a simulation: the fixture controls inputs and time while your code implements isolation, memory, or synchronisation as appropriate.
+### Acceptance Criteria
 
-Test empty boundaries, mid-operation failures, and idempotent cleanup. Sort output only at the presentation boundary.
-
-### Acceptance
-
-- The example produces the exact output.
-- Resources are not leaked and work is not duplicated.
-- Failure leaves the system coherent.
+- ✅ Keeps marked objects in `live`.
+- ✅ Reclaims dead objects into `free` blocks.

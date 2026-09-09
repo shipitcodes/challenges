@@ -1,16 +1,30 @@
-## Límite de memoria
+## Limitación de Memoria con cgroups v2
 
-Genera un cgroup v2 con memory.max y mueve el proceso. Conserva las capacidades anteriores y usa el fixture solo para hacer determinista la observación.
+Los **Control Groups (cgroups)** permiten limitar y medir los recursos (memoria, CPU, E/S) que puede consumir un contenedor. En cgroups v2, la configuración se realiza escribiendo valores en archivos del pseudo-sistema de archivos `/sys/fs/cgroup`.
 
-### Contrato
+### Modelo mental: Archivos de cgroup v2 para Memoria
 
-El arnés recibe una descripción JSON del proceso y devuelve un plan de syscalls, montajes y límites. La ejecución privilegiada real queda fuera del runner, pero el plan debe corresponder a Linux.
+Para limitar la memoria y asignar el proceso al grupo:
+
+1. Se escribe el límite en bytes en el archivo `<nombre>/memory.max`.
+2. Se escribe el identificador de proceso (`pid`) en el archivo `<nombre>/cgroup.procs`.
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "memory-limit"`, el nombre del grupo `name`, el `pid` y el límite en `bytes`. Devolver la lista de escrituras en archivos en `writes: [[ruta, contenido], ...]`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "memory-limit", "name": "demo", "pid": 42, "bytes": 67108864 }
+{
+  "op": "memory-limit",
+  "name": "demo",
+  "pid": 42,
+  "bytes": 67108864
+}
 ```
 
-produce exactamente:
+#### Formato de Salida
 
 ```json
 {
@@ -21,16 +35,15 @@ produce exactamente:
 }
 ```
 
-Emite JSON compacto con salto final. Una solicitud inválida deja stdout vacío, escribe `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Diseño y límites
+1. **Valida la entrada**: Comprueba que `op === "memory-limit"`, `pid > 0` y `bytes > 0`.
+2. **Construye las operaciones de escritura**:
+   - `["${name}/memory.max", String(bytes)]`
+   - `["${name}/cgroup.procs", String(pid)]`
+3. **Emite la salida**: Escribe `{"writes": writes}` en stdout.
 
-Separa política, estado mutable y efectos del sistema. Haz explícitos el propietario de cada recurso, el orden de limpieza y las invariantes que deben mantenerse antes y después de la operación. No sustituyas el mecanismo central con una simulación: el fixture controla entradas y tiempo, mientras tu código implementa aislamiento, memoria o sincronización según corresponda.
+### Criterios de aceptación
 
-Prueba límites vacíos, fallos a mitad de operación y limpieza idempotente. Ordena la salida solo en la frontera de presentación.
-
-### Aceptación
-
-- El ejemplo produce la salida exacta.
-- No se filtran recursos ni se duplica trabajo.
-- Un error deja el sistema en estado coherente.
+- ✅ Genera las dos escrituras a los archivos de cgroup v2 en orden.
+- ✅ Convierte números a cadenas de texto exactas.

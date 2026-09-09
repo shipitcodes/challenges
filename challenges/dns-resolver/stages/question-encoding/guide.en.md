@@ -1,31 +1,53 @@
-## Question and UDP transport
+## DNS Question Encoding (QNAME and QTYPE)
 
-Encode domain labels, type, and class, and prepare a complete UDP query. Keep the capabilities from earlier stages working.
+The DNS question section contains the queried domain name (e.g. `"www.example.com"`), the query type (`QTYPE`), and query class (`QCLASS`, typically Internet `IN = 1`).
 
-### Observable contract
+### Mental Model: DNS Label Encoding (QNAME)
 
-The harness uses JSON and represents DNS packets as lowercase hexadecimal. Network exchanges are modelled with responses supplied in the request so assessment stays deterministic.
+DNS represents domain names as length-prefixed labels terminated by a null byte:
+
+- Each label starts with 1 byte indicating character count, followed by ASCII bytes.
+- Terminated with `0x00`.
+- Example `"www.example.com"`:
+  - `"www"`: `03 77 77 77`
+  - `"example"`: `07 65 78 61 6d 70 6c 65`
+  - `"com"`: `03 63 6f 6d`
+  - Terminator: `00`
+- Appended with:
+  - **QTYPE (2 bytes)**: `A` = `0x0001` (`"0001"`).
+  - **QCLASS (2 bytes)**: `IN` = `0x0001` (`"0001"`).
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "encode-question"`, domain `name`, and record `type`. Encode the full question block into lowercase hexadecimal.
+
+#### Input Format
 
 ```json
-{ "op": "encode-question", "name": "www.example.com", "type": "A" }
+{
+  "op": "encode-question",
+  "name": "www.example.com",
+  "type": "A"
+}
 ```
 
-must produce exactly:
+#### Output Format
 
 ```json
-{ "hex": "03777777076578616d706c6503636f6d0000010001" }
+{
+  "hex": "03777777076578616d706c6503636f6d0000010001"
+}
 ```
 
-Output is compact JSON followed by a newline. Invalid input leaves stdout empty, writes a diagnostic containing `error` to stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Implementation
+1. **Encode labels**: Split domain by dots. Prepend 1-byte length to ASCII hex bytes. Terminate with `"00"`.
+2. **Encode QTYPE**: Map `"A"` to `"0001"`, `"CNAME"` to `"0005"`, `"NS"` to `"0002"`.
+3. **Encode QCLASS**: IN class is `"0001"`.
+4. **Emit output**: Print JSON with `hex`.
 
-Keep encoding, validation, and traversal separate. Check every length before advancing the cursor, interpret integers in network byte order, and bound all pointer or reference following. Fixtures replace transport only: the logic must later be reusable with real UDP.
+### Acceptance Criteria
 
-Also test truncated packets, overlong labels, out-of-range offsets, and cycles. Do not use the system DNS resolver for the mechanism taught in this stage.
-
-### Acceptance criteria
-
-- The example matches byte for byte.
-- Malformed data fails in a controlled way.
-- Record and result ordering is deterministic.
+- ✅ Encodes length-prefixed labels ending in null byte.
+- ✅ Appends big-endian QTYPE and QCLASS.
+- ✅ Produces lowercase hex string.

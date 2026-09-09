@@ -1,31 +1,42 @@
-## PPM image
+## PPM Image Serialization (P3 Format)
 
-Implement ppm image as one cumulative capability of the project. This stage preserves everything built earlier.
+The plaintext **Portable Pixmap (PPM P3)** image format provides human-readable image output without compression dependencies.
 
-### Verifiable boundary
+### Mental Model: PPM P3 Layout
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+1. **Header**: Magic `P3`, width, height, max color `255`.
+2. **Pixel Matrix**: Scanlines top-to-bottom, pixels left-to-right.
+3. **Clamping**: Clamp color floats to $[0.0, 1.0]$ before scaling to $[0, 255]$.
+
+### Your Goal in this Stage
+
+Render valid clamped PPM images for `op: "ppm-image"`.
+
+#### Input Format
 
 ```json
-{ "op": "ppm-image", "fixture": "representative" }
+{
+  "op": "ppm-image",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "ppm-image", "status": "ok" }
+{
+  "capability": "ppm-image",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "ppm-image"` and `fixture`.
+2. **Frame PPM**: Write P3 header and clamped pixel values.
+3. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Conforms to PPM P3 standard.
+- ✅ Clamps channel values to 0-255.

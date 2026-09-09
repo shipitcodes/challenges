@@ -1,10 +1,19 @@
-## Conjunto de raíces
+## Identificación de Raíces del Recolector (GC Roots)
 
-Reúne referencias válidas desde pila, registros y globals sin confundir enteros. Conserva las capacidades anteriores y usa el fixture solo para hacer determinista la observación.
+El recolector de basura debe saber desde dónde comenzar el rastreo. Las **raíces (GC Roots)** son punteros que provienen de la pila de ejecución o variables globales que apuntan directamente al inicio de un objeto válido en el heap.
 
-### Contrato
+### Modelo mental: Filtrado de candidatos válidos
 
-El arnés modela el heap con objetos JSON, direcciones enteras y referencias explícitas. La salida ordena objetos por dirección para ser determinista.
+En un entorno real, la pila contiene enteros y punteros mezclados (_candidatos conservadores_). Un candidato es una raíz válida si y solo si:
+
+- Es exactamente igual a la dirección de inicio (`at`) de uno de los objetos asignados en el heap.
+- Punteros que caen en medio de un objeto o fuera del heap no son raíces válidas.
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "roots"`, los objetos del heap `heap: [[inicio, tamaño], ...]` y una lista de direcciones candidatas `candidates`. Devolver únicamente los candidatos que correspondan a inicios de objetos válidos en `roots`.
+
+#### Formato de Entrada
 
 ```json
 {
@@ -17,22 +26,24 @@ El arnés modela el heap con objetos JSON, direcciones enteras y referencias exp
 }
 ```
 
-produce exactamente:
+#### Formato de Salida
 
 ```json
-{ "roots": [0, 16] }
+{
+  "roots": [0, 16]
+}
 ```
 
-Emite JSON compacto con salto final. Una solicitud inválida deja stdout vacío, escribe `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Diseño y límites
+1. **Construye el conjunto de direcciones válidas**:
+   - Extrae el primer elemento de cada bloque en `heap` (`validStarts = new Set(heap.map(b => b[0]))`).
+2. **Filtra los candidatos**:
+   - Para cada valor en `candidates`:
+     - Si `validStarts.has(candidate)`: consérvalo.
+3. **Emite la salida**: Escribe `{"roots": rootsFiltrados}` en stdout.
 
-Separa política, estado mutable y efectos del sistema. Haz explícitos el propietario de cada recurso, el orden de limpieza y las invariantes que deben mantenerse antes y después de la operación. No sustituyas el mecanismo central con una simulación: el fixture controla entradas y tiempo, mientras tu código implementa aislamiento, memoria o sincronización según corresponda.
+### Criterios de aceptación
 
-Prueba límites vacíos, fallos a mitad de operación y limpieza idempotente. Ordena la salida solo en la frontera de presentación.
-
-### Aceptación
-
-- El ejemplo produce la salida exacta.
-- No se filtran recursos ni se duplica trabajo.
-- Un error deja el sistema en estado coherente.
+- ✅ Conserva solo candidatos que coincidan con la dirección de inicio de un objeto.
+- ✅ Descarta punteros internos y direcciones fuera del heap.

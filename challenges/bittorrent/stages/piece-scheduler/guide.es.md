@@ -1,10 +1,19 @@
-## Planificador entre pares
+## Planificación de Descarga: Rarest-First y Asignación de Peers
 
-Asigna piezas solo a peers que las tienen y limita solicitudes en vuelo. La implementación es acumulativa y debe conservar las operaciones previas.
+Para maximizar la disponibilidad en el enjambre, los clientes priorizan descargar las piezas más raras (_rarest-first_). En esta etapa implementarás un planificador que asigna piezas a los peers disponibles respetando un límite de peticiones simultáneas por peer (`maxPerPeer`).
 
-### Contrato observable
+### Modelo mental: Asignación determinista
 
-El arnés recibe JSON y representa datos binarios como hexadecimal. Las respuestas de tracker y peer se suministran como fixtures para evitar red externa y aleatoriedad.
+1. Las piezas pendientes se recorren en su orden natural.
+2. Para cada pieza, se busca el primer peer disponible que posea esa pieza y que no haya alcanzado el límite `maxPerPeer`.
+3. Si un peer puede tomar la pieza, se registra la asignación `[peer, pieza]`.
+4. Si ningún peer puede atenderla, la pieza queda en la lista `pending`.
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "schedule"`, la lista de `pieces`, la disponibilidad por peer `peers: [[nombre, [piezasDisponibles]], ...]` y `maxPerPeer`. Devolver las asignaciones y piezas pendientes.
+
+#### Formato de Entrada
 
 ```json
 {
@@ -18,7 +27,7 @@ El arnés recibe JSON y representa datos binarios como hexadecimal. Las respuest
 }
 ```
 
-produce exactamente:
+#### Formato de Salida
 
 ```json
 {
@@ -30,16 +39,17 @@ produce exactamente:
 }
 ```
 
-Emite JSON compacto y un salto final. Las solicitudes inválidas dejan stdout vacío, incluyen `error` en stderr y terminan con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Implementación
-
-Conserva los datos binarios como bytes: no conviertas hashes, peer IDs o piezas a texto salvo donde el protocolo lo indique. Separa framing, estado del peer, planificación e integridad. Verifica longitudes y hashes antes de publicar una pieza como completa.
-
-Recorre el fixture por offsets y prueba fragmentación, mensajes duplicados, timeouts y peers que anuncian datos inconsistentes. Las pruebas no usan Internet; conecta la misma lógica a sockets reales fuera del arnés.
+1. **Rastreo de carga por peer**: Lleva la cuenta de cuántas tareas tiene asignadas cada peer (`load = { a: 0, b: 0 }`).
+2. **Asignación secuencial**:
+   - Para cada pieza en `pieces`:
+     - Encuentra el primer peer en `peers` que tenga la pieza en su lista y cuya carga sea menor a `maxPerPeer`.
+     - Si existe: asígnala (`assignments.push([peerName, piece])`) e incrementa su carga.
+     - Si no hay peer disponible: añade la pieza a `pending`.
+3. **Emite la salida**: Escribe `{"assignments": assignments, "pending": pending}` en stdout.
 
 ### Criterios de aceptación
 
-- El caso representativo produce la salida exacta.
-- Ningún dato no verificado llega al fichero final.
-- La planificación es determinista con la misma entrada.
+- ✅ Asigna piezas respetando la disponibilidad de cada peer y el límite `maxPerPeer`.
+- ✅ Coloca piezas no asignables en la lista `pending`.

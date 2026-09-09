@@ -1,10 +1,19 @@
-## DEL y EXISTS
+## Inspección y Borrado: DEL y EXISTS
 
-Elimina varias claves, cuenta las existentes y mantiene semántica idempotente. Mantén compatibles los comandos incorporados antes.
+En esta etapa añadirás la capacidad de comprobar la existencia de múltiples claves y borrarlas de forma atómica e idempotente.
 
-### Contrato observable
+### Modelo mental: Conteo de claves afectadas
 
-El arnés recibe JSON; los valores RESP crudos se escapan dentro de cadenas. El mismo parser y ejecutor deben poder conectarse después a un socket real.
+Tanto `DEL` como `EXISTS` pueden recibir una o más claves como argumentos y responden con un número entero de RESP (`:N\r\n`):
+
+- **DEL k1 k2 k3...**: Elimina cada una de las claves especificadas que existan en el almacén. Devuelve el **número total de claves efectivamente eliminadas** (`:N\r\n`). Si ninguna clave existía, devuelve `:0\r\n`.
+- **EXISTS k1 k2 k3...**: Cuenta cuántas de las claves indicadas existen actualmente en el almacén. Devuelve el conteo como entero (`:N\r\n`).
+
+### Tu objetivo en esta etapa
+
+Extender el ejecutor de comandos para soportar `DEL` y `EXISTS` con número variable de argumentos.
+
+#### Formato de Entrada
 
 ```json
 {
@@ -17,22 +26,29 @@ El arnés recibe JSON; los valores RESP crudos se escapan dentro de cadenas. El 
 }
 ```
 
-produce:
+#### Formato de Salida
 
 ```json
-{ "replies": ["+OK\r\n", ":1\r\n", ":0\r\n"] }
+{
+  "replies": ["+OK\r\n", ":1\r\n", ":0\r\n"]
+}
 ```
 
-Emite JSON compacto con salto final. Una solicitud inválida deja stdout vacío, escribe `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Implementación
-
-Separa el parser incremental de RESP, el despacho de comandos, el almacén y la serialización. Los tamaños RESP cuentan bytes. Cada cliente necesita su propio buffer y estado transaccional; el diccionario de datos no debe guardar una respuesta a medio construir.
-
-Prueba fragmentación en cualquier byte, valores nulos, aridad incorrecta y comandos en distintas mayúsculas. Cuando intervenga el tiempo, usa exclusivamente el reloj recibido por el arnés.
+1. **Implementa `DEL`**:
+   - Itera por todos los argumentos recibidos (`args = cmd.slice(1)`).
+   - Para cada clave, verifica si existe en `store`: si existe, elimínala (`delete store[key]`) e incrementa un contador `deletedCount`.
+   - Responde con el entero en formato RESP: `":" + deletedCount + "\r\n"`.
+2. **Implementa `EXISTS`**:
+   - Itera por los argumentos (`args = cmd.slice(1)`).
+   - Incrementa un contador por cada clave presente en `store`.
+   - Responde con `":" + existsCount + "\r\n"`.
+3. **Mantiene compatibilidad**: `SET`, `GET`, `PING` y `ECHO` deben seguir funcionando.
+4. **Emite la salida**: Escribe el objeto `{"replies": [...]}` en stdout.
 
 ### Criterios de aceptación
 
-- El ejemplo produce la respuesta exacta.
-- Un comando fallido no corrompe datos.
-- Las colecciones y snapshots tienen orden determinista.
+- ✅ `DEL` elimina claves y devuelve la cantidad exacta eliminada.
+- ✅ `DEL` sobre claves inexistentes es idempotente y no produce errores.
+- ✅ `EXISTS` cuenta claves existentes de manera determinista.

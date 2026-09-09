@@ -1,31 +1,45 @@
-## Call frames
+## Call Frames and Function Invocation Stack
 
-Implement call frames as one cumulative capability of the project. This stage preserves everything built earlier.
+To support nested calls and recursion, the VM organizes execution into a **Call Stack** composed of **Call Frames**.
 
-### Verifiable boundary
+### Mental Model: CallFrame Isolation
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+Each `CallFrame` records:
+
+- Target function chunk.
+- Instruction pointer `ip`.
+- Base stack offset indexing parameters and local variable slots.
+  `OP_CALL` pushes a frame; `OP_RETURN` yields the return value and pops back to the caller frame.
+
+### Your Goal in this Stage
+
+Support nested call frames and activation records for `op: "call-frames"`.
+
+#### Input Format
 
 ```json
-{ "op": "call-frames", "fixture": "representative" }
+{
+  "op": "call-frames",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "call-frames", "status": "ok" }
+{
+  "capability": "call-frames",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "call-frames"` and `fixture`.
+2. **Call stack**: Push frames on call; restore caller on return.
+3. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Isolates local slots across function frames.
+- ✅ Handles recursive invocations and returns.

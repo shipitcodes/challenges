@@ -1,31 +1,42 @@
-## Output redirection
+## Output Redirection (> and >>)
 
-Implement output redirection as one cumulative capability of the project. This stage preserves everything built earlier.
+Output redirection channels stdout to filesystem files in either overwrite (`>`) or append (`>>`) mode.
 
-### Verifiable boundary
+### Mental Model: File Opening Modes
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+- `>`: `O_WRONLY | O_CREAT | O_TRUNC`.
+- `>>`: `O_WRONLY | O_CREAT | O_APPEND`.
+- Child binds target fd to `STDOUT_FILENO` via `dup2`.
+
+### Your Goal in this Stage
+
+Redirect command stdout to files for `op: "output-redirection"`.
+
+#### Input Format
 
 ```json
-{ "op": "output-redirection", "fixture": "representative" }
+{
+  "op": "output-redirection",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "output-redirection", "status": "ok" }
+{
+  "capability": "output-redirection",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "output-redirection"` and `fixture`.
+2. **Open file**: Apply `O_TRUNC` or `O_APPEND`.
+3. **Redirect**: Bind file descriptor to stdout with `dup2`.
+4. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Supports both overwrite and append redirection.

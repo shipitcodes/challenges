@@ -1,31 +1,49 @@
-## Acceso a páginas
+## Direccionamiento y Acceso a Páginas (Page Offsets)
 
-Lee páginas por número con offsets seguros. Esta etapa conserva todo lo construido antes.
+Todo el archivo SQLite está dividido en páginas de tamaño uniforme ($P$). En SQLite, las páginas están **1-indexadas** (la primera página es la Página 1, no la 0).
 
-### Frontera verificable
+### Modelo mental: Cálculo del desplazamiento en disco
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+Para leer la página número $N$:
+$$\text{Offset en disco} = (N - 1) \times \text{page\_size}$$
+
+- **Página 1 (página raíz del esquema)**:
+  - Inicia en el byte `0`.
+  - Los primeros 100 bytes contienen la cabecera de la base de datos; la cabecera del árbol B-tree de la página 1 comienza a partir del byte `100`.
+- **Páginas $N \ge 2$**:
+  - Inician exactamente en el offset $(N - 1) \times P$ y la cabecera B-tree está en el byte 0 de la página.
+
+### Tu objetivo en esta etapa
+
+Implementar el acceso seguro a páginas por número para `op: "page-access"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "page-access", "fixture": "representative" }
+{
+  "op": "page-access",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "page-access", "status": "ok" }
+{
+  "capability": "page-access",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "page-access"` y `fixture`.
+2. **Calcula offsets de página**:
+   - Valida que el número de página sea $\ge 1$ y no exceda el tamaño del archivo.
+   - Aplica offset $(N - 1) \times \text{page\_size}$.
+3. **Emite la salida**: Escribe `{"capability":"page-access","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Calcula el desplazamiento de bytes de cada página 1-indexada.
+- ✅ Trata la cabecera de 100 bytes en la página 1 correctamente.

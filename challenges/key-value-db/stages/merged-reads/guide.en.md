@@ -1,31 +1,43 @@
-## Reads across levels
+## Reads Across Storage Levels (Merged Reads)
 
-Implement reads across levels as one cumulative capability of the project. This stage preserves everything built earlier.
+Keys may reside across the active Memtable and various SSTables. Reads must inspect tiers in reverse-chronological order to return the newest version.
 
-### Verifiable boundary
+### Mental Model: Precedence Cascade
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+1. **Active Memtable**: Check first. If tombstone, key is deleted.
+2. **Newest to oldest SSTables**: Inspect until key or tombstone found.
+3. Return missing if absent across all tiers.
+
+### Your Goal in this Stage
+
+Resolve multi-level point reads for `op: "merged-reads"`.
+
+#### Input Format
 
 ```json
-{ "op": "merged-reads", "fixture": "representative" }
+{
+  "op": "merged-reads",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "merged-reads", "status": "ok" }
+{
+  "capability": "merged-reads",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "merged-reads"` and `fixture`.
+2. **Cascade lookup**: Memtable $	o$ SSTables (newest first).
+3. **Honor tombstones**: Halt and report missing upon encountering deletion marker.
+4. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Resolves latest visible key version.
+- ✅ Honors tombstones correctly.

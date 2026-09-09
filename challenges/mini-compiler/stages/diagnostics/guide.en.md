@@ -1,31 +1,40 @@
-## Useful diagnostics
+## Structured Diagnostic Reporting
 
-Implement useful diagnostics as one cumulative capability of the project. This stage preserves everything built earlier.
+When errors occur during lexing, parsing, or typechecking, the compiler formats deterministic diagnostics reporting line, column, and context.
 
-### Verifiable boundary
+### Mental Model: Coordinate-Mapped Diagnostics
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+- Each diagnostic specifies `line`, `column`, and descriptive message.
+- Sorted deterministically by source coordinate.
+
+### Your Goal in this Stage
+
+Produce structured diagnostics for `op: "diagnostics"`.
+
+#### Input Format
 
 ```json
-{ "op": "diagnostics", "fixture": "representative" }
+{
+  "op": "diagnostics",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "diagnostics", "status": "ok" }
+{
+  "capability": "diagnostics",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "diagnostics"` and `fixture`.
+2. **Format errors**: Bind diagnostics to source coordinates.
+3. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Emits coordinate-indexed diagnostic reports.

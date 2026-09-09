@@ -1,31 +1,45 @@
-## Choking and bitfield state
+## Piece Availability: Bitfield Parsing
 
-Track availability and validate spare bits against the piece count. The implementation is cumulative and must preserve earlier operations.
+BitTorrent peers share piece availability via a **bitfield** message where each bit flags a piece (1 = available, 0 = missing).
 
-### Observable contract
+### Mental Model: Bit Ordering (MSB First)
 
-The harness reads JSON and represents binary data as hexadecimal. Tracker and peer replies are supplied as fixtures to avoid external networking and randomness.
+High bits represent lower piece indices:
+
+- Byte 0: Bit 7 -> Piece 0, Bit 6 -> Piece 1, ..., Bit 0 -> Piece 7.
+- Byte 1: Bit 7 -> Piece 8, etc.
+- Any padding bits exceeding `pieceCount` in the final byte are ignored.
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "bitfield"`, `pieceCount`, and bitfield `hex`. Return the sorted list of available piece indices.
+
+#### Input Format
 
 ```json
-{ "op": "bitfield", "pieceCount": 10, "hex": "a040" }
+{
+  "op": "bitfield",
+  "pieceCount": 10,
+  "hex": "a040"
+}
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
-{ "pieces": [0, 2, 9] }
+{
+  "pieces": [0, 2, 9]
+}
 ```
 
-Emit compact JSON and a final newline. Invalid requests leave stdout empty, include `error` on stderr, and exit non-zero.
+### Step-by-Step Implementation Guide
 
-### Implementation
+1. **Iterate bytes**: Inspect bits from MSB (7) down to LSB (0).
+2. **Map index**: `pieceIndex = byteIdx * 8 + (7 - bit)`.
+3. **Filter**: If bit is 1 and `pieceIndex < pieceCount`, record index.
+4. **Emit output**: Print JSON with `pieces`.
 
-Keep binary data as bytes: do not turn hashes, peer IDs, or pieces into text except where the protocol says so. Separate framing, peer state, scheduling, and integrity. Verify lengths and hashes before publishing a piece as complete.
+### Acceptance Criteria
 
-Walk through the fixture by offsets and test fragmentation, duplicate messages, timeouts, and peers advertising inconsistent data. Tests do not use the Internet; connect the same logic to real sockets outside the harness.
-
-### Acceptance criteria
-
-- The representative case produces the exact output.
-- No unverified data reaches the final file.
-- Scheduling is deterministic for the same input.
+- ✅ Accurately decodes bitfield indices.
+- ✅ Truncates padding bits past `pieceCount`.

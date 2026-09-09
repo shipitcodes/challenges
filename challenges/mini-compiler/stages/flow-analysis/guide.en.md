@@ -1,31 +1,41 @@
-## Flow analysis
+## Control Flow Analysis (Definite Assignment & Returns)
 
-Implement flow analysis as one cumulative capability of the project. This stage preserves everything built earlier.
+Flow analysis verifies that variables are assigned before use and that non-void functions return a value along every execution path.
 
-### Verifiable boundary
+### Mental Model: Path Exhaustion
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+- Both `then` and `else` branches must return, or a subsequent return must exist.
+- Variables must receive values on all incoming control flow paths before reads.
+
+### Your Goal in this Stage
+
+Perform control flow diagnostics for `op: "flow-analysis"`.
+
+#### Input Format
 
 ```json
-{ "op": "flow-analysis", "fixture": "representative" }
+{
+  "op": "flow-analysis",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "flow-analysis", "status": "ok" }
+{
+  "capability": "flow-analysis",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "flow-analysis"` and `fixture`.
+2. **Analyze flow paths**: Check initialization and return coverage.
+3. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Catches uninitialized variable reads.
+- ✅ Enforces exhaustive return paths in typed functions.

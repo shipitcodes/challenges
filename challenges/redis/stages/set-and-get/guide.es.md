@@ -1,10 +1,21 @@
-## SET y GET
+## Almacenamiento Clave-Valor: SET y GET
 
-Guarda bytes sin convertirlos y representa claves ausentes con bulk string nulo. Mantén compatibles los comandos incorporados antes.
+La funcionalidad insignia de Redis es almacenar y recuperar cadenas mediante claves asociativas en memoria. En esta etapa implementarás un almacén persistente durante la sesión para `SET` y `GET`.
 
-### Contrato observable
+### Modelo mental: El diccionario de datos
 
-El arnés recibe JSON; los valores RESP crudos se escapan dentro de cadenas. El mismo parser y ejecutor deben poder conectarse después a un socket real.
+Redis mantiene internamente un diccionario o mapa hash donde las claves son cadenas:
+
+- **SET <clave> <valor>**: Guarda o sobrescribe el valor asociado a la clave. Responde siempre con la cadena simple de confirmación `+OK\r\n`.
+- **GET <clave>**:
+  - Si la clave existe en el almacén: devuelve su valor como bulk string: `$<len>\r\n<valor>\r\n`.
+  - Si la clave no existe: devuelve el valor nulo de RESP: `$-1\r\n`.
+
+### Tu objetivo en esta etapa
+
+Procesar una secuencia de comandos `commands` que incluya operaciones `SET` y `GET`, manteniendo el estado mutable del diccionario a lo largo de toda la lista.
+
+#### Formato de Entrada
 
 ```json
 {
@@ -17,22 +28,28 @@ El arnés recibe JSON; los valores RESP crudos se escapan dentro de cadenas. El 
 }
 ```
 
-produce:
+#### Formato de Salida
 
 ```json
-{ "replies": ["+OK\r\n", "$1\r\n1\r\n", "$-1\r\n"] }
+{
+  "replies": ["+OK\r\n", "$1\r\n1\r\n", "$-1\r\n"]
+}
 ```
 
-Emite JSON compacto con salto final. Una solicitud inválida deja stdout vacío, escribe `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Implementación
-
-Separa el parser incremental de RESP, el despacho de comandos, el almacén y la serialización. Los tamaños RESP cuentan bytes. Cada cliente necesita su propio buffer y estado transaccional; el diccionario de datos no debe guardar una respuesta a medio construir.
-
-Prueba fragmentación en cualquier byte, valores nulos, aridad incorrecta y comandos en distintas mayúsculas. Cuando intervenga el tiempo, usa exclusivamente el reloj recibido por el arnés.
+1. **Crea la estructura de almacenamiento**: Inicializa un mapa hash o diccionario en memoria (`store = {}`).
+2. **Itera sobre cada comando**:
+   - Normaliza el nombre del comando a mayúsculas.
+   - **SET key value**: Guarda `store[key] = value`. Retorna `"+OK\r\n"`.
+   - **GET key**:
+     - Si `key` existe en `store`: calcula la longitud del valor y retorna `"$" + val.length + "\r\n" + val + "\r\n"`.
+     - Si `key` no existe: retorna la cadena especial nula `"$-1\r\n"`.
+3. **Conserva compatibilidad**: Sigue admitiendo comandos anteriores (`PING`, `ECHO`).
+4. **Emite la salida**: Imprime `{"replies": [...]}` en stdout.
 
 ### Criterios de aceptación
 
-- El ejemplo produce la respuesta exacta.
-- Un comando fallido no corrompe datos.
-- Las colecciones y snapshots tienen orden determinista.
+- ✅ `SET` almacena la clave y responde con `+OK\r\n`.
+- ✅ `GET` recupera el valor exacto si existe, o `$-1\r\n` si no existe.
+- ✅ Sobrescribir una clave existente actualiza el valor correctamente.

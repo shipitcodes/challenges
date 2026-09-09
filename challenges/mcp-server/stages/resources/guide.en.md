@@ -1,11 +1,76 @@
-# Application-driven data
+## Resource Provider (resources/list and resources/read)
 
-A tool performs an action; a resource offers context that the client chooses to read. Implement `resources/list` with one text resource: `memo://welcome`.
+MCP Resources offer read-only context addresses identified by custom URIs (such as `memo://welcome`).
 
-`resources/read` receives the URI and returns `contents`. Preserve the URI and MIME type so the client knows how to interpret the content. The exact text is `Welcome to Shipcode MCP.`.
+### Mental Model: Catalog and Read Endpoints
 
-## Acceptance criteria
+- `resources/list`: Publishes available resource descriptors.
+- `resources/read`: Dispatches by URI and serves file/text contents.
 
-- The list describes the resource without including its contents.
-- Reading returns URI, MIME type, and text.
-- Do not access the network or host files.
+### Your Goal in this Stage
+
+Implement `resources/list` and `resources/read`.
+
+#### Input Format (`resources/list`)
+
+```json
+{ "jsonrpc": "2.0", "id": 6, "method": "resources/list" }
+```
+
+#### Output Format (`resources/list`)
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 6,
+  "result": {
+    "resources": [
+      {
+        "uri": "memo://welcome",
+        "name": "Welcome memo",
+        "mimeType": "text/plain"
+      }
+    ]
+  }
+}
+```
+
+#### Input Format (`resources/read`)
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 7,
+  "method": "resources/read",
+  "params": { "uri": "memo://welcome" }
+}
+```
+
+#### Output Format (`resources/read`)
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 7,
+  "result": {
+    "contents": [
+      {
+        "uri": "memo://welcome",
+        "mimeType": "text/plain",
+        "text": "Welcome to Shipcode MCP."
+      }
+    ]
+  }
+}
+```
+
+### Step-by-Step Implementation Guide
+
+1. **Handle `"resources/list"`**: Return descriptor array containing `memo://welcome`.
+2. **Handle `"resources/read"`**: Check URI matches `memo://welcome` and return payload contents.
+3. **Emit output**: Print JSON response with matching `id`.
+
+### Acceptance Criteria
+
+- ✅ Exposes resource catalog.
+- ✅ Reads resource text accurately.

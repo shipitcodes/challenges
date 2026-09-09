@@ -1,16 +1,30 @@
-## Apagado ordenado
+## Apagado Ordenado (Graceful Shutdown)
 
-Deja de aceptar trabajo, drena la cola y une todos los workers. Conserva las capacidades anteriores y usa el fixture solo para hacer determinista la observación.
+Al cerrar un servicio, el Thread Pool debe apagarse de forma ordenada (_graceful shutdown_): dejar de recibir nuevas tareas, permitir que las tareas en curso y las que ya estaban encoladas terminen limpiamente, y finalmente unir (_join_) los hilos de trabajo sin perder datos.
 
-### Contrato
+### Modelo mental: La secuencia de apagado
 
-El arnés recibe tareas puras con duración y resultado simulados. Debes usar hilos reales en la implementación, pero la salida se ordena por id para eliminar variaciones del scheduler.
+1. `"stop-accepting"`: Se rechaza cualquier nueva tarea entrante.
+2. `"finish:<id>"`: Se completan primero las tareas que estaban actualmente ejecutándose (`running`).
+3. `"finish:<id>"`: Se completan a continuación las tareas que ya estaban en cola (`queued`).
+4. `"join-workers"`: Se envía la señal de terminación a los hilos de trabajo y se espera su cierre (`join`).
+5. `lost: []`: Ninguna tarea se descarta ni se pierde.
+
+### Tu objetivo en esta etapa
+
+Generar la secuencia ordenada de eventos de cierre para las tareas en ejecución y en cola.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "shutdown", "queued": [1, 2], "running": [0] }
+{
+  "op": "shutdown",
+  "queued": [1, 2],
+  "running": [0]
+}
 ```
 
-produce exactamente:
+#### Formato de Salida
 
 ```json
 {
@@ -25,16 +39,18 @@ produce exactamente:
 }
 ```
 
-Emite JSON compacto con salto final. Una solicitud inválida deja stdout vacío, escribe `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Diseño y límites
+1. **Construye la lista `order`**:
+   - Inicia con `"stop-accepting"`.
+   - Para cada tarea `id` en `running`: agrega `"finish:" + id`.
+   - Para cada tarea `id` en `queued`: agrega `"finish:" + id`.
+   - Agrega al final `"join-workers"`.
+2. **Garantiza la entrega**: Asigna `lost = []`.
+3. **Emite la salida**: Escribe `{"order": order, "lost": []}` en stdout.
 
-Separa política, estado mutable y efectos del sistema. Haz explícitos el propietario de cada recurso, el orden de limpieza y las invariantes que deben mantenerse antes y después de la operación. No sustituyas el mecanismo central con una simulación: el fixture controla entradas y tiempo, mientras tu código implementa aislamiento, memoria o sincronización según corresponda.
+### Criterios de aceptación
 
-Prueba límites vacíos, fallos a mitad de operación y limpieza idempotente. Ordena la salida solo en la frontera de presentación.
-
-### Aceptación
-
-- El ejemplo produce la salida exacta.
-- No se filtran recursos ni se duplica trabajo.
-- Un error deja el sistema en estado coherente.
+- ✅ Completa tareas en ejecución antes de las encoladas.
+- ✅ Cierra los hilos al final con `join-workers`.
+- ✅ No pierde ninguna tarea (`lost: []`).

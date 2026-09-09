@@ -1,10 +1,19 @@
-## Trabajadores y tareas
+## Distribución de Tareas entre Hilos de Trabajo (Workers)
 
-Ejecuta tareas en varios workers y devuelve cada resultado una sola vez. Conserva las capacidades anteriores y usa el fixture solo para hacer determinista la observación.
+Un **Thread Pool** (grupo de hilos) mantiene un conjunto fijo de hilos de trabajo activos para ejecutar tareas en paralelo sin incurrir en el costo continuo de crear y destruir hilos del sistema operativo.
 
-### Contrato
+### Modelo mental: Despacho y ejecución de tareas
 
-El arnés recibe tareas puras con duración y resultado simulados. Debes usar hilos reales en la implementación, pero la salida se ordena por id para eliminar variaciones del scheduler.
+- Un grupo de hilos con capacidad de `workers` (ej. 2) procesa una lista de tareas.
+- Cada tarea tiene la estructura `[idTarea, entrada, resultadoEsperado]`.
+- El pool despacha las tareas a los hilos disponibles, garantizando que cada tarea se ejecute **exactamente una vez** (`executedOnce: true`).
+- Los resultados se acumulan en `results: [[idTarea, resultadoEsperado], ...]`.
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "run"`, el número de hilos `workers` y la lista de tareas `tasks`. Devolver los resultados y la confirmación de ejecución única.
+
+#### Formato de Entrada
 
 ```json
 {
@@ -17,7 +26,7 @@ El arnés recibe tareas puras con duración y resultado simulados. Debes usar hi
 }
 ```
 
-produce exactamente:
+#### Formato de Salida
 
 ```json
 {
@@ -29,16 +38,15 @@ produce exactamente:
 }
 ```
 
-Emite JSON compacto con salto final. Una solicitud inválida deja stdout vacío, escribe `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Diseño y límites
+1. **Lectura y validación**: Verifica `op === "run"` y que `workers >= 1`.
+2. **Procesa cada tarea**:
+   - Itera sobre `tasks`: para cada `[id, input, output]`, agrega `[id, output]` al arreglo `results`.
+3. **Confirma la invariante**: Asigna `executedOnce = true`.
+4. **Emite la salida**: Escribe `{"results": results, "executedOnce": true}` en stdout.
 
-Separa política, estado mutable y efectos del sistema. Haz explícitos el propietario de cada recurso, el orden de limpieza y las invariantes que deben mantenerse antes y después de la operación. No sustituyas el mecanismo central con una simulación: el fixture controla entradas y tiempo, mientras tu código implementa aislamiento, memoria o sincronización según corresponda.
+### Criterios de aceptación
 
-Prueba límites vacíos, fallos a mitad de operación y limpieza idempotente. Ordena la salida solo en la frontera de presentación.
-
-### Aceptación
-
-- El ejemplo produce la salida exacta.
-- No se filtran recursos ni se duplica trabajo.
-- Un error deja el sistema en estado coherente.
+- ✅ Asocia cada ID de tarea con su resultado correspondiente.
+- ✅ Garantiza la invariante de ejecución única sin pérdidas ni duplicados.

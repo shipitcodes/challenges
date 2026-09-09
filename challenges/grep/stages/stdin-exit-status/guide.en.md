@@ -1,33 +1,48 @@
-## stdin and exit status
+## Standard grep Exit Codes
 
-Distinguish a match, no results, and a usage error. This stage adds one observable capability to the project; keep every operation from earlier stages working.
+In Unix, grep's exit code is essential for shell scripting:
 
-### Model and contract
+- `0`: One or more matches found.
+- `1`: Valid search executed, but zero matches found.
+- `2` (or process error exit): Syntax or runtime error.
 
-The harness reads one JSON request from stdin and returns one compact JSON response. The request models arguments, files, and text without depending on the runner filesystem.
+### Mental Model: Distinguishing No Matches from Failures
 
-Representative input:
+An empty match list is not an error; it is a valid search yielding zero matches (`exit: 1`). A malformed JSON payload, however, represents a runtime error that must fail the process with diagnostic output.
+
+### Your Goal in this Stage
+
+Handle standard Unix exit codes for empty search results and invalid input structures.
+
+#### Input Format
 
 ```json
-{ "op": "search", "pattern": "x", "text": "a\nb\n" }
+{
+  "op": "search",
+  "pattern": "x",
+  "text": "a\nb\n"
+}
 ```
 
-Exact output:
+#### Output Format
 
 ```json
-{ "matches": [], "exit": 1 }
+{
+  "matches": [],
+  "exit": 1
+}
 ```
 
-The output ends with a newline. For an invalid request, leave stdout empty, write a diagnostic containing `error` to stderr, and exit with a non-zero status.
+### Step-by-Step Implementation Guide
 
-### How to approach it
+1. **Validate inputs**: On missing fields or corrupt JSON, write `error` to stderr and terminate with non-zero exit status.
+2. **Execute line search**: Scan lines against `pattern`.
+3. **Format exit field**:
+   - Matches found: `exit = 0`.
+   - Zero matches: `matches = []`, `exit = 1`.
+4. **Emit output**: Print JSON to stdout.
 
-Keep input parsing, core logic, and output serialization separate. First write down the invariants behind “stdin and exit status”, walk through the example by hand, and exercise boundaries before optimizing. Do not replace the mechanism taught by this stage with a library function that solves it completely.
+### Acceptance Criteria
 
-Pay particular attention to empty inputs, index or length boundaries, and malformed data. The result must be deterministic: preserve the ordering required by the request and emit compact JSON.
-
-### Acceptance criteria
-
-- The representative input produces exactly the output shown.
-- Invalid input follows the stderr and exit-status contract.
-- Capabilities from earlier stages keep working.
+- ✅ Sets `exit: 1` with empty matches when no lines match.
+- ✅ Rejects corrupt inputs with non-zero exit code and stderr `error`.

@@ -1,12 +1,22 @@
-## Closures y ámbito léxico
+## Clausuras Léxicas (Lexical Closures)
 
-Captura el entorno de definición para conservar variables después de salir del bloque. Esta etapa añade una capacidad observable al proyecto; conserva las operaciones que ya funcionaban en etapas anteriores.
+Cuando una función `lambda` se crea dentro de otra función, debe capturar el entorno léxico en el que fue creada (_closure_), de modo que pueda acceder a las variables del ámbito exterior incluso después de que la función externa haya terminado de ejecutarse.
 
-### Modelo y contrato
+### Modelo mental: Clausura = Código + Entorno Capturado
 
-El ejecutable recibe una expresión o programa Lisp por stdin y responde con una representación canónica del valor. Para estas pruebas, una solicitud JSON permite seleccionar operaciones del lector y del evaluador.
+```lisp
+(define make (lambda (x) (lambda (y) (+ x y))))
+(define add3 (make 3))
+(add3 4) ; Devuelve 7 porque recuerda que x = 3
+```
 
-Entrada representativa:
+Al evaluar `(lambda (y) ...)`, el objeto de función resultante guarda una referencia al entorno actual donde `x = 3`. Cuando más tarde se invoca `add3 4`, el nuevo entorno hijo tiene como padre el entorno capturado, permitiendo resolver `x` con éxito.
+
+### Tu objetivo en esta etapa
+
+Hacer que las funciones `lambda` capturen el entorno léxico activo en el momento de su definición.
+
+#### Formato de Entrada
 
 ```json
 {
@@ -15,22 +25,20 @@ Entrada representativa:
 }
 ```
 
-Salida exacta:
+#### Formato de Salida
 
 ```json
-{ "value": 7 }
+{
+  "value": 7
+}
 ```
 
-La salida termina con un salto de línea. Ante una solicitud inválida, deja stdout vacío, escribe un diagnóstico que contenga `error` en stderr y termina con un código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Cómo abordarlo
-
-Separa el análisis de la entrada de la lógica central y de la serialización de salida. Define primero las invariantes que implica «closures y ámbito léxico», recorre el ejemplo a mano y prueba los límites antes de optimizar. No sustituyas el mecanismo que enseña esta etapa con una función de biblioteca que ya lo resuelva por completo.
-
-Cuida especialmente entradas vacías, límites de índices o longitudes y datos mal formados. El resultado debe ser determinista: conserva el orden indicado por la solicitud y usa JSON compacto.
+1. **Guarda el entorno en la clausura**: Al crear la función en `lambda`, guarda una referencia al `env` actual en el objeto: `{ params, body, capturedEnv: env }`.
+2. **Invoca usando el entorno capturado**: Al llamar a la función, el nuevo marco local de parámetros debe tener como padre a `capturedEnv`, no al entorno global ni al punto de llamada.
+3. **Emite la salida**: Escribe `{"value": resultado}` en stdout.
 
 ### Criterios de aceptación
 
-- La entrada representativa produce exactamente la salida mostrada.
-- Las entradas inválidas siguen el contrato de stderr y código de salida.
-- Las capacidades de etapas anteriores continúan funcionando.
+- ✅ Las funciones recuerdan y acceden a las variables de sus ámbitos léxicos circundantes.

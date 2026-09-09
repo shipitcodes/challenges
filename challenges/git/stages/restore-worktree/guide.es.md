@@ -1,31 +1,50 @@
-## Restaurar el directorio
+## Restaurar el Directorio de Trabajo (restore-worktree)
 
-Elimina sobrantes y restaura modos y contenido. Esta etapa conserva todo lo construido antes.
+El comando de restauración (`git restore`) limpia el directorio de trabajo devolviéndolo al estado exacto del árbol del commit actual: elimina archivos sobrantes no registrados y restaura cualquier archivo modificado a su contenido original.
 
-### Frontera verificable
+### Modelo mental: Limpieza y reconciliación de archivos
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+1. **Lectura del árbol de referencia**:
+   - Se lee el árbol del commit actual referenciado por `HEAD`.
+2. **Restauración de archivos modificados**:
+   - Todo archivo existente cuyo contenido o permisos hayan cambiado se sobrescribe con el blob correspondiente del árbol.
+3. **Limpieza de archivos huérfanos**:
+   - Todo archivo en el directorio de trabajo que no exista en el árbol de referencia se elimina.
+4. **Resultado**: El directorio de trabajo coincide bit a bit con el árbol de Git.
+
+### Tu objetivo en esta etapa
+
+Implementar `op: "restore-worktree"`, reconciliando completamente el directorio de trabajo con la instantánea del árbol.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "restore-worktree", "fixture": "representative" }
+{
+  "op": "restore-worktree",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "restore-worktree", "status": "ok" }
+{
+  "capability": "restore-worktree",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "restore-worktree"` y `fixture`.
+2. **Carga el árbol de HEAD**: Obtén la lista esperada de archivos y sus blobs.
+3. **Reconcilia archivos**:
+   - Restaura archivos modificados a su contenido original.
+   - Elimina archivos y carpetas sobrantes que no figuren en el árbol.
+4. **Emite la salida**: Escribe `{"capability":"restore-worktree","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Restaura archivos modificados al contenido del blob del commit.
+- ✅ Elimina archivos que no pertenecen al árbol.
+- ✅ Deja el directorio de trabajo en un estado limpio.

@@ -1,31 +1,50 @@
-## Marcos de llamada
+## Marcos de Llamada (Call Frames y Pila de Llamadas)
 
-Aísla locales y direcciones de retorno. Esta etapa conserva todo lo construido antes.
+Para soportar llamadas a funciones y recursión, la VM mantiene una **Pila de Marcos de Llamada (Call Stack)**. Cada marco (_CallFrame_) aísla las variables locales de la función invocada y recuerda la dirección de retorno a la que debe volver el IP cuando la función termine.
 
-### Frontera verificable
+### Modelo mental: Estructura de un CallFrame
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+Un `CallFrame` almacena:
+
+- Referencia a la función o chunk en ejecución.
+- Puntero de instrucción propio (`ip`).
+- Puntero base a la pila (`slots`): índice en la pila de operandos a partir del cual residen los parámetros y variables locales de este marco.
+  Al ejecutar `OP_CALL`:
+- Se apila un nuevo `CallFrame`.
+  Al ejecutar `OP_RETURN`:
+- Se extrae el valor retornado, se destruye el `CallFrame` actual y se restaura el `ip` del llamador en el marco anterior.
+
+### Tu objetivo en esta etapa
+
+Implementar la pila de marcos de llamada para soportar llamadas a funciones para `op: "call-frames"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "call-frames", "fixture": "representative" }
+{
+  "op": "call-frames",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "call-frames", "status": "ok" }
+{
+  "capability": "call-frames",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "call-frames"` y `fixture`.
+2. **Implementa la estructura CallFrame**:
+   - Soporta anidamiento e invocaciones recursivas.
+   - Restaura el marco previo al retornar.
+3. **Emite la salida**: Escribe `{"capability":"call-frames","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Aísla variables locales por marco de llamada.
+- ✅ Restaura direcciones de retorno y valores devueltos limpiamente.

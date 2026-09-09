@@ -1,12 +1,27 @@
-## HMAC-SHA256
+## Autenticación de Mensajes: HMAC-SHA-256
 
-Combina claves normalizadas con los pads interior y exterior de HMAC. Esta etapa añade una capacidad observable al proyecto; conserva las operaciones que ya funcionaban en etapas anteriores.
+**HMAC (Hash-based Message Authentication Code)** combina una clave secreta con una función hash (en este caso SHA-256) para garantizar la integridad y autenticidad de un mensaje frente a manipulaciones.
 
-### Modelo y contrato
+### Modelo mental: La fórmula de HMAC
 
-El arnés recibe una solicitud JSON por stdin. Los bytes se representan como texto UTF-8 o hexadecimal y toda salida binaria se expresa en hexadecimal minúsculo.
+Dado un tamaño de bloque de 64 bytes ($B = 64$):
 
-Entrada representativa:
+1. **Normalización de la clave**:
+   - Si la clave mide más de 64 bytes, se reemplaza por su propio `SHA-256(clave)`.
+   - Si mide menos de 64 bytes, se rellena con ceros a la derecha hasta completar 64 bytes.
+2. **Máscaras de relleno internas y externas**:
+   - `ipad`: Byte `0x36` repetido 64 veces.
+   - `opad`: Byte `0x5c` repetido 64 veces.
+   - Clave interna: `k_ipad = clave ^ ipad` (XOR byte a byte).
+   - Clave externa: `k_opad = clave ^ opad` (XOR byte a byte).
+3. **Cálculo de dos pasos**:
+   $$	ext{HMAC}(K, m) = 	ext{SHA-256}(k_opad mathbin{Vert} 	ext{SHA-256}(k_ipad mathbin{Vert} m))$$
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "hmac-sha256"`, la clave secreta en hex `keyHex` y el mensaje `text`. Devolver el código HMAC en `hex`.
+
+#### Formato de Entrada
 
 ```json
 {
@@ -16,22 +31,30 @@ Entrada representativa:
 }
 ```
 
-Salida exacta:
+#### Formato de Salida
 
 ```json
-{ "hex": "b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7" }
+{
+  "hex": "b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7"
+}
 ```
 
-La salida termina con un salto de línea. Ante una solicitud inválida, deja stdout vacío, escribe un diagnóstico que contenga `error` en stderr y termina con un código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Cómo abordarlo
-
-Separa el análisis de la entrada de la lógica central y de la serialización de salida. Define primero las invariantes que implica «hmac-sha256», recorre el ejemplo a mano y prueba los límites antes de optimizar. No sustituyas el mecanismo que enseña esta etapa con una función de biblioteca que ya lo resuelva por completo.
-
-Cuida especialmente entradas vacías, límites de índices o longitudes y datos mal formados. El resultado debe ser determinista: conserva el orden indicado por la solicitud y usa JSON compacto.
+1. **Normaliza la clave**:
+   - Si la clave en bytes supera 64 bytes, calcula `SHA-256(keyBytes)` (32 bytes).
+   - Rellena con ceros a la derecha hasta que la clave tenga exactamente 64 bytes.
+2. **Calcula `k_ipad` y `k_opad`**:
+   - Para $i = 0 dots 63$: `k_ipad[i] = key[i] ^ 0x36`, `k_opad[i] = key[i] ^ 0x5c`.
+3. **Primer pase (Hash interno)**:
+   - Concatena `k_ipad` con los bytes UTF-8 de `text`.
+   - Calcula `innerHash = SHA-256(k_ipad + text)`.
+4. **Segundo pase (Hash externo)**:
+   - Concatena `k_opad` con `innerHash`.
+   - Calcula `hmac = SHA-256(k_opad + innerHash)`.
+5. **Emite la salida**: Escribe `{"hex": hmacHex}` en stdout.
 
 ### Criterios de aceptación
 
-- La entrada representativa produce exactamente la salida mostrada.
-- Las entradas inválidas siguen el contrato de stderr y código de salida.
-- Las capacidades de etapas anteriores continúan funcionando.
+- ✅ Cumple la especificación RFC 2104 de HMAC.
+- ✅ Produce digests de 64 caracteres hex que coinciden con los vectores de prueba de RFC 4231.

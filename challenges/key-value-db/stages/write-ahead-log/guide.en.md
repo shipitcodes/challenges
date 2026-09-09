@@ -1,31 +1,46 @@
-## Write-ahead log
+## Write-Ahead Log (WAL Persistence)
 
-Implement write-ahead log as one cumulative capability of the project. This stage preserves everything built earlier.
+To survive power losses and crashes, a **Write-Ahead Log** records mutations to an append-only disk log prior to updating in-memory structures.
 
-### Verifiable boundary
+### Mental Model: Append-Only Binary Records
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+Each WAL entry packs:
+
+1. Operation type (`PUT` or `DELETE`).
+2. Key length and Value length.
+3. Payload bytes.
+4. CRC32 checksum protecting against corruption.
+
+### Your Goal in this Stage
+
+Append mutations to disk log for `op: "write-ahead-log"`.
+
+#### Input Format
 
 ```json
-{ "op": "write-ahead-log", "fixture": "representative" }
+{
+  "op": "write-ahead-log",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "write-ahead-log", "status": "ok" }
+{
+  "capability": "write-ahead-log",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "write-ahead-log"` and `fixture`.
+2. **Frame WAL record**: Pack type, lengths, payload, and CRC32.
+3. **Append to log**: Write bytes to WAL file.
+4. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Appends mutations with checksums.
+- ✅ Preserves operation sequence.

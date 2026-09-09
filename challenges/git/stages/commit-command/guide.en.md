@@ -1,31 +1,45 @@
-## Commit command
+## The Commit Pipeline (Full commit workflow)
 
-Implement commit command as one cumulative capability of the project. This stage preserves everything built earlier.
+The high-level `git commit` command synchronizes the entire repository pipeline: writes tree snapshot, instantiates commit pointing to current HEAD as parent, and advances the current branch pointer.
 
-### Verifiable boundary
+### Mental Model: Atomic Commit Pipeline
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+1. **Write Tree**: Generates root tree from working directory.
+2. **Resolve Parent**: Reads current commit from HEAD pointer (if not initial commit).
+3. **Instantiate Commit**: Creates commit object linking tree, parent, and metadata.
+4. **Advance Ref**: Updates current branch file with new commit SHA-1.
+
+### Your Goal in this Stage
+
+Unify tree writing, commit generation, and ref advance for `op: "commit-command"`.
+
+#### Input Format
 
 ```json
-{ "op": "commit-command", "fixture": "representative" }
+{
+  "op": "commit-command",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "commit-command", "status": "ok" }
+{
+  "capability": "commit-command",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "commit-command"` and `fixture`.
+2. **Write tree**: Compute current root tree hash.
+3. **Create commit**: Link root tree and parent commit.
+4. **Advance branch**: Update branch pointer with new commit hash.
+5. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Orchestrates write-tree, commit creation, and branch update.
+- ✅ Handles both root commits and child commits.

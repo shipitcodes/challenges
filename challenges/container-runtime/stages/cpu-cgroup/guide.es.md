@@ -1,10 +1,20 @@
-## Límite de CPU
+## Limitación de CPU con cgroups v2 (Cuota y Periodo)
 
-Convierte una cuota relativa en cpu.max y define el comportamiento al agotarla. Conserva las capacidades anteriores y usa el fixture solo para hacer determinista la observación.
+La limitación de CPU en cgroups v2 se controla mediante el archivo `cpu.max`, que recibe dos valores: la cuota máxima permitida en microsegundos y el periodo de tiempo base en microsegundos (`"<cuotaUs> <periodoUs>"`).
 
-### Contrato
+### Modelo mental: Cálculo de cuota proporcional
 
-El arnés recibe una descripción JSON del proceso y devuelve un plan de syscalls, montajes y límites. La ejecución privilegiada real queda fuera del runner, pero el plan debe corresponder a Linux.
+Si un contenedor tiene asignada una cuota de `quota = 0.5` (medio núcleo de CPU) y el periodo base es `periodUs = 100000` microsegundos (100 ms):
+
+- Tiempo de CPU permitido: `quotaUs = Math.round(quota * periodUs) = 50000` microsegundos.
+- Contenido a escribir en `cpu.max`: `"50000 100000"`.
+- Finalmente, se asocia el proceso escribiendo el `pid` en `cgroup.procs`.
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "cpu-limit"`, `name`, `pid`, `quota` (fracción de CPU) y `periodUs`. Devolver las operaciones de escritura correspondientes.
+
+#### Formato de Entrada
 
 ```json
 {
@@ -16,7 +26,7 @@ El arnés recibe una descripción JSON del proceso y devuelve un plan de syscall
 }
 ```
 
-produce exactamente:
+#### Formato de Salida
 
 ```json
 {
@@ -27,16 +37,17 @@ produce exactamente:
 }
 ```
 
-Emite JSON compacto con salto final. Una solicitud inválida deja stdout vacío, escribe `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Diseño y límites
+1. **Calcula la cuota en microsegundos**:
+   - `quotaUs = Math.round(quota * periodUs)`.
+2. **Arma las escrituras**:
+   - `["${name}/cpu.max", "${quotaUs} ${periodUs}"]`
+   - `["${name}/cgroup.procs", String(pid)]`
+3. **Emite la salida**: Escribe `{"writes": writes}` en stdout.
 
-Separa política, estado mutable y efectos del sistema. Haz explícitos el propietario de cada recurso, el orden de limpieza y las invariantes que deben mantenerse antes y después de la operación. No sustituyas el mecanismo central con una simulación: el fixture controla entradas y tiempo, mientras tu código implementa aislamiento, memoria o sincronización según corresponda.
+### Criterios de aceptación
 
-Prueba límites vacíos, fallos a mitad de operación y limpieza idempotente. Ordena la salida solo en la frontera de presentación.
-
-### Aceptación
-
-- El ejemplo produce la salida exacta.
-- No se filtran recursos ni se duplica trabajo.
-- Un error deja el sistema en estado coherente.
+- ✅ Calcula la cuota multiplicando fracción por periodo.
+- ✅ Formatea `cpu.max` como dos números separados por espacio.
+- ✅ Asigna el PID en `cgroup.procs`.

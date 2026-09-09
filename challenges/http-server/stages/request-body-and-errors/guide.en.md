@@ -1,10 +1,26 @@
-## Body and errors
+## Request body and errors
 
-Read Content-Length exactly and generate well-formed 400, 404, and 405 responses. Keep behaviour accepted in earlier stages working.
+When an HTTP client uploads data (e.g. in POST or PUT), it supplies the `Content-Length` header to declare the exact byte length of the body payload. In this stage, you will split the body according to this boundary and handle incomplete or malformed payloads.
 
-### Observable contract
+### Mental Model: Delimiting Body by Content-Length
 
-The harness receives HTTP request bytes inside JSON and returns either the parsed result or response bytes. This tests the protocol without opening ports.
+The request body begins immediately after the double CRLF (`\r\n\r\n`).
+`Content-Length: N` specifies that exactly `N` bytes comprise the body. Any extra bytes belong to the next pipelined message.
+
+```text
+POST / HTTP/1.1
+Content-Length: 4
+
+testNEXT
+                                        ├──┤└─── "NEXT" (remaining)
+                                      body: "test" (4 bytes)
+```
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "split-body"` and a `raw` string. Parse `Content-Length`, extract `body`, and store extra data in `remaining`.
+
+#### Input Format
 
 ```json
 {
@@ -13,22 +29,33 @@ The harness receives HTTP request bytes inside JSON and returns either the parse
 }
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
-{ "body": "test", "remaining": "NEXT" }
+{
+  "body": "test",
+  "remaining": "NEXT"
+}
 ```
 
-The compact JSON response ends with a newline. If the harness request is invalid, leave stdout empty, include `error` on stderr, and exit non-zero.
+### Step-by-Step Implementation Guide
 
-### Implementation
+1. **Locate header boundary**:
+   - Find `"\r\n\r\n"` in `raw`. If absent, write `error` to stderr and exit with code 1.
+   - Split headers from the payload stream.
+2. **Parse and validate `Content-Length`**:
+   - Search headers for `Content-Length:` (case-insensitive).
+   - Parse the integer value (`length`).
+   - If missing, non-numeric, or negative, emit `error` on stderr and exit with code 1.
+3. **Extract body**:
+   - Check the length of the payload following `"\r\n\r\n"`.
+   - If available bytes are strictly less than `length`, the body is truncated: write `error` to stderr and exit code 1.
+   - The first `length` bytes become `body`.
+   - Any remainder becomes `remaining`.
+4. **Emit output**: Output the compact JSON object with `body` and `remaining`.
 
-Keep framing, the HTTP parser, routing, and transport separate. Count bytes, not characters, for Content-Length; preserve CRLF where the protocol requires it and bound line, header, body, and time resources. Fixtures replace the socket, not HTTP logic.
+### Acceptance Criteria
 
-Add manual cases for partial reads, repeated headers, incomplete bodies, and malicious targets. Never let one client's error contaminate another client's state.
-
-### Acceptance criteria
-
-- The representative case produces the exact output.
-- Incomplete input fails without hanging.
-- Results do not depend on language map ordering.
+- ✅ Reads exactly `Content-Length` bytes into `body`.
+- ✅ Preserves extra bytes in `remaining`.
+- ✅ Fails with exit code 1 and stderr `error` on truncated bodies or invalid `Content-Length`.

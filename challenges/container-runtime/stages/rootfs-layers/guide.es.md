@@ -1,10 +1,23 @@
-## Rootfs y capas
+## Unión de Capas de Sistema de Ficheros (OverlayFS y Whiteouts)
 
-Aplica capas en orden y respeta whiteouts al construir el rootfs. Conserva las capacidades anteriores y usa el fixture solo para hacer determinista la observación.
+Las imágenes de contenedor se construyen mediante capas apiladas (_layers_). Para combinar estas capas en un único sistema de archivos visible (_rootfs_), los sistemas como OverlayFS utilizan archivos especiales llamados **whiteouts** (`.wh.<nombre>`) para indicar que un archivo de una capa inferior ha sido eliminado.
 
-### Contrato
+### Modelo mental: Fusión de capas y eliminación con Whiteouts
 
-El arnés recibe una descripción JSON del proceso y devuelve un plan de syscalls, montajes y límites. La ejecución privilegiada real queda fuera del runner, pero el plan debe corresponder a Linux.
+Las capas se procesan secuencialmente desde la inferior (capa 0) hacia las superiores:
+
+1. Cada capa es un objeto que mapea rutas de archivo a contenidos: `{ "a": "1", "x": "old" }`.
+2. Una capa superior puede sobreescribir un archivo existente (actualizando su valor) o añadir archivos nuevos.
+3. Si una capa contiene una clave que comienza por `".wh."` (por ejemplo `".wh.x": ""`):
+   - Indica que el archivo `"x"` fue borrado en esa capa.
+   - El archivo `"x"` se elimina del diccionario final.
+   - El archivo de control `".wh.x"` tampoco debe aparecer en el resultado final.
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "merge-layers"` y la lista de capas `layers`. Devolver el estado final consolidado de los archivos en `files`.
+
+#### Formato de Entrada
 
 ```json
 {
@@ -16,22 +29,31 @@ El arnés recibe una descripción JSON del proceso y devuelve un plan de syscall
 }
 ```
 
-produce exactamente:
+#### Formato de Salida
 
 ```json
-{ "files": { "a": "1", "b": "2" } }
+{
+  "files": {
+    "a": "1",
+    "b": "2"
+  }
+}
 ```
 
-Emite JSON compacto con salto final. Una solicitud inválida deja stdout vacío, escribe `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Diseño y límites
+1. **Inicializa el acumulador**: `files = {}`.
+2. **Aplica cada capa en orden**:
+   - Para cada capa en `layers`:
+     - Para cada par `[key, value]`:
+       - Si `key.startsWith(".wh.")`:
+         - Extrae el nombre del archivo borrado: `deletedKey = key.slice(4)`.
+         - Elimina esa clave del acumulador: `delete files[deletedKey]`.
+       - Si no empieza con `".wh."`:
+         - Asigna `files[key] = value`.
+3. **Emite la salida**: Escribe `{"files": files}` en stdout.
 
-Separa política, estado mutable y efectos del sistema. Haz explícitos el propietario de cada recurso, el orden de limpieza y las invariantes que deben mantenerse antes y después de la operación. No sustituyas el mecanismo central con una simulación: el fixture controla entradas y tiempo, mientras tu código implementa aislamiento, memoria o sincronización según corresponda.
+### Criterios de aceptación
 
-Prueba límites vacíos, fallos a mitad de operación y limpieza idempotente. Ordena la salida solo en la frontera de presentación.
-
-### Aceptación
-
-- El ejemplo produce la salida exacta.
-- No se filtran recursos ni se duplica trabajo.
-- Un error deja el sistema en estado coherente.
+- ✅ Aplica capas de forma acumulativa en el orden recibido.
+- ✅ Procesa archivos whiteout (`.wh.*`) eliminando el archivo objetivo sin incluir el whiteout en el resultado final.

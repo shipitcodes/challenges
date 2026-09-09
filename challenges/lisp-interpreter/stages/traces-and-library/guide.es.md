@@ -1,33 +1,43 @@
-## Trazas y biblioteca
+## Biblioteca Estándar: map, filter y list
 
-Produce errores con marcos Lisp y carga una biblioteca mínima escrita en el propio lenguaje. Esta etapa añade una capacidad observable al proyecto; conserva las operaciones que ya funcionaban en etapas anteriores.
+Para que el lenguaje sea verdaderamente productivo, debe incluir funciones de orden superior para manipular listas en su biblioteca estándar inicial.
 
-### Modelo y contrato
+### Modelo mental: Funciones de orden superior sobre listas
 
-El ejecutable recibe una expresión o programa Lisp por stdin y responde con una representación canónica del valor. Para estas pruebas, una solicitud JSON permite seleccionar operaciones del lector y del evaluador.
+- `(list x y z)`: Construye una lista con los elementos dados: `[x, y, z]`.
+- `(map fn lst)`: Aplica la función `fn` a cada elemento de la lista `lst` y devuelve la nueva lista resultante.
+  - Ejemplo: `(map (lambda (x) (* x 2)) '(1 2 3))` -> `[2, 4, 6]`.
 
-Entrada representativa:
+### Tu objetivo en esta etapa
+
+Pre-cargar en el entorno global las funciones estándar `list` y `map`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "eval", "source": "(map (lambda (x) (* x 2)) '(1 2 3))" }
+{
+  "op": "eval",
+  "source": "(map (lambda (x) (* x 2)) '(1 2 3))"
+}
 ```
 
-Salida exacta:
+#### Formato de Salida
 
 ```json
-{ "value": [2, 4, 6] }
+{
+  "value": [2, 4, 6]
+}
 ```
 
-La salida termina con un salto de línea. Ante una solicitud inválida, deja stdout vacío, escribe un diagnóstico que contenga `error` en stderr y termina con un código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Cómo abordarlo
-
-Separa el análisis de la entrada de la lógica central y de la serialización de salida. Define primero las invariantes que implica «trazas y biblioteca», recorre el ejemplo a mano y prueba los límites antes de optimizar. No sustituyas el mecanismo que enseña esta etapa con una función de biblioteca que ya lo resuelva por completo.
-
-Cuida especialmente entradas vacías, límites de índices o longitudes y datos mal formados. El resultado debe ser determinista: conserva el orden indicado por la solicitud y usa JSON compacto.
+1. **Puebla el entorno global con funciones nativas**:
+   - `list`: función que toma argumentos y devuelve el arreglo `[...args]`.
+   - `map`: función que toma `(fn, lst)`, itera sobre `lst` aplicando `fn` a cada elemento y devuelve el nuevo arreglo.
+2. **Evalúa la expresión**: Ejecuta `source` usando el entorno enriquecido.
+3. **Emite la salida**: Escribe `{"value": resultado}` en stdout.
 
 ### Criterios de aceptación
 
-- La entrada representativa produce exactamente la salida mostrada.
-- Las entradas inválidas siguen el contrato de stderr y código de salida.
-- Las capacidades de etapas anteriores continúan funcionando.
+- ✅ Soporta `list` y `map` de orden superior.
+- ✅ Devuelve listas resultantes serializadas en JSON.

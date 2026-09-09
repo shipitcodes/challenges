@@ -1,31 +1,46 @@
-## Saltos y parches
+## Saltos y Corrección de Desplazamientos (Backpatching)
 
-Genera saltos y corrige destinos posteriores. Esta etapa conserva todo lo construido antes.
+Al compilar sentencias `if` y `while`, el compilador debe emitir instrucciones de salto condicional (`OP_JUMP_IF_FALSE`) e incondicional (`OP_JUMP`). En el momento de emitir el salto, aún no se conoce la dirección exacta de destino porque el cuerpo del bloque aún no ha sido compilado; por ello se utiliza la técnica de **backpatching (parcheo posterior)**.
 
-### Frontera verificable
+### Modelo mental: Marcador de posición y parcheo de offset
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+1. Se compila la condición.
+2. Se emite `OP_JUMP_IF_FALSE <placeholder>`, guardando el índice de byte de ese operando.
+3. Se compila el bloque del cuerpo.
+4. Se calcula el desplazamiento exacto hasta la instrucción siguiente al cuerpo.
+5. Se regresa al índice guardado en el paso 2 y se sobrescribe el placeholder con el salto real (_backpatch_).
+
+### Tu objetivo en esta etapa
+
+Implementar saltos y backpatching para condicionales y bucles en `op: "jumps"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "jumps", "fixture": "representative" }
+{
+  "op": "jumps",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "jumps", "status": "ok" }
+{
+  "capability": "jumps",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "jumps"` y `fixture`.
+2. **Implementa emisión de saltos**: Emite placeholders de salto hacia adelante.
+3. **Aplica backpatching**: Actualiza los placeholders con la distancia correcta tras compilar el bloque.
+4. **Bucles while**: Emite un salto incondicional hacia atrás (`OP_JUMP`) al final del cuerpo que apunte al inicio de la condición.
+5. **Emite la salida**: Escribe `{"capability":"jumps","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Calcula distancias de salto relativas exactas.
+- ✅ Parchea correctamente destinos en estructuras condicionales y bucles.

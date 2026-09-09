@@ -1,31 +1,40 @@
-## Varints
+## Variable-Length Integers (Varints)
 
-Implement varints as one cumulative capability of the project. This stage preserves everything built earlier.
+SQLite uses variable-length integers (varints) spanning 1 to 9 bytes to pack integers compactly.
 
-### Verifiable boundary
+### Mental Model: Varint Bit Stream
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+- **Bytes 1..8**: High bit (`0x80`) signals continuation; lower 7 bits provide data payload.
+- **Byte 9**: Supplies all 8 bits without continuation flag.
+
+### Your Goal in this Stage
+
+Decode 1 to 9 byte varints for `op: "varints"`.
+
+#### Input Format
 
 ```json
-{ "op": "varints", "fixture": "representative" }
+{
+  "op": "varints",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "varints", "status": "ok" }
+{
+  "capability": "varints",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "varints"` and `fixture`.
+2. **Decode varint**: Shift and accumulate 7 bits per byte, and 8 bits on byte 9.
+3. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Accurately decodes 1-9 byte varints.

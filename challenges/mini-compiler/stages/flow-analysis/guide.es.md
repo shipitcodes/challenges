@@ -1,31 +1,45 @@
-## Análisis de flujo
+## Análisis de Flujo de Control: Inicialización y Retornos
 
-Detecta usos antes de inicializar y retornos faltantes. Esta etapa conserva todo lo construido antes.
+El análisis de flujo recorre los caminos de ejecución del programa para detectar dos problemas comunes:
 
-### Frontera verificable
+1. **Uso antes de inicializar**: Leer una variable antes de que se le haya asignado un valor garantizado.
+2. **Retorno faltante**: Funciones no-void donde algún camino de ejecución puede terminar sin una sentencia `return`.
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+### Modelo mental: Grafo de flujo de control y asignación definitiva
+
+- Cada rama de un `if` debe garantizar un `return` para que la función se considere completada. Si el `else` falta o no retorna, el camino cae fuera y requiere un retorno posterior.
+- Una variable solo se considera inicializada si ha recibido un valor en **todos** los caminos previos que llegan a ese punto del código.
+
+### Tu objetivo en esta etapa
+
+Realizar el análisis de flujo de control para `op: "flow-analysis"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "flow-analysis", "fixture": "representative" }
+{
+  "op": "flow-analysis",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "flow-analysis", "status": "ok" }
+{
+  "capability": "flow-analysis",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "flow-analysis"` y `fixture`.
+2. **Comprueba inicialización de variables**: Rastrea variables inicializadas en cada rama.
+3. **Comprueba completitud de retornos**: Asegura que toda función con tipo de retorno retorne en cada bifurcación.
+4. **Emite la salida**: Escribe `{"capability":"flow-analysis","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Detecta lecturas de variables no inicializadas.
+- ✅ Verifica que todas las ramas de funciones con retorno contengan `return`.

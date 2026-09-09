@@ -1,33 +1,46 @@
-## Atoms and lists
+## S-Expression Reader: Atoms and Nested Lists
 
-Turn tokens into atoms and nested lists with a recursive reader. This stage adds one observable capability to the project; keep every operation from earlier stages working.
+The Reader converts flat token sequences into an Abstract Syntax Tree (AST) composed of atomic values (numbers, symbols) and nested arrays representing lists.
 
-### Model and contract
+### Mental Model: AST Types
 
-The executable reads a Lisp expression or program from stdin and returns a canonical value representation. For these tests, a JSON request selects reader and evaluator operations.
+- **Numbers**: Parsed into native numeric types (`12`, `-3`).
+- **Symbols**: Identifiers kept as strings (`"+"`, `"list"`).
+- **Lists**: S-expressions enclosed by `(` and `)` map to native arrays.
+- **Example**: `"(+ 1 (* 2 3))"` -> `["+", 1, ["*", 2, 3]]`.
 
-Representative input:
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "read"` and `source`. Output the parsed structure under `"ast"`.
+
+#### Input Format
 
 ```json
-{ "op": "read", "source": "(+ 1 (* 2 3))" }
+{
+  "op": "read",
+  "source": "(+ 1 (* 2 3))"
+}
 ```
 
-Exact output:
+#### Output Format
 
 ```json
-{ "ast": ["+", 1, ["*", 2, 3]] }
+{
+  "ast": ["+", 1, ["*", 2, 3]]
+}
 ```
 
-The output ends with a newline. For an invalid request, leave stdout empty, write a diagnostic containing `error` to stderr, and exit with a non-zero status.
+### Step-by-Step Implementation Guide
 
-### How to approach it
+1. **Tokenize source**: Produce token queue.
+2. **Recursive descent parser**:
+   - `"("`: Read child elements recursively until `")"`.
+   - Number string: Convert to numeric float/int.
+   - Other: Return symbol string.
+3. **Emit output**: Print JSON object with `ast`.
 
-Keep input parsing, core logic, and output serialization separate. First write down the invariants behind “atoms and lists”, walk through the example by hand, and exercise boundaries before optimizing. Do not replace the mechanism taught by this stage with a library function that solves it completely.
+### Acceptance Criteria
 
-Pay particular attention to empty inputs, index or length boundaries, and malformed data. The result must be deterministic: preserve the ordering required by the request and emit compact JSON.
-
-### Acceptance criteria
-
-- The representative input produces exactly the output shown.
-- Invalid input follows the stderr and exit-status contract.
-- Capabilities from earlier stages keep working.
+- ✅ Converts numeric tokens to native numbers.
+- ✅ Creates nested lists from parentheses.
+- ✅ Leaves symbol tokens as strings.

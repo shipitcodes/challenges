@@ -1,33 +1,41 @@
-## Reader errors
+## Reader Errors: Unbalanced Parentheses
 
-Detect extra closing parentheses, incomplete lists, and unexpected trailing text. This stage adds one observable capability to the project; keep every operation from earlier stages working.
+When syntax violates delimiter balance, the reader must emit structured diagnostics rather than crashing.
 
-### Model and contract
+### Mental Model: Syntax Error Categories
 
-The executable reads a Lisp expression or program from stdin and returns a canonical value representation. For these tests, a JSON request selects reader and evaluator operations.
+- **`"unexpected-eof"`**: Open list never closed before end of tokens (e.g. `"(+ 1 2"`).
+- **`"unexpected-close"`**: Stray closing parenthesis encountered without matching opener.
 
-Representative input:
+### Your Goal in this Stage
+
+Intercept unbalanced parentheses and output a JSON error descriptor under `"error"`.
+
+#### Input Format
 
 ```json
-{ "op": "read", "source": "(+ 1 2" }
+{
+  "op": "read",
+  "source": "(+ 1 2"
+}
 ```
 
-Exact output:
+#### Output Format
 
 ```json
-{ "error": "unexpected-eof" }
+{
+  "error": "unexpected-eof"
+}
 ```
 
-The output ends with a newline. For an invalid request, leave stdout empty, write a diagnostic containing `error` to stderr, and exit with a non-zero status.
+### Step-by-Step Implementation Guide
 
-### How to approach it
+1. **Check boundary conditions**:
+   - If token stream exhausts while reading a list: return `{"error": "unexpected-eof"}`.
+   - If reading encounters unexpected `")"`: return `{"error": "unexpected-close"}`.
+2. **Emit output**: Print JSON to stdout.
 
-Keep input parsing, core logic, and output serialization separate. First write down the invariants behind “reader errors”, walk through the example by hand, and exercise boundaries before optimizing. Do not replace the mechanism taught by this stage with a library function that solves it completely.
+### Acceptance Criteria
 
-Pay particular attention to empty inputs, index or length boundaries, and malformed data. The result must be deterministic: preserve the ordering required by the request and emit compact JSON.
-
-### Acceptance criteria
-
-- The representative input produces exactly the output shown.
-- Invalid input follows the stderr and exit-status contract.
-- Capabilities from earlier stages keep working.
+- ✅ Identifies truncated expressions as `"unexpected-eof"`.
+- ✅ Identifies extra closing parens as `"unexpected-close"`.

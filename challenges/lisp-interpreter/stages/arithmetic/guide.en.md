@@ -1,33 +1,45 @@
-## Arithmetic and comparison
+## Arithmetic Evaluation (+, -, *, /)
 
-Evaluate calls to numeric primitives and comparisons with validated arity. This stage adds one observable capability to the project; keep every operation from earlier stages working.
+In this stage, you build the recursive evaluator (`eval`) supporting prefix arithmetic operations.
 
-### Model and contract
+### Mental Model: Prefix Evaluation
 
-The executable reads a Lisp expression or program from stdin and returns a canonical value representation. For these tests, a JSON request selects reader and evaluator operations.
+The operator precedes operands:
+`(+ 1 (* 2 3))` ->
 
-Representative input:
+1. Evaluate sub-expression `(* 2 3)` -> 6.
+2. Evaluate `(+ 1 6)` -> 7.
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "eval"` and `source`. Compute the numeric result under `"value"`.
+
+#### Input Format
 
 ```json
-{ "op": "eval", "source": "(+ 1 (* 2 3))" }
+{
+  "op": "eval",
+  "source": "(+ 1 (* 2 3))"
+}
 ```
 
-Exact output:
+#### Output Format
 
 ```json
-{ "value": 7 }
+{
+  "value": 7
+}
 ```
 
-The output ends with a newline. For an invalid request, leave stdout empty, write a diagnostic containing `error` to stderr, and exit with a non-zero status.
+### Step-by-Step Implementation Guide
 
-### How to approach it
+1. **Parse AST**: Tokenize and read S-expression.
+2. **Evaluate recursively**:
+   - Numbers evaluate to themselves.
+   - For lists, evaluate arguments first, then apply arithmetic operator (`+`, `-`, `*`, `/`).
+3. **Emit output**: Print JSON with `value`.
 
-Keep input parsing, core logic, and output serialization separate. First write down the invariants behind “arithmetic and comparison”, walk through the example by hand, and exercise boundaries before optimizing. Do not replace the mechanism taught by this stage with a library function that solves it completely.
+### Acceptance Criteria
 
-Pay particular attention to empty inputs, index or length boundaries, and malformed data. The result must be deterministic: preserve the ordering required by the request and emit compact JSON.
-
-### Acceptance criteria
-
-- The representative input produces exactly the output shown.
-- Invalid input follows the stderr and exit-status contract.
-- Capabilities from earlier stages keep working.
+- ✅ Evaluates deeply nested arithmetic expressions.
+- ✅ Supports multi-argument operations.

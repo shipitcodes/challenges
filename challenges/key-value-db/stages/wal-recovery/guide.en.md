@@ -1,31 +1,44 @@
-## WAL recovery
+## Crash Recovery (WAL Replay)
 
-Implement wal recovery as one cumulative capability of the project. This stage preserves everything built earlier.
+During startup, the engine replays the WAL to reconstruct in-memory state, discarding partial/truncated records left by ungraceful shutdowns.
 
-### Verifiable boundary
+### Mental Model: Fault-Tolerant Replay
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+1. Scan WAL sequentially from offset 0.
+2. Verify CRC32 for each record.
+3. Re-apply valid operations.
+4. When encountering a truncated tail at EOF, halt replay cleanly.
+
+### Your Goal in this Stage
+
+Reconstruct state from WAL logs for `op: "wal-recovery"`.
+
+#### Input Format
 
 ```json
-{ "op": "wal-recovery", "fixture": "representative" }
+{
+  "op": "wal-recovery",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "wal-recovery", "status": "ok" }
+{
+  "capability": "wal-recovery",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "wal-recovery"` and `fixture`.
+2. **Replay loop**: Read records, check CRCs, apply mutations.
+3. **Handle partial tail**: Gracefully ignore unchecksummed tail bytes.
+4. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Recovers database state accurately.
+- ✅ Handles truncated crash tails safely.

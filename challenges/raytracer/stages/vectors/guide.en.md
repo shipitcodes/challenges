@@ -1,31 +1,45 @@
-## Vectors and colours
+## 3D Vector Math and Linear Colors
 
-Implement vectors and colours as one cumulative capability of the project. This stage preserves everything built earlier.
+Raytracers simulate physics of light using 3D Cartesian geometry. In this stage, build a foundational 3D vector primitive and linear RGB color representations.
 
-### Verifiable boundary
+### Mental Model: Core Vec3 Operations
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+A vector $\mathbf{v} = (x, y, z)$ expresses positions, directions, and color channels:
+
+- Vector arithmetic: addition, subtraction, scalar multiplication.
+- **Dot product**: $\mathbf{u} \cdot \mathbf{v} = u_x v_x + u_y v_y + u_z v_z$.
+- **Cross product**: $\mathbf{u} \times \mathbf{v}$ yields orthogonal normal.
+- **Magnitude and Unit Normalization**: $\hat{\mathbf{v}} = \mathbf{v} / \|\mathbf{v}\|$.
+
+### Your Goal in this Stage
+
+Implement 3D vector primitives for `op: "vectors"`.
+
+#### Input Format
 
 ```json
-{ "op": "vectors", "fixture": "representative" }
+{
+  "op": "vectors",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "vectors", "status": "ok" }
+{
+  "capability": "vectors",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "vectors"` and `fixture`.
+2. **Vector struct**: Implement arithmetic, dot product, cross product, and normalization.
+3. **Emit output**: Print JSON response to stdout.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Accurate vector operations and unit normalization.
+- ✅ Rejects invalid input with exit code 1.

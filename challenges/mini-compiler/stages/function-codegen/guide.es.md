@@ -1,31 +1,44 @@
-## Compilar funciones
+## Compilación de Funciones (Chunks, Locales y Call/Return)
 
-Crea chunks, locales y llamadas. Esta etapa conserva todo lo construido antes.
+Cada función se compila en un bloque de código independiente (**Chunk** o función compilada) que contiene su propio bytecode, su tabla de constantes y el conteo de ranuras (_slots_) requeridas para sus variables locales.
 
-### Frontera verificable
+### Modelo mental: Mapeo de variables a ranuras de pila
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+- Los parámetros y variables locales de una función se asignan a índices enteros fijos (`slot 0`, `slot 1`, etc.).
+- Las lecturas y escrituras se traducen directamente a `OP_GET_LOCAL <slot>` y `OP_SET_LOCAL <slot>`.
+- La invocación compila los argumentos en la pila y emite `OP_CALL <arity>`.
+- La finalización emite `OP_RETURN`.
+
+### Tu objetivo en esta etapa
+
+Compilar funciones a chunks con gestión de variables locales para `op: "function-codegen"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "function-codegen", "fixture": "representative" }
+{
+  "op": "function-codegen",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "function-codegen", "status": "ok" }
+{
+  "capability": "function-codegen",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "function-codegen"` y `fixture`.
+2. **Asigna slots de locales**: Mapea identificadores a índices de ranura en la pila.
+3. **Genera chunk de función**: Compila el cuerpo, parámetros y emite `OP_RETURN`.
+4. **Emite la salida**: Escribe `{"capability":"function-codegen","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Asigna ranuras locales consecutivas a parámetros y variables locales.
+- ✅ Emite opcodes `OP_CALL` y `OP_RETURN`.

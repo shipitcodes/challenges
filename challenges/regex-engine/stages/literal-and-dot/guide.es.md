@@ -1,33 +1,52 @@
-## Literales y punto
+## Caracteres Literales y Metacarácter Punto (.)
 
-Reconoce literales concatenados y el comodín de un carácter. Esta etapa añade una capacidad observable al proyecto; conserva las operaciones que ya funcionaban en etapas anteriores.
+Un motor de expresiones regulares evalúa si una cadena de texto coincide con un patrón simbólico. En esta primera etapa implementarás el cotejo exacto desde el inicio de la cadena para caracteres literales y el metacarácter punto (`.`), que coincide con cualquier carácter excepto salto de línea.
 
-### Modelo y contrato
+### Modelo mental: Punteros paralelos en patrón y texto
 
-El arnés recibe JSON con el patrón y el texto. Los índices son offsets Unicode basados en cero y el motor debe implementar la sintaxis indicada sin usar regex del lenguaje.
+Para verificar una coincidencia completa (`op: "match"`):
 
-Entrada representativa:
+- Se avanza un puntero en el patrón (`p`) y un puntero en el texto (`t`).
+- Si `pattern[p] === "."`: coincide con cualquier carácter único de `text[t]`.
+- Si `pattern[p]` es un literal: debe coincidir exactamente (`pattern[p] === text[t]`).
+- Si se llega al final del patrón exitosamente: se ha encontrado una coincidencia en el intervalo `span: [0, longitudCoincidencia]`.
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "match"`, el patrón `pattern` y el texto `text`. Devolver si hubo coincidencia y el intervalo `span`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "match", "pattern": "c.t", "text": "cat" }
+{
+  "op": "match",
+  "pattern": "c.t",
+  "text": "cat"
+}
 ```
 
-Salida exacta:
+#### Formato de Salida
 
 ```json
-{ "matched": true, "span": [0, 3] }
+{
+  "matched": true,
+  "span": [0, 3]
+}
 ```
 
-La salida termina con un salto de línea. Ante una solicitud inválida, deja stdout vacío, escribe un diagnóstico que contenga `error` en stderr y termina con un código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Cómo abordarlo
-
-Separa el análisis de la entrada de la lógica central y de la serialización de salida. Define primero las invariantes que implica «literales y punto», recorre el ejemplo a mano y prueba los límites antes de optimizar. No sustituyas el mecanismo que enseña esta etapa con una función de biblioteca que ya lo resuelva por completo.
-
-Cuida especialmente entradas vacías, límites de índices o longitudes y datos mal formados. El resultado debe ser determinista: conserva el orden indicado por la solicitud y usa JSON compacto.
+1. **Lectura y validación**: Comprueba que `op === "match"`.
+2. **Cotejo carácter a carácter**:
+   - Itera $i$ desde 0 hasta la longitud del patrón:
+     - Si $i ge 	ext{text.length}$: el texto terminó antes que el patrón, retorna `{"matched": false}`.
+     - Si `pattern[i] !== "."` y `pattern[i] !== text[i]`: no coincide, retorna `{"matched": false}`.
+3. **Coincidencia exitosa**:
+   - Retorna `{"matched": true, "span": [0, pattern.length]}`.
+4. **Emite la salida**: Escribe el objeto JSON en stdout.
 
 ### Criterios de aceptación
 
-- La entrada representativa produce exactamente la salida mostrada.
-- Las entradas inválidas siguen el contrato de stderr y código de salida.
-- Las capacidades de etapas anteriores continúan funcionando.
+- ✅ Coincide caracteres literales exactamente.
+- ✅ Interpreta el punto (`.`) como comodín para cualquier carácter.
+- ✅ Reporta el intervalo `[0, longitud]` en `span`.

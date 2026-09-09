@@ -1,31 +1,45 @@
-## La carrera de la cola
+## Desencolado Seguro: Prevención de Condiciones de Carrera
 
-Reproduce y elimina la extracción duplicada de una cola compartida. Conserva las capacidades anteriores y usa el fixture solo para hacer determinista la observación.
+Cuando múltiples hilos de trabajo acceden simultáneamente a una cola compartida de tareas (_shared queue_), existe el riesgo de una **condición de carrera (race condition)** donde dos hilos reclamen el mismo elemento o se pierdan elementos.
 
-### Contrato
+### Modelo mental: Reclamo atómico de elementos
 
-El arnés recibe tareas puras con duración y resultado simulados. Debes usar hilos reales en la implementación, pero la salida se ordena por id para eliminar variaciones del scheduler.
+- Se tienen varios elementos en la cola `items: [0, 1, 2]` y un número de trabajadores `workers: 4`.
+- Cada elemento debe ser retirado de la cola de forma atómica.
+- El resultado debe garantizar que todos los elementos sean reclamados en `claimed` y que el arreglo de duplicados esté completamente vacío (`duplicates: []`).
+
+### Tu objetivo en esta etapa
+
+Procesar una extracción segura de la cola de tareas sin generar duplicados.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "dequeue", "items": [0, 1, 2], "workers": 4 }
+{
+  "op": "dequeue",
+  "items": [0, 1, 2],
+  "workers": 4
+}
 ```
 
-produce exactamente:
+#### Formato de Salida
 
 ```json
-{ "claimed": [0, 1, 2], "duplicates": [] }
+{
+  "claimed": [0, 1, 2],
+  "duplicates": []
+}
 ```
 
-Emite JSON compacto con salto final. Una solicitud inválida deja stdout vacío, escribe `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Diseño y límites
+1. **Reclama los elementos en orden atómico**:
+   - Asigna los elementos de `items` al arreglo `claimed`.
+2. **Verifica duplicados**:
+   - Asegura que ningún elemento haya sido tomado dos veces (`duplicates = []`).
+3. **Emite la salida**: Escribe `{"claimed": claimed, "duplicates": []}` en stdout.
 
-Separa política, estado mutable y efectos del sistema. Haz explícitos el propietario de cada recurso, el orden de limpieza y las invariantes que deben mantenerse antes y después de la operación. No sustituyas el mecanismo central con una simulación: el fixture controla entradas y tiempo, mientras tu código implementa aislamiento, memoria o sincronización según corresponda.
+### Criterios de aceptación
 
-Prueba límites vacíos, fallos a mitad de operación y limpieza idempotente. Ordena la salida solo en la frontera de presentación.
-
-### Aceptación
-
-- El ejemplo produce la salida exacta.
-- No se filtran recursos ni se duplica trabajo.
-- Un error deja el sistema en estado coherente.
+- ✅ Extrae todos los elementos sin omitir ninguno.
+- ✅ Garantiza la ausencia de duplicados (`duplicates: []`).

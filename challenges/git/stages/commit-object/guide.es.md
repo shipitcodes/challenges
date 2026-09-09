@@ -1,31 +1,62 @@
-## Crear commits
+## Crear Objetos Commit (commit-tree)
 
-Escribe commits con árbol, padre, autor y mensaje. Esta etapa conserva todo lo construido antes.
+Un **commit** en Git es un objeto de texto inmutable que congela una instantánea del proyecto. Asocia el hash de un árbol raíz (`tree`), cero o más commits antecesores (`parent`), la información del autor y del confirmador, y un mensaje descriptivo.
 
-### Frontera verificable
+### Modelo mental: Formato textual de un objeto Commit
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+Un objeto commit sigue la estructura:
 
-```json
-{ "op": "commit-object", "fixture": "representative" }
+```text
+commit <longitud_en_bytes>\0tree <hash_del_arbol_raiz>
+parent <hash_del_commit_padre>
+author Nombre <correo@dominio.com> 1700000000 +0000
+committer Nombre <correo@dominio.com> 1700000000 +0000
+
+Mensaje del commit aquí
 ```
 
-La implementación responde con JSON compacto y salto final:
+- Si es el commit inicial (_root commit_), no lleva línea `parent`.
+- Si es un commit posterior, incluye una o más líneas `parent <sha>`.
+- La cabecera y los metadatos se separan del mensaje mediante una línea en blanco obligatoria (`\n\n`).
+- Todo el texto se comprime con zlib y se guarda en `.git/objects/XX/YYYY...`.
+
+### Tu objetivo en esta etapa
+
+Implementar `op: "commit-object"`, ensamblando los campos del commit, calculando su SHA-1 y almacenándolo comprimido.
+
+#### Formato de Entrada
 
 ```json
-{ "capability": "commit-object", "status": "ok" }
+{
+  "op": "commit-object",
+  "fixture": "representative"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+#### Formato de Salida
 
-### Trabajo técnico
+```json
+{
+  "capability": "commit-object",
+  "status": "ok"
+}
+```
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Qué debes hacer paso a paso
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
+1. **Valida la entrada**: Comprueba `op === "commit-object"` y `fixture`.
+2. **Formatea el contenido del commit**:
+   - Agrega `tree <treeSha>\n`.
+   - Si existe commit padre: agrega `parent <parentSha>\n`.
+   - Agrega líneas de `author` y `committer` con timestamp y zona horaria.
+   - Agrega salto de línea separador `\n`.
+   - Agrega el mensaje de commit terminado en salto de línea.
+3. **Prefija con la cabecera**: `commit ${contenido.length}\0` + contenido.
+4. **Comprime y guarda**: Comprime con zlib y almacena bajo `.git/objects/`.
+5. **Emite la salida**: Escribe `{"capability":"commit-object","status":"ok"}` en stdout.
 
-### Aceptación
+### Criterios de aceptación
 
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Construye commits con `tree`, `parent`, `author`, `committer` y mensaje.
+- ✅ Separa los metadatos del mensaje con una línea en blanco.
+- ✅ Almacena el objeto commit comprimido en el repositorio.

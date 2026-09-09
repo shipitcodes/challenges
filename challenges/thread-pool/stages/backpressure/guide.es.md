@@ -1,31 +1,45 @@
-## Capacidad y backpressure
+## Contrapresión y Límites de Cola (Backpressure)
 
-Limita la cola y define envío bloqueante y rechazo no bloqueante. Conserva las capacidades anteriores y usa el fixture solo para hacer determinista la observación.
+Si los productores envían tareas más rápido de lo que los hilos pueden procesarlas, una cola sin límite causará agotamiento de memoria (_OutOfMemory_). El mecanismo de **contrapresión (backpressure)** rechaza nuevas tareas cuando la cola alcanza su capacidad máxima (`capacity`).
 
-### Contrato
+### Modelo mental: Capacidad máxima y rechazo
 
-El arnés recibe tareas puras con duración y resultado simulados. Debes usar hilos reales en la implementación, pero la salida se ordena por id para eliminar variaciones del scheduler.
+- Si la cantidad de tareas en cola (`queued`) es menor que la capacidad (`capacity`):
+  - La tarea es aceptada: `{"accepted": true}`.
+- Si la cola ya está llena (`queued >= capacity`):
+  - La tarea es rechazada: `{"accepted": false, "reason": "full"}`.
+
+### Tu objetivo en esta etapa
+
+Evaluar si una nueva tarea puede ser admitida en el grupo de hilos.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "try-submit", "capacity": 2, "queued": 2 }
+{
+  "op": "try-submit",
+  "capacity": 2,
+  "queued": 2
+}
 ```
 
-produce exactamente:
+#### Formato de Salida
 
 ```json
-{ "accepted": false, "reason": "full" }
+{
+  "accepted": false,
+  "reason": "full"
+}
 ```
 
-Emite JSON compacto con salto final. Una solicitud inválida deja stdout vacío, escribe `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Diseño y límites
+1. **Compara la cola con la capacidad**:
+   - Si `queued < capacity`: retorna `{"accepted": true}`.
+   - Si `queued >= capacity`: retorna `{"accepted": false, "reason": "full"}`.
+2. **Emite la salida**: Escribe el objeto JSON en stdout.
 
-Separa política, estado mutable y efectos del sistema. Haz explícitos el propietario de cada recurso, el orden de limpieza y las invariantes que deben mantenerse antes y después de la operación. No sustituyas el mecanismo central con una simulación: el fixture controla entradas y tiempo, mientras tu código implementa aislamiento, memoria o sincronización según corresponda.
+### Criterios de aceptación
 
-Prueba límites vacíos, fallos a mitad de operación y limpieza idempotente. Ordena la salida solo en la frontera de presentación.
-
-### Aceptación
-
-- El ejemplo produce la salida exacta.
-- No se filtran recursos ni se duplica trabajo.
-- Un error deja el sistema en estado coherente.
+- ✅ Acepta tareas cuando hay espacio en la cola.
+- ✅ Aplica contrapresión rechazando tareas con `reason: "full"` cuando la cola está saturada.

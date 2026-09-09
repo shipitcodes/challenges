@@ -1,31 +1,46 @@
-## Read trees
+## Read Trees (Tree Deserialization)
 
-Implement read trees as one cumulative capability of the project. This stage preserves everything built earlier.
+Reading a tree object reconstructs directory hierarchies from raw binary records into programmatic representations.
 
-### Verifiable boundary
+### Mental Model: Binary Entry Unpacking
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+1. Inflate tree object using zlib.
+2. Iterate through binary entries:
+   - Read octal mode until space.
+   - Read path name until `\0`.
+   - Read 20 raw bytes and convert to 40-character hex SHA-1.
+3. Differentiate between subtrees (`40000`) and blobs (`100644` / `100755`).
+
+### Your Goal in this Stage
+
+Implement tree record parsing for `op: "read-tree"`.
+
+#### Input Format
 
 ```json
-{ "op": "read-tree", "fixture": "representative" }
+{
+  "op": "read-tree",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "read-tree", "status": "ok" }
+{
+  "capability": "read-tree",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Check `op === "read-tree"` and `fixture`.
+2. **Inflate tree**: Read and decompress object payload.
+3. **Loop over entries**: Parse mode, filename, and 20-byte hash.
+4. **Emit output**: Print JSON response to stdout.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Correctly parses binary tree records.
+- ✅ Formats 20-byte binary digests into 40-character hex strings.

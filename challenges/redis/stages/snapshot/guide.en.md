@@ -1,10 +1,20 @@
-## Persistent snapshot
+## Persistent Snapshots: RDB Filtering and Sorting
 
-Serialize state and expirations deterministically and restore while ignoring expired keys. Keep commands added earlier compatible.
+Redis achieves data durability through point-in-time memory snapshots (RDB). When taking a snapshot, expired keys must be omitted, and active records serialized deterministically.
 
-### Observable contract
+### Mental Model: Expiration Filtering and Lexicographical Sorting
 
-The harness reads JSON; raw RESP values are escaped inside strings. The same parser and executor should later be usable with a real socket.
+When generating a snapshot at virtual clock `nowMs`:
+
+1. Entries are represented as `[key, value, expiresAtMs]`.
+2. **Filtering**: If `expiresAtMs !== null` and `expiresAtMs <= nowMs`, the key is expired and must be excluded.
+3. **Determinism**: Records must be sorted alphabetically by key name.
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "snapshot"`, `nowMs`, and `entries`. Filter expired keys and return sorted active `records`.
+
+#### Input Format
 
 ```json
 {
@@ -17,7 +27,7 @@ The harness reads JSON; raw RESP values are escaped inside strings. The same par
 }
 ```
 
-produces:
+#### Output Format
 
 ```json
 {
@@ -28,16 +38,15 @@ produces:
 }
 ```
 
-Emit compact JSON with a final newline. An invalid request leaves stdout empty, writes `error` to stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Implementation
+1. **Validation**: Verify `op === "snapshot"` and valid timestamp.
+2. **Filter expired entries**: Exclude any entry where `expiresAt !== null && expiresAt <= nowMs`.
+3. **Sort deterministically**: Sort active entries alphabetically by `key` (`entry[0]`).
+4. **Emit output**: Print JSON object with `records`.
 
-Separate the incremental RESP parser, command dispatch, store, and serialization. RESP sizes count bytes. Every client needs its own input buffer and transaction state; the data dictionary must never hold a half-built reply.
+### Acceptance Criteria
 
-Test fragmentation at every byte, null values, wrong arity, and mixed command casing. Whenever time is involved, use only the clock supplied by the harness.
-
-### Acceptance criteria
-
-- The example produces the exact response.
-- A failed command does not corrupt data.
-- Collections and snapshots use deterministic ordering.
+- ✅ Drops expired keys.
+- ✅ Preserves active and persistent keys.
+- ✅ Sorts records deterministically by key name.

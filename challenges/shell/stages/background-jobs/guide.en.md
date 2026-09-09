@@ -1,31 +1,42 @@
-## Background jobs
+## Background Jobs and Zombie Reaping (waitpid WNOHANG)
 
-Implement background jobs as one cumulative capability of the project. This stage preserves everything built earlier.
+Appending `&` runs commands in the background without blocking the shell REPL. Completed background children are reaped asynchronously using `waitpid(-1, &status, WNOHANG)`.
 
-### Verifiable boundary
+### Mental Model: Job Table and Non-Blocking Reaping
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+1. Non-blocking launch: Shell forks child, records `[job_id, pid]`, and resumes prompt immediately.
+2. Zombie prevention: Shell calls `waitpid(-1, &status, WNOHANG)` to reap finished background processes.
+
+### Your Goal in this Stage
+
+Support background execution and non-blocking reaping for `op: "background-jobs"`.
+
+#### Input Format
 
 ```json
-{ "op": "background-jobs", "fixture": "representative" }
+{
+  "op": "background-jobs",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "background-jobs", "status": "ok" }
+{
+  "capability": "background-jobs",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "background-jobs"` and `fixture`.
+2. **Background execution**: Return prompt immediately on `&`.
+3. **Reap zombies**: Poll `waitpid(-1, &status, WNOHANG)`.
+4. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Launches background jobs with `&`.
+- ✅ Prevents zombie process accumulation.

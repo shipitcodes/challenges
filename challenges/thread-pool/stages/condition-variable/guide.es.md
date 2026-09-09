@@ -1,31 +1,51 @@
-## Variable de condición
+## Variables de Condición y Notificaciones (Wait / Notify)
 
-Duerme workers sin polling y revalida el predicado tras cada despertar. Conserva las capacidades anteriores y usa el fixture solo para hacer determinista la observación.
+Cuando la cola está vacía, los hilos de trabajo no deben hacer espera activa (_busy waiting_ consumiendo 100% de CPU), sino suspenderse en una **Variable de Condición (Condition Variable)** hasta que un productor encole nuevas tareas.
 
-### Contrato
+### Modelo mental: Plan de despertar proporcional
 
-El arnés recibe tareas puras con duración y resultado simulados. Debes usar hilos reales en la implementación, pero la salida se ordena por id para eliminar variaciones del scheduler.
+Si hay `waiting` hilos durmiendo en la variable de condición y se agregan `enqueued` nuevas tareas:
+
+- **Hilos a despertar (`notify`)**: Solo se despiertan tantos hilos como tareas nuevas haya disponibles:
+  `notify = Math.min(waiting, enqueued)`
+- **Hilos listos para ejecutar (`runnable`)**: Igual al número de hilos despertados (`notify`).
+- **Hilos que siguen durmiendo (`stillWaiting`)**:
+  `stillWaiting = waiting - notify`
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "wake-plan"`, `waiting` y `enqueued`. Calcular el plan de despertar óptimo.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "wake-plan", "waiting": 3, "enqueued": 2 }
+{
+  "op": "wake-plan",
+  "waiting": 3,
+  "enqueued": 2
+}
 ```
 
-produce exactamente:
+#### Formato de Salida
 
 ```json
-{ "notify": 2, "runnable": 2, "stillWaiting": 1 }
+{
+  "notify": 2,
+  "runnable": 2,
+  "stillWaiting": 1
+}
 ```
 
-Emite JSON compacto con salto final. Una solicitud inválida deja stdout vacío, escribe `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Diseño y límites
+1. **Calcula los hilos a notificar**:
+   - `notify = Math.min(waiting, enqueued)`.
+2. **Calcula hilos en ejecución y en espera**:
+   - `runnable = notify`.
+   - `stillWaiting = waiting - notify`.
+3. **Emite la salida**: Escribe `{"notify": notify, "runnable": runnable, "stillWaiting": stillWaiting}` en stdout.
 
-Separa política, estado mutable y efectos del sistema. Haz explícitos el propietario de cada recurso, el orden de limpieza y las invariantes que deben mantenerse antes y después de la operación. No sustituyas el mecanismo central con una simulación: el fixture controla entradas y tiempo, mientras tu código implementa aislamiento, memoria o sincronización según corresponda.
+### Criterios de aceptación
 
-Prueba límites vacíos, fallos a mitad de operación y limpieza idempotente. Ordena la salida solo en la frontera de presentación.
-
-### Aceptación
-
-- El ejemplo produce la salida exacta.
-- No se filtran recursos ni se duplica trabajo.
-- Un error deja el sistema en estado coherente.
+- ✅ Evita el fenómeno de estampida (_thundering herd_) despertando solo los hilos necesarios.
+- ✅ Conserva el remanente en estado de espera.

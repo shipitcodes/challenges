@@ -1,33 +1,50 @@
-## Case-insensitive matching
+## Case-Insensitive Search (-i)
 
-Implement case-insensitive comparison behind an explicit flag. This stage adds one observable capability to the project; keep every operation from earlier stages working.
+The `-i` flag disables case distinction, allowing `"error"` to match `"Error"`, `"ERROR"`, or `"eRrOr"`.
 
-### Model and contract
+### Mental Model: Normalized Comparison
 
-The harness reads one JSON request from stdin and returns one compact JSON response. The request models arguments, files, and text without depending on the runner filesystem.
+For case-insensitive matching:
 
-Representative input:
+- Normalize both pattern and line to lowercase before comparison:
+  `line.toLowerCase().includes(pattern.toLowerCase())`
+- **Important**: The string emitted in `matches` must preserve the **original verbatim casing**.
+
+### Your Goal in this Stage
+
+Support the optional `flags: ["i"]` array in the input payload.
+
+#### Input Format
 
 ```json
-{ "op": "search", "pattern": "error", "text": "OK\nError 42\n", "flags": ["i"] }
+{
+  "op": "search",
+  "pattern": "error",
+  "text": "OK\nError 42\n",
+  "flags": ["i"]
+}
 ```
 
-Exact output:
+#### Output Format
 
 ```json
-{ "matches": ["Error 42"], "exit": 0 }
+{
+  "matches": ["Error 42"],
+  "exit": 0
+}
 ```
 
-The output ends with a newline. For an invalid request, leave stdout empty, write a diagnostic containing `error` to stderr, and exit with a non-zero status.
+### Step-by-Step Implementation Guide
 
-### How to approach it
+1. **Check for `"i"` flag**: Inspect `flags` array.
+2. **Conditional comparison**:
+   - With `"i"`: compare lowercased strings.
+   - Without `"i"`: exact string comparison.
+3. **Preserve verbatim lines**: Store original line in `matches`.
+4. **Emit output**: Print JSON to stdout.
 
-Keep input parsing, core logic, and output serialization separate. First write down the invariants behind “case-insensitive matching”, walk through the example by hand, and exercise boundaries before optimizing. Do not replace the mechanism taught by this stage with a library function that solves it completely.
+### Acceptance Criteria
 
-Pay particular attention to empty inputs, index or length boundaries, and malformed data. The result must be deterministic: preserve the ordering required by the request and emit compact JSON.
-
-### Acceptance criteria
-
-- The representative input produces exactly the output shown.
-- Invalid input follows the stderr and exit-status contract.
-- Capabilities from earlier stages keep working.
+- ✅ Case-insensitive match when `"i"` flag is supplied.
+- ✅ Strict case matching when `"i"` is omitted.
+- ✅ Preserves original line casing in output.

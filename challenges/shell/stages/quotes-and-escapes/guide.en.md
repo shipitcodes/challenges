@@ -1,31 +1,42 @@
-## Quotes and escapes
+## POSIX Shell Quoting and Escapes
 
-Implement quotes and escapes as one cumulative capability of the project. This stage preserves everything built earlier.
+Preserving spaces within arguments requires handling single quotes, double quotes, and backslash escapes.
 
-### Verifiable boundary
+### Mental Model: Lexer Quoting States
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+- **Single Quotes (`'...`)**: Verbatim literals without escapes.
+- **Double Quotes (`"..."`)**: Preserves whitespace, allows escapes (`\"`, `\\`).
+- **Backslash Escape (`\ `)**: Escapes single following character.
+
+### Your Goal in this Stage
+
+Parse quoted arguments and escapes for `op: "quotes-and-escapes"`.
+
+#### Input Format
 
 ```json
-{ "op": "quotes-and-escapes", "fixture": "representative" }
+{
+  "op": "quotes-and-escapes",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "quotes-and-escapes", "status": "ok" }
+{
+  "capability": "quotes-and-escapes",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "quotes-and-escapes"` and `fixture`.
+2. **State machine**: Handle single-quoted, double-quoted, and escaped transitions.
+3. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Preserves whitespace inside quotes.
+- ✅ Handles backslash escaping.

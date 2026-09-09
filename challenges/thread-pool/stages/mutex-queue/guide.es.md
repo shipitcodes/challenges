@@ -1,31 +1,45 @@
-## Cola protegida
+## Secciones Críticas y Mutex (Exclusión Mutua)
 
-Protege el estado mínimo con mutex sin ejecutar tareas dentro del candado. Conserva las capacidades anteriores y usa el fixture solo para hacer determinista la observación.
+Para proteger estructuras de datos compartidas en memoria, se utiliza un cerrojo de exclusión mutua (**Mutex**). Una buena práctica de concurrencia dicta mantener las secciones críticas tan breves como sea posible: solo se bloquea lo estrictamente necesario.
 
-### Contrato
+### Modelo mental: Operaciones bloqueadas vs no bloqueadas
 
-El arnés recibe tareas puras con duración y resultado simulados. Debes usar hilos reales en la implementación, pero la salida se ordena por id para eliminar variaciones del scheduler.
+- **Operaciones dentro del cerrojo (`locked`)**:
+  - `"dequeue"`: Extraer la tarea de la cola compartida (modifica la lista enlazada).
+  - `"state-update"`: Modificar los contadores de estado global del pool.
+- **Operaciones fuera del cerrojo (`unlocked`)**:
+  - `"execute"`: Ejecutar la función de la tarea. La ejecución de la tarea **nunca** debe retener el mutex, ya que bloquearía a todos los demás hilos de trabajo impidiendo el paralelismo.
+
+### Tu objetivo en esta etapa
+
+Clasificar las operaciones en bloqueadas y no bloqueadas para garantizar alto rendimiento concurrente.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "critical-sections", "tasks": 3 }
+{
+  "op": "critical-sections",
+  "tasks": 3
+}
 ```
 
-produce exactamente:
+#### Formato de Salida
 
 ```json
-{ "locked": ["dequeue", "state-update"], "unlocked": ["execute"] }
+{
+  "locked": ["dequeue", "state-update"],
+  "unlocked": ["execute"]
+}
 ```
 
-Emite JSON compacto con salto final. Una solicitud inválida deja stdout vacío, escribe `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Diseño y límites
+1. **Identifica operaciones críticas**:
+   - `locked = ["dequeue", "state-update"]`.
+   - `unlocked = ["execute"]`.
+2. **Emite la salida**: Escribe `{"locked": locked, "unlocked": unlocked}` en stdout.
 
-Separa política, estado mutable y efectos del sistema. Haz explícitos el propietario de cada recurso, el orden de limpieza y las invariantes que deben mantenerse antes y después de la operación. No sustituyas el mecanismo central con una simulación: el fixture controla entradas y tiempo, mientras tu código implementa aislamiento, memoria o sincronización según corresponda.
+### Criterios de aceptación
 
-Prueba límites vacíos, fallos a mitad de operación y limpieza idempotente. Ordena la salida solo en la frontera de presentación.
-
-### Aceptación
-
-- El ejemplo produce la salida exacta.
-- No se filtran recursos ni se duplica trabajo.
-- Un error deja el sistema en estado coherente.
+- ✅ Mantiene `dequeue` y `state-update` dentro de la sección crítica.
+- ✅ Mantiene la ejecución de tareas (`execute`) fuera del cerrojo.

@@ -1,16 +1,28 @@
-## Message framing
+## Peer Message Framing
 
-Read length prefixes, keep-alives, and message IDs even when fragmented. The implementation is cumulative and must preserve earlier operations.
+Post-handshake communication uses a 4-byte length prefix:
 
-### Observable contract
+- If length is `0`: **keep-alive** message.
+- If length $> 0$: First byte is `id`, remaining `length - 1` bytes are `payloadHex`.
 
-The harness reads JSON and represents binary data as hexadecimal. Tracker and peer replies are supplied as fixtures to avoid external networking and randomness.
+### Mental Model: Chunk Reassembly
+
+Messages may be split across network chunks (`chunksHex`). The framer buffers incoming hex, consumes complete messages, and leaves partial data in `remainingHex`.
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "frame-messages"` and `chunksHex`. Extract completed `messages` and keep leftovers in `remainingHex`.
+
+#### Input Format
 
 ```json
-{ "op": "frame-messages", "chunksHex": ["00000001", "020000000000"] }
+{
+  "op": "frame-messages",
+  "chunksHex": ["00000001", "020000000000"]
+}
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
 {
@@ -19,16 +31,18 @@ produces exactly:
 }
 ```
 
-Emit compact JSON and a final newline. Invalid requests leave stdout empty, include `error` on stderr, and exit non-zero.
+### Step-by-Step Implementation Guide
 
-### Implementation
+1. **Concatenate**: Join `chunksHex`.
+2. **Loop parsing**:
+   - While buffer has at least 8 hex chars (4-byte length prefix):
+     - If length is 0: append `{"keepAlive": true}`, advance 8 chars.
+     - If buffer has full message (`8 + len * 2` chars): extract `id` and `payloadHex`, advance cursor.
+     - Else: break loop (partial data).
+3. **Emit output**: Print JSON with `messages` and `remainingHex`.
 
-Keep binary data as bytes: do not turn hashes, peer IDs, or pieces into text except where the protocol says so. Separate framing, peer state, scheduling, and integrity. Verify lengths and hashes before publishing a piece as complete.
+### Acceptance Criteria
 
-Walk through the fixture by offsets and test fragmentation, duplicate messages, timeouts, and peers advertising inconsistent data. Tests do not use the Internet; connect the same logic to real sockets outside the harness.
-
-### Acceptance criteria
-
-- The representative case produces the exact output.
-- No unverified data reaches the final file.
-- Scheduling is deterministic for the same input.
+- ✅ Correctly parses length-prefixed messages.
+- ✅ Handles keep-alive packets.
+- ✅ Retains incomplete frames in `remainingHex`.

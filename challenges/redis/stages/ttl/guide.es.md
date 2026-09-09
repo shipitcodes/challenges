@@ -1,10 +1,22 @@
-## TTL
+## Tiempo de Vida de Claves: EXPIRE y TTL
 
-Implementa EXPIRE, TTL y PTTL con un reloj inyectado y redondeo definido. Mantén compatibles los comandos incorporados antes.
+En Redis, las claves pueden tener una fecha de caducidad tras la cual desaparecen automáticamente. En esta etapa implementarás los comandos `EXPIRE` y `TTL` usando marcas de tiempo simuladas.
 
-### Contrato observable
+### Modelo mental: Marcas de tiempo y estados de TTL
 
-El arnés recibe JSON; los valores RESP crudos se escapan dentro de cadenas. El mismo parser y ejecutor deben poder conectarse después a un socket real.
+Para hacer las pruebas completamente deterministas, la solicitud incluye un reloj virtual `nowMs` (milisegundos actuales).
+
+- **EXPIRE <clave> <segundos>**: Asigna un tiempo de expiración a la clave: `expireAt = nowMs + segundos * 1000`. Si la clave existe, devuelve `:1\r\n`; si la clave no existe, devuelve `:0\r\n`.
+- **TTL <clave>**: Consulta cuántos segundos le quedan de vida a la clave:
+  - Si la clave no existe o ya caducó (`nowMs >= expireAt`): devuelve `:-2\r\n`.
+  - Si la clave existe pero no tiene fecha de expiración: devuelve `:-1\r\n`.
+  - Si tiene expiración activa: devuelve los segundos restantes como entero redondeado hacia arriba: `":" + ceil((expireAt - nowMs) / 1000) + "\r\n"`.
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "execute-at"`, la marca de tiempo `nowMs` y la lista de comandos. Aplicar las reglas de expiración y responder con las respuestas RESP correspondientes.
+
+#### Formato de Entrada
 
 ```json
 {
@@ -18,22 +30,29 @@ El arnés recibe JSON; los valores RESP crudos se escapan dentro de cadenas. El 
 }
 ```
 
-produce:
+#### Formato de Salida
 
 ```json
-{ "replies": ["+OK\r\n", ":1\r\n", ":2\r\n"] }
+{
+  "replies": ["+OK\r\n", ":1\r\n", ":2\r\n"]
+}
 ```
 
-Emite JSON compacto con salto final. Una solicitud inválida deja stdout vacío, escribe `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Implementación
-
-Separa el parser incremental de RESP, el despacho de comandos, el almacén y la serialización. Los tamaños RESP cuentan bytes. Cada cliente necesita su propio buffer y estado transaccional; el diccionario de datos no debe guardar una respuesta a medio construir.
-
-Prueba fragmentación en cualquier byte, valores nulos, aridad incorrecta y comandos en distintas mayúsculas. Cuando intervenga el tiempo, usa exclusivamente el reloj recibido por el arnés.
+1. **Asocia `expiresAt` a las claves**: Permite que cada clave tenga un campo opcional con su tiempo de caducidad en ms.
+2. **Expiración perezosa al acceder**: Antes de ejecutar cualquier comando sobre una clave, revisa si tiene expiración y `nowMs >= expiresAt`. Si es así, elimínala del almacén antes de continuar.
+3. **Implementa `EXPIRE`**:
+   - Parsea los segundos como número.
+   - Si la clave existe: calcula `expiresAt = nowMs + segundos * 1000` y responde `":1\r\n"`.
+   - Si la clave no existe: responde `":0\r\n"`.
+4. **Implementa `TTL`**:
+   - Si la clave no existe (o caducó): retorna `":-2\r\n"`.
+   - Si no tiene expiración: retorna `":-1\r\n"`.
+   - Si tiene expiración vigente: retorna `":" + Math.ceil((expiresAt - nowMs) / 1000) + "\r\n"`.
+5. **Emite la salida**: Escribe `{"replies": [...]}` en stdout.
 
 ### Criterios de aceptación
 
-- El ejemplo produce la respuesta exacta.
-- Un comando fallido no corrompe datos.
-- Las colecciones y snapshots tienen orden determinista.
+- ✅ `EXPIRE` fija el tiempo de expiración y devuelve 1 para claves existentes o 0 para claves faltantes.
+- ✅ `TTL` devuelve los segundos restantes, -1 si no expira, o -2 si no existe.

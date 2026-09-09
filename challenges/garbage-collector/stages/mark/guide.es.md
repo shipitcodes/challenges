@@ -1,10 +1,22 @@
-## Marcado del grafo
+## Fase de Marcado (Mark Phase: Tracing de Grafo)
 
-Recorre referencias con una pila de trabajo y tolera ciclos. Conserva las capacidades anteriores y usa el fixture solo para hacer determinista la observación.
+En un recolector Mark-and-Sweep, la fase de marcado recorre el grafo de objetos alcanzables a partir de las raíces y marca cada objeto visitado como vivo.
 
-### Contrato
+### Modelo mental: Búsqueda en Grafo (BFS / DFS)
 
-El arnés modela el heap con objetos JSON, direcciones enteras y referencias explícitas. La salida ordena objetos por dirección para ser determinista.
+1. Se parte de las raíces iniciales (`roots`).
+2. Se encola cada raíz en una lista de trabajo (_worklist_).
+3. Mientras haya objetos por visitar:
+   - Se toma una dirección del objeto.
+   - Si no ha sido marcado previamente, se añade a la lista de marcados.
+   - Se examinan sus referencias salientes (`refs`) y se añaden a la lista de trabajo.
+4. Al terminar el recorrido, los objetos marcados se devuelven ordenados numéricamente en `marked`.
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "mark"`, las `roots` y los objetos del grafo `objects: [{"at": direccion, "refs": [punteros]}, ...]`. Devolver la lista ordenada de direcciones alcanzables en `marked`.
+
+#### Formato de Entrada
 
 ```json
 {
@@ -18,22 +30,30 @@ El arnés modela el heap con objetos JSON, direcciones enteras y referencias exp
 }
 ```
 
-produce exactamente:
+#### Formato de Salida
 
 ```json
-{ "marked": [0, 16] }
+{
+  "marked": [0, 16]
+}
 ```
 
-Emite JSON compacto con salto final. Una solicitud inválida deja stdout vacío, escribe `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Diseño y límites
+1. **Crea el mapa de adyacencia de objetos**:
+   - Indexa `objects` por su dirección `at`: `objMap[at] = refs`.
+2. **Recorrido de grafo**:
+   - Inicializa `visited = new Set()` y una cola `queue = [...roots]`.
+   - Mientras `queue.length > 0`:
+     - Extrae la siguiente dirección: `curr = queue.shift()`.
+     - Si no está en `visited` y existe en `objMap`:
+       - Añade `curr` a `visited`.
+       - Para cada referencia en `objMap[curr]`: encola la referencia.
+3. **Ordena los resultados**: Convierte `visited` en un arreglo y ordénalo numéricamente de menor a mayor (`arr.sort((a, b) => a - b)`).
+4. **Emite la salida**: Escribe `{"marked": marked}` en stdout.
 
-Separa política, estado mutable y efectos del sistema. Haz explícitos el propietario de cada recurso, el orden de limpieza y las invariantes que deben mantenerse antes y después de la operación. No sustituyas el mecanismo central con una simulación: el fixture controla entradas y tiempo, mientras tu código implementa aislamiento, memoria o sincronización según corresponda.
+### Criterios de aceptación
 
-Prueba límites vacíos, fallos a mitad de operación y limpieza idempotente. Ordena la salida solo en la frontera de presentación.
-
-### Aceptación
-
-- El ejemplo produce la salida exacta.
-- No se filtran recursos ni se duplica trabajo.
-- Un error deja el sistema en estado coherente.
+- ✅ Marca todos los objetos transitivamente alcanzables desde las raíces.
+- ✅ Maneja referencias circulares (ciclos) sin entrar en bucles infinitos.
+- ✅ Omite objetos huérfanos inalcanzables.

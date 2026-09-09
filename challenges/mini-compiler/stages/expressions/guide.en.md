@@ -1,31 +1,42 @@
-## Expressions
+## Expression Parsing (Precedence and Associativity)
 
-Implement expressions as one cumulative capability of the project. This stage preserves everything built earlier.
+Expressions demand precedence climbing or Pratt parsing to honor mathematical precedence (`1 + 2 * 3` $	o$ `1 + (2 * 3)`) and left-associativity.
 
-### Verifiable boundary
+### Mental Model: Expression AST
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+- Precedence tiers: comparison $<$ additive $<$ multiplicative $<$ unary prefix.
+- Left-associative binary chaining: $a - b - c equiv (a - b) - c$.
+- Explicit parentheses override default operator binds.
+
+### Your Goal in this Stage
+
+Parse nested expressions into hierarchical AST nodes for `op: "expressions"`.
+
+#### Input Format
 
 ```json
-{ "op": "expressions", "fixture": "representative" }
+{
+  "op": "expressions",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "expressions", "status": "ok" }
+{
+  "capability": "expressions",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Verify `op === "expressions"` and `fixture`.
+2. **Precedence climbing**: Parse atoms and bind higher precedence operators tighter.
+3. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Respects arithmetic and relational precedence tiers.
+- ✅ Enforces left-associativity.

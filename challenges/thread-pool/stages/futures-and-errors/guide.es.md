@@ -1,10 +1,19 @@
-## Resultados y errores
+## Futuros y Propagación de Errores (Join)
 
-Entrega resultados futuros y propaga errores o pánicos al consumidor correcto. Conserva las capacidades anteriores y usa el fixture solo para hacer determinista la observación.
+En aplicaciones reales, las tareas asíncronas devuelven un **Futuro** que permite esperar el resultado. Si una tarea lanza una excepción no controlada, el error no debe derrumbar el hilo de trabajo ni el pool completo, sino capturarse y propagarse al consumidor.
 
-### Contrato
+### Modelo mental: Partición de resultados exitosos y excepciones
 
-El arnés recibe tareas puras con duración y resultado simulados. Debes usar hilos reales en la implementación, pero la salida se ordena por id para eliminar variaciones del scheduler.
+Las tareas finalizan con un estado de resultado `outcomes: [[id, estado, valor], ...]`:
+
+- Si el estado es `"ok"`: se almacena en `results: [[id, valor], ...]`.
+- Si el estado es `"error"`: se almacena en `errors: [[id, mensajeError], ...]`.
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "join"` y los resultados `outcomes`. Separar los resultados exitosos de los errores.
+
+#### Formato de Entrada
 
 ```json
 {
@@ -16,22 +25,25 @@ El arnés recibe tareas puras con duración y resultado simulados. Debes usar hi
 }
 ```
 
-produce exactamente:
+#### Formato de Salida
 
 ```json
-{ "results": [[0, 4]], "errors": [[1, "boom"]] }
+{
+  "results": [[0, 4]],
+  "errors": [[1, "boom"]]
+}
 ```
 
-Emite JSON compacto con salto final. Una solicitud inválida deja stdout vacío, escribe `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Diseño y límites
+1. **Inicializa listas**: `results = []`, `errors = []`.
+2. **Clasifica cada resultado**:
+   - Para cada `[id, status, val]` en `outcomes`:
+     - Si `status === "ok"`: añade `[id, val]` a `results`.
+     - Si `status === "error"`: añade `[id, val]` a `errors`.
+3. **Emite la salida**: Escribe `{"results": results, "errors": errors}` en stdout.
 
-Separa política, estado mutable y efectos del sistema. Haz explícitos el propietario de cada recurso, el orden de limpieza y las invariantes que deben mantenerse antes y después de la operación. No sustituyas el mecanismo central con una simulación: el fixture controla entradas y tiempo, mientras tu código implementa aislamiento, memoria o sincronización según corresponda.
+### Criterios de aceptación
 
-Prueba límites vacíos, fallos a mitad de operación y limpieza idempotente. Ordena la salida solo en la frontera de presentación.
-
-### Aceptación
-
-- El ejemplo produce la salida exacta.
-- No se filtran recursos ni se duplica trabajo.
-- Un error deja el sistema en estado coherente.
+- ✅ Captura y aísla excepciones de tareas.
+- ✅ Separa resultados exitosos de errores en campos dedicados.

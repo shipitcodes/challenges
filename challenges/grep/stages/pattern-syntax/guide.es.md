@@ -1,33 +1,49 @@
-## Clases y anclas
+## Expresiones Regulares Básicas: Anclajes y Clases de Caracteres
 
-Añade clases simples, punto y anclas sin delegar al motor regex del lenguaje. Esta etapa añade una capacidad observable al proyecto; conserva las operaciones que ya funcionaban en etapas anteriores.
+El verdadero poder de `grep` proviene de las expresiones regulares (Regex). En esta etapa soportarás anclajes de inicio y fin de línea (`^`, `$`) y clases de caracteres con rangos (`[A-Z]`, `[0-9]`).
 
-### Modelo y contrato
+### Modelo mental: Coincidencia por patrones
 
-El arnés recibe una solicitud JSON por stdin y devuelve una respuesta JSON compacta. La solicitud modela argumentos, archivos y texto sin depender del sistema de archivos del runner.
+- **Anclaje de inicio (`^`)**: Exige que el patrón coincida desde el primer carácter de la línea.
+- **Anclaje de fin (`$`)**: Exige que el patrón termine en el último carácter de la línea.
+- **Clases de caracteres (`[...]`)**: Coincide con cualquiera de los caracteres contenidos entre corchetes, incluyendo rangos (ej. `[A-C]` coincide con 'A', 'B' o 'C').
+- **Ejemplo**: `^[A-C][0-9]$` coincide únicamente con cadenas de exactamente dos caracteres donde el primero es A, B o C y el segundo es un dígito del 0 al 9 (ej. `"A1"` coincide; `"A1x"` o `"D2"` no coinciden).
 
-Entrada representativa:
+### Tu objetivo en esta etapa
+
+Compilar `pattern` como una expresión regular y evaluar las líneas del texto.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "search", "pattern": "^[A-C][0-9]$", "text": "A1\nD2\nC9x\n" }
+{
+  "op": "search",
+  "pattern": "^[A-C][0-9]$",
+  "text": "A1\nD2\nC9x\n"
+}
 ```
 
-Salida exacta:
+#### Formato de Salida
 
 ```json
-{ "matches": ["A1"], "exit": 0 }
+{
+  "matches": ["A1"],
+  "exit": 0
+}
 ```
 
-La salida termina con un salto de línea. Ante una solicitud inválida, deja stdout vacío, escribe un diagnóstico que contenga `error` en stderr y termina con un código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Cómo abordarlo
-
-Separa el análisis de la entrada de la lógica central y de la serialización de salida. Define primero las invariantes que implica «clases y anclas», recorre el ejemplo a mano y prueba los límites antes de optimizar. No sustituyas el mecanismo que enseña esta etapa con una función de biblioteca que ya lo resuelva por completo.
-
-Cuida especialmente entradas vacías, límites de índices o longitudes y datos mal formados. El resultado debe ser determinista: conserva el orden indicado por la solicitud y usa JSON compacto.
+1. **Construye la expresión regular**:
+   - Compila `pattern` utilizando el motor de expresiones regulares de tu lenguaje (`new RegExp(pattern, flags)`).
+   - Si `flags` contiene `"i"`, añade el modificador insensible a mayúsculas.
+2. **Evalúa cada línea**:
+   - Para cada línea, prueba si la expresión regular hace coincidencia (`regex.test(line)`).
+3. **Respeta banderas anteriores**: Si `"v"` está presente, invierte el resultado. Si `"n"` está presente, prefija el número de línea.
+4. **Emite la salida**: Escribe `{"matches": [...], "exit": <0 o 1>}` en stdout.
 
 ### Criterios de aceptación
 
-- La entrada representativa produce exactamente la salida mostrada.
-- Las entradas inválidas siguen el contrato de stderr y código de salida.
-- Las capacidades de etapas anteriores continúan funcionando.
+- ✅ Coincidencia precisa con anclajes `^` y `$`.
+- ✅ Evaluación de clases de caracteres con rangos como `[a-z]` y `[0-9]`.
+- ✅ Integración con banderas existentes (`i`, `v`, `n`).

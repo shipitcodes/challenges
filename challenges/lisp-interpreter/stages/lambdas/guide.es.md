@@ -1,33 +1,51 @@
-## Lambdas
+## Funciones Anónimas de Primera Clase: lambda
 
-Crea funciones con parámetros y cuerpo, valida aridad y ejecuta llamadas. Esta etapa añade una capacidad observable al proyecto; conserva las operaciones que ya funcionaban en etapas anteriores.
+La forma especial `lambda` crea funciones de primera clase que pueden almacenarse en variables, pasarse como argumentos y ejecutarse invocándolas directamente.
 
-### Modelo y contrato
+### Modelo mental: La estructura de una función Lambda
 
-El ejecutable recibe una expresión o programa Lisp por stdin y responde con una representación canónica del valor. Para estas pruebas, una solicitud JSON permite seleccionar operaciones del lector y del evaluador.
+`(lambda (x y) (+ x y))`:
 
-Entrada representativa:
+- Parámetros: `["x", "y"]`.
+- Cuerpo: Expresión o lista de expresiones a evaluar.
+- Al invocarse con argumentos `(5, 10)`:
+  - Se crea un nuevo entorno local hijo.
+  - Se ligan los parámetros con los argumentos recibidos: `{ x: 5, y: 10 }`.
+  - Se evalúa el cuerpo en ese entorno hijo y se devuelve el resultado.
+
+### Tu objetivo en esta etapa
+
+Soportar la definición e invocación inmediata de funciones `lambda`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "eval", "source": "((lambda (x) (* x x)) 5)" }
+{
+  "op": "eval",
+  "source": "((lambda (x) (* x x)) 5)"
+}
 ```
 
-Salida exacta:
+#### Formato de Salida
 
 ```json
-{ "value": 25 }
+{
+  "value": 25
+}
 ```
 
-La salida termina con un salto de línea. Ante una solicitud inválida, deja stdout vacío, escribe un diagnóstico que contenga `error` en stderr y termina con un código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Cómo abordarlo
-
-Separa el análisis de la entrada de la lógica central y de la serialización de salida. Define primero las invariantes que implica «lambdas», recorre el ejemplo a mano y prueba los límites antes de optimizar. No sustituyas el mecanismo que enseña esta etapa con una función de biblioteca que ya lo resuelva por completo.
-
-Cuida especialmente entradas vacías, límites de índices o longitudes y datos mal formados. El resultado debe ser determinista: conserva el orden indicado por la solicitud y usa JSON compacto.
+1. **Reconoce `lambda`**:
+   - Devuelve un objeto función que contenga la lista de parámetros y el cuerpo.
+2. **Invocación de función**:
+   - Si el primer elemento de una lista evaluada es una función:
+     - Evalúa los argumentos restantes.
+     - Crea un nuevo marco de entorno con los parámetros asignados a los argumentos.
+     - Evalúa el cuerpo de la función dentro de ese nuevo marco.
+3. **Emite la salida**: Escribe `{"value": resultado}` en stdout.
 
 ### Criterios de aceptación
 
-- La entrada representativa produce exactamente la salida mostrada.
-- Las entradas inválidas siguen el contrato de stderr y código de salida.
-- Las capacidades de etapas anteriores continúan funcionando.
+- ✅ Crea y ejecuta funciones anónimas `lambda`.
+- ✅ Soporta invocación directa inmediata como primer elemento de una lista.

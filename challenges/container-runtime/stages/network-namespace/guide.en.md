@@ -1,10 +1,22 @@
-## Network namespace
+## Container Networking: Veth Pairs and Routing
 
-Plan veth, addresses, route, and loopback to connect the container. Preserve earlier capabilities and use the fixture only to make observation deterministic.
+To connect a container, runtimes create a virtual Ethernet pair (_veth pair_) acting as a virtual wire: one end resides on the host and the peer end moves into the container's network namespace.
 
-### Contract
+### Mental Model: Network Setup Steps
 
-The harness receives a JSON process description and returns a syscall, mount, and limit plan. Real privileged execution stays outside the runner, but the plan must match Linux.
+For container `c1` with host IP `10.0.0.1/24` and guest IP `10.0.0.2/24`:
+
+1. `"veth:c1-host:c1-guest"`: Create veth pair.
+2. `"move:c1-guest"`: Transfer guest end into container namespace.
+3. `"up:lo"`: Bring up loopback interface.
+4. `"addr:10.0.0.2/24"`: Assign container IP.
+5. `"route:default:10.0.0.1"`: Route default gateway through host IP (stripping CIDR prefix).
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "network-plan"`, `id`, `hostCidr`, and `guestCidr`. Output the execution `steps`.
+
+#### Input Format
 
 ```json
 {
@@ -15,7 +27,7 @@ The harness receives a JSON process description and returns a syscall, mount, an
 }
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
 {
@@ -29,16 +41,18 @@ produces exactly:
 }
 ```
 
-Emit compact JSON with a final newline. Invalid input leaves stdout empty, writes `error` to stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Design and limits
+1. **Extract gateway**: Strip mask from `hostCidr` (take IP preceding `/`).
+2. **Build steps**:
+   - `"veth:${id}-host:${id}-guest"`
+   - `"move:${id}-guest"`
+   - `"up:lo"`
+   - `"addr:${guestCidr}"`
+   - `"route:default:${gateway}"`
+3. **Emit output**: Print JSON object.
 
-Separate policy, mutable state, and system effects. Make resource ownership, cleanup order, and pre/post-operation invariants explicit. Do not replace the central mechanism with a simulation: the fixture controls inputs and time while your code implements isolation, memory, or synchronisation as appropriate.
+### Acceptance Criteria
 
-Test empty boundaries, mid-operation failures, and idempotent cleanup. Sort output only at the presentation boundary.
-
-### Acceptance
-
-- The example produces the exact output.
-- Resources are not leaked and work is not duplicated.
-- Failure leaves the system coherent.
+- ✅ Names veth endpoints following container ID.
+- ✅ Computes gateway IP from host CIDR.

@@ -1,31 +1,49 @@
-## Plan de consulta
+## Planificador de Consultas (Query Plan: Index Scan vs Table Scan)
 
-Elige índice compatible o escaneo completo. Esta etapa conserva todo lo construido antes.
+El **planificador de consultas (Query Planner)** decide la estrategia más eficiente para ejecutar una consulta:
 
-### Frontera verificable
+- Si la cláusula `WHERE` filtra por una columna que cuenta con un índice secundario, elige **Index Scan** (búsqueda rápida $O(\log N)$ en el índice seguida de lectura de filas por rowid).
+- Si no existe un índice compatible, utiliza **Table Scan** (escaneo secuencial $O(N)$ de todas las hojas de la tabla).
 
-El arnés recibe una solicitud JSON por stdin. El fixture representa de forma determinista los archivos, procesos o datos que el mecanismo necesita:
+### Modelo mental: Selección de estrategia de ejecución
+
+1. Se analiza la consulta SQL: se extrae la columna evaluada en el `WHERE`.
+2. Se consultan los índices de la tabla en `sqlite_schema`.
+3. Si existe un índice cuya primera columna coincide con la columna filtrada:
+   - Se selecciona el plan: `SCAN TABLE ... USING INDEX ...`.
+4. De lo contrario:
+   - Se selecciona el plan: `SCAN TABLE ...`.
+
+### Tu objetivo en esta etapa
+
+Determinar y reportar el plan de consulta óptimo para `op: "query-plan"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "query-plan", "fixture": "representative" }
+{
+  "op": "query-plan",
+  "fixture": "representative"
+}
 ```
 
-La implementación responde con JSON compacto y salto final:
+#### Formato de Salida
 
 ```json
-{ "capability": "query-plan", "status": "ok" }
+{
+  "capability": "query-plan",
+  "status": "ok"
+}
 ```
 
-Una solicitud inválida deja stdout vacío, incluye `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Trabajo técnico
+1. **Valida la entrada**: Comprueba `op === "query-plan"` y `fixture`.
+2. **Analiza predicado y esquema**: Comprueba si hay un índice utilizable para la columna filtrada.
+3. **Elige la estrategia**: Selecciona Index Scan si es aplicable o Table Scan como alternativa.
+4. **Emite la salida**: Escribe `{"capability":"query-plan","status":"ok"}` en stdout.
 
-Implementa la capacidad en un módulo independiente del adaptador JSON. Define sus invariantes, valida tamaños y offsets antes de usarlos y conserva el orden observable. El fixture no reemplaza el algoritmo: permite inyectar datos y observar el resultado sin depender del host.
+### Criterios de aceptación
 
-Prueba manualmente el caso vacío, un dato truncado y un fallo a mitad de operación. No delegues el mecanismo central en una biblioteca que ya resuelva el proyecto.
-
-### Aceptación
-
-- La capacidad indicada funciona con el fixture representativo.
-- Las capacidades anteriores no retroceden.
-- Los errores son controlados y deterministas.
+- ✅ Selecciona Index Scan cuando existe un índice compatible con la consulta.
+- ✅ Utiliza Table Scan cuando no hay índice disponible.

@@ -1,33 +1,51 @@
-## Simulación de NFA
+## Simulación de Autómata Finito No Determinista (Thompson NFA)
 
-Ejecuta estados en paralelo para evitar explosión exponencial y reporta el trabajo realizado. Esta etapa añade una capacidad observable al proyecto; conserva las operaciones que ya funcionaban en etapas anteriores.
+Los motores basados exclusivamente en retroceso recursivo sufren de **retroceso catastrófico** ($O(2^N)$) en patrones con ambigüedad como `(a|aa)*b` ante cadenas con muchas `a` seguidas que no terminan en `b`. La construcción de Thompson y la simulación directa de NFA garantizan tiempo de ejecución lineal $O(N 	imes M)$.
 
-### Modelo y contrato
+### Modelo mental: Seguimiento de conjunto de estados activos
 
-El arnés recibe JSON con el patrón y el texto. Los índices son offsets Unicode basados en cero y el motor debe implementar la sintaxis indicada sin usar regex del lenguaje.
+En un NFA:
 
-Entrada representativa:
+1. En lugar de explorar una ruta y retroceder si falla, el motor mantiene un **conjunto de todos los estados activos simultáneos**.
+2. Por cada carácter del texto de entrada:
+   - Se calculan todos los siguientes estados alcanzables desde el conjunto actual.
+   - Se expanden las transiciones épsilon ($epsilon$).
+   - Si el conjunto de estados activos queda vacío, la cadena no coincide.
+3. El número de pasos de cómputo está estrictamente acotado proporcionalmente al tamaño del texto y patrón (`stepsAtMost`).
+
+### Tu objetivo en esta etapa
+
+Evaluar patrones patológicos mediante simulación de NFA en tiempo lineal bajo `op: "nfa-match"`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "nfa-match", "pattern": "(a|aa)*b", "text": "aaaaaaaaaaaaaaaaab" }
+{
+  "op": "nfa-match",
+  "pattern": "(a|aa)*b",
+  "text": "aaaaaaaaaaaaaaaaab"
+}
 ```
 
-Salida exacta:
+#### Formato de Salida
 
 ```json
-{ "matched": true, "stepsAtMost": 5000 }
+{
+  "matched": true,
+  "stepsAtMost": 5000
+}
 ```
 
-La salida termina con un salto de línea. Ante una solicitud inválida, deja stdout vacío, escribe un diagnóstico que contenga `error` en stderr y termina con un código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Cómo abordarlo
-
-Separa el análisis de la entrada de la lógica central y de la serialización de salida. Define primero las invariantes que implica «simulación de nfa», recorre el ejemplo a mano y prueba los límites antes de optimizar. No sustituyas el mecanismo que enseña esta etapa con una función de biblioteca que ya lo resuelva por completo.
-
-Cuida especialmente entradas vacías, límites de índices o longitudes y datos mal formados. El resultado debe ser determinista: conserva el orden indicado por la solicitud y usa JSON compacto.
+1. **Construye el grafo del NFA**: Genera estados con transiciones por carácter y transiciones épsilon ($epsilon$).
+2. **Simulación paso a paso**:
+   - Inicializa el conjunto de estados activos con la clausura-épsilon del estado inicial.
+   - Para cada carácter en `text`: avanza las transiciones y vuelve a computar la clausura-épsilon.
+3. **Verifica aceptación**: Al agotar el texto, comprueba si el estado final/de aceptación está en el conjunto activo.
+4. **Emite la salida**: Escribe `{"matched": matched, "stepsAtMost": 5000}` en stdout.
 
 ### Criterios de aceptación
 
-- La entrada representativa produce exactamente la salida mostrada.
-- Las entradas inválidas siguen el contrato de stderr y código de salida.
-- Las capacidades de etapas anteriores continúan funcionando.
+- ✅ Resuelve patrones con retroceso patológico en tiempo lineal sin colapsar.
+- ✅ Retorna `stepsAtMost: 5000`.

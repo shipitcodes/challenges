@@ -1,10 +1,19 @@
-## Ensamblado final
+## Ensamblaje Final del Archivo Completo
 
-Coloca piezas verificadas en offsets exactos, recorta la última y reporta progreso estable. La implementación es acumulativa y debe conservar las operaciones previas.
+Una vez que todas las piezas han sido descargadas y verificadas, el cliente las une en orden numérico para reconstruir el archivo original.
 
-### Contrato observable
+### Modelo mental: Concatenación ordenada de piezas
 
-El arnés recibe JSON y representa datos binarios como hexadecimal. Las respuestas de tracker y peer se suministran como fixtures para evitar red externa y aleatoriedad.
+Las piezas pueden llegar en cualquier orden:
+
+- `[[2, "6768"], [0, "616263"], [1, "646566"]]`
+  El ensamblador ordena las piezas por su índice numérico (`0, 1, 2`) y concatena sus representaciones hexadecimales para formar el archivo final de `length` bytes.
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "assemble-file"`, la longitud total `length`, el tamaño de pieza `pieceLength` y la lista de piezas descargadas `pieces: [[índice, hex], ...]`. Devolver el archivo completo en hexadecimal y el número de piezas completadas.
+
+#### Formato de Entrada
 
 ```json
 {
@@ -19,22 +28,28 @@ El arnés recibe JSON y representa datos binarios como hexadecimal. Las respuest
 }
 ```
 
-produce exactamente:
+#### Formato de Salida
 
 ```json
-{ "hex": "6162636465666768", "completed": 3, "total": 3 }
+{
+  "hex": "6162636465666768",
+  "completed": 3,
+  "total": 3
+}
 ```
 
-Emite JSON compacto y un salto final. Las solicitudes inválidas dejan stdout vacío, incluyen `error` en stderr y terminan con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Implementación
-
-Conserva los datos binarios como bytes: no conviertas hashes, peer IDs o piezas a texto salvo donde el protocolo lo indique. Separa framing, estado del peer, planificación e integridad. Verifica longitudes y hashes antes de publicar una pieza como completa.
-
-Recorre el fixture por offsets y prueba fragmentación, mensajes duplicados, timeouts y peers que anuncian datos inconsistentes. Las pruebas no usan Internet; conecta la misma lógica a sockets reales fuera del arnés.
+1. **Calcula el total de piezas**: `total = Math.ceil(length / pieceLength)`.
+2. **Ordena las piezas por índice**:
+   - Ordena el arreglo `pieces` de menor a mayor por su primer elemento (`p[0]`).
+3. **Concatena el contenido**:
+   - Une las cadenas hexadecimales en orden: `hex = sortedPieces.map(p => p[1]).join("")`.
+4. **Calcula piezas completadas**: `completed = pieces.length`.
+5. **Emite la salida**: Escribe `{"hex": hex, "completed": completed, "total": total}` en stdout.
 
 ### Criterios de aceptación
 
-- El caso representativo produce la salida exacta.
-- Ningún dato no verificado llega al fichero final.
-- La planificación es determinista con la misma entrada.
+- ✅ Reordena piezas recibidas fuera de secuencia.
+- ✅ Ensambla la cadena hexadecimal continua del archivo completo.
+- ✅ Reporta el conteo de piezas completadas y totales.

@@ -1,33 +1,45 @@
-## Environments and symbols
+## Lexical Environments and Scoping
 
-Resolve symbols through an environment chain with lexical shadowing. This stage adds one observable capability to the project; keep every operation from earlier stages working.
+Variables resolve through chained lexical scopes. Scopes search from inner local environments out toward the global frame.
 
-### Model and contract
+### Mental Model: Environment Frame Hierarchy
 
-The executable reads a Lisp expression or program from stdin and returns a canonical value representation. For these tests, a JSON request selects reader and evaluator operations.
+The `env` array orders scopes from innermost (index 0) to outermost:
 
-Representative input:
+- `[{"x": 2}, {"x": 1}]`
+- Searching for `"x"` checks index 0 first, finding `2` and shadowing the outer `1`.
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "lookup"`, variable `name`, and `env`. Return resolved `value`.
+
+#### Input Format
 
 ```json
-{ "op": "lookup", "name": "x", "env": [{ "x": 2 }, { "x": 1 }] }
+{
+  "op": "lookup",
+  "name": "x",
+  "env": [{ "x": 2 }, { "x": 1 }]
+}
 ```
 
-Exact output:
+#### Output Format
 
 ```json
-{ "value": 2 }
+{
+  "value": 2
+}
 ```
 
-The output ends with a newline. For an invalid request, leave stdout empty, write a diagnostic containing `error` to stderr, and exit with a non-zero status.
+### Step-by-Step Implementation Guide
 
-### How to approach it
+1. **Iterate frames**: Loop through frames in `env`.
+2. **Check membership**: If key exists in frame, return immediately.
+3. **Handle missing variable**: Fail with stderr `error` if not bound.
+4. **Emit output**: Print JSON object.
 
-Keep input parsing, core logic, and output serialization separate. First write down the invariants behind “environments and symbols”, walk through the example by hand, and exercise boundaries before optimizing. Do not replace the mechanism taught by this stage with a library function that solves it completely.
+### Acceptance Criteria
 
-Pay particular attention to empty inputs, index or length boundaries, and malformed data. The result must be deterministic: preserve the ordering required by the request and emit compact JSON.
-
-### Acceptance criteria
-
-- The representative input produces exactly the output shown.
-- Invalid input follows the stderr and exit-status contract.
-- Capabilities from earlier stages keep working.
+- ✅ Resolves innermost binding first (shadowing).
+- ✅ Traverses outer scopes.
+- ✅ Rejects unbound symbols.

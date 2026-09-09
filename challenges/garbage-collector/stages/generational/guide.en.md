@@ -1,10 +1,18 @@
-## Nursery and write barrier
+## Generational Garbage Collection
 
-Promote survivors and record old-to-young references. Preserve earlier capabilities and use the fixture only to make observation deterministic.
+Most objects die young. Generational collectors partition memory into **Young** and **Old** generations, collecting the young generation frequently (_Minor GC_).
 
-### Contract
+### Mental Model: Minor GC and Object Aging
 
-The harness models the heap with JSON objects, integer addresses, and explicit references. Output sorts objects by address for deterministic results.
+- **Minor GC**: Collects only young generation objects.
+- **Tenuring / Promotion**: Surviving objects increment their `age`. Those surpassing the threshold (age $ge 2$) are promoted into the old generation.
+- **Remembered Set**: Pointers from old to young generation (`oldRefs`) act as roots during minor GCs.
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "minor-gc"`, `young: [[id, age], ...]`, `oldRefs: [[oldId, youngId], ...]`, and `roots`. Determine `promoted`, `collected`, and `remembered` IDs.
+
+#### Input Format
 
 ```json
 {
@@ -18,22 +26,24 @@ The harness models the heap with JSON objects, integer addresses, and explicit r
 }
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
-{ "promoted": [2], "collected": [1], "remembered": [10] }
+{
+  "promoted": [2],
+  "collected": [1],
+  "remembered": [10]
+}
 ```
 
-Emit compact JSON with a final newline. Invalid input leaves stdout empty, writes `error` to stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Design and limits
+1. **Promote mature objects**: Identify young objects with age $ge 2$.
+2. **Collect remaining unpromoted objects**: Track collected IDs.
+3. **Capture remembered set**: Collect old generation IDs holding references.
+4. **Emit output**: Print JSON object.
 
-Separate policy, mutable state, and system effects. Make resource ownership, cleanup order, and pre/post-operation invariants explicit. Do not replace the central mechanism with a simulation: the fixture controls inputs and time while your code implements isolation, memory, or synchronisation as appropriate.
+### Acceptance Criteria
 
-Test empty boundaries, mid-operation failures, and idempotent cleanup. Sort output only at the presentation boundary.
-
-### Acceptance
-
-- The example produces the exact output.
-- Resources are not leaked and work is not duplicated.
-- Failure leaves the system coherent.
+- ✅ Promotes mature objects.
+- ✅ Preserves inter-generational pointers in remembered set.

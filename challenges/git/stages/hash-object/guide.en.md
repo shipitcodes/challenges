@@ -1,31 +1,50 @@
-## Write blobs
+## Write Blobs (hash-object and Zlib Storage)
 
-Implement write blobs as one cumulative capability of the project. This stage preserves everything built earlier.
+Git stores raw file contents as immutable **blob** objects, uncoupled from filenames and filesystem metadata.
 
-### Verifiable boundary
+### Mental Model: Header, SHA-1 ID, and Compression
 
-The harness reads one JSON request from stdin. The fixture deterministically represents the files, processes, or data needed by the mechanism:
+1. **Object Framing**:
+   `blob <byte_count>\0<content_bytes>`
+2. **Object Hash**:
+   40-character hex SHA-1 digest computed over header plus payload.
+3. **Storage Layout**:
+   - Directory: `.git/objects/<hash[0..2]>/`
+   - File: `.git/objects/<hash[0..2]>/<hash[2..40]>`
+   - Payload is compressed with standard **zlib (deflate)**.
+
+### Your Goal in this Stage
+
+Handle `op: "hash-object"`, construct the blob framing, compute its SHA-1 hash, and compress it into the object store.
+
+#### Input Format
 
 ```json
-{ "op": "hash-object", "fixture": "representative" }
+{
+  "op": "hash-object",
+  "fixture": "representative"
+}
 ```
 
-The implementation returns compact JSON with a final newline:
+#### Output Format
 
 ```json
-{ "capability": "hash-object", "status": "ok" }
+{
+  "capability": "hash-object",
+  "status": "ok"
+}
 ```
 
-Invalid input leaves stdout empty, includes `error` on stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Technical work
+1. **Validate**: Check `op === "hash-object"` and presence of `fixture`.
+2. **Frame blob**: Prefix content with `blob <size>\0`.
+3. **Digest SHA-1**: Compute hex hash.
+4. **Store compressed**: Deflate with zlib and write under `.git/objects/XX/...`.
+5. **Emit output**: Print JSON response.
 
-Implement the capability in a module independent from the JSON adapter. Define its invariants, validate sizes and offsets before use, and preserve observable ordering. The fixture does not replace the algorithm: it injects data and exposes results without depending on the host.
+### Acceptance Criteria
 
-Manually test the empty case, truncated data, and a mid-operation failure. Do not delegate the central mechanism to a library that already solves the project.
-
-### Acceptance
-
-- The stated capability works with the representative fixture.
-- Earlier capabilities do not regress.
-- Errors are controlled and deterministic.
+- ✅ Formats blob header correctly.
+- ✅ Computes correct SHA-1 hash.
+- ✅ Stores deflated object under `.git/objects/`.

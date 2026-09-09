@@ -1,31 +1,50 @@
-## Crear namespaces
+## Aislamiento con Linux Namespaces (Flags de Clone)
 
-Configura clone para aislar PID, UTS y mounts. Conserva las capacidades anteriores y usa el fixture solo para hacer determinista la observación.
+Los contenedores en Linux no son máquinas virtuales; son procesos estándar aislados mediante **Namespaces**. Al crear un nuevo proceso contenedor mediante la llamada al sistema `clone()`, se pasan banderas que indican qué recursos del sistema se deben aislar.
 
-### Contrato
+### Modelo mental: Mapeo de Namespaces a Banderas del Kernel
 
-El arnés recibe una descripción JSON del proceso y devuelve un plan de syscalls, montajes y límites. La ejecución privilegiada real queda fuera del runner, pero el plan debe corresponder a Linux.
+Cada subsistema que se aísla tiene una constante correspondiente en el kernel de Linux:
+
+- `"pid"` -> `"CLONE_NEWPID"` (Aísla la tabla de procesos; el contenedor verá su proceso principal como PID 1).
+- `"uts"` -> `"CLONE_NEWUTS"` (Aísla el hostname y el nombre de dominio).
+- `"mount"` -> `"CLONE_NEWNS"` (Aísla los puntos de montaje del sistema de archivos).
+- `"ipc"` -> `"CLONE_NEWIPC"` (Aísla memoria compartida y colas de mensajes).
+- `"net"` -> `"CLONE_NEWNET"` (Aísla interfaces de red, puertos y tablas de enrutamiento).
+- `"user"` -> `"CLONE_NEWUSER"` (Aísla identificadores de usuario y grupo UID/GID).
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "clone-flags"` y un arreglo de nombres de namespaces en `namespaces`. Devolver la lista ordenada de banderas correspondientes en `flags`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "clone-flags", "namespaces": ["pid", "uts", "mount"] }
+{
+  "op": "clone-flags",
+  "namespaces": ["pid", "uts", "mount"]
+}
 ```
 
-produce exactamente:
+#### Formato de Salida
 
 ```json
-{ "flags": ["CLONE_NEWPID", "CLONE_NEWUTS", "CLONE_NEWNS"] }
+{
+  "flags": ["CLONE_NEWPID", "CLONE_NEWUTS", "CLONE_NEWNS"]
+}
 ```
 
-Emite JSON compacto con salto final. Una solicitud inválida deja stdout vacío, escribe `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Diseño y límites
+1. **Lectura y validación**: Parsea el JSON. Si `op !== "clone-flags"` o `namespaces` no es un arreglo, emite `error` en stderr y sal con código 1.
+2. **Mapea cada namespace a su bandera**:
+   - Para cada elemento de `namespaces`, busca su constante en el diccionario de mapeo.
+   - Si algún namespace es desconocido, escribe `error` en stderr y sal con código 1.
+3. **Conserva el orden**: Respeta el orden exacto en que se proporcionaron los namespaces en el arreglo de entrada.
+4. **Emite la salida**: Escribe `{"flags": flags}` en stdout.
 
-Separa política, estado mutable y efectos del sistema. Haz explícitos el propietario de cada recurso, el orden de limpieza y las invariantes que deben mantenerse antes y después de la operación. No sustituyas el mecanismo central con una simulación: el fixture controla entradas y tiempo, mientras tu código implementa aislamiento, memoria o sincronización según corresponda.
+### Criterios de aceptación
 
-Prueba límites vacíos, fallos a mitad de operación y limpieza idempotente. Ordena la salida solo en la frontera de presentación.
-
-### Aceptación
-
-- El ejemplo produce la salida exacta.
-- No se filtran recursos ni se duplica trabajo.
-- Un error deja el sistema en estado coherente.
+- ✅ Mapea fielmente los 6 namespaces estándar de Linux a sus constantes `CLONE_NEW*`.
+- ✅ Preserva el orden relativo de los elementos.
+- ✅ Rechaza nombres desconocidos con código 1 y `error` en stderr.

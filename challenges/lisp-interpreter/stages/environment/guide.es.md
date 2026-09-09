@@ -1,33 +1,49 @@
-## Entornos y símbolos
+## Entornos Léxicos y Resolución de Nombres (Scoping)
 
-Resuelve símbolos en una cadena de entornos con sombreado léxico. Esta etapa añade una capacidad observable al proyecto; conserva las operaciones que ya funcionaban en etapas anteriores.
+En Lisp, los valores de las variables se resuelven en una cadena de entornos léxicos (_lexical environments_). Cada entorno es un diccionario de variables, y los entornos anidados buscan primero en su ámbito local y luego suben hacia los ámbitos externos.
 
-### Modelo y contrato
+### Modelo mental: Búsqueda encadenada en la pila de ámbitos
 
-El ejecutable recibe una expresión o programa Lisp por stdin y responde con una representación canónica del valor. Para estas pruebas, una solicitud JSON permite seleccionar operaciones del lector y del evaluador.
+El parámetro `env` se representa como un arreglo de diccionarios ordenados desde el más interno (índice 0) hasta el más externo (ámbito global al final):
 
-Entrada representativa:
+- `[{"x": 2}, {"x": 1}]`
+- Para buscar `"x"`:
+  - Se revisa el primer diccionario (índice 0): contiene `"x": 2`.
+  - Se detiene la búsqueda y se devuelve `2` (haciendo _shadowing_ sobre el `x: 1` externo).
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "lookup"`, el identificador `name` y la cadena de entornos `env`. Devolver el valor asociado en `value`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "lookup", "name": "x", "env": [{ "x": 2 }, { "x": 1 }] }
+{
+  "op": "lookup",
+  "name": "x",
+  "env": [{ "x": 2 }, { "x": 1 }]
+}
 ```
 
-Salida exacta:
+#### Formato de Salida
 
 ```json
-{ "value": 2 }
+{
+  "value": 2
+}
 ```
 
-La salida termina con un salto de línea. Ante una solicitud inválida, deja stdout vacío, escribe un diagnóstico que contenga `error` en stderr y termina con un código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Cómo abordarlo
-
-Separa el análisis de la entrada de la lógica central y de la serialización de salida. Define primero las invariantes que implica «entornos y símbolos», recorre el ejemplo a mano y prueba los límites antes de optimizar. No sustituyas el mecanismo que enseña esta etapa con una función de biblioteca que ya lo resuelva por completo.
-
-Cuida especialmente entradas vacías, límites de índices o longitudes y datos mal formados. El resultado debe ser determinista: conserva el orden indicado por la solicitud y usa JSON compacto.
+1. **Recorre los entornos en orden**:
+   - Para cada ámbito `scope` en `env` (de índice 0 en adelante):
+     - Si `name` está definido en `scope` (`Object.prototype.hasOwnProperty.call(scope, name)`):
+       - Devuelve `scope[name]`.
+2. **Si no se encuentra en ningún ámbito**: Escribe `error` en stderr y sal con código 1.
+3. **Emite la salida**: Escribe `{"value": valorEncontrado}` en stdout.
 
 ### Criterios de aceptación
 
-- La entrada representativa produce exactamente la salida mostrada.
-- Las entradas inválidas siguen el contrato de stderr y código de salida.
-- Las capacidades de etapas anteriores continúan funcionando.
+- ✅ Respeta el sombreado léxico (_lexical shadowing_) devolviendo la definición más interna.
+- ✅ Recorre todos los niveles hacia los ámbitos exteriores.
+- ✅ Falla con código 1 ante identificadores no ligados (_unbound variable_).

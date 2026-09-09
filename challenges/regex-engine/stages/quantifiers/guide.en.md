@@ -1,33 +1,47 @@
-## Quantifiers
+## Greedy Quantifiers: +, *, and ?
 
-Parse and execute *, +, and ? with greedy repetition. This stage adds one observable capability to the project; keep every operation from earlier stages working.
+Quantifiers control repetition of the preceding atom:
 
-### Model and contract
+- `+`: One or more times.
+- `*`: Zero or more times.
+- `?`: Zero or one time.
 
-The harness receives JSON containing the pattern and text. Indices are zero-based Unicode offsets, and the engine must implement the stated syntax without the language regex library.
+### Mental Model: Greedy Expansion with Backtracking
 
-Representative input:
+Greedy quantifiers consume as many characters as possible initially. If subsequent atoms fail, the engine backtracks by relinquishing characters one by one.
+
+### Your Goal in this Stage
+
+Support `+`, `*`, and `?` quantifiers in `op: "search"`.
+
+#### Input Format
 
 ```json
-{ "op": "search", "pattern": "ab+c?", "text": "xxabbbczz" }
+{
+  "op": "search",
+  "pattern": "ab+c?",
+  "text": "xxabbbczz"
+}
 ```
 
-Exact output:
+#### Output Format
 
 ```json
-{ "matched": true, "span": [2, 7] }
+{
+  "matched": true,
+  "span": [2, 7]
+}
 ```
 
-The output ends with a newline. For an invalid request, leave stdout empty, write a diagnostic containing `error` to stderr, and exit with a non-zero status.
+### Step-by-Step Implementation Guide
 
-### How to approach it
+1. **Parse AST**: Associate quantifiers with preceding token.
+2. **Evaluate with backtracking**:
+   - Maximize repetitions greedily.
+   - Backtrack on subsequent failure.
+3. **Emit output**: Print JSON with `matched` and `span`.
 
-Keep input parsing, core logic, and output serialization separate. First write down the invariants behind “quantifiers”, walk through the example by hand, and exercise boundaries before optimizing. Do not replace the mechanism taught by this stage with a library function that solves it completely.
+### Acceptance Criteria
 
-Pay particular attention to empty inputs, index or length boundaries, and malformed data. The result must be deterministic: preserve the ordering required by the request and emit compact JSON.
-
-### Acceptance criteria
-
-- The representative input produces exactly the output shown.
-- Invalid input follows the stderr and exit-status contract.
-- Capabilities from earlier stages keep working.
+- ✅ Correct greedy semantics for `+`, `*`, `?`.
+- ✅ Backtracks cleanly to satisfy whole pattern.

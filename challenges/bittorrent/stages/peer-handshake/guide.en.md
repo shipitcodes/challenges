@@ -1,10 +1,23 @@
-## Peer handshake
+## Peer Handshake
 
-Build and validate all 68 peer-handshake bytes, including the expected infohash. The implementation is cumulative and must preserve earlier operations.
+Upon opening a TCP connection to a peer, both sides immediately exchange a fixed **68-byte Handshake**.
 
-### Observable contract
+### Mental Model: Handshake Structure
 
-The harness reads JSON and represents binary data as hexadecimal. Tracker and peer replies are supplied as fixtures to avoid external networking and randomness.
+Composed of five fields:
+
+1. **Protocol length (1 byte)**: Integer `19` (`0x13`).
+2. **Protocol identifier (19 bytes)**: `"BitTorrent protocol"`.
+3. **Reserved bytes (8 bytes)**: Flags for protocol extensions.
+4. **Info Hash (20 bytes)**: Torrent SHA-1 hash.
+5. **Peer ID (20 bytes)**: Client identity.
+   Total fixed length: $1 + 19 + 8 + 20 + 20 = 68$ bytes.
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "handshake-fields"` and handshake parts. Validate fields and report total `length` and `protocolLength`.
+
+#### Input Format
 
 ```json
 {
@@ -16,22 +29,21 @@ The harness reads JSON and represents binary data as hexadecimal. Tracker and pe
 }
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
-{ "length": 68, "protocolLength": 19 }
+{
+  "length": 68,
+  "protocolLength": 19
+}
 ```
 
-Emit compact JSON and a final newline. Invalid requests leave stdout empty, include `error` on stderr, and exit non-zero.
+### Step-by-Step Implementation Guide
 
-### Implementation
+1. **Validate fields**: Verify string lengths and hex character counts.
+2. **Compute lengths**: Total length must be 68, protocol length 19.
+3. **Emit output**: Print JSON object to stdout.
 
-Keep binary data as bytes: do not turn hashes, peer IDs, or pieces into text except where the protocol says so. Separate framing, peer state, scheduling, and integrity. Verify lengths and hashes before publishing a piece as complete.
+### Acceptance Criteria
 
-Walk through the fixture by offsets and test fragmentation, duplicate messages, timeouts, and peers advertising inconsistent data. Tests do not use the Internet; connect the same logic to real sockets outside the harness.
-
-### Acceptance criteria
-
-- The representative case produces the exact output.
-- No unverified data reaches the final file.
-- Scheduling is deterministic for the same input.
+- ✅ Validates the 68-byte BitTorrent handshake contract.
