@@ -1,10 +1,18 @@
-## Vivero y barrera
+## Recolector Generacional: Hipótesis Generacional Débil
 
-Promueve supervivientes y registra referencias de objetos viejos hacia jóvenes. Conserva las capacidades anteriores y usa el fixture solo para hacer determinista la observación.
+La gran mayoría de los objetos mueren jóvenes (variables temporales, strings intermedios). Los recolectores generacionales dividen la memoria en **Generación Joven (Young)** y **Generación Vieja (Old)**.
 
-### Contrato
+### Modelo mental: Minor GC y Promoción
 
-El arnés modela el heap con objetos JSON, direcciones enteras y referencias explícitas. La salida ordena objetos por dirección para ser determinista.
+- **Minor GC**: Solo recolecta la generación joven.
+- **Envejecimiento y Promoción**: Cada objeto en la generación joven tiene una edad (`age`). Si sobrevive a un ciclo y alcanza el umbral de supervivencia (edad $ge 2$), se **promociona** a la generación vieja (`promoted`).
+- **Remembered Set**: Punteros desde la generación vieja hacia la generación joven (`oldRefs`) que deben considerarse como raíces para que los objetos jóvenes no sean recolectados erróneamente.
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "minor-gc"`, la lista de objetos jóvenes con su edad `young: [[id, edad], ...]`, referencias desde viejos `oldRefs: [[idViejo, idJoven], ...]` y las `roots`. Determinar qué objetos son promocionados, cuáles recolectados y cuáles registrados en el remembered set.
+
+#### Formato de Entrada
 
 ```json
 {
@@ -18,22 +26,27 @@ El arnés modela el heap con objetos JSON, direcciones enteras y referencias exp
 }
 ```
 
-produce exactamente:
+#### Formato de Salida
 
 ```json
-{ "promoted": [2], "collected": [1], "remembered": [10] }
+{
+  "promoted": [2],
+  "collected": [1],
+  "remembered": [10]
+}
 ```
 
-Emite JSON compacto con salto final. Una solicitud inválida deja stdout vacío, escribe `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Diseño y límites
+1. **Identifica objetos que alcanzan la madurez (edad >= 2)**:
+   - Se promocionan a la generación vieja: añádelos a `promoted`.
+2. **Identifica objetos sobrevivientes no promocionados**:
+   - Si no alcanzan la edad de promoción y no tienen referencias vivas, son recolectados en `collected`.
+3. **Registra las raíces recordadas**:
+   - Extrae los IDs de la generación vieja de `oldRefs` en `remembered`.
+4. **Emite la salida**: Escribe el resultado estructurado en stdout.
 
-Separa política, estado mutable y efectos del sistema. Haz explícitos el propietario de cada recurso, el orden de limpieza y las invariantes que deben mantenerse antes y después de la operación. No sustituyas el mecanismo central con una simulación: el fixture controla entradas y tiempo, mientras tu código implementa aislamiento, memoria o sincronización según corresponda.
+### Criterios de aceptación
 
-Prueba límites vacíos, fallos a mitad de operación y limpieza idempotente. Ordena la salida solo en la frontera de presentación.
-
-### Aceptación
-
-- El ejemplo produce la salida exacta.
-- No se filtran recursos ni se duplica trabajo.
-- Un error deja el sistema en estado coherente.
+- ✅ Promociona objetos con edad superior al umbral.
+- ✅ Rastrea las referencias intergeneracionales (Remembered Set).

@@ -1,16 +1,30 @@
-## Heap allocator
+## Heap Allocation and Memory Alignment
 
-Align blocks and preserve size and type headers. Preserve earlier capabilities and use the fixture only to make observation deterministic.
+A Garbage Collector oversees a contiguous chunk of memory known as the **Heap**. In this stage, you will implement a sequential bump allocator that enforces word alignment.
 
-### Contract
+### Mental Model: Alignment and Sequential Allocation
 
-The harness models the heap with JSON objects, integer addresses, and explicit references. Output sorts objects by address for deterministic results.
+- **Memory Alignment (`alignment`)**: Memory accesses are optimized when byte offsets are word multiples (e.g. 8 bytes). If an object requests 5 bytes with 8-byte alignment, 8 bytes are reserved:
+  `alignedSize = Math.ceil(requested / alignment) * alignment`
+- **Bump Allocation**: An allocation pointer starts at byte 0, granting contiguous slices `[startOffset, alignedSize]`.
+- **Remaining Free Space**: Any residual space between the current offset and `heapBytes` forms the free block `[[freeStart, freeSize]]`.
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "allocate"`, `heapBytes`, `requests`, and `alignment`. Output allocated `blocks` and the remaining `free` space.
+
+#### Input Format
 
 ```json
-{ "op": "allocate", "heapBytes": 32, "requests": [5, 8], "alignment": 8 }
+{
+  "op": "allocate",
+  "heapBytes": 32,
+  "requests": [5, 8],
+  "alignment": 8
+}
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
 {
@@ -22,16 +36,18 @@ produces exactly:
 }
 ```
 
-Emit compact JSON with a final newline. Invalid input leaves stdout empty, writes `error` to stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Design and limits
+1. **Validation**: Check `op === "allocate"` and valid parameters.
+2. **Iterate requests**:
+   - Align requested size to next multiple of `alignment`.
+   - If allocation exceeds `heapBytes`, exit with stderr `error`.
+   - Append `[currentOffset, alignedSize]` to `blocks`.
+   - Advance `currentOffset`.
+3. **Compute free block**: Record remaining interval up to `heapBytes`.
+4. **Emit output**: Print JSON object.
 
-Separate policy, mutable state, and system effects. Make resource ownership, cleanup order, and pre/post-operation invariants explicit. Do not replace the central mechanism with a simulation: the fixture controls inputs and time while your code implements isolation, memory, or synchronisation as appropriate.
+### Acceptance Criteria
 
-Test empty boundaries, mid-operation failures, and idempotent cleanup. Sort output only at the presentation boundary.
-
-### Acceptance
-
-- The example produces the exact output.
-- Resources are not leaked and work is not duplicated.
-- Failure leaves the system coherent.
+- ✅ Correctly aligns sizes upwards.
+- ✅ Computes sequential offsets and free memory interval.

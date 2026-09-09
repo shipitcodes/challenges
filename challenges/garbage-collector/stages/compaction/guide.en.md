@@ -1,10 +1,18 @@
-## Measured compaction
+## Memory Compaction (Sliding Compactor)
 
-Compute new addresses, move objects, and update all references. Preserve earlier capabilities and use the fixture only to make observation deterministic.
+Even with coalescing, memory can suffer external fragmentation. **Compaction** slides all live objects towards the beginning of the heap into a single contiguous block, creating a clean continuous free space.
 
-### Contract
+### Mental Model: Sliding and Pointer Forwarding
 
-The harness models the heap with JSON objects, integer addresses, and explicit references. Output sorts objects by address for deterministic results.
+1. **Sliding**: Objects slide consecutively starting at address 0.
+2. **Pointer Forwarding**: All references (`refs`) must update to target new forwarded addresses.
+3. **Moved Bytes**: Sum of sizes of objects whose addresses changed.
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "compact"` and live `objects`. Output compacted objects with forwarded references and `movedBytes`.
+
+#### Input Format
 
 ```json
 {
@@ -16,7 +24,7 @@ The harness models the heap with JSON objects, integer addresses, and explicit r
 }
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
 {
@@ -28,16 +36,14 @@ produces exactly:
 }
 ```
 
-Emit compact JSON with a final newline. Invalid input leaves stdout empty, writes `error` to stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Design and limits
+1. **Compute forwarding map**: Assign compact sequential addresses starting at 0. Accumulate `movedBytes` when an object changes position.
+2. **Rewrite pointers**: Remap `refs` according to the forwarding table.
+3. **Emit output**: Print JSON object.
 
-Separate policy, mutable state, and system effects. Make resource ownership, cleanup order, and pre/post-operation invariants explicit. Do not replace the central mechanism with a simulation: the fixture controls inputs and time while your code implements isolation, memory, or synchronisation as appropriate.
+### Acceptance Criteria
 
-Test empty boundaries, mid-operation failures, and idempotent cleanup. Sort output only at the presentation boundary.
-
-### Acceptance
-
-- The example produces the exact output.
-- Resources are not leaked and work is not duplicated.
-- Failure leaves the system coherent.
+- ✅ Eliminates external fragmentation.
+- ✅ Forwards all pointer references cleanly.
+- ✅ Tracks moved bytes accurately.

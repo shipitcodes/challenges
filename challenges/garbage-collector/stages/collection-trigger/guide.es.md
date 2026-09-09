@@ -1,10 +1,22 @@
-## Disparo y métricas
+## Disparadores de Recolección (Trigger Heuristics)
 
-Dispara GC por presión del heap y registra pausa, bytes vivos y recuperados. Conserva las capacidades anteriores y usa el fixture solo para hacer determinista la observación.
+Ejecutar el recolector de basura en cada asignación ralentizaría enormemente el programa. Por ello, el recolector solo se activa cuando la memoria ocupada supera un umbral de saturación (`threshold`, por ejemplo 80% de la capacidad).
 
-### Contrato
+### Modelo mental: Decisión de disparo y memoria recuperada
 
-El arnés modela el heap con objetos JSON, direcciones enteras y referencias explícitas. La salida ordena objetos por dirección para ser determinista.
+- **Condición de disparo**:
+  `tasaUso = allocated / capacity`
+  Si `tasaUso >= threshold`: `collect = true`. Si no: `collect = false`.
+- **Memoria reclamada**:
+  `reclaimed = allocated - liveAfter`
+- **Siguiente umbral**:
+  Se conserva el umbral establecido (`nextThreshold = threshold`).
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "trigger"`, `allocated`, `capacity`, `threshold` y `liveAfter`. Devolver si se disparó la recolección, cuántos bytes se reclamaron y el próximo umbral.
+
+#### Formato de Entrada
 
 ```json
 {
@@ -16,22 +28,24 @@ El arnés modela el heap con objetos JSON, direcciones enteras y referencias exp
 }
 ```
 
-produce exactamente:
+#### Formato de Salida
 
 ```json
-{ "collect": true, "reclaimed": 50, "nextThreshold": 0.8 }
+{
+  "collect": true,
+  "reclaimed": 50,
+  "nextThreshold": 0.8
+}
 ```
 
-Emite JSON compacto con salto final. Una solicitud inválida deja stdout vacío, escribe `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Diseño y límites
+1. **Calcula la tasa de uso**: `usage = allocated / capacity`.
+2. **Determina si se dispara**: `collect = usage >= threshold`.
+3. **Calcula bytes reclamados**: `reclaimed = collect ? (allocated - liveAfter) : 0`.
+4. **Emite la salida**: Escribe `{"collect": collect, "reclaimed": reclaimed, "nextThreshold": threshold}` en stdout.
 
-Separa política, estado mutable y efectos del sistema. Haz explícitos el propietario de cada recurso, el orden de limpieza y las invariantes que deben mantenerse antes y después de la operación. No sustituyas el mecanismo central con una simulación: el fixture controla entradas y tiempo, mientras tu código implementa aislamiento, memoria o sincronización según corresponda.
+### Criterios de aceptación
 
-Prueba límites vacíos, fallos a mitad de operación y limpieza idempotente. Ordena la salida solo en la frontera de presentación.
-
-### Aceptación
-
-- El ejemplo produce la salida exacta.
-- No se filtran recursos ni se duplica trabajo.
-- Un error deja el sistema en estado coherente.
+- ✅ Dispara la recolección cuando el uso alcanza o supera el umbral.
+- ✅ Calcula correctamente la memoria liberada.

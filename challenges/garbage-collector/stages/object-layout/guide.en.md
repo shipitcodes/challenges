@@ -1,31 +1,51 @@
-## Object layout
+## Object Layout and Pointer Offsets
 
-Distinguish pointer fields from scalar data using precise metadata. Preserve earlier capabilities and use the fixture only to make observation deterministic.
+Objects on the heap comprise an object header storing GC metadata followed by the payload fields.
 
-### Contract
+### Mental Model: Headers and Reference Offsets
 
-The harness models the heap with JSON objects, integer addresses, and explicit references. Output sorts objects by address for deterministic results.
+- **Header (`headerBytes`)**: Spans one machine word (`wordBytes`, 8 bytes on 64-bit platforms).
+- **Payload (`payloadBytes`)**: Each field occupies one word:
+  `payloadBytes = fields.length * wordBytes`
+- **Pointer Offsets (`pointerOffsets`)**: Offsets from the start of the object pointing to heap references (`"ref"` fields):
+  - Field 0 sits at offset `wordBytes`.
+  - Field $i$ sits at offset `wordBytes + i * wordBytes`.
+  - Offsets are recorded only for fields of type `"ref"`.
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "layout"`, object `type`, `fields`, and `wordBytes`. Compute `headerBytes`, `payloadBytes`, and `pointerOffsets`.
+
+#### Input Format
 
 ```json
-{ "op": "layout", "type": "pair", "fields": ["ref", "int"], "wordBytes": 8 }
+{
+  "op": "layout",
+  "type": "pair",
+  "fields": ["ref", "int"],
+  "wordBytes": 8
+}
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
-{ "headerBytes": 8, "payloadBytes": 16, "pointerOffsets": [8] }
+{
+  "headerBytes": 8,
+  "payloadBytes": 16,
+  "pointerOffsets": [8]
+}
 ```
 
-Emit compact JSON with a final newline. Invalid input leaves stdout empty, writes `error` to stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Design and limits
+1. **Header size**: `headerBytes = wordBytes`.
+2. **Payload size**: `payloadBytes = fields.length * wordBytes`.
+3. **Map pointer offsets**: Loop through `fields`. If `"ref"`, record `headerBytes + i * wordBytes`.
+4. **Emit output**: Print JSON object.
 
-Separate policy, mutable state, and system effects. Make resource ownership, cleanup order, and pre/post-operation invariants explicit. Do not replace the central mechanism with a simulation: the fixture controls inputs and time while your code implements isolation, memory, or synchronisation as appropriate.
+### Acceptance Criteria
 
-Test empty boundaries, mid-operation failures, and idempotent cleanup. Sort output only at the presentation boundary.
-
-### Acceptance
-
-- The example produces the exact output.
-- Resources are not leaked and work is not duplicated.
-- Failure leaves the system coherent.
+- ✅ Sizes header to single machine word.
+- ✅ Sizes payload based on field count.
+- ✅ Discovers pointer offsets for GC tracing.

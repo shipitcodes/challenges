@@ -1,10 +1,23 @@
-## Barrido
+## Fase de Barrido (Sweep Phase)
 
-Libera objetos no marcados y limpia las marcas de los supervivientes. Conserva las capacidades anteriores y usa el fixture solo para hacer determinista la observación.
+Tras la fase de marcado, la fase de barrido (_Sweep_) recorre linealmente todo el heap:
 
-### Contrato
+- Los objetos que tienen la bandera de marcado activa (`marked === true`) se conservan en la lista de objetos vivos (`live`).
+- Los objetos no marcados (`marked === false`) han muerto; su memoria se recupera y se añade a la lista de bloques libres (`free: [[inicio, tamaño], ...]`).
 
-El arnés modela el heap con objetos JSON, direcciones enteras y referencias explícitas. La salida ordena objetos por dirección para ser determinista.
+### Modelo mental: Separación de vivos y libres
+
+Cada entrada en `objects` tiene el formato `[direccion, marked, tamaño]`:
+
+- `[0, true, 16]`: Marcado vivo -> se agrega `0` a `live`.
+- `[16, false, 8]`: No marcado (muerto) -> se agrega `[16, 8]` a `free`.
+- `[24, true, 8]`: Marcado vivo -> se agrega `24` a `live`.
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "sweep"` y la lista de objetos del heap `objects: [[at, marked, size], ...]`. Devolver `live` y `free`.
+
+#### Formato de Entrada
 
 ```json
 {
@@ -17,22 +30,25 @@ El arnés modela el heap con objetos JSON, direcciones enteras y referencias exp
 }
 ```
 
-produce exactamente:
+#### Formato de Salida
 
 ```json
-{ "live": [0, 24], "free": [[16, 8]] }
+{
+  "live": [0, 24],
+  "free": [[16, 8]]
+}
 ```
 
-Emite JSON compacto con salto final. Una solicitud inválida deja stdout vacío, escribe `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Diseño y límites
+1. **Inicializa acumuladores**: `live = []`, `free = []`.
+2. **Recorre linealmente los objetos**:
+   - Para cada `[at, marked, size]` en `objects`:
+     - Si `marked === true`: agrega `at` a `live`.
+     - Si `marked === false`: agrega `[at, size]` a `free`.
+3. **Emite la salida**: Escribe `{"live": live, "free": free}` en stdout.
 
-Separa política, estado mutable y efectos del sistema. Haz explícitos el propietario de cada recurso, el orden de limpieza y las invariantes que deben mantenerse antes y después de la operación. No sustituyas el mecanismo central con una simulación: el fixture controla entradas y tiempo, mientras tu código implementa aislamiento, memoria o sincronización según corresponda.
+### Criterios de aceptación
 
-Prueba límites vacíos, fallos a mitad de operación y limpieza idempotente. Ordena la salida solo en la frontera de presentación.
-
-### Aceptación
-
-- El ejemplo produce la salida exacta.
-- No se filtran recursos ni se duplica trabajo.
-- Un error deja el sistema en estado coherente.
+- ✅ Conserva los objetos marcados en `live`.
+- ✅ Recupera la memoria de los objetos no marcados en `free`.

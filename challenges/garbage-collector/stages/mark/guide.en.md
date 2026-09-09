@@ -1,10 +1,21 @@
-## Graph marking
+## Mark Phase (Graph Tracing)
 
-Traverse references with a work stack and tolerate cycles. Preserve earlier capabilities and use the fixture only to make observation deterministic.
+In a Mark-and-Sweep collector, the mark phase traces the object graph starting from roots, flagging all reachable live objects.
 
-### Contract
+### Mental Model: Graph Traversal (BFS / DFS)
 
-The harness models the heap with JSON objects, integer addresses, and explicit references. Output sorts objects by address for deterministic results.
+1. Start at `roots`.
+2. Push roots onto a worklist/queue.
+3. While queue has elements:
+   - Pop address. If unvisited, mark it live.
+   - Traverse outward `refs` and enqueue them.
+4. Output sorted marked addresses.
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "mark"`, `roots`, and `objects`. Output sorted reachable addresses in `marked`.
+
+#### Input Format
 
 ```json
 {
@@ -18,22 +29,23 @@ The harness models the heap with JSON objects, integer addresses, and explicit r
 }
 ```
 
-produces exactly:
+#### Output Format
 
 ```json
-{ "marked": [0, 16] }
+{
+  "marked": [0, 16]
+}
 ```
 
-Emit compact JSON with a final newline. Invalid input leaves stdout empty, writes `error` to stderr, and exits non-zero.
+### Step-by-Step Implementation Guide
 
-### Design and limits
+1. **Index objects**: Map `at` to its outgoing `refs`.
+2. **Traverse graph**: Use a Set to prevent cyclic loops.
+3. **Sort output**: Sort marked addresses numerically ascending.
+4. **Emit output**: Print JSON object.
 
-Separate policy, mutable state, and system effects. Make resource ownership, cleanup order, and pre/post-operation invariants explicit. Do not replace the central mechanism with a simulation: the fixture controls inputs and time while your code implements isolation, memory, or synchronisation as appropriate.
+### Acceptance Criteria
 
-Test empty boundaries, mid-operation failures, and idempotent cleanup. Sort output only at the presentation boundary.
-
-### Acceptance
-
-- The example produces the exact output.
-- Resources are not leaked and work is not duplicated.
-- Failure leaves the system coherent.
+- ✅ Discovers all reachable nodes transitively.
+- ✅ Handles cyclic references cleanly.
+- ✅ Excludes unreachable nodes.

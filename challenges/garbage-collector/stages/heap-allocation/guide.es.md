@@ -1,16 +1,30 @@
-## Asignador del heap
+## Asignación en el Heap y Alineación de Memoria
 
-Alinea bloques y conserva cabeceras de tamaño y tipo. Conserva las capacidades anteriores y usa el fixture solo para hacer determinista la observación.
+El recolector de basura (Garbage Collector o GC) gestiona un bloque contiguo de memoria llamado **Heap**. En esta etapa construirás el asignador básico (_bump allocator_) que reserva memoria contigua y respeta la alineación de palabras.
 
-### Contrato
+### Modelo mental: Alineación y puntero de asignación
 
-El arnés modela el heap con objetos JSON, direcciones enteras y referencias explícitas. La salida ordena objetos por dirección para ser determinista.
+- **Alineación de memoria (`alignment`)**: La CPU accede a la memoria de forma más eficiente cuando las direcciones son múltiplos de la palabra del procesador (por ejemplo, 8 bytes). Si un objeto solicita 5 bytes y la alineación es 8, se deben reservar 8 bytes:
+  `tamañoAlineado = Math.ceil(solicitud / alignment) * alignment`
+- **Asignación secuencial**: El puntero comienza en el byte `0`. Cada petición asigna `[inicio, tamañoAlineado]` y avanza el puntero.
+- **Espacio libre**: El remanente entre el puntero final y la capacidad total del heap (`heapBytes`) constituye el bloque libre restante `[[inicioLibre, bytesLibres]]`.
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con `op: "allocate"`, el tamaño total `heapBytes`, una lista de peticiones en bytes `requests` y la `alignment`. Devolver los bloques asignados en `blocks` y el bloque remanente en `free`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "allocate", "heapBytes": 32, "requests": [5, 8], "alignment": 8 }
+{
+  "op": "allocate",
+  "heapBytes": 32,
+  "requests": [5, 8],
+  "alignment": 8
+}
 ```
 
-produce exactamente:
+#### Formato de Salida
 
 ```json
 {
@@ -22,16 +36,23 @@ produce exactamente:
 }
 ```
 
-Emite JSON compacto con salto final. Una solicitud inválida deja stdout vacío, escribe `error` en stderr y termina con código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Diseño y límites
+1. **Lectura y validación**: Verifica que `op === "allocate"` y que los campos numéricos sean positivos.
+2. **Asigna cada petición en orden**:
+   - Inicializa `currentOffset = 0` y `blocks = []`.
+   - Para cada petición en `requests`:
+     - Calcula el tamaño alineado hacia arriba como múltiplo de `alignment`.
+     - Si `currentOffset + tamañoAlineado > heapBytes`: la memoria del heap es insuficiente, emite `error` en stderr y sal con código 1.
+     - Agrega `[currentOffset, tamañoAlineado]` a `blocks`.
+     - Avanza `currentOffset += tamañoAlineado`.
+3. **Calcula el bloque libre restante**:
+   - Si `currentOffset < heapBytes`: `free = [[currentOffset, heapBytes - currentOffset]]`.
+   - Si se consumió exactamente todo el heap: `free = []`.
+4. **Emite la salida**: Escribe `{"blocks": blocks, "free": free}` en stdout.
 
-Separa política, estado mutable y efectos del sistema. Haz explícitos el propietario de cada recurso, el orden de limpieza y las invariantes que deben mantenerse antes y después de la operación. No sustituyas el mecanismo central con una simulación: el fixture controla entradas y tiempo, mientras tu código implementa aislamiento, memoria o sincronización según corresponda.
+### Criterios de aceptación
 
-Prueba límites vacíos, fallos a mitad de operación y limpieza idempotente. Ordena la salida solo en la frontera de presentación.
-
-### Aceptación
-
-- El ejemplo produce la salida exacta.
-- No se filtran recursos ni se duplica trabajo.
-- Un error deja el sistema en estado coherente.
+- ✅ Redondea hacia arriba cada petición al siguiente múltiplo de `alignment`.
+- ✅ Asigna direcciones continuas desde el desplazamiento 0.
+- ✅ Reporta con exactitud el bloque de memoria restante en `free`.
