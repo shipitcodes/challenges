@@ -5,7 +5,7 @@
   "tags": ["machine-learning", "neural-networks", "math", "optimization"],
   "languages": ["python", "ts"],
   "estimatedHours": 6,
-  "status": "available",
+  "status": "beta",
   "publishedAt": "2026-09-08",
   "defaultLocale": "es"
 }
