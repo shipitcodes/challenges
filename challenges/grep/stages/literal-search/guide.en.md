@@ -1,33 +1,51 @@
-## Literal search
+## Literal String Search
 
-Find a literal string while preserving matching-line order. This stage adds one observable capability to the project; keep every operation from earlier stages working.
+In this first stage, you will build the core of `grep`: scanning text line by line for an exact literal substring match and collecting all matching lines.
 
-### Model and contract
+### Mental Model: Line-by-Line Filtering
 
-The harness reads one JSON request from stdin and returns one compact JSON response. The request models arguments, files, and text without depending on the runner filesystem.
+`grep` processes text by splitting it into lines separated by `\n`.
+For each line:
 
-Representative input:
+- Checks whether the line contains the exact `pattern` substring.
+- If it does, adds the line to the `matches` list.
+- If at least one match is found, `exit` is `0`. If no matches are found, `exit` is `1`.
+
+### Your Goal in this Stage
+
+Read a JSON object from **stdin** with `op: "search"`, literal substring `pattern`, and `text`. Return a JSON object with the list of matching lines in `matches` and the process exit code in `exit`.
+
+#### Input Format
 
 ```json
-{ "op": "search", "pattern": "sol", "text": "sol\nluna\ngirasol\n" }
+{
+  "op": "search",
+  "pattern": "sol",
+  "text": "sol\nluna\ngirasol\n"
+}
 ```
 
-Exact output:
+#### Output Format
 
 ```json
-{ "matches": ["sol", "girasol"], "exit": 0 }
+{
+  "matches": ["sol", "girasol"],
+  "exit": 0
+}
 ```
 
-The output ends with a newline. For an invalid request, leave stdout empty, write a diagnostic containing `error` to stderr, and exit with a non-zero status.
+### Step-by-Step Implementation Guide
 
-### How to approach it
+1. **Parse and validate input**: Ensure `op === "search"` and required fields exist.
+2. **Split into lines**: Split `text` by `\n`. If trailing newline creates an empty trailing slice, ignore it.
+3. **Literal search**: For each line, check if it contains `pattern` (`line.includes(pattern)`). Collect matches.
+4. **Determine exit status**:
+   - If `matches.length > 0`, set `exit = 0`.
+   - If `matches.length === 0`, set `exit = 1`.
+5. **Emit output**: Print JSON object with `matches` and `exit` to stdout.
 
-Keep input parsing, core logic, and output serialization separate. First write down the invariants behind “literal search”, walk through the example by hand, and exercise boundaries before optimizing. Do not replace the mechanism taught by this stage with a library function that solves it completely.
+### Acceptance Criteria
 
-Pay particular attention to empty inputs, index or length boundaries, and malformed data. The result must be deterministic: preserve the ordering required by the request and emit compact JSON.
-
-### Acceptance criteria
-
-- The representative input produces exactly the output shown.
-- Invalid input follows the stderr and exit-status contract.
-- Capabilities from earlier stages keep working.
+- ✅ Finds all lines containing the substring.
+- ✅ Case-sensitive matching.
+- ✅ Returns `exit: 0` when matches exist and `exit: 1` when no matches are found.

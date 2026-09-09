@@ -1,12 +1,24 @@
-## Invert and number
+## Invert Matches (-v) and Line Numbers (-n)
 
-Combine inverted selection with one-based line numbers. This stage adds one observable capability to the project; keep every operation from earlier stages working.
+Two classic grep flags:
 
-### Model and contract
+- `-v` (invert match): Selects lines that do **not** match the pattern.
+- `-n` (line numbers): Prefixes each matched line with its 1-indexed line number (`"1:first line"`, `"2:second line"`).
 
-The harness reads one JSON request from stdin and returns one compact JSON response. The request models arguments, files, and text without depending on the runner filesystem.
+### Mental Model: Composing Flags
 
-Representative input:
+Flags can be combined in any order (e.g. `flags: ["v", "n"]`):
+
+1. Process lines with 1-based index `lineNum = 1, 2, ...`.
+2. Check pattern condition.
+3. If `"v"` is active, invert the acceptance condition.
+4. If `"n"` is active, format accepted line as `"<lineNum>:<content>"`.
+
+### Your Goal in this Stage
+
+Support flags `"v"` and `"n"` individually and in combination.
+
+#### Input Format
 
 ```json
 {
@@ -17,22 +29,26 @@ Representative input:
 }
 ```
 
-Exact output:
+#### Output Format
 
 ```json
-{ "matches": ["2:fail"], "exit": 0 }
+{
+  "matches": ["2:fail"],
+  "exit": 0
+}
 ```
 
-The output ends with a newline. For an invalid request, leave stdout empty, write a diagnostic containing `error` to stderr, and exit with a non-zero status.
+### Step-by-Step Implementation Guide
 
-### How to approach it
+1. **Inspect active flags**: Check for `"v"`, `"n"`, and `"i"`.
+2. **Iterate with 1-based line number**:
+   - Evaluate line match.
+   - Invert match condition if `"v"` is present.
+   - If selected: prefix with `lineNum + ":"` if `"n"` is present.
+3. **Format output**: Set `exit: 0` if matches exist, else `1`. Emit JSON.
 
-Keep input parsing, core logic, and output serialization separate. First write down the invariants behind “invert and number”, walk through the example by hand, and exercise boundaries before optimizing. Do not replace the mechanism taught by this stage with a library function that solves it completely.
+### Acceptance Criteria
 
-Pay particular attention to empty inputs, index or length boundaries, and malformed data. The result must be deterministic: preserve the ordering required by the request and emit compact JSON.
-
-### Acceptance criteria
-
-- The representative input produces exactly the output shown.
-- Invalid input follows the stderr and exit-status contract.
-- Capabilities from earlier stages keep working.
+- ✅ `"v"` selects non-matching lines.
+- ✅ `"n"` prefixes 1-based line numbers.
+- ✅ Seamless combination of `"v"` and `"n"`.

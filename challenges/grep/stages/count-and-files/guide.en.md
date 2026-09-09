@@ -1,12 +1,20 @@
-## Counting and multiple files
+## Multi-file Search and Match Count (-c)
 
-Count matches per file and emit filenames in input order. This stage adds one observable capability to the project; keep every operation from earlier stages working.
+In production usage, `grep` often searches across multiple files simultaneously. The `-c` flag prints the count of matching lines per file instead of the line text.
 
-### Model and contract
+### Mental Model: Per-File Counts
 
-The harness reads one JSON request from stdin and returns one compact JSON response. The request models arguments, files, and text without depending on the runner filesystem.
+When `"c"` flag is supplied alongside `files: [[name1, content1], ...]`:
 
-Representative input:
+- Count matching lines in each file independently.
+- Output contains `counts: [[name, count], ...]` matching the file order.
+- Exit status is `0` if **at least one file** has $>0$ matches; if all counts are 0, `exit` is `1`.
+
+### Your Goal in this Stage
+
+Support multi-file search with the `"c"` counting flag.
+
+#### Input Format
 
 ```json
 {
@@ -20,7 +28,7 @@ Representative input:
 }
 ```
 
-Exact output:
+#### Output Format
 
 ```json
 {
@@ -32,16 +40,18 @@ Exact output:
 }
 ```
 
-The output ends with a newline. For an invalid request, leave stdout empty, write a diagnostic containing `error` to stderr, and exit with a non-zero status.
+### Step-by-Step Implementation Guide
 
-### How to approach it
+1. **Detect multi-file mode**: Inspect `files` and check for `"c"` in `flags`.
+2. **Process each file**:
+   - Split file content into lines.
+   - Count matching lines (honoring other flags like `"i"` or `"v"`).
+   - Append `[filename, count]` to `counts`.
+3. **Set overall exit status**: `0` if any count $> 0$, else `1`.
+4. **Emit output**: Print JSON to stdout.
 
-Keep input parsing, core logic, and output serialization separate. First write down the invariants behind “counting and multiple files”, walk through the example by hand, and exercise boundaries before optimizing. Do not replace the mechanism taught by this stage with a library function that solves it completely.
+### Acceptance Criteria
 
-Pay particular attention to empty inputs, index or length boundaries, and malformed data. The result must be deterministic: preserve the ordering required by the request and emit compact JSON.
-
-### Acceptance criteria
-
-- The representative input produces exactly the output shown.
-- Invalid input follows the stderr and exit-status contract.
-- Capabilities from earlier stages keep working.
+- ✅ Emits accurate match counts per file.
+- ✅ Preserves input file order.
+- ✅ Sets `exit: 0` when matches exist across the fileset, `1` when all are zero.

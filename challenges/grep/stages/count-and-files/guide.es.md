@@ -1,12 +1,20 @@
-## Conteo y varios archivos
+## Búsqueda Multifichero y Conteo (-c)
 
-Cuenta coincidencias por archivo y produce nombres en orden de entrada. Esta etapa añade una capacidad observable al proyecto; conserva las operaciones que ya funcionaban en etapas anteriores.
+En el mundo real, `grep` suele ejecutarse sobre varios archivos simultáneamente. La bandera `-c` modifica el comportamiento para que no imprima las líneas coincidentes, sino el **conteo total de líneas coincidentes por archivo**.
 
-### Modelo y contrato
+### Modelo mental: Conteo por fichero
 
-El arnés recibe una solicitud JSON por stdin y devuelve una respuesta JSON compacta. La solicitud modela argumentos, archivos y texto sin depender del sistema de archivos del runner.
+Cuando la bandera `"c"` está presente y se recibe una lista de archivos `files: [[nombre1, contenido1], [nombre2, contenido2], ...]`:
 
-Entrada representativa:
+- Se cuenta cuántas líneas coinciden en cada archivo de forma independiente.
+- La salida devuelve un arreglo `counts: [[nombre, conteo], ...]` conservando el orden de los archivos.
+- El código de salida `exit` es `0` si **al menos un archivo** tuvo 1 o más coincidencias; si todos los archivos tuvieron conteo `0`, el código es `1`.
+
+### Tu objetivo en esta etapa
+
+Soportar búsquedas sobre el arreglo `files` con la bandera de conteo `"c"`.
+
+#### Formato de Entrada
 
 ```json
 {
@@ -20,7 +28,7 @@ Entrada representativa:
 }
 ```
 
-Salida exacta:
+#### Formato de Salida
 
 ```json
 {
@@ -32,16 +40,23 @@ Salida exacta:
 }
 ```
 
-La salida termina con un salto de línea. Ante una solicitud inválida, deja stdout vacío, escribe un diagnóstico que contenga `error` en stderr y termina con un código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Cómo abordarlo
-
-Separa el análisis de la entrada de la lógica central y de la serialización de salida. Define primero las invariantes que implica «conteo y varios archivos», recorre el ejemplo a mano y prueba los límites antes de optimizar. No sustituyas el mecanismo que enseña esta etapa con una función de biblioteca que ya lo resuelva por completo.
-
-Cuida especialmente entradas vacías, límites de índices o longitudes y datos mal formados. El resultado debe ser determinista: conserva el orden indicado por la solicitud y usa JSON compacto.
+1. **Detecta modo multiarchivo y conteo**:
+   - Revisa si la entrada incluye `files`.
+   - Verifica si `flags` contiene `"c"`.
+2. **Procesa cada archivo**:
+   - Para cada par `[filename, content]` en `files`:
+     - Divide el contenido en líneas.
+     - Cuenta cuántas líneas satisfacen la condición de búsqueda (respetando banderas como `"v"` o `"i"`).
+     - Agrega `[filename, count]` al arreglo `counts`.
+3. **Determina el código de salida global**:
+   - Si la suma de conteos de todos los archivos es $> 0$, `exit = 0`.
+   - Si ningún archivo tuvo coincidencias (todos en 0), `exit = 1`.
+4. **Emite la salida**: Escribe `{"counts": [...], "exit": <0 o 1>}` en stdout.
 
 ### Criterios de aceptación
 
-- La entrada representativa produce exactamente la salida mostrada.
-- Las entradas inválidas siguen el contrato de stderr y código de salida.
-- Las capacidades de etapas anteriores continúan funcionando.
+- ✅ Produce el par `[nombre, conteo]` para cada archivo en el orden recibido.
+- ✅ Respeta banderas combinadas (como invertir con `"v"`).
+- ✅ Fija `exit: 0` si algún archivo tuvo coincidencias, y `exit: 1` si todos fueron cero.

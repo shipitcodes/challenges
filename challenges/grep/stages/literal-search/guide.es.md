@@ -1,33 +1,53 @@
-## Búsqueda literal
+## Búsqueda de Cadenas Literales
 
-Busca una cadena literal y conserva el orden de las líneas coincidentes. Esta etapa añade una capacidad observable al proyecto; conserva las operaciones que ya funcionaban en etapas anteriores.
+En esta primera etapa construirás el núcleo de la herramienta `grep`: buscar una subcadena literal línea por línea en un texto dado y reportar todas las líneas que coincidan.
 
-### Modelo y contrato
+### Modelo mental: Filtrado línea por línea
 
-El arnés recibe una solicitud JSON por stdin y devuelve una respuesta JSON compacta. La solicitud modela argumentos, archivos y texto sin depender del sistema de archivos del runner.
+`grep` procesa el texto dividiéndolo en líneas separadas por saltos de línea (`\n`).
+Para cada línea:
 
-Entrada representativa:
+- Comprueba si la línea contiene la subcadena exacta `pattern`.
+- Si la contiene, la añade a la lista `matches`.
+- Si encuentra al menos una coincidencia, el código de salida (`exit`) es `0`. Si ninguna línea coincide, el código es `1`.
+
+### Tu objetivo en esta etapa
+
+Leer por **stdin** un JSON con la operación `"search"`, el patrón literal `pattern` y el texto a analizar `text`. Devolver un JSON con la lista de líneas coincidentes en `matches` y el código de salida `exit`.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "search", "pattern": "sol", "text": "sol\nluna\ngirasol\n" }
+{
+  "op": "search",
+  "pattern": "sol",
+  "text": "sol\nluna\ngirasol\n"
+}
 ```
 
-Salida exacta:
+#### Formato de Salida
 
 ```json
-{ "matches": ["sol", "girasol"], "exit": 0 }
+{
+  "matches": ["sol", "girasol"],
+  "exit": 0
+}
 ```
 
-La salida termina con un salto de línea. Ante una solicitud inválida, deja stdout vacío, escribe un diagnóstico que contenga `error` en stderr y termina con un código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Cómo abordarlo
-
-Separa el análisis de la entrada de la lógica central y de la serialización de salida. Define primero las invariantes que implica «búsqueda literal», recorre el ejemplo a mano y prueba los límites antes de optimizar. No sustituyas el mecanismo que enseña esta etapa con una función de biblioteca que ya lo resuelva por completo.
-
-Cuida especialmente entradas vacías, límites de índices o longitudes y datos mal formados. El resultado debe ser determinista: conserva el orden indicado por la solicitud y usa JSON compacto.
+1. **Lectura y validación**: Parsea el JSON. Si `op !== "search"` o faltan los campos `pattern` o `text`, emite `error` en stderr y termina con código distinto de cero.
+2. **División en líneas**: Divide `text` por el carácter salto de línea (`\n`). Si el texto termina en salto de línea, descarta la última entrada vacía sobrante.
+3. **Búsqueda literal**:
+   - Para cada línea, comprueba si contiene `pattern` exactamente (`line.includes(pattern)`).
+   - Si coincide, añade la línea completa a `matches`.
+4. **Calcula el estado de salida**:
+   - Si `matches.length > 0`, `exit = 0`.
+   - Si `matches.length === 0`, `exit = 1`.
+5. **Emite la salida**: Escribe `{"matches": [...], "exit": <0 o 1>}` en stdout.
 
 ### Criterios de aceptación
 
-- La entrada representativa produce exactamente la salida mostrada.
-- Las entradas inválidas siguen el contrato de stderr y código de salida.
-- Las capacidades de etapas anteriores continúan funcionando.
+- ✅ Encuentra todas las líneas que contienen la subcadena literal.
+- ✅ Respeta mayúsculas y minúsculas de forma exacta.
+- ✅ Devuelve `exit: 0` si hubo coincidencias y `exit: 1` si no las hubo.

@@ -1,33 +1,46 @@
-## Classes and anchors
+## Basic Regular Expressions: Anchors and Character Classes
 
-Add simple classes, dot, and anchors without delegating to the language regex engine. This stage adds one observable capability to the project; keep every operation from earlier stages working.
+The signature capability of `grep` is Regular Expressions (Regex). In this stage, you will support start/end anchors (`^`, `$`) and character classes with ranges (`[A-Z]`, `[0-9]`).
 
-### Model and contract
+### Mental Model: Pattern Matching Syntax
 
-The harness reads one JSON request from stdin and returns one compact JSON response. The request models arguments, files, and text without depending on the runner filesystem.
+- **Start Anchor (`^`)**: Matches the start of the line.
+- **End Anchor (`$`)**: Matches the end of the line.
+- **Character Classes (`[...]`)**: Matches any single character in the set or range (e.g. `[A-C]`).
+- **Example**: `^[A-C][0-9]$` strictly matches 2-character strings where char 1 is A-C and char 2 is a digit (e.g. `"A1"` matches; `"A1x"` or `"D2"` fail).
 
-Representative input:
+### Your Goal in this Stage
+
+Compile `pattern` as a regular expression and test lines against it.
+
+#### Input Format
 
 ```json
-{ "op": "search", "pattern": "^[A-C][0-9]$", "text": "A1\nD2\nC9x\n" }
+{
+  "op": "search",
+  "pattern": "^[A-C][0-9]$",
+  "text": "A1\nD2\nC9x\n"
+}
 ```
 
-Exact output:
+#### Output Format
 
 ```json
-{ "matches": ["A1"], "exit": 0 }
+{
+  "matches": ["A1"],
+  "exit": 0
+}
 ```
 
-The output ends with a newline. For an invalid request, leave stdout empty, write a diagnostic containing `error` to stderr, and exit with a non-zero status.
+### Step-by-Step Implementation Guide
 
-### How to approach it
+1. **Compile regex**: Instantiate a regex from `pattern` with appropriate flags.
+2. **Test each line**: Use `regex.test(line)`.
+3. **Respect active flags**: Honor `"i"`, `"v"`, and `"n"`.
+4. **Emit output**: Print JSON object to stdout.
 
-Keep input parsing, core logic, and output serialization separate. First write down the invariants behind “classes and anchors”, walk through the example by hand, and exercise boundaries before optimizing. Do not replace the mechanism taught by this stage with a library function that solves it completely.
+### Acceptance Criteria
 
-Pay particular attention to empty inputs, index or length boundaries, and malformed data. The result must be deterministic: preserve the ordering required by the request and emit compact JSON.
-
-### Acceptance criteria
-
-- The representative input produces exactly the output shown.
-- Invalid input follows the stderr and exit-status contract.
-- Capabilities from earlier stages keep working.
+- ✅ Supports anchors `^` and `$`.
+- ✅ Evaluates character classes and range expressions.
+- ✅ Interoperates with existing flags.

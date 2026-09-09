@@ -1,33 +1,48 @@
-## stdin y código de salida
+## Códigos de Salida Estándar de grep
 
-Distingue entre coincidencia, ausencia de resultados y error de uso. Esta etapa añade una capacidad observable al proyecto; conserva las operaciones que ya funcionaban en etapas anteriores.
+En Unix, el código de salida de `grep` es fundamental para su uso en scripts:
 
-### Modelo y contrato
+- `0`: Se encontró al menos una coincidencia.
+- `1`: La búsqueda se ejecutó correctamente pero no se encontró ninguna coincidencia.
+- `2` (o código de error en el proceso): Entrada inválida, sintaxis corrupta o error irrecuperable.
 
-El arnés recibe una solicitud JSON por stdin y devuelve una respuesta JSON compacta. La solicitud modela argumentos, archivos y texto sin depender del sistema de archivos del runner.
+### Modelo mental: Distinguir ausencia de coincidencias vs error real
 
-Entrada representativa:
+Un resultado vacío (`matches: []`) **no** es un error del programa: es una búsqueda válida que concluyó sin hallazgos (`exit: 1`). Por el contrario, un JSON malformado o una operación no reconocida es un error real del sistema y debe provocar una salida con código de error y mensaje de diagnóstico.
+
+### Tu objetivo en esta etapa
+
+Afianzar el manejo de los códigos de salida estándar ante búsquedas sin resultados y ante entradas corruptas.
+
+#### Formato de Entrada
 
 ```json
-{ "op": "search", "pattern": "x", "text": "a\nb\n" }
+{
+  "op": "search",
+  "pattern": "x",
+  "text": "a\nb\n"
+}
 ```
 
-Salida exacta:
+#### Formato de Salida
 
 ```json
-{ "matches": [], "exit": 1 }
+{
+  "matches": [],
+  "exit": 1
+}
 ```
 
-La salida termina con un salto de línea. Ante una solicitud inválida, deja stdout vacío, escribe un diagnóstico que contenga `error` en stderr y termina con un código distinto de cero.
+### Qué debes hacer paso a paso
 
-### Cómo abordarlo
-
-Separa el análisis de la entrada de la lógica central y de la serialización de salida. Define primero las invariantes que implica «stdin y código de salida», recorre el ejemplo a mano y prueba los límites antes de optimizar. No sustituyas el mecanismo que enseña esta etapa con una función de biblioteca que ya lo resuelva por completo.
-
-Cuida especialmente entradas vacías, límites de índices o longitudes y datos mal formados. El resultado debe ser determinista: conserva el orden indicado por la solicitud y usa JSON compacto.
+1. **Valida la estructura de entrada**: Si el JSON no es válido, si `op` no es reconocido o faltan campos obligatorios, escribe un diagnóstico con la palabra `error` en stderr y sal con código de proceso distinto de cero.
+2. **Ejecuta la búsqueda**: Procesa cada línea comparándola contra `pattern`.
+3. **Determina `exit`**:
+   - Si se encontraron coincidencias: `matches` contiene las líneas y `exit: 0`.
+   - Si no hubo ninguna coincidencia: `matches: []` y `exit: 1`.
+4. **Emite la salida**: Escribe el JSON resultante en stdout.
 
 ### Criterios de aceptación
 
-- La entrada representativa produce exactamente la salida mostrada.
-- Las entradas inválidas siguen el contrato de stderr y código de salida.
-- Las capacidades de etapas anteriores continúan funcionando.
+- ✅ Devuelve `exit: 1` con lista vacía ante búsquedas sin coincidencias.
+- ✅ Termina con código de salida distinto de cero y `error` en stderr ante entradas inválidas.
