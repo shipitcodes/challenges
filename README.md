@@ -1,5 +1,7 @@
 # Shipcode Challenges
 
+[![Validate content](https://github.com/shipitcodes/challenges/actions/workflows/validate.yml/badge.svg)](https://github.com/shipitcodes/challenges/actions/workflows/validate.yml)
+
 Editorial source of truth for [Shipcode](https://github.com/shipitcodes/shipcode)
 projects. This repository contains every published and upcoming project, its
 translations, milestones, stages, test contracts, and versioned starter
@@ -15,13 +17,14 @@ Shipcode after their size and SHA-256 digest are verified.
 
 ```bash
 pnpm install
+pnpm test
 pnpm check
 pnpm export -- dist/catalog.json
 ```
 
 1. Create a branch.
 2. Modify one project under `challenges/`.
-3. Run `pnpm check`.
+3. Run `pnpm test`, `pnpm check`, and `pnpm format:check`.
 4. Open a pull request and review the editorial diff.
 5. Merge the pull request into `main`.
 6. Run the `Publish content` workflow when the release is ready.
@@ -33,6 +36,23 @@ existing attempts.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and the
 [example project](templates/challenge/challenge.json).
+The public [project standard](docs/PROJECT_STANDARD.md) explains product
+coherence, and [the release runbook](docs/RELEASING.md) covers production.
+
+## Requirements
+
+- Node.js 22 or newer (see `.node-version`).
+- pnpm 11.4.0, normally enabled with `corepack enable`.
+- The native runtime for any starter you change.
+
+## Open source
+
+Code and repository tooling use Apache-2.0. Educational content and delivered
+starter sources use CC BY-SA 4.0. See [LICENSE](LICENSE) for the exact boundary.
+Participation is governed by [CONTRIBUTING.md](CONTRIBUTING.md),
+[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), and [GOVERNANCE.md](GOVERNANCE.md).
+Use [SUPPORT.md](SUPPORT.md) to choose the correct support channel and
+[SECURITY.md](SECURITY.md) for private vulnerability reports.
 
 ## Publication configuration
 

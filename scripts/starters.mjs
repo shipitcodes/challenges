@@ -1,5 +1,5 @@
 import { lstat, readFile, readdir, stat } from "node:fs/promises";
-import { join, relative, sep } from "node:path";
+import { basename, dirname, join, relative, sep } from "node:path";
 import { starterManifestSchema } from "./schema.mjs";
 
 const MAX_FILES = 200;
@@ -45,6 +45,7 @@ export async function manifests(root) {
 export async function validateStarters(root, catalog) {
   const paths = await manifests(root);
   const parsedManifests = [];
+  const identities = new Set();
   for (const manifestPath of paths) {
     const parsed = starterManifestSchema.safeParse(
       JSON.parse(await readFile(manifestPath, "utf8")),
@@ -53,6 +54,55 @@ export async function validateStarters(root, catalog) {
       throw new Error(`${manifestPath}: ${parsed.error.issues[0]?.message}`);
     }
     parsedManifests.push({ path: manifestPath, manifest: parsed.data });
+    const manifestDirectory = dirname(manifestPath);
+    const versionDirectory = basename(manifestDirectory);
+    const trackDirectory = basename(dirname(manifestDirectory));
+    const challengeDirectory = basename(dirname(dirname(manifestDirectory)));
+    const expectedRelativePath = portable(
+      join(
+        challengeDirectory,
+        trackDirectory,
+        versionDirectory,
+        "starter.json",
+      ),
+    );
+    if (portable(relative(root, manifestPath)) !== expectedRelativePath) {
+      throw new Error(
+        `${manifestPath}: debe estar en starters/<challenge>/<track>/<version>/starter.json.`,
+      );
+    }
+    if (!/^[1-9]\d*$/.test(versionDirectory)) {
+      throw new Error(
+        `${manifestPath}: la carpeta de versión debe ser positiva.`,
+      );
+    }
+    if (parsed.data.challengeSlug !== challengeDirectory) {
+      throw new Error(
+        `${manifestPath}: challengeSlug debe coincidir con la carpeta.`,
+      );
+    }
+    if (parsed.data.trackSlug !== trackDirectory) {
+      throw new Error(
+        `${manifestPath}: trackSlug debe coincidir con la carpeta.`,
+      );
+    }
+    if (parsed.data.version !== Number(versionDirectory)) {
+      throw new Error(
+        `${manifestPath}: version debe coincidir con la carpeta.`,
+      );
+    }
+    if (parsed.data.slug !== `${challengeDirectory}-${trackDirectory}`) {
+      throw new Error(
+        `${manifestPath}: slug debe ser ${challengeDirectory}-${trackDirectory}.`,
+      );
+    }
+    const identity = `${parsed.data.slug}@${parsed.data.version}`;
+    if (identities.has(identity)) {
+      throw new Error(
+        `${manifestPath}: identidad de starter repetida ${identity}.`,
+      );
+    }
+    identities.add(identity);
     const templateRoot = join(manifestPath, "..", "template");
     const files = await collect(templateRoot);
     if (files.length === 0 || files.length > MAX_FILES) {
@@ -75,7 +125,23 @@ export async function validateStarters(root, catalog) {
       throw new Error(`${manifestPath}: el starter supera 10 MB.`);
     }
     const fileSet = new Set(files);
+    for (const required of ["shipcode.yml", "README.md"]) {
+      if (!fileSet.has(required)) {
+        throw new Error(`${manifestPath}: falta template/${required}.`);
+      }
+    }
     const variables = new Set(parsed.data.variables);
+    const renderPaths = new Set(parsed.data.renderPaths);
+    for (const file of files) {
+      const content = await readFile(join(templateRoot, file));
+      const asText = content.toString("utf8");
+      if (PLACEHOLDER_PATTERN.test(asText) && !renderPaths.has(file)) {
+        throw new Error(
+          `${manifestPath}: ${file} contiene placeholders pero no aparece en renderPaths.`,
+        );
+      }
+      PLACEHOLDER_PATTERN.lastIndex = 0;
+    }
     for (const path of parsed.data.renderPaths) {
       if (!fileSet.has(path)) {
         throw new Error(

@@ -1,0 +1,30 @@
+name: Project proposal
+description: Propose a new learning project before authoring it.
+title: "proposal: "
+labels: [proposal]
+body:
+  - type: textarea
+    id: learner
+    attributes:
+      label: Target learner and prerequisites
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Final observable program
+      description: Describe stdin, stdout, errors, limits, and the durable mechanism taught.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope and non-goals
+    validations:
+      required: true
+  - type: input
+    id: tracks
+    attributes:
+      label: Proposed language tracks
+    validations:
+      required: true
