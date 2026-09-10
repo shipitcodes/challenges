@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "summary": { "type": "string", "minLength": 1, "maxLength": 1000 },
+    "overview": {
+      "minItems": 1,
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 10000 }
+    },
+    "whatYouBuild": { "type": "string", "minLength": 1, "maxLength": 10000 },
+    "whatYouLearn": {
+      "minItems": 1,
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 2000 }
+    },
+    "whyItMatters": { "type": "string", "minLength": 1, "maxLength": 10000 },
+    "prerequisites": {
+      "minItems": 1,
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 2000 }
+    }
+  },
+  "required": [
+    "title",
+    "summary",
+    "overview",
+    "whatYouBuild",
+    "whatYouLearn",
+    "whyItMatters",
+    "prerequisites"
+  ],
+  "additionalProperties": false
+}

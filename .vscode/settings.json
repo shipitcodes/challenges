@@ -1,0 +1,47 @@
+{
+  "json.schemas": [
+    {
+      "fileMatch": [
+        "/challenges/*/challenge.json",
+        "/templates/challenge/challenge.json"
+      ],
+      "url": "./schemas/challenge.schema.json"
+    },
+    {
+      "fileMatch": [
+        "/challenges/*/content/*.json",
+        "/templates/challenge/content/*.json"
+      ],
+      "url": "./schemas/challenge-content.schema.json"
+    },
+    {
+      "fileMatch": [
+        "/challenges/*/milestones/*/milestone.json",
+        "/templates/challenge/milestones/*/milestone.json"
+      ],
+      "url": "./schemas/milestone.schema.json"
+    },
+    {
+      "fileMatch": [
+        "/challenges/*/stages/*/stage.json",
+        "/templates/challenge/stages/*/stage.json"
+      ],
+      "url": "./schemas/stage.schema.json"
+    },
+    {
+      "fileMatch": [
+        "/challenges/*/stages/*/tests.json",
+        "/templates/challenge/stages/*/tests.json"
+      ],
+      "url": "./schemas/tests.schema.json"
+    },
+    {
+      "fileMatch": ["/starters/*/*/*/starter.json"],
+      "url": "./schemas/starter.schema.json"
+    },
+    {
+      "fileMatch": ["/technologies.json"],
+      "url": "./schemas/technologies.schema.json"
+    }
+  ]
+}

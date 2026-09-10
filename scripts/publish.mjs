@@ -19,13 +19,27 @@ const catalog = await compileCatalog();
 if (catalog.challenges.length === 0) {
   throw new Error("No se puede publicar un catálogo vacío.");
 }
+const starterPaths = await manifests(
+  new URL("../starters", import.meta.url).pathname,
+);
+// Complete every local, deterministic operation before the first external write.
+const packagedStarters = await Promise.all(starterPaths.map(packageStarter));
+
+async function responseError(response) {
+  return (await response.text()).slice(0, 4_096);
+}
+
+async function request(url, options) {
+  return fetch(url, { ...options, signal: AbortSignal.timeout(30_000) });
+}
+
 const body = JSON.stringify({
   repository,
   revision,
   catalog,
 });
 const signature = createHmac("sha256", secret).update(body).digest("hex");
-const response = await fetch(endpoint, {
+const response = await request(endpoint, {
   method: "POST",
   headers: {
     "content-type": "application/json",
@@ -35,7 +49,7 @@ const response = await fetch(endpoint, {
 });
 if (!response.ok) {
   throw new Error(
-    `Publicación rechazada (${response.status}): ${await response.text()}`,
+    `Publicación rechazada (${response.status}): ${await responseError(response)}`,
   );
 }
 console.log(`✓ Release ${revision.slice(0, 7)} publicado.`);
@@ -45,7 +59,7 @@ async function signedRequest(payload) {
   const requestSignature = createHmac("sha256", secret)
     .update(requestBody)
     .digest("hex");
-  const result = await fetch(starterEndpoint, {
+  const result = await request(starterEndpoint, {
     method: "POST",
     headers: {
       "content-type": "application/json",
@@ -55,17 +69,13 @@ async function signedRequest(payload) {
   });
   if (!result.ok) {
     throw new Error(
-      `Starter rechazado (${result.status}): ${await result.text()}`,
+      `Starter rechazado (${result.status}): ${await responseError(result)}`,
     );
   }
   return result.json();
 }
 
-const starterPaths = await manifests(
-  new URL("../starters", import.meta.url).pathname,
-);
-for (const starterPath of starterPaths) {
-  const packaged = await packageStarter(starterPath);
+for (const packaged of packagedStarters) {
   const artifact = {
     manifest: packaged.manifest,
     sha256: packaged.sha256,
@@ -78,7 +88,7 @@ for (const starterPath of starterPaths) {
     artifact,
   });
   if (prepared.uploadRequired) {
-    const uploaded = await fetch(prepared.signedUrl, {
+    const uploaded = await request(prepared.signedUrl, {
       method: "PUT",
       headers: {
         "cache-control": "max-age=3600",

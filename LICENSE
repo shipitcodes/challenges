@@ -1,7 +1,20 @@
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
+Shipcode Challenges is dual-licensed.
 
-El contenido de este repositorio se distribuye bajo Creative Commons
-Attribution-NonCommercial-ShareAlike 4.0 International.
+Source code and developer tooling, including `scripts/`, workflow files, schemas,
+and configuration files, are licensed under the Apache License 2.0:
 
-Texto legal: https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+    SPDX-License-Identifier: Apache-2.0
+    LICENSES/Apache-2.0.txt
 
+Educational content, including `challenges/`, `templates/`, and the source files
+delivered from `starters/**/template/`, is licensed under the Creative Commons
+Attribution-ShareAlike 4.0 International license:
+
+    SPDX-License-Identifier: CC-BY-SA-4.0
+    LICENSES/CC-BY-SA-4.0.txt
+
+Files that contain their own license notice are governed by that notice. By
+submitting a contribution, you agree to license it under the license applicable
+to the directory in which it is contributed.
+
+Copyright 2026 Shipcode contributors.

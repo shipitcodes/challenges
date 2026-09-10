@@ -191,6 +191,26 @@ async function compileChallenge(path, technologySlugs) {
     locales,
     new Set(milestones.map((item) => item.stableKey)),
   );
+  const stagesPerMilestone = new Map(
+    milestones.map((milestone) => [milestone.stableKey, 0]),
+  );
+  for (const stage of stages) {
+    stagesPerMilestone.set(
+      stage.milestoneKey,
+      stagesPerMilestone.get(stage.milestoneKey) + 1,
+    );
+  }
+  for (const milestone of milestones) {
+    const actual = stagesPerMilestone.get(milestone.stableKey);
+    if (
+      (metadata.status === "available" || metadata.status === "beta") &&
+      actual !== milestone.stageCount
+    ) {
+      throw new Error(
+        `${path}/milestones/${milestone.stableKey}: declara ${milestone.stageCount} etapa(s), pero tiene ${actual}.`,
+      );
+    }
+  }
   const stageCount = milestones.reduce(
     (total, milestone) => total + milestone.stageCount,
     0,

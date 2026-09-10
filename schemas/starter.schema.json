@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "challengeSlug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "trackSlug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "version": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "status": { "type": "string", "enum": ["active", "retired"] },
+    "formatVersion": { "type": "number", "const": 1 },
+    "minCliVersion": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?$"
+    },
+    "platforms": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "os": { "type": "string", "enum": ["linux", "macos"] },
+          "architectures": {
+            "minItems": 1,
+            "type": "array",
+            "items": { "type": "string", "enum": ["x64", "arm64"] }
+          }
+        },
+        "required": ["os", "architectures"],
+        "additionalProperties": false
+      }
+    },
+    "requirements": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": { "type": "string", "const": "executable" },
+          "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "versionRange": { "type": "string", "minLength": 1, "maxLength": 80 }
+        },
+        "required": ["kind", "name"],
+        "additionalProperties": false
+      }
+    },
+    "variables": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "project_name",
+          "challenge_slug",
+          "track_slug",
+          "content_locale"
+        ]
+      }
+    },
+    "renderPaths": {
+      "default": [],
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 240 }
+    }
+  },
+  "required": [
+    "slug",
+    "challengeSlug",
+    "trackSlug",
+    "version",
+    "status",
+    "formatVersion",
+    "minCliVersion",
+    "platforms",
+    "requirements",
+    "variables",
+    "renderPaths"
+  ],
+  "additionalProperties": false
+}

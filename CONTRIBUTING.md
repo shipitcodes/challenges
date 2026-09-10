@@ -1,5 +1,29 @@
 # Contributing content
 
+Thank you for improving Shipcode. Small corrections may go directly to a pull
+request. Open a project proposal before investing in a new challenge, changing
+the learner outcome, adding a language or locale, or revising an executable
+contract.
+
+By contributing, you agree that your work is licensed according to the
+directory-level boundary in [LICENSE](LICENSE). Follow the
+[Code of Conduct](CODE_OF_CONDUCT.md).
+
+## Local setup
+
+Install Node.js 22 and pnpm 11.4.0, then run:
+
+```bash
+corepack enable
+pnpm install --frozen-lockfile
+pnpm test
+pnpm check
+pnpm format:check
+```
+
+When changing a starter, also run `pnpm test:starters -- --track=<track>`. Add
+`--allow-missing` only for local exploration; CI must provide the runtime.
+
 Project documentation is written in English. Product content and editorial code
 comments are written in neutral Mexican Spanish. Technical identities such as
 slugs, stable keys, and test keys use lowercase words separated by hyphens.
@@ -44,3 +68,65 @@ documentation. A link without a title renders as a regular inline link.
 
 Run `pnpm check` before opening a pull request. Do not include solutions,
 credentials, `.shipcode/context.json`, compiled artifacts, or dependencies.
+
+## Project lifecycle
+
+- `soon` announces a coherent project plan but may omit stages and starters.
+- `beta` is complete and startable in every declared language, with equivalent
+  locales and deterministic tests.
+- `available` additionally requires editorial polish, portability, error-path
+  coverage, starter smoke checks, and no unresolved major findings.
+
+Changing status is a product decision. A passing schema check is necessary but
+does not by itself establish release readiness.
+
+## Change classification
+
+Classify the effect in your pull request:
+
+- Editorial changes preserve every requirement and example.
+- Curriculum changes alter prerequisites, scope, outcomes, or progression.
+- Contract changes alter input, output, errors, timeouts, or tests and require a
+  platform revision decision.
+- Identity changes affect stable keys, slugs, or ordering and require maintainer
+  review for existing attempts and links.
+- Starter changes require a new immutable numeric version.
+
+Do not edit a published test contract in place merely because the desired fix
+looks obvious. Explain the compatibility impact and obtain approval first.
+
+## Adding a project
+
+1. Search existing titles, slugs, tags, mechanisms, and outcomes for overlap.
+2. Define the learner, prerequisites, observable final program, limits, and
+   non-goals in the proposal.
+3. Copy `templates/challenge/`, replace every example value, and keep it `soon`
+   until the full executable experience exists.
+4. Build dependency-ordered milestones and cumulative stages. Every locale must
+   exist at the project, milestone, and stage layers.
+5. Define language-neutral black-box tests through stdin, stdout, stderr, and
+   exit status.
+6. Add one active starter for every declared language before moving to `beta`.
+
+## Adding or changing a starter
+
+The canonical path is
+`starters/<challenge>/<track>/<version>/{starter.json,template/}`. The manifest
+path, slugs, and version must agree. A template contains `shipcode.yml`, a
+README, and the smallest runnable but deliberately unfinished scaffold.
+
+For any byte or compatibility change:
+
+1. Copy the latest relevant version to `max(existing versions) + 1`.
+2. Mark the new manifest active and the former active manifest retired.
+3. Change only the new version's template. Never edit a retired template.
+4. Render representative placeholder values in a temporary copy.
+5. Run the exact build/run commands and `pnpm test:starters -- --track=<track>`.
+
+## Pull request review
+
+Keep changes focused and explain learner-visible behavior. Reviewers check
+structural validity, semantic consistency, locale and track parity, historical
+compatibility, solution leakage, native starter execution, and release impact.
+Merging never authorizes production publication; that remains a separate,
+protected manual action.
