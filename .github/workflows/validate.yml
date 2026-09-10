@@ -56,5 +56,7 @@ jobs:
         if: matrix.track == 'rust'
       - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2
         if: matrix.track == 'zig'
+        with:
+          version: 0.15.2
       - run: pnpm install --frozen-lockfile
       - run: pnpm test:starters -- --track=${{ matrix.track }}
