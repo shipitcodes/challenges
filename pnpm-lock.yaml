@@ -15,8 +15,8 @@ importers:
         specifier: ^7.5.22
         version: 7.5.22
       zod:
-        specifier: ^4.4.3
-        version: 4.5.4
+        specifier: ^4.6.1
+        version: 4.6.1
 
 packages:
 
@@ -49,8 +49,8 @@ packages:
     resolution: {integrity: sha512-YgvUTfwqyc7UXVMrB+SImsVYSmTS8X/tSrtdNZMImM+n7+QTriRXyXim0mBrTXNeqzVF0KWGgHPeiyViFFrNDw==}
     engines: {node: '>=18'}
 
-  zod@4.5.4:
-    resolution: {integrity: sha512-sC95tT5iHHH9gtpj6A81kh+NEaRAUFN+qlUPDUbRfOMvNf5QCBqsb3WgvnpVtK5Y+4UfA6KqufotuTvMGiTlsA==}
+  zod@4.6.1:
+    resolution: {integrity: sha512-341aRWQsve0rvronKNTqZpjmzdbUDlFuzHaI/XLg/Ej82qffDJRRfBTCuv7+9q/rMjB6LSLyEBnW4InJeMtt/Q==}
 
 snapshots:
 
@@ -78,4 +78,4 @@ snapshots:
 
   yallist@5.0.0: {}
 
-  zod@4.5.4: {}
+  zod@4.6.1: {}
