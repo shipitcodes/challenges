@@ -13,6 +13,33 @@ operation protected by the `production-content` GitHub environment.
    resolved editorial and portability review.
 4. Record noteworthy contract/tooling changes in `CHANGELOG.md`.
 
+## Promoting a project to `available`
+
+`beta` means the complete project is open for learner feedback. `available`
+means Shipcode is ready to promote it as a stable, broadly usable project. A
+project may move from `beta` to `available` only when all of these checks pass:
+
+- Every published stage has a usable guide in every locale declared by the
+  project.
+- Tests and every active starter have been exercised end to end, from project
+  initialization through a passing final submission.
+- Catalog copy, difficulty, effort estimate, tags, terminology, examples,
+  portability, and error-path coverage have been reviewed.
+- Locale and language tracks expose equivalent behavior, and there are no
+  unresolved blocking or major findings.
+- Product has explicitly approved the project for promotion as Ready.
+- The project has `"status": "available"` in `challenge.json`; after publishing,
+  `/projects` has been smoke-tested to confirm production shows the same status.
+
+Projects that do not pass every check remain `beta`. They may be visible in the
+catalog with a Beta badge, but must not be used as the primary Ready call to
+action or included in Ready counts.
+
+The current canonical flagship is `neural-network`. Keep the website hero and
+Ready statistics aligned with its published catalog status. Changing the
+flagship is a product decision and must include the corresponding repository,
+publication, and website changes in one coordinated release.
+
 ## Publication protocol
 
 The client compiles the catalog and packages every starter before making any
