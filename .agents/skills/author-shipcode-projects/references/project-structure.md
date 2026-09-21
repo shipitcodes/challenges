@@ -20,7 +20,8 @@ challenges/<challenge-slug>/
         ├── stage.json
         ├── tests.json
         ├── content/<locale>.json
-        └── guide.<locale>.md
+        ├── guide.<locale>.md
+        └── references.json           # optional, shared across locales
 ```
 
 The challenge directory must equal `challenge.json.slug`. Milestone and stage directories must equal their `stableKey`. Technical identifiers are lowercase kebab-case, at most 80 characters.
@@ -37,6 +38,8 @@ The challenge directory must equal `challenge.json.slug`. Milestone and stage di
 - `defaultLocale`: must have a matching file under `content/`.
 
 The filenames in `content/*.json` define the complete locale set. Every milestone needs `<locale>.json`; every stage needs `content/<locale>.json` and `guide.<locale>.md` for every one of those locales.
+
+`references.json` is optional and shared by every locale. A guide cites a key with `[label](ref:key "tooltip")`. Each key maps track slugs (and an optional `default`) to `http` or `https` URLs. Track slugs must belong to `challenge.json` `languages`. Without `default`, every declared language needs a URL.
 
 ## Landing content
 
