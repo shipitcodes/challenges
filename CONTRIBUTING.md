@@ -38,6 +38,7 @@ slugs, stable keys, and test keys use lowercase words separated by hyphens.
 - `stages/<stable-key>/stage.json`: stage identity, slug, order, and milestone.
 - `stages/<stable-key>/content/<locale>.json`: localized title, summary, and test labels.
 - `stages/<stable-key>/guide.<locale>.md`: localized stage guide.
+- `stages/<stable-key>/references.json`: optional URLs that change with the programming language. The guide cites them as `ref:<key>`.
 - `stages/<stable-key>/tests.json`: language-independent executable contract.
 - `starters/<challenge>/<track>/<version>/starter.json` and `template/`:
   immutable starter version and source files.
@@ -54,6 +55,27 @@ official-documentation link, use the optional Markdown link title:
 
 Localize the quoted explanation with the guide and prefer primary, official
 documentation. A link without a title renders as a regular inline link.
+
+When the destination depends on the programming language, keep the explanation
+in the guide and put the URLs in `references.json`:
+
+```markdown
+[json.loads](ref:json-parse "Decodes a JSON document")
+```
+
+```json
+{
+  "json-parse": {
+    "default": "https://www.json.org/json-en.html",
+    "python": "https://docs.python.org/3/library/json.html",
+    "go": "https://pkg.go.dev/encoding/json"
+  }
+}
+```
+
+Keys are kebab-case. Track keys must be languages declared on the project.
+`default` covers any track without its own URL. Without `default`, every
+declared language needs a URL. The same file serves every locale.
 
 ## Compatibility rules
 

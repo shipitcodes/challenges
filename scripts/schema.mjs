@@ -65,6 +65,22 @@ export const stageContentSchema = z.strictObject({
   testLabels: z.record(slugSchema, z.string().trim().min(1).max(200)),
 });
 
+const referenceUrlSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(2_000)
+  .refine(
+    (value) => value.startsWith("https://") || value.startsWith("http://"),
+    "La referencia debe usar http o https.",
+  );
+
+/** URLs por clave, compartidas entre locales. `default` cubre los tracks sin entrada. */
+export const stageReferencesSchema = z.record(
+  slugSchema,
+  z.record(slugSchema, referenceUrlSchema),
+);
+
 export const testSpecSchema = z.strictObject({
   format_version: z.literal(1),
   timeout_ms: z.number().int().positive().max(30_000).default(2_000),

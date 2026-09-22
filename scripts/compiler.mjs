@@ -1,4 +1,4 @@
-import { readFile, readdir } from "node:fs/promises";
+import { access, readFile, readdir } from "node:fs/promises";
 import { basename, join } from "node:path";
 import {
   challengeContentSchema,
@@ -7,6 +7,7 @@ import {
   milestoneFileSchema,
   stageContentSchema,
   stageFileSchema,
+  stageReferencesSchema,
   technologiesSchema,
   testSpecSchema,
 } from "./schema.mjs";
@@ -91,7 +92,55 @@ async function compileMilestones(root, locales) {
   return milestones.toSorted((a, b) => a.position - b.position);
 }
 
-async function compileStages(root, locales, milestoneKeys) {
+const GUIDE_REFERENCE = /ref:([a-z0-9]+(?:-[a-z0-9]+)*)/g;
+
+function guideReferenceKeys(guide) {
+  return [...guide.matchAll(GUIDE_REFERENCE)].map((match) => match[1]);
+}
+
+async function fileExists(path) {
+  try {
+    await access(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Cada `ref:` de las guías apunta a una URL http(s). Sin `default`, todos los
+ * lenguajes del reto tienen la suya.
+ */
+export function assertStageReferences(path, languages, references, guides) {
+  const cited = new Set(guides.flatMap((guide) => guideReferenceKeys(guide)));
+  for (const key of cited) {
+    if (!references[key]) {
+      throw new Error(
+        `${path}: la guía cita ref:${key} y no está en references.json.`,
+      );
+    }
+  }
+  for (const [key, urls] of Object.entries(references)) {
+    const tracks = Object.keys(urls);
+    for (const track of tracks) {
+      if (track !== "default" && !languages.includes(track)) {
+        throw new Error(
+          `${path}: references.json → ${key}.${track} no es un lenguaje del proyecto.`,
+        );
+      }
+    }
+    if (!urls.default) {
+      const missing = languages.filter((language) => !urls[language]);
+      if (missing.length > 0) {
+        throw new Error(
+          `${path}: references.json → ${key} no tiene default y le falta ${missing.join(", ")}.`,
+        );
+      }
+    }
+  }
+}
+
+async function compileStages(root, locales, milestoneKeys, languages) {
   const stages = await Promise.all(
     (await directories(root)).map(async (directory) => {
       const path = join(root, directory);
@@ -135,7 +184,22 @@ async function compileStages(root, locales, milestoneKeys) {
           }),
         ),
       );
-      return { ...metadata, content, revision: { version: 1, testSpec } };
+      const referencesPath = join(path, "references.json");
+      const references = (await fileExists(referencesPath))
+        ? await json(referencesPath, stageReferencesSchema)
+        : {};
+      assertStageReferences(
+        path,
+        languages,
+        references,
+        Object.values(content).map((item) => item.guide),
+      );
+      return {
+        ...metadata,
+        references,
+        content,
+        revision: { version: 1, testSpec },
+      };
     }),
   );
   assertUnique(
@@ -190,6 +254,7 @@ async function compileChallenge(path, technologySlugs) {
     join(path, "stages"),
     locales,
     new Set(milestones.map((item) => item.stableKey)),
+    metadata.languages,
   );
   const stagesPerMilestone = new Map(
     milestones.map((milestone) => [milestone.stableKey, 0]),

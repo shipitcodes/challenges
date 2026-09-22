@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { compileCatalog } from "../scripts/compiler.mjs";
+import { assertStageReferences, compileCatalog } from "../scripts/compiler.mjs";
 import { packageStarter } from "../scripts/starter-package.mjs";
 import { validateStarters } from "../scripts/starters.mjs";
 
@@ -93,6 +93,46 @@ test("all placeholders must be rendered", async (context) => {
   await assert.rejects(
     validateStarters(root, catalog),
     /no aparece en renderPaths/,
+  );
+});
+
+test("stage references require a url for every cited key", () => {
+  assert.throws(
+    () =>
+      assertStageReferences("stages/values", ["python", "go"], {}, [
+        'Usa [json](ref:json-parse "decodifica").',
+      ]),
+    /ref:json-parse/,
+  );
+});
+
+test("a reference without default must cover every project language", () => {
+  assert.throws(
+    () =>
+      assertStageReferences(
+        "stages/values",
+        ["python", "go"],
+        {
+          "json-parse": {
+            python: "https://docs.python.org/3/library/json.html",
+          },
+        },
+        ["Usa [json](ref:json-parse)."],
+      ),
+    /le falta go/,
+  );
+  assert.doesNotThrow(() =>
+    assertStageReferences(
+      "stages/values",
+      ["python", "go"],
+      {
+        "json-parse": {
+          default: "https://www.json.org/json-en.html",
+          python: "https://docs.python.org/3/library/json.html",
+        },
+      },
+      ["Usa [json](ref:json-parse)."],
+    ),
   );
 });
 
