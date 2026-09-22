@@ -99,3 +99,7 @@ Implementar los métodos `resources/list` y `resources/read`.
 
 - ✅ Lista el recurso de bienvenida con su URI y MIME type.
 - ✅ Sirve el contenido del texto en `resources/read`.
+
+## Formato de salida y errores
+
+Los ejemplos multilínea se muestran así para facilitar la lectura. Emite JSON compacto, sin espacios opcionales, con las propiedades en el orden de los ejemplos de salida y un salto de línea final. No escribas logs en stdout. Las pruebas comparan texto exacto.

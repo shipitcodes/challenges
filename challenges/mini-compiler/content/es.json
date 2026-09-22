@@ -2,6 +2,7 @@
   "title": "Mini-compilador a bytecode",
   "summary": "De código fuente a bytecode ejecutable. Lexing, AST, análisis semántico, generación de código y una VM que lo corre.",
   "overview": [
+    "Proyecto en preparación: estamos completando y verificando el recorrido de implementación y sus pruebas. Las capacidades descritas son el objetivo del proyecto; todavía no está habilitado para comenzar.",
     "Es el reto más largo del catálogo y el que más cosas junta: un lenguaje propio, con su compilador y su máquina virtual, construidos de principio a fin.",
     "Pasarás del texto a los tokens, de los tokens a un árbol, del árbol a una representación con tipos comprobados, de ahí a bytecode y, finalmente, a una máquina de pila que lo ejecuta. Terminarás corriendo programas escritos en un lenguaje que has diseñado tú."
   ],

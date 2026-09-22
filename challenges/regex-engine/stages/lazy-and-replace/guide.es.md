@@ -46,3 +46,12 @@ Soportar cuantificadores perezosos y la operación `op: "replace"` con `all: tru
 
 - ✅ Soporta cuantificadores no codiciosos/perezosos (`+?`, `*?`).
 - ✅ Sustituye variables de captura `$1`, `$2` en la plantilla de reemplazo.
+
+## Formato de salida y errores
+
+Los ejemplos multilínea se muestran así para facilitar la lectura. Emite JSON compacto, sin espacios opcionales, con las propiedades en el orden de los ejemplos de salida y un salto de línea final. No escribas logs en stdout. Las pruebas comparan texto exacto.
+Para entradas inválidas, usa stderr con la palabra `error`, stdout vacío y código 1. Para entradas válidas, código 0. Usa números JSON enteros cuando el resultado sea entero.
+
+## Reglas de sustitución
+
+`$0` representa la coincidencia completa; `$1` a `$9` representan capturas numeradas. Una referencia a un grupo que no existe se conserva literal: `(a)` sobre `a` con `$1-$9` produce `a-$9`. Un grupo opcional existente que no participó aporta una cadena vacía. Con `all: false`, reemplaza solo la primera coincidencia; con `all: true`, recorre coincidencias no superpuestas de izquierda a derecha. Después de una coincidencia vacía, avanza un carácter para evitar un bucle infinito.

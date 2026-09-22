@@ -1,7 +1,7 @@
 ## Medición de Amplificación de Escritura (Write Amplification)
 
 La **amplificación de escritura (Write Amplification Factor - WAF)** mide cuántos bytes se escriben realmente en disco por cada byte lógico solicitado por el usuario:
-$$	ext{WAF} = rac{	ext{Bytes totales escritos en disco (WAL + SSTables + Compactación)}}{	ext{Bytes lógicos escritos por el usuario}}$$
+$$\text{WAF} = \frac{\text{Bytes totales escritos en disco (WAL + SSTables + Compactación)}}{\text{Bytes lógicos escritos por el usuario}}$$
 
 ### Modelo mental: Contabilidad de telemetría de E/S
 

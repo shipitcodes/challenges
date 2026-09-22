@@ -5,7 +5,7 @@
   "tags": ["tokenizer", "parsing", "recursion"],
   "languages": ["ts", "python", "go", "java"],
   "estimatedHours": 6,
-  "status": "beta",
+  "status": "soon",
   "publishedAt": "2026-06-15",
   "defaultLocale": "es"
 }

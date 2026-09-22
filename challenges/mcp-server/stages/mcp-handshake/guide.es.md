@@ -68,3 +68,13 @@ Procesar el método `"initialize"` y responder con los metadatos de capacidades 
 
 - ✅ Responde a `initialize` con `serverInfo` y capacidades de `tools` y `resources`.
 - ✅ Mantiene compatibilidad con el método `ping`.
+
+## Versión soportada
+
+Este proyecto implementa `2025-06-18`. Devuelve esa versión si el cliente la solicita y también como alternativa si solicita una versión distinta. No reflejes una versión que no implementas. El cliente decide si acepta la alternativa. Después del handshake envía `notifications/initialized`, que no genera respuesta. Cierra limpiamente al recibir EOF.
+
+[MCP lifecycle](https://modelcontextprotocol.io/specification/2025-06-18/basic/lifecycle).
+
+## Formato de salida y errores
+
+Los ejemplos multilínea se muestran así para facilitar la lectura. Emite JSON compacto, sin espacios opcionales, con las propiedades en el orden de los ejemplos de salida y un salto de línea final. No escribas logs en stdout. Las pruebas comparan texto exacto.

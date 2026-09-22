@@ -11,7 +11,7 @@ The signature capability of `grep` is Regular Expressions (Regex). In this stage
 
 ### Your Goal in this Stage
 
-Compile `pattern` as a regular expression and test lines against it.
+Parse `pattern` with your own matcher and test each line.
 
 #### Input Format
 
@@ -32,12 +32,11 @@ Compile `pattern` as a regular expression and test lines against it.
 }
 ```
 
-### Step-by-Step Implementation Guide
+### Build the pattern engine
 
-1. **Compile regex**: Instantiate a regex from `pattern` with appropriate flags.
-2. **Test each line**: Use `regex.test(line)`.
-3. **Respect active flags**: Honor `"i"`, `"v"`, and `"n"`.
-4. **Emit output**: Print JSON object to stdout.
+Implement matching without the language's regex library. Separate pattern parsing from line traversal. Recognize literals, dot, range classes, and anchors; represent each element as a character predicate. Reject unclosed classes and reversed ranges. `^` constrains the start; `$` requires the end of the line. Without a start anchor, try positions from left to right. Preserve the earlier `i`, `v`, and `n` flags. Dot excludes newlines; input is already processed line by line.
+
+Debug a literal first, then a class, then anchors. Distinguish this mode's metacharacters from the earlier literal-search behavior.
 
 ### Acceptance Criteria
 

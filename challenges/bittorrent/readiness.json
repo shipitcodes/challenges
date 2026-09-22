@@ -1,0 +1,9 @@
+{
+  "blockers": [
+    {
+      "key": "artifact-integration",
+      "reason": "Component exercises do not yet establish the advertised integrated artifact.",
+      "exitCriteria": "Parse a torrent and calculate its exact infohash; contact a local tracker and peers, retry a corrupt block and reconstruct a verified file."
+    }
+  ]
+}

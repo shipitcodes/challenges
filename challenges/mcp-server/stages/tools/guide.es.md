@@ -96,3 +96,7 @@ Implementar `tools/list` para exponer `add` y `echo`, y `tools/call` para ejecut
 
 - ✅ Expone herramientas `add` y `echo` en `tools/list`.
 - ✅ Ejecuta sumas y genera salidas formateadas como texto en `tools/call`.
+
+## Formato de salida y errores
+
+Los ejemplos multilínea se muestran así para facilitar la lectura. Emite JSON compacto, sin espacios opcionales, con las propiedades en el orden de los ejemplos de salida y un salto de línea final. No escribas logs en stdout. Las pruebas comparan texto exacto.

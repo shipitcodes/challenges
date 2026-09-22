@@ -22,6 +22,7 @@
     "case-18": "Comprehensive mixed flow",
     "case-19": "Rejects command other than get or put",
     "case-20": "Rejects negative TTL in put",
-    "case-21": "Rejects malformed cache payload"
+    "case-21": "Rejects malformed cache payload",
+    "expires-at-boundary": "Expires exactly at the TTL boundary"
   }
 }

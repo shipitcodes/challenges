@@ -5,7 +5,7 @@
   "tags": ["vectores", "busqueda-aproximada", "hnsw", "indices"],
   "languages": ["ts", "python", "go"],
   "estimatedHours": 18,
-  "status": "beta",
+  "status": "soon",
   "publishedAt": "2026-09-08",
   "defaultLocale": "es"
 }

@@ -1,0 +1,9 @@
+{
+  "blockers": [
+    {
+      "key": "artifact-integration",
+      "reason": "Component exercises do not yet establish the advertised integrated artifact.",
+      "exitCriteria": "Run a real Linux child with namespaces, pivot_root, proc, user mapping, network setup and cgroups; independently observe isolation and resource limits."
+    }
+  ]
+}

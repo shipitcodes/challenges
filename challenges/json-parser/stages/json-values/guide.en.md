@@ -58,3 +58,11 @@ Try `null`, `true`, `FALSE`, `nul`, `true!`, and empty input. Every invalid case
 ## Before you run it
 
 Try inputs like `true`, `nul` and `false!` by hand. Once the behavior is stable, run `shipcode test --stage 01-valores`.
+
+## Starting and checking progress
+
+Open your language starter’s README. From its root, execute the `build` command in `shipcode.yml` if present, then `run`. The scaffold is intentionally unfinished and initially reports missing implementation. After developing this stage, run `shipcode test`; preserve earlier stages’ behavior and use `shipcode submit` after passing.
+
+Do not use a library to parse the JSON document; that is this project’s learning objective.
+
+Snippets using `Math`, `.shift()`, or similar notation illustrate algorithm ideas; they do not require JavaScript. Adapt them to your language. A byte is not always a character: count bytes in binary formats and specify the encoding.

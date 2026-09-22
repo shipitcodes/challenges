@@ -8,7 +8,7 @@ Character classes bracket allowed characters:
 
 ### Mental Model: Per-Character Predicates
 
-- `[A-C]`: tests character code range $A dots C$.
+- `[A-C]`: tests character code range $A \dots C$.
 - `[^0-9]`: inverts membership predicate.
 - `(...)+`: repeats the composite group.
 
@@ -46,3 +46,8 @@ Support character classes (ranges, negation) and grouped quantifier subexpressio
 - ✅ Matches character classes and ranges.
 - ✅ Inverts negated classes.
 - ✅ Quantifies nested parenthesized groups.
+
+## Output and errors
+
+Multiline examples are formatted for readability. Emit compact JSON without optional spaces, with properties in the order shown by the output examples, and a final newline. Keep logs off stdout. Tests compare exact text.
+Invalid inputs use stderr containing `error`, empty stdout, and exit 1. Valid inputs exit 0. Serialize integer results as JSON integers.

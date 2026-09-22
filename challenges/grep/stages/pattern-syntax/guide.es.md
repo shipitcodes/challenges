@@ -32,15 +32,11 @@ Compilar `pattern` como una expresión regular y evaluar las líneas del texto.
 }
 ```
 
-### Qué debes hacer paso a paso
+### Construye el motor de patrones
 
-1. **Construye la expresión regular**:
-   - Compila `pattern` utilizando el motor de expresiones regulares de tu lenguaje (`new RegExp(pattern, flags)`).
-   - Si `flags` contiene `"i"`, añade el modificador insensible a mayúsculas.
-2. **Evalúa cada línea**:
-   - Para cada línea, prueba si la expresión regular hace coincidencia (`regex.test(line)`).
-3. **Respeta banderas anteriores**: Si `"v"` está presente, invierte el resultado. Si `"n"` está presente, prefija el número de línea.
-4. **Emite la salida**: Escribe `{"matches": [...], "exit": <0 o 1>}` en stdout.
+Implementa el cotejo sin usar la biblioteca regex del lenguaje. Separa el análisis del patrón del recorrido de la línea. Reconoce literales, punto, clases con rangos y anclas; representa cada elemento con el predicado que acepta un carácter. Rechaza clases sin cerrar y rangos invertidos. `^` restringe el inicio y `$` exige terminar al final. Sin ancla inicial, intenta las posiciones de izquierda a derecha. Conserva las banderas `i`, `v` y `n` de las etapas anteriores. El punto no consume saltos de línea; el texto ya se procesa por líneas.
+
+Depura primero un literal, después una clase y finalmente las anclas. No confundas los metacaracteres de este modo con la búsqueda literal enseñada anteriormente.
 
 ### Criterios de aceptación
 

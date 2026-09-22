@@ -1,0 +1,9 @@
+{
+  "blockers": [
+    {
+      "key": "artifact-integration",
+      "reason": "Component exercises do not yet establish the advertised integrated artifact.",
+      "exitCriteria": "Add a real argv/stdin/file CLI with combined flags, recursive traversal, bounded reads, color policy and process exit codes; run it in a pipeline."
+    }
+  ]
+}

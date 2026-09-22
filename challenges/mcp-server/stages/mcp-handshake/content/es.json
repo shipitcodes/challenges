@@ -3,6 +3,7 @@
   "summary": "Implementa initialize y anuncia la identidad y capacidades del servidor.",
   "testLabels": {
     "initialize-supported": "Negocia la versión compatible",
-    "ping-still-works": "Conserva ping después del handshake"
+    "ping-still-works": "Conserva ping después del handshake",
+    "unsupported-version": "Ofrece la versión soportada al recibir otra"
   }
 }

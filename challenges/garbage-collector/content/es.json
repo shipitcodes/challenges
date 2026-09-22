@@ -2,6 +2,7 @@
   "title": "Un recolector de basura",
   "summary": "Mark-and-sweep desde cero. Gestiona memoria como lo hacen los runtimes que usas a diario sin pensarlo.",
   "overview": [
+    "Proyecto en preparación: estamos completando y verificando el recorrido de implementación y sus pruebas. Las capacidades descritas son el objetivo del proyecto; todavía no está habilitado para comenzar.",
     "Si programas en un lenguaje con recolector de basura, hay un componente que decide constantemente qué vive y qué muere en tu programa, y nunca lo has visto. Aquí lo escribes tú.",
     "Construirás un heap propio con su asignador, un recolector mark-and-sweep sobre él y las mejoras que usan los runtimes reales: recolección generacional y compactación. Y medirás las pausas, que es donde está la parte difícil."
   ],

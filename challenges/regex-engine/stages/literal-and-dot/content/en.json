@@ -22,6 +22,7 @@
     "case-18": "Single mismatching character",
     "case-19": "Rejects malformed JSON",
     "case-20": "Rejects unknown operation",
-    "case-21": "Rejects request missing text property"
+    "case-21": "Rejects request missing text property",
+    "dot-excludes-newline": "Dot does not consume a newline"
   }
 }

@@ -54,7 +54,7 @@ not-json
 1. **Envuelve el parseo de JSON en un bloque try/catch**:
    - Si falla el parseo: responde con `code: -32700`, `message: "Parse error"`, `id: null`.
 2. **Detecta si es notificación**:
-   - Si `req.id === undefined` o `req.id === null`: procesa internamente y **no emitas ninguna respuesta**.
+   - Si `req.id === undefined`: procesa internamente y **no emitas ninguna respuesta**.
 3. **Valida el método**:
    - Si el método no coincide con ninguno soportado: responde con `code: -32601`, `message: "Method not found"`.
 4. **Valida argumentos en `tools/call`**:
@@ -66,3 +66,13 @@ not-json
 - ✅ Emite error -32601 ante métodos desconocidos.
 - ✅ Emite respuesta con `isError: true` ante argumentos incompletos de herramientas.
 - ✅ No emite ninguna salida para notificaciones sin ID.
+
+## Fronteras del protocolo
+
+Una notificación omite `id`; `id: null` no es una notificación y no es válido en MCP. Responde con `id: null`, código `-32600` y mensaje `Invalid Request`. Un recurso desconocido produce `-32002` / `Resource not found`; una herramienta desconocida produce `-32602` / `Unknown tool`. Para `echo`, `text` debe ser una cadena y no se aceptan propiedades adicionales: si falla, devuelve `result.content: [{"type":"text","text":"Invalid arguments for echo"}]` e `isError: true`. Para `add`, exige exactamente `a` y `b`, ambos números finitos. No conviertas cadenas a números ni números a cadenas para ocultar errores. Los errores de protocolo se responden por stdout y el proceso continúa hasta EOF con salida 0.
+
+[MCP 2025-06-18](https://modelcontextprotocol.io/specification/2025-06-18/basic).
+
+## Formato de salida y errores
+
+Los ejemplos multilínea se muestran así para facilitar la lectura. Emite JSON compacto, sin espacios opcionales, con las propiedades en el orden de los ejemplos de salida y un salto de línea final. No escribas logs en stdout. Las pruebas comparan texto exacto.

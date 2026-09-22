@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "blockers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "reason": { "type": "string", "minLength": 1 },
+          "exitCriteria": { "type": "string", "minLength": 1 }
+        },
+        "required": ["key", "reason", "exitCriteria"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["blockers"],
+  "additionalProperties": false
+}

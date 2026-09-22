@@ -7,6 +7,7 @@ import {
   challengeFileSchema,
   milestoneContentSchema,
   milestoneFileSchema,
+  readinessSchema,
   stageContentSchema,
   stageFileSchema,
   stageReferencesSchema,
@@ -26,6 +27,7 @@ const schemas = {
   starter: starterManifestSchema,
   technologies: technologiesSchema,
   tests: testSpecSchema,
+  readiness: readinessSchema,
 };
 const output = new URL("../schemas", import.meta.url).pathname;
 const check = process.argv.includes("--check");

@@ -2,6 +2,7 @@
   "title": "Un ray tracer",
   "summary": "Vectores, intersecciones y materiales. Escribe un PPM y mira cómo aparece una escena renderizada píxel a píxel.",
   "overview": [
+    "Proyecto en preparación: estamos completando y verificando el recorrido de implementación y sus pruebas. Las capacidades descritas son el objetivo del proyecto; todavía no está habilitado para comenzar.",
     "Es el reto más visual del catálogo: cada etapa termina en una imagen que puedes abrir y mirar. La curva de recompensa es inmediata y engancha.",
     "Partiendo de vectores escritos por ti, lanzarás rayos a través de una cámara virtual, calcularás intersecciones con esferas y planos, y añadirás materiales, sombras y reflejos hasta obtener una escena que parece renderizada por un programa serio. Porque lo es."
   ],

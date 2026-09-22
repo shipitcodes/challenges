@@ -7,7 +7,7 @@
       "name": "NFA simulation representative case",
       "stdin": "{\"op\":\"nfa-match\",\"pattern\":\"(a|aa)*b\",\"text\":\"aaaaaaaaaaaaaaaaab\"}\n",
       "expect": {
-        "stdout_equals": "{\"matched\":true,\"stepsAtMost\":5000}\n",
+        "stdout_equals": "{\"matched\":true}\n",
         "exit_code": 0
       }
     },
@@ -16,7 +16,7 @@
       "name": "NFA con coincidencia directa simple",
       "stdin": "{\"op\":\"nfa-match\",\"pattern\":\"abc\",\"text\":\"abc\"}\n",
       "expect": {
-        "stdout_equals": "{\"matched\":true,\"stepsAtMost\":100}\n",
+        "stdout_equals": "{\"matched\":true}\n",
         "exit_code": 0
       }
     },
@@ -25,7 +25,7 @@
       "name": "NFA con fallo directo",
       "stdin": "{\"op\":\"nfa-match\",\"pattern\":\"abc\",\"text\":\"xyz\"}\n",
       "expect": {
-        "stdout_equals": "{\"matched\":false,\"stepsAtMost\":100}\n",
+        "stdout_equals": "{\"matched\":false}\n",
         "exit_code": 0
       }
     },
@@ -34,7 +34,7 @@
       "name": "NFA con patrón patológico que causa retroceso exponencial en DFA/backtracking",
       "stdin": "{\"op\":\"nfa-match\",\"pattern\":\"a?a?a?aaa\",\"text\":\"aaa\"}\n",
       "expect": {
-        "stdout_equals": "{\"matched\":true,\"stepsAtMost\":500}\n",
+        "stdout_equals": "{\"matched\":true}\n",
         "exit_code": 0
       }
     },
@@ -43,7 +43,7 @@
       "name": "NFA con fallo en patrón patológico",
       "stdin": "{\"op\":\"nfa-match\",\"pattern\":\"(a|aa)*b\",\"text\":\"aaaaaaaaaaaaaaaaac\"}\n",
       "expect": {
-        "stdout_equals": "{\"matched\":false,\"stepsAtMost\":5000}\n",
+        "stdout_equals": "{\"matched\":false}\n",
         "exit_code": 0
       }
     },
@@ -52,7 +52,7 @@
       "name": "NFA con alternancia y cuantificador estrella",
       "stdin": "{\"op\":\"nfa-match\",\"pattern\":\"(x|y)*z\",\"text\":\"xyxyxyxz\"}\n",
       "expect": {
-        "stdout_equals": "{\"matched\":true,\"stepsAtMost\":1000}\n",
+        "stdout_equals": "{\"matched\":true}\n",
         "exit_code": 0
       }
     },
@@ -61,7 +61,7 @@
       "name": "NFA con texto largo de 50 caracteres",
       "stdin": "{\"op\":\"nfa-match\",\"pattern\":\"a*b\",\"text\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab\"}\n",
       "expect": {
-        "stdout_equals": "{\"matched\":true,\"stepsAtMost\":2000}\n",
+        "stdout_equals": "{\"matched\":true}\n",
         "exit_code": 0
       }
     },
@@ -70,7 +70,7 @@
       "name": "NFA con comodín punto y estrella",
       "stdin": "{\"op\":\"nfa-match\",\"pattern\":\".*end\",\"text\":\"random content end\"}\n",
       "expect": {
-        "stdout_equals": "{\"matched\":true,\"stepsAtMost\":1000}\n",
+        "stdout_equals": "{\"matched\":true}\n",
         "exit_code": 0
       }
     },
@@ -79,7 +79,7 @@
       "name": "NFA con texto vacío",
       "stdin": "{\"op\":\"nfa-match\",\"pattern\":\"a*\",\"text\":\"\"}\n",
       "expect": {
-        "stdout_equals": "{\"matched\":true,\"stepsAtMost\":50}\n",
+        "stdout_equals": "{\"matched\":true}\n",
         "exit_code": 0
       }
     },
@@ -88,7 +88,7 @@
       "name": "NFA con texto vacío sin coincidencia",
       "stdin": "{\"op\":\"nfa-match\",\"pattern\":\"a+\",\"text\":\"\"}\n",
       "expect": {
-        "stdout_equals": "{\"matched\":false,\"stepsAtMost\":50}\n",
+        "stdout_equals": "{\"matched\":false}\n",
         "exit_code": 0
       }
     },
@@ -97,7 +97,7 @@
       "name": "NFA con clases de caracteres [0-9]+",
       "stdin": "{\"op\":\"nfa-match\",\"pattern\":\"[0-9]+\",\"text\":\"1234567890\"}\n",
       "expect": {
-        "stdout_equals": "{\"matched\":true,\"stepsAtMost\":500}\n",
+        "stdout_equals": "{\"matched\":true}\n",
         "exit_code": 0
       }
     },
@@ -106,7 +106,7 @@
       "name": "NFA con alternancias múltiples a|b|c|d",
       "stdin": "{\"op\":\"nfa-match\",\"pattern\":\"(a|b|c|d)+\",\"text\":\"abcdabdc\"}\n",
       "expect": {
-        "stdout_equals": "{\"matched\":true,\"stepsAtMost\":1000}\n",
+        "stdout_equals": "{\"matched\":true}\n",
         "exit_code": 0
       }
     },
@@ -115,7 +115,7 @@
       "name": "NFA con grupo opcional repetido (ab)?+",
       "stdin": "{\"op\":\"nfa-match\",\"pattern\":\"(ab)*\",\"text\":\"abababab\"}\n",
       "expect": {
-        "stdout_equals": "{\"matched\":true,\"stepsAtMost\":1000}\n",
+        "stdout_equals": "{\"matched\":true}\n",
         "exit_code": 0
       }
     },
@@ -124,7 +124,7 @@
       "name": "NFA con fallo a mitad del texto",
       "stdin": "{\"op\":\"nfa-match\",\"pattern\":\"abcdef\",\"text\":\"abcdxz\"}\n",
       "expect": {
-        "stdout_equals": "{\"matched\":false,\"stepsAtMost\":200}\n",
+        "stdout_equals": "{\"matched\":false}\n",
         "exit_code": 0
       }
     },
@@ -133,7 +133,7 @@
       "name": "NFA con ancla ^ y $ implícita o explícita",
       "stdin": "{\"op\":\"nfa-match\",\"pattern\":\"^test$\",\"text\":\"test\"}\n",
       "expect": {
-        "stdout_equals": "{\"matched\":true,\"stepsAtMost\":100}\n",
+        "stdout_equals": "{\"matched\":true}\n",
         "exit_code": 0
       }
     },
@@ -142,7 +142,7 @@
       "name": "NFA con caracteres repetidos uniformes",
       "stdin": "{\"op\":\"nfa-match\",\"pattern\":\"z{5}\",\"text\":\"zzzzz\"}\n",
       "expect": {
-        "stdout_equals": "{\"matched\":true,\"stepsAtMost\":100}\n",
+        "stdout_equals": "{\"matched\":true}\n",
         "exit_code": 0
       }
     },
@@ -151,7 +151,7 @@
       "name": "NFA con dos cuantificadores más consecutivos",
       "stdin": "{\"op\":\"nfa-match\",\"pattern\":\"a+b+\",\"text\":\"aaabbb\"}\n",
       "expect": {
-        "stdout_equals": "{\"matched\":true,\"stepsAtMost\":500}\n",
+        "stdout_equals": "{\"matched\":true}\n",
         "exit_code": 0
       }
     },
@@ -160,7 +160,7 @@
       "name": "NFA con patrón complejo que combina clases y alternancias",
       "stdin": "{\"op\":\"nfa-match\",\"pattern\":\"([a-z]|[0-9])*end\",\"text\":\"var123end\"}\n",
       "expect": {
-        "stdout_equals": "{\"matched\":true,\"stepsAtMost\":1000}\n",
+        "stdout_equals": "{\"matched\":true}\n",
         "exit_code": 0
       }
     },
@@ -189,6 +189,24 @@
       "expect": {
         "stderr_contains": "error",
         "exit_code": 1
+      }
+    },
+    {
+      "key": "long-ambiguous-rejection",
+      "name": "Rejects long ambiguous input within the deadline",
+      "stdin": "{\"op\":\"nfa-match\",\"pattern\":\"(a|aa)*b\",\"text\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matched\":false}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "long-ambiguous-acceptance",
+      "name": "Accepts long ambiguous input within the deadline",
+      "stdin": "{\"op\":\"nfa-match\",\"pattern\":\"(a|aa)*b\",\"text\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matched\":true}\n",
+        "exit_code": 0
       }
     }
   ]

@@ -2,6 +2,7 @@
   "title": "Build a vector search engine",
   "summary": "Build a vector index with exact search, filters, and a simplified HNSW graph.",
   "overview": [
+    "Project in preparation: we are completing and verifying the implementation path and its tests. The capabilities below describe the project goal; starting the project is not enabled yet.",
     "Vector search retrieves items by mathematical proximity instead of text matching. Here you will build the engine beneath many semantic retrieval systems.",
     "The program receives NDJSON commands, keeps identified vectors, and answers queries with deterministic ordering. You will first establish an exact baseline and then build a measurable approximate index."
   ],

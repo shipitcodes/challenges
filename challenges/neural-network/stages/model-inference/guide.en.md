@@ -66,73 +66,9 @@ When standard input receives `"op": "train-and-predict"`, process:
      - Apply the standard classification threshold:
        $$\text{prediction} = \begin{cases} 1 & \text{if } p \ge 0.5 \\ 0 & \text{if } p < 0.5 \end{cases}$$
 
-## Practical Implementation and Code Advice
+## Implementation direction
 
-- **Python Pattern**:
-  ```python
-  dim = len(samples[0]["x"])
-  w = [0.0] * dim
-  b = 0.0
-  n = len(samples)
-
-  # Phase 1: Training
-  for _ in range(epochs):
-      grad_w = [0.0] * dim
-      grad_b = 0.0
-      for s in samples:
-          x, y = s["x"], s["y"]
-          z = sum(xi * wi for xi, wi in zip(x, w)) + b
-          y_hat = 1.0 / (1.0 + math.exp(-z))
-          delta = (y_hat - y) * y_hat * (1.0 - y_hat)
-          for j in range(dim):
-              grad_w[j] += delta * x[j]
-          grad_b += delta
-      for j in range(dim):
-          w[j] -= lr * (grad_w[j] / n)
-      b -= lr * (grad_b / n)
-
-  # Phase 2: Inference (Predictions)
-  predictions = []
-  for x in test_inputs:
-      z = sum(xi * wi for xi, wi in zip(x, w)) + b
-      y_hat = 1.0 / (1.0 + math.exp(-z))
-      predictions.append(1 if y_hat >= 0.5 else 0)
-
-  return {"predictions": predictions}
-  ```
-- **TypeScript Pattern**:
-  ```typescript
-  const dim = samples[0].x.length;
-  const n = samples.length;
-  const w = new Array(dim).fill(0);
-  let b = 0;
-
-  // Phase 1: Training
-  for (let ep = 0; ep < epochs; ep++) {
-    const gradW = new Array(dim).fill(0);
-    let gradB = 0;
-    for (const s of samples) {
-      let z = b;
-      for (let i = 0; i < dim; i++) z += s.x[i] * w[i];
-      const yHat = 1 / (1 + Math.exp(-z));
-      const delta = (yHat - s.y) * yHat * (1 - yHat);
-      for (let i = 0; i < dim; i++) gradW[i] += delta * s.x[i];
-      gradB += delta;
-    }
-    for (let i = 0; i < dim; i++) w[i] -= lr * (gradW[i] / n);
-    b -= lr * (gradB / n);
-  }
-
-  // Phase 2: Inference
-  const predictions = test_inputs.map((x) => {
-    let z = b;
-    for (let i = 0; i < dim; i++) z += x[i] * w[i];
-    const yHat = 1 / (1 + Math.exp(-z));
-    return yHat >= 0.5 ? 1 : 0;
-  });
-
-  return { predictions };
-  ```
+Separate gradient accumulation from parameter updates. Check intermediate values against the numerical example. Keep training and inference distinct; write the loops yourself and reuse the earlier functions.
 
 ### ML Engineering Insight
 
@@ -148,3 +84,8 @@ Notice the sharp separation between phases:
    ```json
    { "predictions": [0, 0, 0, 1] }
    ```
+
+## Output and errors
+
+Multiline examples are formatted for readability. Emit compact JSON without optional spaces, with properties in the order shown by the output examples, and a final newline. Keep logs off stdout. Tests compare exact text.
+Invalid inputs use stderr containing `error`, empty stdout, and exit 1. Valid inputs exit 0. Serialize integer results as JSON integers; neural-network uses the stage’s four-decimal rounding rule.

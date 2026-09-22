@@ -12,7 +12,7 @@ La búsqueda aproximada navega el grafo HNSW explorando los vecinos más promete
      `{"results": [...], "visited": totalNodosVisitados}`.
 2. **Evaluación de calidad (`op: "evaluate"`)**:
    - Para un conjunto de `queries`, compara los resultados aproximados con los resultados de búsqueda exacta para calcular el **Recall**:
-     $$	ext{Recall} = rac{|	ext{resultados aproximados} cap 	ext{resultados exactos}|}{k}$$
+     $$\text{Recall} = \frac{|\text{resultados aproximados} \cap \text{resultados exactos}|}{k}$$
    - Devuelve `{"recall": promedioRecall, "queries": totalQueries}`.
 
 ### Tu objetivo en esta etapa

@@ -2,6 +2,7 @@
   "title": "Tu propio contenedor",
   "summary": "namespaces, cgroups y chroot. Aísla un proceso a mano y entiende qué hace Docker cuando arranca una imagen.",
   "overview": [
+    "Proyecto en preparación: estamos completando y verificando el recorrido de implementación y sus pruebas. Las capacidades descritas son el objetivo del proyecto; todavía no está habilitado para comenzar.",
     "Un contenedor no es una máquina virtual ni una tecnología nueva: es un proceso normal de Linux al que el kernel le ha mentido sobre lo que puede ver. Este reto te enseña a contar esas mentiras.",
     "Vas a aislar un proceso a mano con namespaces, cambiarle la raíz del sistema de ficheros, limitarle CPU y memoria con cgroups y quitarle privilegios. Al final tendrás un `run` propio capaz de arrancar el sistema de ficheros de una imagen real."
   ],

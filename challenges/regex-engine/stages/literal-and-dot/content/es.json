@@ -22,6 +22,7 @@
     "case-18": "Un solo carácter diferente",
     "case-19": "Rechaza JSON inválido",
     "case-20": "Rechaza operación desconocida",
-    "case-21": "Rechaza petición sin propiedad text"
+    "case-21": "Rechaza petición sin propiedad text",
+    "dot-excludes-newline": "El punto no consume saltos de línea"
   }
 }

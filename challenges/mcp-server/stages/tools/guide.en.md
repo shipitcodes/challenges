@@ -92,3 +92,7 @@ Implement `tools/list` for schema discovery and `tools/call` for execution.
 
 - ✅ Discloses `add` and `echo` schemas.
 - ✅ Correctly executes tool requests.
+
+## Output and errors
+
+Multiline examples are formatted for readability. Emit compact JSON without optional spaces, with properties in the order shown by the output examples, and a final newline. Keep logs off stdout. Tests compare exact text.

@@ -8,7 +8,7 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { basename, dirname, join } from "node:path";
+import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { manifests } from "./starters.mjs";
 
@@ -64,6 +64,27 @@ async function syntaxCheck(track, root) {
   }
 }
 
+async function firstInput(challenge) {
+  const stages = new URL(`../challenges/${challenge}/stages/`, import.meta.url)
+    .pathname;
+  const candidates = await Promise.all(
+    (await readdir(stages)).map(async (name) => {
+      const metadata = JSON.parse(
+        await readFile(join(stages, name, "stage.json"), "utf8"),
+      );
+      const spec = JSON.parse(
+        await readFile(join(stages, name, "tests.json"), "utf8"),
+      );
+      return { position: metadata.position, input: spec.tests[0]?.stdin };
+    }),
+  );
+  return (
+    candidates
+      .sort((a, b) => a.position - b.position)
+      .find((item) => item.input !== undefined)?.input ?? "{}\n"
+  );
+}
+
 for (const manifestPath of await manifests(root)) {
   const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
   if (manifest.status !== "active") continue;
@@ -116,18 +137,40 @@ for (const manifestPath of await manifests(root)) {
         timeout: 30_000,
       });
     }
-    try {
-      await execute("sh", ["-c", commands.run], {
-        cwd: temporary,
-        input: "",
-        timeout: 2_000,
+    // execFile's asynchronous API does not accept an `input` option. End stdin
+    // explicitly so a scaffold blocked on EOF cannot pass by timing out.
+    const sampleInput = await firstInput(manifest.challengeSlug);
+    await new Promise((resolve, reject) => {
+      const child = execFile(
+        "sh",
+        ["-c", commands.run],
+        {
+          cwd: temporary,
+          timeout: 5_000,
+        },
+        (error, stdout, stderr) => {
+          if (
+            error?.code === 1 &&
+            !error.killed &&
+            stdout === "" &&
+            /error:/i.test(stderr) &&
+            /implement/i.test(stderr)
+          )
+            resolve();
+          else
+            reject(
+              error ??
+                new Error(
+                  `${manifest.slug}: el scaffold debe rechazar la entrada sin resolverla; stdout=${JSON.stringify(stdout)}, stderr=${JSON.stringify(stderr)}`,
+                ),
+            );
+        },
+      );
+      child.stdin.on("error", (error) => {
+        if (error.code !== "EPIPE") reject(error);
       });
-    } catch (error) {
-      // An unfinished scaffold may exit non-zero. A timeout proves the process
-      // started (for server projects); shell launch failures use exit code 126/127.
-      if (!error.killed && (error.code === 126 || error.code === 127))
-        throw error;
-    }
+      child.stdin.end(sampleInput);
+    });
     checked++;
     console.log(`✓ ${manifest.slug}@${manifest.version}`);
   } finally {

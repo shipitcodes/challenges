@@ -63,64 +63,9 @@ Cuando la entrada contenga `"op": "train-epoch"`, procesa:
    - $w_j' = w_j - \alpha \cdot \text{grad\_w\_mean}[j]$
    - $b' = b - \alpha \cdot \text{grad\_b\_mean}$
 
-## Implementación práctica y consejos de código
+## Dirección de implementación
 
-- **Estructura recomendada en Python**:
-  ```python
-  n = len(samples)
-  d = len(weights)
-  total_loss = 0.0
-  grad_w = [0.0] * d
-  grad_b = 0.0
-
-  for s in samples:
-      x, y = s["x"], s["y"]
-      z = sum(xi * wi for xi, wi in zip(x, weights)) + bias
-      y_hat = 1.0 / (1.0 + math.exp(-z))
-      total_loss += 0.5 * ((y_hat - y) ** 2)
-      delta = (y_hat - y) * y_hat * (1.0 - y_hat)
-      for j in range(d):
-          grad_w[j] += delta * x[j]
-      grad_b += delta
-
-  new_w = [round_value(weights[j] - lr * (grad_w[j] / n)) for j in range(d)]
-  new_b = round_value(bias - lr * (grad_b / n))
-  mean_loss = round_value(total_loss / n)
-
-  return {
-      "bias": new_b,
-      "loss": mean_loss,
-      "weights": new_w
-  }
-  ```
-- **Estructura recomendada en TypeScript**:
-  ```typescript
-  const n = samples.length;
-  const d = weights.length;
-  let totalLoss = 0;
-  const gradW = new Array(d).fill(0);
-  let gradB = 0;
-
-  for (const s of samples) {
-    let z = bias;
-    for (let j = 0; j < d; j++) z += s.x[j] * weights[j];
-    const yHat = 1 / (1 + Math.exp(-z));
-    totalLoss += 0.5 * (yHat - s.y) ** 2;
-    const delta = (yHat - s.y) * yHat * (1 - yHat);
-    for (let j = 0; j < d; j++) gradW[j] += delta * s.x[j];
-    gradB += delta;
-  }
-
-  const newW = weights.map((w, j) => roundValue(w - lr * (gradW[j] / n)));
-  const newB = roundValue(bias - lr * (gradB / n));
-  const meanLoss = roundValue(totalLoss / n);
-
-  return {
-    bias: newB,
-    loss: meanLoss,
-    weights: newW,
-  };
-  ```
+Separa la acumulación de gradientes de la actualización de parámetros. Comprueba los valores intermedios con el ejemplo numérico. Mantén entrenamiento e inferencia como operaciones distintas; escribe tú los bucles y reutiliza las funciones anteriores.
 
 ## Reglas de validación y salida
 
@@ -130,3 +75,10 @@ Cuando la entrada contenga `"op": "train-epoch"`, procesa:
    ```json
    { "bias": 0, "loss": 0.125, "weights": [0.0063, -0.0063] }
    ```
+
+Aquí la pérdida de entrenamiento es la mitad del MSE de la etapa anterior: `0.5 * mean((prediction - target)^2)`. El factor 0.5 cancela el factor 2 de la derivada. Mantén toda la precisión durante el cálculo y redondea solo al emitir resultados. En entrenamiento de varias épocas, no reutilices parámetros ya redondeados.
+
+## Formato de salida y errores
+
+Los ejemplos multilínea se muestran así para facilitar la lectura. Emite JSON compacto, sin espacios opcionales, con las propiedades en el orden de los ejemplos de salida y un salto de línea final. No escribas logs en stdout. Las pruebas comparan texto exacto.
+Para entradas inválidas, usa stderr con la palabra `error`, stdout vacío y código 1. Para entradas válidas, código 0. Usa números JSON enteros cuando el resultado sea entero; en neural-network aplica el redondeo a cuatro decimales indicado en la etapa.

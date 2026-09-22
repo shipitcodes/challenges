@@ -78,3 +78,11 @@ Comprueba manualmente `null`, `true`, `FALSE`, `nul`, `true!` y una entrada vac�
 ## Antes de ejecutar
 
 Prueba a mano entradas como `true`, `nul` y `false!`. Cuando el comportamiento sea estable, ejecuta `shipcode test --stage 01-valores`.
+
+## Cómo empezar y comprobar tu avance
+
+Abre el README de la plantilla de tu lenguaje y ejecuta desde su raíz el comando `build` de `shipcode.yml`, si existe, seguido de `run`. La plantilla está incompleta: al principio debe fallar con un diagnóstico de implementación pendiente. Después de desarrollar esta etapa, usa `shipcode test`; conserva los comportamientos de las etapas anteriores y usa `shipcode submit` cuando pasen.
+
+No uses bibliotecas para parsear el documento JSON; ese es el objetivo de este proyecto.
+
+Los fragmentos con `Math`, `.shift()` o notación similar expresan ideas de algoritmo; no requieren JavaScript. Adáptalos a los tipos y bibliotecas de tu lenguaje. Un byte no equivale siempre a un carácter: en formatos binarios cuenta bytes y declara la codificación.

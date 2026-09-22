@@ -1,0 +1,195 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Captures representative case",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"(a+)(b)\",\"text\":\"zaaab\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matched\":true,\"span\":[1,5],\"groups\":[\"aaa\",\"b\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "un solo grupo de captura",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"([0-9]+)\",\"text\":\"age: 25 years\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matched\":true,\"span\":[5,7],\"groups\":[\"25\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "dos grupos de captura simples",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"(hello) (world)\",\"text\":\"say hello world\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matched\":true,\"span\":[4,15],\"groups\":[\"hello\",\"world\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "grupos anidados",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"((a)b)\",\"text\":\"xaby\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matched\":true,\"span\":[1,3],\"groups\":[\"ab\",\"a\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "tres grupos de captura",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"([0-9]{4})-([0-9]{2})-([0-9]{2})\",\"text\":\"2026-03-08\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matched\":true,\"span\":[0,10],\"groups\":[\"2026\",\"03\",\"08\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "grupo con cuantificador opcional coincidente",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"a(b)?c\",\"text\":\"abc\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matched\":true,\"span\":[0,3],\"groups\":[\"b\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "grupo con cuantificador opcional no coincidente",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"a(b)?c\",\"text\":\"ac\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matched\":true,\"span\":[0,2],\"groups\":[null]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "sin grupos de captura en el patrón",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"abc\",\"text\":\"xxabcyy\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matched\":true,\"span\":[2,5],\"groups\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "no coincidencia no devuelve groups",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"(a+)(b)\",\"text\":\"zzzz\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matched\":false}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "grupo capturado con comodín punto",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"<(.*)>\",\"text\":\"<div>\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matched\":true,\"span\":[0,5],\"groups\":[\"div\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "grupo repetido guarda la última coincidencia",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"(a)+\",\"text\":\"aaa\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matched\":true,\"span\":[0,3],\"groups\":[\"a\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "grupo con alternancia",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"(cat|dog)\",\"text\":\"my dog\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matched\":true,\"span\":[3,6],\"groups\":[\"dog\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "cuatro grupos de captura",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"(a)(b)(c)(d)\",\"text\":\"abcd\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matched\":true,\"span\":[0,4],\"groups\":[\"a\",\"b\",\"c\",\"d\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "grupo vacío captura cadena vacía",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"(a*)b\",\"text\":\"b\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matched\":true,\"span\":[0,1],\"groups\":[\"\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "grupos con caracteres unicode",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"(café|té)\",\"text\":\"un café caliente\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matched\":true,\"span\":[3,7],\"groups\":[\"café\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "captura de sufijo",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"file\\\\.(txt|md)$\",\"text\":\"readme.md\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matched\":true,\"span\":[4,9],\"groups\":[\"md\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "grupos adyacentes",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"([a-z]+)([0-9]+)\",\"text\":\"item42\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matched\":true,\"span\":[0,6],\"groups\":[\"item\",\"42\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "grupo que abarca todo el texto coincidente",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"(.*)\",\"text\":\"full text\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matched\":true,\"span\":[0,9],\"groups\":[\"full text\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza paréntesis desbalanceado",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"(a+b\",\"text\":\"ab\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza JSON malformado",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"(a)\",",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza op incorrecto",
+      "stdin": "{\"op\":\"extract\",\"pattern\":\"(a)\",\"text\":\"a\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}

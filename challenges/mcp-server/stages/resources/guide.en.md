@@ -74,3 +74,7 @@ Implement `resources/list` and `resources/read`.
 
 - ✅ Exposes resource catalog.
 - ✅ Reads resource text accurately.
+
+## Output and errors
+
+Multiline examples are formatted for readability. Emit compact JSON without optional spaces, with properties in the order shown by the output examples, and a final newline. Keep logs off stdout. Tests compare exact text.

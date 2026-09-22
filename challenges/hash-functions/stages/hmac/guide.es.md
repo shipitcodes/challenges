@@ -15,7 +15,7 @@ Dado un tamaño de bloque de 64 bytes ($B = 64$):
    - Clave interna: `k_ipad = clave ^ ipad` (XOR byte a byte).
    - Clave externa: `k_opad = clave ^ opad` (XOR byte a byte).
 3. **Cálculo de dos pasos**:
-   $$	ext{HMAC}(K, m) = 	ext{SHA-256}(k_opad mathbin{Vert} 	ext{SHA-256}(k_ipad mathbin{Vert} m))$$
+   $$\text{HMAC}(K, m) = \text{SHA-256}(k_opad mathbin{Vert} \text{SHA-256}(k_ipad mathbin{Vert} m))$$
 
 ### Tu objetivo en esta etapa
 
@@ -26,7 +26,7 @@ Leer por **stdin** un JSON con `op: "hmac-sha256"`, la clave secreta en hex `key
 ```json
 {
   "op": "hmac-sha256",
-  "keyHex": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+  "keyHex": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
   "text": "Hi There"
 }
 ```
@@ -45,7 +45,7 @@ Leer por **stdin** un JSON con `op: "hmac-sha256"`, la clave secreta en hex `key
    - Si la clave en bytes supera 64 bytes, calcula `SHA-256(keyBytes)` (32 bytes).
    - Rellena con ceros a la derecha hasta que la clave tenga exactamente 64 bytes.
 2. **Calcula `k_ipad` y `k_opad`**:
-   - Para $i = 0 dots 63$: `k_ipad[i] = key[i] ^ 0x36`, `k_opad[i] = key[i] ^ 0x5c`.
+   - Para $i = 0 \dots 63$: `k_ipad[i] = key[i] ^ 0x36`, `k_opad[i] = key[i] ^ 0x5c`.
 3. **Primer pase (Hash interno)**:
    - Concatena `k_ipad` con los bytes UTF-8 de `text`.
    - Calcula `innerHash = SHA-256(k_ipad + text)`.
@@ -58,3 +58,8 @@ Leer por **stdin** un JSON con `op: "hmac-sha256"`, la clave secreta en hex `key
 
 - ✅ Cumple la especificación RFC 2104 de HMAC.
 - ✅ Produce digests de 64 caracteres hex que coinciden con los vectores de prueba de RFC 4231.
+
+## Formato de salida y errores
+
+Los ejemplos multilínea se muestran así para facilitar la lectura. Emite JSON compacto, sin espacios opcionales, con las propiedades en el orden de los ejemplos de salida y un salto de línea final. No escribas logs en stdout. Las pruebas comparan texto exacto.
+Para entradas inválidas, usa stderr con la palabra `error`, stdout vacío y código 1. Para entradas válidas, código 0. Usa números JSON enteros cuando el resultado sea entero.

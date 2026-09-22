@@ -40,7 +40,7 @@ Read a JSON object from **stdin** with `op: "connection-policy"`, `version`, `he
 ### Step-by-Step Implementation Guide
 
 1. **Time parameter validation**:
-   - `idleMs` and `timeoutMs` must be non-negative ($ge 0$).
+   - `idleMs` and `timeoutMs` must be non-negative ($\ge 0$).
    - If either is negative, write `error` to stderr and exit with code 1.
 2. **Evaluate policy in priority order**:
    - **Step A: Check Timeout**: If `idleMs > timeoutMs`:

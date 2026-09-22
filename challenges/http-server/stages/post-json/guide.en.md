@@ -19,7 +19,7 @@ Read a JSON object from **stdin** with `op: "json-body"`, `contentType`, and the
 {
   "op": "json-body",
   "contentType": "application/json",
-  "body": "{"name":"Ana"}"
+  "body": "{\"name\":\"Ana\"}"
 }
 ```
 

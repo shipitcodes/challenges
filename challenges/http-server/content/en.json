@@ -2,6 +2,7 @@
   "title": "An HTTP server from the socket up",
   "summary": "From raw bytes to a 200 response. Parse requests, manage connections and serve concurrent traffic.",
   "overview": [
+    "Project in preparation: we are completing and verifying the implementation path and its tests. The capabilities below describe the project goal; starting the project is not enabled yet.",
     "You use web frameworks every day, but underneath all of them sits the same thing: a TCP socket listening, and a text protocol that fits on one page. This challenge takes the framework out of the way.",
     "You start by opening a socket by hand and finish with a server that parses real requests, serves files, understands headers and handles several clients at once without blocking. You'll test it with curl and with your browser."
   ],

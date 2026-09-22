@@ -1,6 +1,6 @@
 ## 32-Bit Message Words Decomposition
 
-SHA-256 operates on 32-bit big-endian unsigned words. Each 64-byte block decomposes into **16 32-bit words** ($W_0, dots, W_{15}$).
+SHA-256 operates on 32-bit big-endian unsigned words. Each 64-byte block decomposes into **16 32-bit words** ($W_0, \dots, W_{15}$).
 
 ### Mental Model: 4 Bytes per Word
 
@@ -41,3 +41,8 @@ Read a JSON object from **stdin** with `op: "words"` and a `hex` string. Slice i
 
 - ✅ Slices hex into 32-bit big-endian words.
 - ✅ Handles full 32-bit unsigned range without negative values.
+
+## Output and errors
+
+Multiline examples are formatted for readability. Emit compact JSON without optional spaces, with properties in the order shown by the output examples, and a final newline. Keep logs off stdout. Tests compare exact text.
+Invalid inputs use stderr containing `error`, empty stdout, and exit 1. Valid inputs exit 0. Serialize integer results as JSON integers.

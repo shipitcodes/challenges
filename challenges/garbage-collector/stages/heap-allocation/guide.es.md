@@ -56,3 +56,11 @@ Leer por **stdin** un JSON con `op: "allocate"`, el tamaño total `heapBytes`, u
 - ✅ Redondea hacia arriba cada petición al siguiente múltiplo de `alignment`.
 - ✅ Asigna direcciones continuas desde el desplazamiento 0.
 - ✅ Reporta con exactitud el bloque de memoria restante en `free`.
+
+## Cómo empezar y comprobar tu avance
+
+Abre el README de la plantilla de tu lenguaje y ejecuta desde su raíz el comando `build` de `shipcode.yml`, si existe, seguido de `run`. La plantilla está incompleta: al principio debe fallar con un diagnóstico de implementación pendiente. Después de desarrollar esta etapa, usa `shipcode test`; conserva los comportamientos de las etapas anteriores y usa `shipcode submit` cuando pasen.
+
+Puedes usar una biblioteca JSON para el sobre de entrada y salida. Esa biblioteca no debe resolver el algoritmo del proyecto. Si tu lenguaje no incluye JSON, añade una dependencia documentada y ajusta el comando build de shipcode.yml; comprueba la instalación en una carpeta limpia.
+
+Los fragmentos con `Math`, `.shift()` o notación similar expresan ideas de algoritmo; no requieren JavaScript. Adáptalos a los tipos y bibliotecas de tu lenguaje. Un byte no equivale siempre a un carácter: en formatos binarios cuenta bytes y declara la codificación.

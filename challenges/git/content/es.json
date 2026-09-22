@@ -2,6 +2,7 @@
   "title": "Tu propio Git",
   "summary": "Blobs, trees y commits. Descubre que Git es un almacén de objetos direccionado por contenido, y poco más.",
   "overview": [
+    "Proyecto en preparación: estamos completando y verificando el recorrido de implementación y sus pruebas. Las capacidades descritas son el objetivo del proyecto; todavía no está habilitado para comenzar.",
     "Git tiene fama de complicado, pero su modelo de datos cabe en una pizarra: cuatro tipos de objeto, un hash y un grafo. Todo lo confuso está en la interfaz, no en el fondo.",
     "En este reto implementas ese fondo. Crearás objetos, los escribirás comprimidos en .git/objects, construirás árboles a partir del directorio de trabajo, harás commits y recorrerás el historial. Y lo mejor: el Git de verdad podrá leer tu repositorio."
   ],

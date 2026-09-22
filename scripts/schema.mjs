@@ -40,6 +40,16 @@ export const challengeContentSchema = z.strictObject({
   prerequisites: z.array(z.string().trim().min(1).max(2_000)).min(1),
 });
 
+export const readinessSchema = z.strictObject({
+  blockers: z.array(
+    z.strictObject({
+      key: slugSchema,
+      reason: z.string().trim().min(1),
+      exitCriteria: z.string().trim().min(1),
+    }),
+  ),
+});
+
 export const milestoneFileSchema = z.strictObject({
   stableKey: slugSchema,
   position: z.number().int().positive(),
@@ -57,6 +67,7 @@ export const stageFileSchema = z.strictObject({
   position: z.number().int().positive(),
   milestoneKey: slugSchema,
   optional: z.boolean().default(false),
+  revisionVersion: z.number().int().positive().default(1),
 });
 
 export const stageContentSchema = z.strictObject({

@@ -25,8 +25,21 @@
       "maxLength": 80,
       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
     },
-    "optional": { "default": false, "type": "boolean" }
+    "optional": { "default": false, "type": "boolean" },
+    "revisionVersion": {
+      "default": 1,
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    }
   },
-  "required": ["stableKey", "slug", "position", "milestoneKey", "optional"],
+  "required": [
+    "stableKey",
+    "slug",
+    "position",
+    "milestoneKey",
+    "optional",
+    "revisionVersion"
+  ],
   "additionalProperties": false
 }

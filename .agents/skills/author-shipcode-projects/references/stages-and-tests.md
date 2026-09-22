@@ -66,7 +66,12 @@ syntax for general asides or hide required instructions inside a tooltip.
 
 Published test keys are identities; preserve them unless the behavior itself is being replaced. Any input or expectation change affects executable behavior and creates a new platform revision. Call that out before editing if the request sounds merely editorial.
 
-Adding a test also changes assessment and requires revision authority. The current compiler emits revision version `1` without a content-level version field. Until a migration mechanism exists, do not silently modify published tests in place during an audit; propose the change and request the compatibility decision.
+Adding a test also changes assessment and requires revision authority. With
+authorized contract work, run `pnpm version:stage <challenge> <stage>` before
+editing. It archives the current contract under `revisions/<version>.json` and
+increments `stage.json.revisionVersion` (default 1). The compiler exports that
+version and requires all preceding archives. Archives are immutable. During an
+audit without correction authority, report the compatibility decision instead.
 
 An exact `stdout_equals` assertion reveals what the runner currently enforces, but it does not by itself settle ambiguous semantic intent such as map ordering or numeric normalization. When the guide's explicit semantics and the available matcher disagree, report a runner/product mismatch. Do not rewrite the learning goal to accommodate the matcher without a product decision.
 

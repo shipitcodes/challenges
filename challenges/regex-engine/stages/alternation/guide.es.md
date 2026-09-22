@@ -43,3 +43,8 @@ Soportar alternancia con `|` en `op: "search"`.
 
 - ✅ Coincide con cualquiera de las opciones separadas por `|`.
 - ✅ Reporta el `span` correspondiente a la rama que coincidió.
+
+## Formato de salida y errores
+
+Los ejemplos multilínea se muestran así para facilitar la lectura. Emite JSON compacto, sin espacios opcionales, con las propiedades en el orden de los ejemplos de salida y un salto de línea final. No escribas logs en stdout. Las pruebas comparan texto exacto.
+Para entradas inválidas, usa stderr con la palabra `error`, stdout vacío y código 1. Para entradas válidas, código 0. Usa números JSON enteros cuando el resultado sea entero.

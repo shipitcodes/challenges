@@ -1,0 +1,9 @@
+{
+  "blockers": [
+    {
+      "key": "artifact-integration",
+      "reason": "Component exercises do not yet establish the advertised integrated artifact.",
+      "exitCriteria": "Submit executable tasks to actual workers, verify results and propagation of failures, demonstrate backpressure, join on shutdown and measure synchronization/stealing instead of returning declarations."
+    }
+  ]
+}

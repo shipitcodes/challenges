@@ -190,6 +190,15 @@
         "stderr_contains": "error",
         "exit_code": 1
       }
+    },
+    {
+      "key": "dot-excludes-newline",
+      "name": "Dot does not consume a newline",
+      "stdin": "{\"op\":\"match\",\"pattern\":\"a.b\",\"text\":\"a\\nb\"}\n",
+      "expect": {
+        "stdout_equals": "{\"matched\":false}\n",
+        "exit_code": 0
+      }
     }
   ]
 }

@@ -3,5 +3,6 @@
   "slug": "errors-and-notifications",
   "position": 5,
   "milestoneKey": "protocol-hardening",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }

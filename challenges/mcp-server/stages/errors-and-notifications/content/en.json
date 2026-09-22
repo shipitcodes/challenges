@@ -5,6 +5,10 @@
     "parse-error": "Reports invalid JSON",
     "method-not-found": "Rejects unknown methods",
     "tool-error": "Returns tool errors as content",
-    "notification-no-response": "Does not answer notifications"
+    "notification-no-response": "Does not answer notifications",
+    "null-id-invalid-request": "Rejects a null ID rather than treating it as a notification",
+    "unknown-resource": "Reports missing resources",
+    "unknown-tool": "Reports missing tools",
+    "echo-type-error": "Validates echo argument type"
   }
 }

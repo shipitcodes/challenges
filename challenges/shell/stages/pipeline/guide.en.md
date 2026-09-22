@@ -40,5 +40,5 @@ Execute arbitrary-length pipelines for `op: "pipeline"`.
 
 ### Acceptance Criteria
 
-- ✅ Chains $N ge 3$ commands in series.
+- ✅ Chains $N \ge 3$ commands in series.
 - ✅ Reaps all child processes.

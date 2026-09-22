@@ -5,7 +5,7 @@
   "tags": ["parsing", "ast", "closures", "evaluacion"],
   "languages": ["python", "js", "ts"],
   "estimatedHours": 16,
-  "status": "beta",
+  "status": "soon",
   "publishedAt": "2026-08-20",
   "defaultLocale": "es"
 }

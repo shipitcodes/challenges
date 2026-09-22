@@ -1,7 +1,7 @@
 ## Write Amplification Measurement
 
 The **Write Amplification Factor (WAF)** measures physical disk writes relative to logical user writes:
-$$	ext{WAF} = rac{	ext{Total Bytes Written to Disk (WAL + SSTables + Compaction)}}{	ext{Logical User Bytes Ingested}}$$
+$$\text{WAF} = \frac{\text{Total Bytes Written to Disk (WAL + SSTables + Compaction)}}{\text{Logical User Bytes Ingested}}$$
 
 ### Mental Model: I/O Accounting
 

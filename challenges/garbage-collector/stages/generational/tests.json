@@ -7,7 +7,7 @@
       "name": "Generational collection representative case",
       "stdin": "{\"op\":\"minor-gc\",\"young\":[[1,1],[2,3]],\"oldRefs\":[[10,2]],\"roots\":[1]}\n",
       "expect": {
-        "stdout_equals": "{\"promoted\":[2],\"collected\":[1],\"remembered\":[10]}\n",
+        "stdout_equals": "{\"promoted\":[1,2],\"collected\":[],\"remembered\":[10]}\n",
         "exit_code": 0
       }
     },
@@ -16,7 +16,7 @@
       "name": "Minor GC con 1 objetos jóvenes y 0 referencias desde vieja generación",
       "stdin": "{\"op\":\"minor-gc\",\"young\":[[1,1]],\"oldRefs\":[],\"roots\":[1]}\n",
       "expect": {
-        "stdout_equals": "{\"promoted\":[],\"collected\":[1],\"remembered\":[]}\n",
+        "stdout_equals": "{\"promoted\":[1],\"collected\":[],\"remembered\":[]}\n",
         "exit_code": 0
       }
     },
@@ -34,7 +34,7 @@
       "name": "Minor GC con 2 objetos jóvenes y 0 referencias desde vieja generación",
       "stdin": "{\"op\":\"minor-gc\",\"young\":[[1,2],[2,2]],\"oldRefs\":[],\"roots\":[1,2]}\n",
       "expect": {
-        "stdout_equals": "{\"promoted\":[],\"collected\":[1,2],\"remembered\":[]}\n",
+        "stdout_equals": "{\"promoted\":[1,2],\"collected\":[],\"remembered\":[]}\n",
         "exit_code": 0
       }
     },
@@ -43,7 +43,7 @@
       "name": "Minor GC con 2 objetos jóvenes y 1 referencias desde vieja generación",
       "stdin": "{\"op\":\"minor-gc\",\"young\":[[1,3],[2,1]],\"oldRefs\":[[20,1]],\"roots\":[2]}\n",
       "expect": {
-        "stdout_equals": "{\"promoted\":[1],\"collected\":[2],\"remembered\":[20]}\n",
+        "stdout_equals": "{\"promoted\":[1,2],\"collected\":[],\"remembered\":[20]}\n",
         "exit_code": 0
       }
     },
@@ -61,7 +61,7 @@
       "name": "Minor GC con 1 objetos jóvenes y 0 referencias desde vieja generación",
       "stdin": "{\"op\":\"minor-gc\",\"young\":[[1,0]],\"oldRefs\":[],\"roots\":[1]}\n",
       "expect": {
-        "stdout_equals": "{\"promoted\":[],\"collected\":[1],\"remembered\":[]}\n",
+        "stdout_equals": "{\"promoted\":[],\"collected\":[],\"remembered\":[]}\n",
         "exit_code": 0
       }
     },
@@ -79,7 +79,7 @@
       "name": "Minor GC con 3 objetos jóvenes y 1 referencias desde vieja generación",
       "stdin": "{\"op\":\"minor-gc\",\"young\":[[1,1],[2,2],[3,3]],\"oldRefs\":[[50,3]],\"roots\":[1]}\n",
       "expect": {
-        "stdout_equals": "{\"promoted\":[3],\"collected\":[1,2],\"remembered\":[50]}\n",
+        "stdout_equals": "{\"promoted\":[1,3],\"collected\":[2],\"remembered\":[50]}\n",
         "exit_code": 0
       }
     },
@@ -88,7 +88,7 @@
       "name": "Minor GC con 2 objetos jóvenes y 1 referencias desde vieja generación",
       "stdin": "{\"op\":\"minor-gc\",\"young\":[[1,1],[2,1]],\"oldRefs\":[[10,1]],\"roots\":[2]}\n",
       "expect": {
-        "stdout_equals": "{\"promoted\":[],\"collected\":[1,2],\"remembered\":[10]}\n",
+        "stdout_equals": "{\"promoted\":[1,2],\"collected\":[],\"remembered\":[10]}\n",
         "exit_code": 0
       }
     },
@@ -97,7 +97,7 @@
       "name": "Minor GC con 3 objetos jóvenes y 2 referencias desde vieja generación",
       "stdin": "{\"op\":\"minor-gc\",\"young\":[[1,3],[2,3],[3,1]],\"oldRefs\":[[10,1],[10,2]],\"roots\":[3]}\n",
       "expect": {
-        "stdout_equals": "{\"promoted\":[1,2],\"collected\":[3],\"remembered\":[10,10]}\n",
+        "stdout_equals": "{\"promoted\":[1,2,3],\"collected\":[],\"remembered\":[10]}\n",
         "exit_code": 0
       }
     },
@@ -106,7 +106,7 @@
       "name": "Minor GC con 1 objetos jóvenes y 1 referencias desde vieja generación",
       "stdin": "{\"op\":\"minor-gc\",\"young\":[[1,2]],\"oldRefs\":[[10,1]],\"roots\":[1]}\n",
       "expect": {
-        "stdout_equals": "{\"promoted\":[],\"collected\":[1],\"remembered\":[10]}\n",
+        "stdout_equals": "{\"promoted\":[1],\"collected\":[],\"remembered\":[10]}\n",
         "exit_code": 0
       }
     },
@@ -115,7 +115,7 @@
       "name": "Minor GC con 2 objetos jóvenes y 1 referencias desde vieja generación",
       "stdin": "{\"op\":\"minor-gc\",\"young\":[[1,5],[2,5]],\"oldRefs\":[[100,1]],\"roots\":[2]}\n",
       "expect": {
-        "stdout_equals": "{\"promoted\":[1],\"collected\":[2],\"remembered\":[100]}\n",
+        "stdout_equals": "{\"promoted\":[1,2],\"collected\":[],\"remembered\":[100]}\n",
         "exit_code": 0
       }
     },
@@ -133,7 +133,7 @@
       "name": "Minor GC con 1 objetos jóvenes y 0 referencias desde vieja generación",
       "stdin": "{\"op\":\"minor-gc\",\"young\":[[1,3]],\"oldRefs\":[],\"roots\":[1]}\n",
       "expect": {
-        "stdout_equals": "{\"promoted\":[],\"collected\":[1],\"remembered\":[]}\n",
+        "stdout_equals": "{\"promoted\":[1],\"collected\":[],\"remembered\":[]}\n",
         "exit_code": 0
       }
     },
@@ -142,7 +142,7 @@
       "name": "Minor GC con 1 objetos jóvenes y 1 referencias desde vieja generación",
       "stdin": "{\"op\":\"minor-gc\",\"young\":[[1,1]],\"oldRefs\":[[10,1]],\"roots\":[]}\n",
       "expect": {
-        "stdout_equals": "{\"promoted\":[],\"collected\":[1],\"remembered\":[10]}\n",
+        "stdout_equals": "{\"promoted\":[1],\"collected\":[],\"remembered\":[10]}\n",
         "exit_code": 0
       }
     },

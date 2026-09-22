@@ -5,10 +5,10 @@ La similitud entre embeddings se mide calculando la distancia geométrica entre 
 ### Modelo mental: Fórmulas de distancia
 
 1. **Distancia Euclidiana ($L_2$)**:
-   $$d(a, b) = sqrt{sum_{i=1}^n (a_i - b_i)^2}$$
+   $$d(a, b) = \sqrt{sum_{i=1}^n (a_i - b_i)^2}$$
 2. **Distancia Coseno**:
    Mide la diferencia angular independientemente de la magnitud de los vectores:
-   $$d_{	ext{cos}}(a, b) = 1 - rac{a cdot b}{|a| |b|} = 1 - rac{sum a_i b_i}{sqrt{sum a_i^2} sqrt{sum b_i^2}}$$
+   $$d_{\text{cos}}(a, b) = 1 - \frac{a \cdot b}{|a| |b|} = 1 - \frac{\sum a_i b_i}{\sqrt{\sum a_i^2} \sqrt{\sum b_i^2}}$$
    - **Caso especial vector cero**: Si la norma de cualquiera de los dos vectores es $0$ ($|a| = 0$ o $|b| = 0$), el ángulo es indefinido. Debe devolver:
      `{"error": "cosine distance is undefined for a zero vector"}`.
 

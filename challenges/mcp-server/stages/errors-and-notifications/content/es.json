@@ -5,6 +5,10 @@
     "parse-error": "Reporta JSON inválido",
     "method-not-found": "Rechaza métodos desconocidos",
     "tool-error": "Devuelve errores de herramienta como contenido",
-    "notification-no-response": "No responde a notificaciones"
+    "notification-no-response": "No responde a notificaciones",
+    "null-id-invalid-request": "Rechaza un id nulo sin tratarlo como notificación",
+    "unknown-resource": "Reporta recursos inexistentes",
+    "unknown-tool": "Reporta herramientas inexistentes",
+    "echo-type-error": "Valida el tipo de argumento de echo"
   }
 }

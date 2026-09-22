@@ -2,6 +2,7 @@
   "title": "A garbage collector",
   "summary": "Mark-and-sweep from scratch. Manage memory the way the runtimes you use daily do without you noticing.",
   "overview": [
+    "Project in preparation: we are completing and verifying the implementation path and its tests. The capabilities below describe the project goal; starting the project is not enabled yet.",
     "If you program in a garbage-collected language, there's a component constantly deciding what lives and what dies in your program, and you've never seen it. Here you write it.",
     "You'll build your own heap with its allocator, a mark-and-sweep collector on top of it, and the improvements real runtimes use: generational collection and compaction. And you'll measure the pauses, which is where the hard part lives."
   ],

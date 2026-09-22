@@ -1,49 +1,38 @@
-## Generational Garbage Collection
+## Generational collection: reachability before age
 
-Most objects die young. Generational collectors partition memory into **Young** and **Old** generations, collecting the young generation frequently (_Minor GC_).
+Reuse root traversal and marking. A minor collection may reclaim only unreachable young objects.
 
-### Mental Model: Minor GC and Object Aging
+### Contract
 
-- **Minor GC**: Collects only young generation objects.
-- **Tenuring / Promotion**: Surviving objects increment their `age`. Those surpassing the threshold (age $ge 2$) are promoted into the old generation.
-- **Remembered Set**: Pointers from old to young generation (`oldRefs`) act as roots during minor GCs.
+Read one JSON document with `op: "minor-gc"`, `young: [[id, age], ...]`, `roots: [id, ...]`, and `oldRefs: [[oldId, youngId], ...]`. Young IDs are unique integers and ages are nonnegative integers. This stage has no young-to-young edges: a young object is reachable when named in `roots` or targeted by `oldRefs`.
 
-### Your Goal in this Stage
+Input age counts previously survived cycles. Increment each survivor's age once and promote it when the new age is at least 2. Reachable objects below the promotion threshold stay in the nursery, not in `collected`. Age cannot make an unreachable object live.
 
-Read a JSON object from **stdin** with `op: "minor-gc"`, `young: [[id, age], ...]`, `oldRefs: [[oldId, youngId], ...]`, and `roots`. Determine `promoted`, `collected`, and `remembered` IDs.
+Return `promoted` and `collected` in `young` order. `remembered` contains the source IDs from `oldRefs`, deduplicated in first-occurrence order. It describes the remembered set examined during this cycle, before removing references following promotion.
 
-#### Input Format
+### Example
 
 ```json
 {
   "op": "minor-gc",
   "young": [
     [1, 1],
-    [2, 3]
+    [2, 3],
+    [3, 0]
   ],
   "oldRefs": [[10, 2]],
   "roots": [1]
 }
 ```
 
-#### Output Format
-
 ```json
-{
-  "promoted": [2],
-  "collected": [1],
-  "remembered": [10]
-}
+{ "promoted": [1, 2], "collected": [3], "remembered": [10] }
 ```
 
-### Step-by-Step Implementation Guide
+### Implementation direction
 
-1. **Promote mature objects**: Identify young objects with age $ge 2$.
-2. **Collect remaining unpromoted objects**: Track collected IDs.
-3. **Capture remembered set**: Collect old generation IDs holding references.
-4. **Emit output**: Print JSON object.
+Reuse the reachable/unreachable distinction from marking. Classify objects before updating survivor ages. Check an age-zero root, an old but unreachable young object, and multiple references from the same old object.
 
-### Acceptance Criteria
+### Errors and acceptance
 
-- ✅ Promotes mature objects.
-- ✅ Preserves inter-generational pointers in remembered set.
+Reject missing fields, wrong types, duplicate young IDs, and negative ages with empty stdout, a diagnostic containing `error` on stderr, and exit 1. Valid input exits 0 with compact JSON and a final newline. A root must never appear in `collected`.

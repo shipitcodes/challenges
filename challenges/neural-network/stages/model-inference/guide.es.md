@@ -66,73 +66,9 @@ Cuando la entrada contenga `"op": "train-and-predict"`, tu programa debe leer:
      - Emite la clase predicha con el umbral estándar de decisión:
        $$\text{predicción} = \begin{cases} 1 & \text{si } p \ge 0.5 \\ 0 & \text{si } p < 0.5 \end{cases}$$
 
-## Implementación práctica y consejos de código
+## Dirección de implementación
 
-- **Estructura en Python**:
-  ```python
-  dim = len(samples[0]["x"])
-  w = [0.0] * dim
-  b = 0.0
-  n = len(samples)
-
-  # Fase 1: Entrenamiento
-  for _ in range(epochs):
-      grad_w = [0.0] * dim
-      grad_b = 0.0
-      for s in samples:
-          x, y = s["x"], s["y"]
-          z = sum(xi * wi for xi, wi in zip(x, w)) + b
-          y_hat = 1.0 / (1.0 + math.exp(-z))
-          delta = (y_hat - y) * y_hat * (1.0 - y_hat)
-          for j in range(dim):
-              grad_w[j] += delta * x[j]
-          grad_b += delta
-      for j in range(dim):
-          w[j] -= lr * (grad_w[j] / n)
-      b -= lr * (grad_b / n)
-
-  # Fase 2: Inferencia (Predicción)
-  predictions = []
-  for x in test_inputs:
-      z = sum(xi * wi for xi, wi in zip(x, w)) + b
-      y_hat = 1.0 / (1.0 + math.exp(-z))
-      predictions.append(1 if y_hat >= 0.5 else 0)
-
-  return {"predictions": predictions}
-  ```
-- **Estructura en TypeScript**:
-  ```typescript
-  const dim = samples[0].x.length;
-  const n = samples.length;
-  const w = new Array(dim).fill(0);
-  let b = 0;
-
-  // Fase 1: Entrenamiento
-  for (let ep = 0; ep < epochs; ep++) {
-    const gradW = new Array(dim).fill(0);
-    let gradB = 0;
-    for (const s of samples) {
-      let z = b;
-      for (let i = 0; i < dim; i++) z += s.x[i] * w[i];
-      const yHat = 1 / (1 + Math.exp(-z));
-      const delta = (yHat - s.y) * yHat * (1 - yHat);
-      for (let i = 0; i < dim; i++) gradW[i] += delta * s.x[i];
-      gradB += delta;
-    }
-    for (let i = 0; i < dim; i++) w[i] -= lr * (gradW[i] / n);
-    b -= lr * (gradB / n);
-  }
-
-  // Fase 2: Inferencia
-  const predictions = test_inputs.map((x) => {
-    let z = b;
-    for (let i = 0; i < dim; i++) z += x[i] * w[i];
-    const yHat = 1 / (1 + Math.exp(-z));
-    return yHat >= 0.5 ? 1 : 0;
-  });
-
-  return { predictions };
-  ```
+Separa la acumulación de gradientes de la actualización de parámetros. Comprueba los valores intermedios con el ejemplo numérico. Mantén entrenamiento e inferencia como operaciones distintas; escribe tú los bucles y reutiliza las funciones anteriores.
 
 ### Lección de ingeniería de ML
 
@@ -148,3 +84,8 @@ Observa cómo las fases están nítidamente separadas:
    ```json
    { "predictions": [0, 0, 0, 1] }
    ```
+
+## Formato de salida y errores
+
+Los ejemplos multilínea se muestran así para facilitar la lectura. Emite JSON compacto, sin espacios opcionales, con las propiedades en el orden de los ejemplos de salida y un salto de línea final. No escribas logs en stdout. Las pruebas comparan texto exacto.
+Para entradas inválidas, usa stderr con la palabra `error`, stdout vacío y código 1. Para entradas válidas, código 0. Usa números JSON enteros cuando el resultado sea entero; en neural-network aplica el redondeo a cuatro decimales indicado en la etapa.

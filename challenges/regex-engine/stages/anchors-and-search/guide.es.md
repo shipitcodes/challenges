@@ -8,7 +8,7 @@ A diferencia de `match` (que exige coincidencia desde el inicio), la operación 
 ### Modelo mental: Ventana deslizante y anclas
 
 - Si el patrón inicia con `^`: solo se intenta cotejar en la posición inicial 0.
-- Si no tiene `^`: se intenta cotejar en cada posición $i = 0, 1, 2, dots, 	ext{text.length}$.
+- Si no tiene `^`: se intenta cotejar en cada posición $i = 0, 1, 2, \dots, \text{text.length}$.
 - Si el patrón termina con `$`: la coincidencia solo es válida si consume el texto hasta su final.
 
 ### Tu objetivo en esta etapa
@@ -49,3 +49,8 @@ Soportar `op: "search"` con las anclas `^` y `$`. Si coincide, devolver `matched
 
 - ✅ Respeta `^` para anclar al inicio y `$` para anclar al final.
 - ✅ Encuentra subcadenas en cualquier posición si no hay anclas.
+
+## Formato de salida y errores
+
+Los ejemplos multilínea se muestran así para facilitar la lectura. Emite JSON compacto, sin espacios opcionales, con las propiedades en el orden de los ejemplos de salida y un salto de línea final. No escribas logs en stdout. Las pruebas comparan texto exacto.
+Para entradas inválidas, usa stderr con la palabra `error`, stdout vacío y código 1. Para entradas válidas, código 0. Usa números JSON enteros cuando el resultado sea entero.

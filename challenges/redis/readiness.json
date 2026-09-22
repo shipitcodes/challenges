@@ -1,0 +1,9 @@
+{
+  "blockers": [
+    {
+      "key": "artifact-integration",
+      "reason": "Component exercises do not yet establish the advertised integrated artifact.",
+      "exitCriteria": "Exercise RESP on real local sockets with independent clients, transactions, expiry and disk snapshot/restart restoration."
+    }
+  ]
+}

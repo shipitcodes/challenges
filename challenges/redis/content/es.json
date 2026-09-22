@@ -2,6 +2,7 @@
   "title": "Tu propio Redis",
   "summary": "Implementa el protocolo RESP, un bucle de eventos y expiración de claves. Un servidor real que habla con redis-cli.",
   "overview": [
+    "Proyecto en preparación: estamos completando y verificando el recorrido de implementación y sus pruebas. Las capacidades descritas son el objetivo del proyecto; todavía no está habilitado para comenzar.",
     "Redis es rápido porque es simple: un proceso, estructuras en memoria y un protocolo tan sencillo que se puede leer a ojo. Es el servidor perfecto para reimplementar.",
     "Vas a hablar RESP, el protocolo de Redis, y a construir un servidor al que el `redis-cli` oficial se conecta sin notar la diferencia. Empezarás con PING y terminarás con expiración de claves, transacciones y persistencia."
   ],

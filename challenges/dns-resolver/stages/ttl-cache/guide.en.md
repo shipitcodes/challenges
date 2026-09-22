@@ -6,10 +6,10 @@ To prevent redundant network requests, DNS resolvers cache resolved records for 
 
 Processing cache actions:
 
-- `{"put": [name, ip, ttlSeconds]}`: Stores record with `expiresAt = now + ttlSeconds`. Returns `null`.
+- `{"put": [name, ip, ttlSeconds]}`: Stores record with `expiresAt = currentTime + ttlSeconds`. Returns `null`.
 - `{"get": [name, queryTime]}`:
-  - If record exists and `queryTime <= expiresAt`: returns `ip`.
-  - If record is missing or `queryTime > expiresAt`: returns `null`.
+  - If record exists and `queryTime < expiresAt`: returns `ip`.
+  - If record is missing or `queryTime >= expiresAt`: returns `null`.
 
 ### Your Goal in this Stage
 
@@ -41,7 +41,7 @@ Read a JSON object from **stdin** with `op: "cache"`, initial timestamp `now`, a
 
 1. **Cache map**: Initialize map tracking `{ ip, expiresAt }`.
 2. **Process actions**:
-   - For `put`: calculate `expiresAt = now + ttl`, store, and append `null` to results.
+   - For `put`: calculate `expiresAt = currentTime + ttl`, store, and append `null` to results.
    - For `get`: verify freshness against `queryTime`. Append IP or `null`.
 3. **Emit output**: Print JSON object with `results`.
 
@@ -50,3 +50,7 @@ Read a JSON object from **stdin** with `op: "cache"`, initial timestamp `now`, a
 - ✅ Stores records with TTL expiration timestamps.
 - ✅ Serves valid cached entries.
 - ✅ Evicts or suppresses expired records.
+
+## Clock and expiration boundary
+
+`currentTime` starts at `now`. Each `get: [name, queryTime]` advances it to `queryTime`; times must be nondecreasing. Each `put` uses the current clock. An entry is valid only while `currentTime < expiresAt`; it expires at equality. A zero TTL expires immediately.

@@ -24,7 +24,7 @@ Leer por **stdin** un JSON con `op: "decode-name"`, el paquete completo en hexad
 ```json
 {
   "op": "decode-name",
-  "packetHex": "03777777076578616d706c6503636f6d0000010001c00c",
+  "packetHex": "03777777076578616d706c6503636f6d0000010001c000",
   "offset": 21
 }
 ```

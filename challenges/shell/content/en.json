@@ -2,6 +2,7 @@
   "title": "Build your own shell",
   "summary": "fork, exec, pipes and redirection. Build a POSIX command interpreter that runs real programs.",
   "overview": [
+    "Project in preparation: we are completing and verifying the implementation path and its tests. The capabilities below describe the project goal; starting the project is not enabled yet.",
     "A shell is the program you talk to your operating system with every single day: it reads a line, works out what it means and puts the kernel to work. Inside it is surprisingly small, and understanding it changes how you read a terminal error forever.",
     "In this challenge you build your own: an interpreter that spawns real processes, chains commands with pipes, redirects input and output and returns correct exit codes. By the end you'll run `ls | grep .txt > out.txt` in a shell you wrote yourself."
   ],

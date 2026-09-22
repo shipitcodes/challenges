@@ -1,0 +1,9 @@
+{
+  "blockers": [
+    {
+      "key": "semantic-json-comparison",
+      "reason": "The guide permits equivalent JSON values but the available CLI matcher compares exact stdout bytes.",
+      "exitCriteria": "Implement and release a semantic JSON comparator in the platform and CLI, validate map-order/numeric equivalence across all declared tracks, then revise contracts using the supported matcher. Do not impose serializer-specific ordering on learners."
+    }
+  ]
+}
