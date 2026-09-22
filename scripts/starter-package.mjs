@@ -79,3 +79,17 @@ export async function packageStarter(manifestPath) {
     await rm(temporary, { recursive: true, force: true });
   }
 }
+
+export function selectStarterPackagesForPublication(packages, catalog) {
+  const startableChallenges = new Set(
+    catalog.challenges
+      .filter(
+        (challenge) =>
+          challenge.status === "available" || challenge.status === "beta",
+      )
+      .map((challenge) => challenge.slug),
+  );
+  return packages.filter(({ manifest }) =>
+    startableChallenges.has(manifest.challengeSlug),
+  );
+}

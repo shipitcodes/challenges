@@ -4,7 +4,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { assertStageReferences, compileCatalog } from "../scripts/compiler.mjs";
-import { packageStarter } from "../scripts/starter-package.mjs";
+import {
+  packageStarter,
+  selectStarterPackagesForPublication,
+} from "../scripts/starter-package.mjs";
 import { validateStarters } from "../scripts/starters.mjs";
 
 async function temporaryDirectory(name) {
@@ -27,6 +30,26 @@ test("starter archives are reproducible", async () => {
   const second = await packageStarter(path);
   assert.equal(first.sha256, second.sha256);
   assert.deepEqual(first.archive, second.archive);
+});
+
+test("publication excludes starters for projects that cannot be started", () => {
+  const packages = ["available", "beta", "soon"].map((challengeSlug) => ({
+    manifest: { challengeSlug },
+  }));
+  const catalog = {
+    challenges: [
+      { slug: "available", status: "available" },
+      { slug: "beta", status: "beta" },
+      { slug: "soon", status: "soon" },
+    ],
+  };
+
+  assert.deepEqual(
+    selectStarterPackagesForPublication(packages, catalog).map(
+      ({ manifest }) => manifest.challengeSlug,
+    ),
+    ["available", "beta"],
+  );
 });
 
 test("starter paths and manifest identities must agree", async (context) => {
