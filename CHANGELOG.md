@@ -20,3 +20,7 @@ Individual editorial corrections remain visible in Git history.
   manifest identity, version alignment, and complete placeholder rendering.
 - Publication packages all starters locally before its first external write and
   applies bounded network timeouts.
+- Publication synchronizes starter artifacts only for startable projects, while
+  continuing to validate and package the complete local starter history.
+- Stage contracts support explicit revisions, and readiness blockers keep
+  incomplete projects out of executable catalog exports.

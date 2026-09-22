@@ -43,9 +43,10 @@ publication, and website changes in one coordinated release.
 ## Publication protocol
 
 The client compiles the catalog and packages every starter before making any
-external request. Each archive has deterministic bytes, a SHA-256 digest, and a
-size limit. The production API prepares missing uploads, rejects overwrite, and
-finalizes starter metadata.
+external request. It publishes starter artifacts only for `beta` and `available`
+projects because `soon` projects cannot be initialized. Each archive has
+deterministic bytes, a SHA-256 digest, and a size limit. The production API
+prepares missing uploads, rejects overwrite, and finalizes starter metadata.
 
 The service endpoints must make `prepare` and `finalize` idempotent and retain a
 release revision so rerunning the same commit is safe. The protected environment

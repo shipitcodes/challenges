@@ -1,6 +1,9 @@
 import { createHmac } from "node:crypto";
 import { compileCatalog } from "./compiler.mjs";
-import { packageStarter } from "./starter-package.mjs";
+import {
+  packageStarter,
+  selectStarterPackagesForPublication,
+} from "./starter-package.mjs";
 import { manifests } from "./starters.mjs";
 
 function required(name) {
@@ -23,7 +26,11 @@ const starterPaths = await manifests(
   new URL("../starters", import.meta.url).pathname,
 );
 // Complete every local, deterministic operation before the first external write.
-const packagedStarters = await Promise.all(starterPaths.map(packageStarter));
+const allPackagedStarters = await Promise.all(starterPaths.map(packageStarter));
+const packagedStarters = selectStarterPackagesForPublication(
+  allPackagedStarters,
+  catalog,
+);
 
 async function responseError(response) {
   return (await response.text()).slice(0, 4_096);
