@@ -2,6 +2,7 @@
   "title": "A mini compiler to bytecode",
   "summary": "From source code to runnable bytecode. Lexing, AST, semantic analysis, code generation and a VM that runs it.",
   "overview": [
+    "Project in preparation: we are completing and verifying the implementation path and its tests. The capabilities below describe the project goal; starting the project is not enabled yet.",
     "This is the longest challenge in the catalog and the one that brings the most together: your own language, with its compiler and its virtual machine, built end to end.",
     "You'll go from text to tokens, from tokens to a tree, from the tree to a type-checked representation, from there to bytecode and, finally, to a stack machine that executes it. You'll finish running programs written in a language you designed yourself."
   ],

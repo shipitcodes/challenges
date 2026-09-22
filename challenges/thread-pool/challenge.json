@@ -5,7 +5,7 @@
   "tags": ["hilos", "sincronizacion", "colas"],
   "languages": ["rust", "cpp", "go"],
   "estimatedHours": 12,
-  "status": "beta",
+  "status": "soon",
   "publishedAt": "2026-08-22",
   "defaultLocale": "es"
 }

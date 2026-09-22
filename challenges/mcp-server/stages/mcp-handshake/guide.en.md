@@ -56,3 +56,13 @@ Handle `"initialize"` requests and return server capability metadata.
 
 - ✅ Returns standard MCP initialize payload.
 - ✅ Preserves ping capability.
+
+## Supported version
+
+This project implements `2025-06-18`. Return it when requested and offer it when a different version is requested. Do not echo an unsupported version. The client decides whether to accept the alternative. After the handshake it sends `notifications/initialized`, which produces no response. Exit cleanly at EOF.
+
+[MCP lifecycle](https://modelcontextprotocol.io/specification/2025-06-18/basic/lifecycle).
+
+## Output and errors
+
+Multiline examples are formatted for readability. Emit compact JSON without optional spaces, with properties in the order shown by the output examples, and a final newline. Keep logs off stdout. Tests compare exact text.

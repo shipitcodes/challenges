@@ -33,7 +33,7 @@ Leer por **stdin** un JSON con `op: "verify"`, la clave `key`, el contenido `pay
 
 ### Qué debes hacer paso a paso
 
-1. **Convierte `key` a bytes**: Si se entrega como cadena de texto, conviértela a sus bytes UTF-8 (o hex correspondiente).
+1. **Convierte `key` a bytes**: Si se entrega como cadena de texto, conviértela a sus bytes UTF-8 .
 2. **Calcula HMAC-SHA-256**: Genera la etiqueta HMAC sobre `payload` usando `key`.
 3. **Compara con `tagHex`**:
    - Verifica si la longitud y el contenido hexadecimal coinciden exactamente.
@@ -43,3 +43,12 @@ Leer por **stdin** un JSON con `op: "verify"`, la clave `key`, el contenido `pay
 
 - ✅ Valida firmas HMAC legítimas devolviendo `valid: true`.
 - ✅ Rechaza firmas alteradas o falsificadas devolviendo `valid: false`.
+
+## Comparación de etiquetas
+
+`key` y `payload` son texto UTF-8; `tagHex` representa los bytes de la etiqueta. Compara bytes decodificados, no cadenas con distintas mayúsculas. Para etiquetas de la misma longitud, recorre todos los bytes acumulando diferencias, sin retornar al encontrar la primera. Una etiqueta SHA-256 tiene 32 bytes. Una primitiva de comparación constante de la biblioteca está permitida; delegar el SHA-256 o HMAC no lo está. La funcionalidad se prueba automáticamente; el tiempo constante requiere además revisión de código y del compilador.
+
+## Formato de salida y errores
+
+Los ejemplos multilínea se muestran así para facilitar la lectura. Emite JSON compacto, sin espacios opcionales, con las propiedades en el orden de los ejemplos de salida y un salto de línea final. No escribas logs en stdout. Las pruebas comparan texto exacto.
+Para entradas inválidas, usa stderr con la palabra `error`, stdout vacío y código 1. Para entradas válidas, código 0. Usa números JSON enteros cuando el resultado sea entero.

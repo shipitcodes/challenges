@@ -98,3 +98,8 @@ When standard input receives `"op": "gradient-step"`, process:
    ```json
    { "bias": 0.095, "weights": [0.48, -0.16] }
    ```
+
+## Output and errors
+
+Multiline examples are formatted for readability. Emit compact JSON without optional spaces, with properties in the order shown by the output examples, and a final newline. Keep logs off stdout. Tests compare exact text.
+Invalid inputs use stderr containing `error`, empty stdout, and exit 1. Valid inputs exit 0. Serialize integer results as JSON integers; neural-network uses the stage’s four-decimal rounding rule.

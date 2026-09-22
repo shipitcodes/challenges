@@ -37,6 +37,42 @@
         "stdout_equals": "{\"jsonrpc\":\"2.0\",\"id\":10,\"result\":{}}\n",
         "exit_code": 0
       }
+    },
+    {
+      "key": "null-id-invalid-request",
+      "name": "Rejects a null ID rather than treating it as a notification",
+      "stdin": "{\"jsonrpc\":\"2.0\",\"id\":null,\"method\":\"ping\"}\n",
+      "expect": {
+        "stdout_equals": "{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":-32600,\"message\":\"Invalid Request\"}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "unknown-resource",
+      "name": "Reports missing resources",
+      "stdin": "{\"jsonrpc\":\"2.0\",\"id\":12,\"method\":\"resources/read\",\"params\":{\"uri\":\"memo://missing\"}}\n",
+      "expect": {
+        "stdout_equals": "{\"jsonrpc\":\"2.0\",\"id\":12,\"error\":{\"code\":-32002,\"message\":\"Resource not found\"}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "unknown-tool",
+      "name": "Reports missing tools",
+      "stdin": "{\"jsonrpc\":\"2.0\",\"id\":13,\"method\":\"tools/call\",\"params\":{\"name\":\"missing\",\"arguments\":{}}}\n",
+      "expect": {
+        "stdout_equals": "{\"jsonrpc\":\"2.0\",\"id\":13,\"error\":{\"code\":-32602,\"message\":\"Unknown tool\"}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "echo-type-error",
+      "name": "Validates echo argument type",
+      "stdin": "{\"jsonrpc\":\"2.0\",\"id\":14,\"method\":\"tools/call\",\"params\":{\"name\":\"echo\",\"arguments\":{\"text\":7}}}\n",
+      "expect": {
+        "stdout_equals": "{\"jsonrpc\":\"2.0\",\"id\":14,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Invalid arguments for echo\"}],\"isError\":true}}\n",
+        "exit_code": 0
+      }
     }
   ]
 }

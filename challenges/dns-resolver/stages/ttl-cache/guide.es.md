@@ -42,11 +42,11 @@ Leer por **stdin** un JSON con `op: "cache"`, el tiempo inicial `now` y una list
 1. **Estructura de caché**: Mantén un mapa en memoria `cache = {}`.
 2. **Procesa cada acción**:
    - Si es `put: [name, ip, ttl]`:
-     - Guarda `cache[name] = { ip, expiresAt: now + ttl }`.
+     - Guarda `cache[name] = { ip, expiresAt: currentTime + ttl }`.
      - Agrega `null` a `results`.
    - Si es `get: [name, queryTime]`:
      - Revisa si `name` existe en `cache`.
-     - Si existe y `queryTime <= cache[name].expiresAt`: agrega `cache[name].ip` a `results`.
+     - Si existe y `queryTime < cache[name].expiresAt`: agrega `cache[name].ip` a `results`.
      - De lo contrario: agrega `null` a `results`.
 3. **Emite la salida**: Escribe `{"results": [...]}` en stdout.
 
@@ -55,3 +55,7 @@ Leer por **stdin** un JSON con `op: "cache"`, el tiempo inicial `now` y una list
 - ✅ Almacena entradas con su tiempo de expiración basado en TTL.
 - ✅ Recupera entradas vigentes.
 - ✅ Retorna `null` cuando el registro ha expirado o no existe.
+
+## Reloj y frontera de expiración
+
+`currentTime` empieza en `now`. Cada `get: [name, queryTime]` avanza el reloj a `queryTime`; los tiempos deben ser no decrecientes. Cada `put` usa el reloj actual. Una entrada es válida solo mientras `currentTime < expiresAt`; al alcanzar exactamente la expiración ya no se devuelve. Un TTL de cero expira inmediatamente.

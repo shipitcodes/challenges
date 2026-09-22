@@ -5,7 +5,7 @@
     {
       "key": "representative-case",
       "name": "HMAC-SHA256 representative case",
-      "stdin": "{\"op\":\"hmac-sha256\",\"keyHex\":\"0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b\",\"text\":\"Hi There\"}\n",
+      "stdin": "{\"op\":\"hmac-sha256\",\"keyHex\":\"0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b\",\"text\":\"Hi There\"}\n",
       "expect": {
         "stdout_equals": "{\"hex\":\"b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7\"}\n",
         "exit_code": 0

@@ -140,9 +140,9 @@
     {
       "key": "case-16",
       "name": "captura de sufijo",
-      "stdin": "{\"op\":\"search\",\"pattern\":\"file\\\\.(txt|md)$\",\"text\":\"readme.md\"}\n",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"[a-z]+\\\\.(txt|md)$\",\"text\":\"readme.md\"}\n",
       "expect": {
-        "stdout_equals": "{\"matched\":true,\"span\":[4,9],\"groups\":[\"md\"]}\n",
+        "stdout_equals": "{\"matched\":true,\"span\":[0,9],\"groups\":[\"md\"]}\n",
         "exit_code": 0
       }
     },

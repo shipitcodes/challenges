@@ -19,6 +19,15 @@
         "stdout_equals": "{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{}}\n",
         "exit_code": 0
       }
+    },
+    {
+      "key": "unsupported-version",
+      "name": "Offers the supported version when another is requested",
+      "stdin": "{\"jsonrpc\":\"2.0\",\"id\":11,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"1900-01-01\",\"capabilities\":{},\"clientInfo\":{\"name\":\"test\",\"version\":\"1\"}}}\n",
+      "expect": {
+        "stdout_equals": "{\"jsonrpc\":\"2.0\",\"id\":11,\"result\":{\"protocolVersion\":\"2025-06-18\",\"capabilities\":{\"tools\":{},\"resources\":{}},\"serverInfo\":{\"name\":\"shipcode-mcp\",\"version\":\"1.0.0\"}}}\n",
+        "exit_code": 0
+      }
     }
   ]
 }

@@ -5,7 +5,7 @@
   "tags": ["memoria", "mark-sweep", "punteros"],
   "languages": ["c", "cpp", "rust"],
   "estimatedHours": 18,
-  "status": "beta",
+  "status": "soon",
   "publishedAt": "2026-08-27",
   "defaultLocale": "es"
 }

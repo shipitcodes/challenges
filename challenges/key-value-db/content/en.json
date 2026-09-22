@@ -2,6 +2,7 @@
   "title": "A key-value database",
   "summary": "A storage engine with a WAL, indexes and compaction. Understand how and when your data is persisted.",
   "overview": [
+    "Project in preparation: we are completing and verifying the implementation path and its tests. The capabilities below describe the project goal; starting the project is not enabled yet.",
     "“The database saves it” is one of those phrases we take for granted. This challenge takes it apart: you'll see exactly the moment a piece of data stops living only in memory and survives a power cut.",
     "You'll build an LSM-style storage engine: writes to the log, an in-memory memtable, flushes to sorted files, indexes to read quickly, and compaction so the disk doesn't grow forever. And you'll subject it to brutal crashes to confirm it recovers."
   ],

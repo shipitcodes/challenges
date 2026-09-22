@@ -2,6 +2,7 @@
   "title": "A JSON parser",
   "summary": "Your first contact with lexers and grammars. Tokenize, build the tree and fail with useful errors.",
   "overview": [
+    "Project in preparation: we are completing and verifying the implementation path and its tests. The capabilities below describe the project goal; starting the project is not enabled yet.",
     "JSON is the most boring format in the world, and that's exactly why it's the best place to learn to write parsers: its grammar fits on a napkin, yet it contains every idea you'll reuse later on real languages.",
     "You'll build the parser in the two classic steps — tokenize, then assemble the tree — and finish it off with what separates an exercise from a usable tool: error messages that say what broke and on which line."
   ],

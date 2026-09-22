@@ -1,0 +1,9 @@
+{
+  "blockers": [
+    {
+      "key": "artifact-integration",
+      "reason": "Component exercises do not yet establish the advertised integrated artifact.",
+      "exitCriteria": "Bridge injected model turns to actual provider tool-call responses and a real file workspace; document optional credentials and test the CLI against an injected local model without network credentials."
+    }
+  ]
+}

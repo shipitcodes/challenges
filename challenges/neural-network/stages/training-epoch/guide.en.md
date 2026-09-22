@@ -63,64 +63,9 @@ When standard input contains `"op": "train-epoch"`, process:
    - $w_j' = w_j - \alpha \cdot \text{grad\_w\_mean}[j]$
    - $b' = b - \alpha \cdot \text{grad\_b\_mean}$
 
-## Practical Implementation and Code Advice
+## Implementation direction
 
-- **Python Pattern**:
-  ```python
-  n = len(samples)
-  d = len(weights)
-  total_loss = 0.0
-  grad_w = [0.0] * d
-  grad_b = 0.0
-
-  for s in samples:
-      x, y = s["x"], s["y"]
-      z = sum(xi * wi for xi, wi in zip(x, weights)) + bias
-      y_hat = 1.0 / (1.0 + math.exp(-z))
-      total_loss += 0.5 * ((y_hat - y) ** 2)
-      delta = (y_hat - y) * y_hat * (1.0 - y_hat)
-      for j in range(d):
-          grad_w[j] += delta * x[j]
-      grad_b += delta
-
-  new_w = [round_value(weights[j] - lr * (grad_w[j] / n)) for j in range(d)]
-  new_b = round_value(bias - lr * (grad_b / n))
-  mean_loss = round_value(total_loss / n)
-
-  return {
-      "bias": new_b,
-      "loss": mean_loss,
-      "weights": new_w
-  }
-  ```
-- **TypeScript Pattern**:
-  ```typescript
-  const n = samples.length;
-  const d = weights.length;
-  let totalLoss = 0;
-  const gradW = new Array(d).fill(0);
-  let gradB = 0;
-
-  for (const s of samples) {
-    let z = bias;
-    for (let j = 0; j < d; j++) z += s.x[j] * weights[j];
-    const yHat = 1 / (1 + Math.exp(-z));
-    totalLoss += 0.5 * (yHat - s.y) ** 2;
-    const delta = (yHat - s.y) * yHat * (1 - yHat);
-    for (let j = 0; j < d; j++) gradW[j] += delta * s.x[j];
-    gradB += delta;
-  }
-
-  const newW = weights.map((w, j) => roundValue(w - lr * (gradW[j] / n)));
-  const newB = roundValue(bias - lr * (gradB / n));
-  const meanLoss = roundValue(totalLoss / n);
-
-  return {
-    bias: newB,
-    loss: meanLoss,
-    weights: newW,
-  };
-  ```
+Separate gradient accumulation from parameter updates. Check intermediate values against the numerical example. Keep training and inference distinct; write the loops yourself and reuse the earlier functions.
 
 ## Validation and Output Rules
 
@@ -130,3 +75,10 @@ When standard input contains `"op": "train-epoch"`, process:
    ```json
    { "bias": 0, "loss": 0.125, "weights": [0.0063, -0.0063] }
    ```
+
+Training uses half the previous stage’s MSE: `0.5 * mean((prediction - target)^2)`. The factor 0.5 cancels the derivative’s factor 2. Keep full precision during computation and round only the emitted results. Do not reuse rounded parameters when training multiple epochs.
+
+## Output and errors
+
+Multiline examples are formatted for readability. Emit compact JSON without optional spaces, with properties in the order shown by the output examples, and a final newline. Keep logs off stdout. Tests compare exact text.
+Invalid inputs use stderr containing `error`, empty stdout, and exit 1. Valid inputs exit 0. Serialize integer results as JSON integers; neural-network uses the stage’s four-decimal rounding rule.

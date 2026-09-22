@@ -160,7 +160,7 @@
       "name": "línea que consiste solo del patrón",
       "stdin": "{\"op\":\"search\",\"pattern\":\"match\",\"text\":\"match\\nnomatch\\n\"}\n",
       "expect": {
-        "stdout_equals": "{\"matches\":[\"match\"],\"exit\":0}\n",
+        "stdout_equals": "{\"matches\":[\"match\",\"nomatch\"],\"exit\":0}\n",
         "exit_code": 0
       }
     },

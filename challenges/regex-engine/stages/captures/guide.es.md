@@ -48,3 +48,10 @@ Capturar las subcadenas correspondientes a cada grupo entre paréntesis y devolv
 
 - ✅ Devuelve las subcadenas capturadas en `groups`.
 - ✅ Preserva el orden posicional de los grupos según su paréntesis de apertura.
+
+## Formato de salida y errores
+
+Los ejemplos multilínea se muestran así para facilitar la lectura. Emite JSON compacto, sin espacios opcionales, con las propiedades en el orden de los ejemplos de salida y un salto de línea final. No escribas logs en stdout. Las pruebas comparan texto exacto.
+Para entradas inválidas, usa stderr con la palabra `error`, stdout vacío y código 1. Para entradas válidas, código 0. Usa números JSON enteros cuando el resultado sea entero.
+
+Un grupo opcional que no participa se representa con `null` en `groups`. Un grupo que participa y captura cero caracteres se representa con `""`. Numera grupos por apertura, incluidos los anidados; si un grupo se repite, devuelve su última captura. Los intervalos son de inicio inclusivo y fin exclusivo.

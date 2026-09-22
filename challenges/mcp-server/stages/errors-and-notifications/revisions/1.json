@@ -1,0 +1,42 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "parse-error",
+      "name": "parse error",
+      "stdin": "not-json\n",
+      "expect": {
+        "stdout_equals": "{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":-32700,\"message\":\"Parse error\"}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "method-not-found",
+      "name": "unknown method",
+      "stdin": "{\"jsonrpc\":\"2.0\",\"id\":8,\"method\":\"unknown\"}\n",
+      "expect": {
+        "stdout_equals": "{\"jsonrpc\":\"2.0\",\"id\":8,\"error\":{\"code\":-32601,\"message\":\"Method not found\"}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "tool-error",
+      "name": "invalid tool arguments",
+      "stdin": "{\"jsonrpc\":\"2.0\",\"id\":9,\"method\":\"tools/call\",\"params\":{\"name\":\"add\",\"arguments\":{\"a\":2}}}\n",
+      "expect": {
+        "stdout_equals": "{\"jsonrpc\":\"2.0\",\"id\":9,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Invalid arguments for add\"}],\"isError\":true}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "notification-no-response",
+      "name": "initialized notification",
+      "stdin": "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}\n{\"jsonrpc\":\"2.0\",\"id\":10,\"method\":\"ping\"}\n",
+      "expect": {
+        "stdout_equals": "{\"jsonrpc\":\"2.0\",\"id\":10,\"result\":{}}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

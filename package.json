@@ -12,6 +12,7 @@
     "quality:report": "node scripts/quality-report.mjs",
     "create:challenge": "node scripts/create-challenge.mjs",
     "version:starter": "node scripts/version-starter.mjs",
+    "version:stage": "node scripts/version-stage.mjs",
     "export": "node scripts/export.mjs",
     "publish": "node scripts/publish.mjs",
     "format": "prettier --write .",

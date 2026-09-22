@@ -2,6 +2,7 @@
   "title": "A thread pool",
   "summary": "Queues, mutexes and condvars. Spread work across threads without data races, and measure it properly.",
   "overview": [
+    "Project in preparation: we are completing and verifying the implementation path and its tests. The capabilities below describe the project goal; starting the project is not enabled yet.",
     "You learn concurrency badly by reading: you have to watch it fail. This challenge is built so you watch it fail in a controlled setting and learn to fix it with the right tools.",
     "You'll build a reusable thread pool, from the naive one-mutex version to one with work stealing, orderly shutdown and error propagation. And you'll measure every version, because in concurrency intuition lies."
   ],

@@ -2,6 +2,7 @@
   "title": "Tu propio shell",
   "summary": "fork, exec, pipes y redirecciones. Construye un intérprete de comandos POSIX que ejecute programas de verdad.",
   "overview": [
+    "Proyecto en preparación: estamos completando y verificando el recorrido de implementación y sus pruebas. Las capacidades descritas son el objetivo del proyecto; todavía no está habilitado para comenzar.",
     "Un shell es el programa con el que hablas con tu sistema operativo todos los días: lee una línea, decide qué significa y pone al kernel a trabajar. Por dentro es sorprendentemente pequeño, y entenderlo cambia para siempre cómo lees un error de terminal.",
     "En este reto construyes el tuyo: un intérprete que lanza procesos reales, encadena comandos con tuberías, redirige entrada y salida y devuelve códigos de salida correctos. Al final podrás ejecutar `ls | grep .txt > salida.txt` en un shell escrito por ti."
   ],

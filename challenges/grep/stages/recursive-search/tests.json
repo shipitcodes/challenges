@@ -5,7 +5,7 @@
     {
       "key": "representative-case",
       "name": "Recursive traversal representative case",
-      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"TODO\",\"tree\":{\"b.txt\":\"TODO\\n\",\"a.txt\":\"ok\\nTODO\\n\",\"bin.dat\":\"\\\\u0000TODO\"}}\n",
+      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"TODO\",\"tree\":{\"b.txt\":\"TODO\\n\",\"a.txt\":\"ok\\nTODO\\n\",\"bin.dat\":\"\\u0000TODO\"}}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[\"a.txt:2:TODO\",\"b.txt:1:TODO\"],\"exit\":0}\n",
         "exit_code": 0
@@ -50,7 +50,7 @@
     {
       "key": "case-06",
       "name": "ignora múltiples archivos binarios",
-      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"key\",\"tree\":{\"lib.bin\":\"\\\\u0000key\",\"image.png\":\"\\\\u0000key\\\\u0000\",\"doc.txt\":\"key found\\n\"}}\n",
+      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"key\",\"tree\":{\"lib.bin\":\"\\u0000key\",\"image.png\":\"\\u0000key\\u0000\",\"doc.txt\":\"key found\\n\"}}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[\"doc.txt:1:key found\"],\"exit\":0}\n",
         "exit_code": 0
@@ -158,7 +158,7 @@
     {
       "key": "case-18",
       "name": "solo archivos binarios en el árbol",
-      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"data\",\"tree\":{\"a.bin\":\"\\\\u0000data\",\"b.bin\":\"\\\\u0000data2\"}}\n",
+      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"data\",\"tree\":{\"a.bin\":\"\\u0000data\",\"b.bin\":\"\\u0000data2\"}}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[],\"exit\":1}\n",
         "exit_code": 0

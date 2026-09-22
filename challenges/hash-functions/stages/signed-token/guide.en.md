@@ -41,3 +41,12 @@ Read a JSON object from **stdin** with `op: "verify"`, `key`, `payload`, and `ta
 
 - ✅ Validates authentic signed tokens with `valid: true`.
 - ✅ Rejects tampered payloads or invalid tags with `valid: false`.
+
+## Tag comparison
+
+`key` and `payload` are UTF-8 text; `tagHex` represents tag bytes. Compare decoded bytes, not strings with different letter casing. For equal-length tags, examine every byte while accumulating differences rather than returning at the first mismatch. A SHA-256 tag has 32 bytes. A library constant-time comparison primitive is allowed; delegating SHA-256 or HMAC is not. Automated tests check functionality; constant-time behavior also needs source/compiler review.
+
+## Output and errors
+
+Multiline examples are formatted for readability. Emit compact JSON without optional spaces, with properties in the order shown by the output examples, and a final newline. Keep logs off stdout. Tests compare exact text.
+Invalid inputs use stderr containing `error`, empty stdout, and exit 1. Valid inputs exit 0. Serialize integer results as JSON integers.

@@ -44,3 +44,8 @@ Implement `op: "search"` with `^` and `$` anchor support.
 
 - ✅ Correctly enforces `^` and `$`.
 - ✅ Discovers substring matches anywhere in text when unanchored.
+
+## Output and errors
+
+Multiline examples are formatted for readability. Emit compact JSON without optional spaces, with properties in the order shown by the output examples, and a final newline. Keep logs off stdout. Tests compare exact text.
+Invalid inputs use stderr containing `error`, empty stdout, and exit 1. Valid inputs exit 0. Serialize integer results as JSON integers.

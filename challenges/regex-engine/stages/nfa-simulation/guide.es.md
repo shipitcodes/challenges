@@ -1,51 +1,20 @@
-## Simulación de Autómata Finito No Determinista (Thompson NFA)
+## Simulación de NFA sin retroceso exponencial
 
-Los motores basados exclusivamente en retroceso recursivo sufren de **retroceso catastrófico** ($O(2^N)$) en patrones con ambigüedad como `(a|aa)*b` ante cadenas con muchas `a` seguidas que no terminan en `b`. La construcción de Thompson y la simulación directa de NFA garantizan tiempo de ejecución lineal $O(N 	imes M)$.
+Tu parser ya reconoce el patrón. Ahora convierte su estructura en un autómata con transiciones por carácter y transiciones vacías (épsilon). En `nfa-match`, el patrón debe consumir el texto completo; `search` de etapas anteriores conserva su comportamiento.
 
-### Modelo mental: Seguimiento de conjunto de estados activos
+### Contrato observable
 
-En un NFA:
+Entrada: `{"op":"nfa-match","pattern":"(a|aa)*b","text":"aaaab"}`. Salida: `{"matched":true}` seguida de salto de línea. En esta operación no se devuelven capturas ni un contador de pasos declarado por el programa. El punto excluye `\n`.
 
-1. En lugar de explorar una ruta y retroceder si falla, el motor mantiene un **conjunto de todos los estados activos simultáneos**.
-2. Por cada carácter del texto de entrada:
-   - Se calculan todos los siguientes estados alcanzables desde el conjunto actual.
-   - Se expanden las transiciones épsilon ($epsilon$).
-   - Si el conjunto de estados activos queda vacío, la cadena no coincide.
-3. El número de pasos de cómputo está estrictamente acotado proporcionalmente al tamaño del texto y patrón (`stepsAtMost`).
+Mantén un conjunto de estados activos y calcula su clausura épsilon sin visitar dos veces un estado en la misma expansión. Después de cada carácter, calcula el conjunto siguiente y vuelve a expandir. Acepta solo si, al agotar el texto, el conjunto contiene el estado final.
 
-### Tu objetivo en esta etapa
+### Complejidad y comprobación
 
-Evaluar patrones patológicos mediante simulación de NFA en tiempo lineal bajo `op: "nfa-match"`.
+Las pruebas incluyen 4,096 letras `a` seguidas de `b` o `c` con `(a|aa)*b`, y el proceso debe terminar dentro de los 2,000 ms del contrato. El tiempo incluye el arranque: compila antes de ejecutar. Esta prueba detecta el retroceso exponencial ingenuo; no demuestra por sí sola una complejidad asintótica. Razona además que cada paso procesa a lo sumo los estados del autómata, para un costo O(longitud del texto × estados).
 
-#### Formato de Entrada
+No delegues al motor regex de tu lenguaje. Usa conjuntos e identifica cada estado con un ID estable. Prueba también texto vacío, ciclos épsilon y un patrón que deja caracteres sin consumir. Ante JSON inválido, campos ausentes o patrón inválido, emite `error` en stderr, deja stdout vacío y termina con código 1; las entradas válidas terminan con código 0.
 
-```json
-{
-  "op": "nfa-match",
-  "pattern": "(a|aa)*b",
-  "text": "aaaaaaaaaaaaaaaaab"
-}
-```
+## Formato de salida y errores
 
-#### Formato de Salida
-
-```json
-{
-  "matched": true,
-  "stepsAtMost": 5000
-}
-```
-
-### Qué debes hacer paso a paso
-
-1. **Construye el grafo del NFA**: Genera estados con transiciones por carácter y transiciones épsilon ($epsilon$).
-2. **Simulación paso a paso**:
-   - Inicializa el conjunto de estados activos con la clausura-épsilon del estado inicial.
-   - Para cada carácter en `text`: avanza las transiciones y vuelve a computar la clausura-épsilon.
-3. **Verifica aceptación**: Al agotar el texto, comprueba si el estado final/de aceptación está en el conjunto activo.
-4. **Emite la salida**: Escribe `{"matched": matched, "stepsAtMost": 5000}` en stdout.
-
-### Criterios de aceptación
-
-- ✅ Resuelve patrones con retroceso patológico en tiempo lineal sin colapsar.
-- ✅ Retorna `stepsAtMost: 5000`.
+Los ejemplos multilínea se muestran así para facilitar la lectura. Emite JSON compacto, sin espacios opcionales, con las propiedades en el orden de los ejemplos de salida y un salto de línea final. No escribas logs en stdout. Las pruebas comparan texto exacto.
+Para entradas inválidas, usa stderr con la palabra `error`, stdout vacío y código 1. Para entradas válidas, código 0. Usa números JSON enteros cuando el resultado sea entero.

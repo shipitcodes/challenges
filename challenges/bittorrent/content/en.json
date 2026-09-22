@@ -2,6 +2,7 @@
   "title": "A BitTorrent client",
   "summary": "Bencode, trackers and the peer-to-peer protocol. Download a real file by talking to real peers.",
   "overview": [
+    "Project in preparation: we are completing and verifying the implementation path and its tests. The capabilities below describe the project goal; starting the project is not enabled yet.",
     "BitTorrent is a complete distributed system you can build on your own: peer discovery, a binary protocol with a handshake, block transfer and integrity verification. And you check the result by opening the downloaded file.",
     "You'll start by decoding a .torrent and finish downloading a real file from several peers at once, in parallel, checking every piece against its hash before writing it to disk."
   ],

@@ -38,6 +38,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and the
 [example project](templates/challenge/challenge.json).
 The public [project standard](docs/PROJECT_STANDARD.md) explains product
 coherence, and [the release runbook](docs/RELEASING.md) covers production.
+See the [readiness mitigation status](docs/CONTENT_READINESS_MITIGATION.md) for
+corrected contracts, projects held in preparation, and their release gates.
 
 ## Requirements
 

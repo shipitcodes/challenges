@@ -2,6 +2,7 @@
   "title": "Servidor HTTP desde el socket",
   "summary": "Del byte crudo a una respuesta 200. Parsea peticiones, gestiona conexiones y sirve tráfico concurrente.",
   "overview": [
+    "Proyecto en preparación: estamos completando y verificando el recorrido de implementación y sus pruebas. Las capacidades descritas son el objetivo del proyecto; todavía no está habilitado para comenzar.",
     "Usas frameworks web todos los días, pero debajo de todos ellos hay lo mismo: un socket TCP escuchando y un protocolo de texto que cabe en una hoja. Este reto quita el framework de en medio.",
     "Empiezas abriendo un socket a mano y terminas con un servidor que parsea peticiones reales, sirve ficheros, entiende cabeceras y atiende a varios clientes a la vez sin bloquearse. Lo probarás con curl y con tu navegador."
   ],

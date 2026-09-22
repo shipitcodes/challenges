@@ -1,6 +1,6 @@
 {
   "title": "Simulación de NFA",
-  "summary": "Ejecuta estados en paralelo para evitar explosión exponencial y reporta el trabajo realizado.",
+  "summary": "Simula estados en paralelo y procesa entradas ambiguas largas dentro del límite de ejecución.",
   "testLabels": {
     "representative-case": "Prueba representativa de simulación NFA",
     "case-02": "Simulación con patrón literal directo",
@@ -22,6 +22,8 @@
     "case-18": "Patrón compuesto avanzado",
     "case-19": "Rechaza payload inválido en NFA",
     "case-20": "Rechaza operación distinta a nfa-match",
-    "case-21": "Rechaza solicitud sin patrón"
+    "case-21": "Rechaza solicitud sin patrón",
+    "long-ambiguous-rejection": "Rechaza una entrada ambigua larga dentro del límite",
+    "long-ambiguous-acceptance": "Acepta una entrada ambigua larga dentro del límite"
   }
 }

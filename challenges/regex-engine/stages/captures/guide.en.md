@@ -46,3 +46,10 @@ Record substrings matched by each parenthesized group in `groups`.
 
 - ✅ Captures text within parentheses.
 - ✅ Orders captures by opening parenthesis.
+
+## Output and errors
+
+Multiline examples are formatted for readability. Emit compact JSON without optional spaces, with properties in the order shown by the output examples, and a final newline. Keep logs off stdout. Tests compare exact text.
+Invalid inputs use stderr containing `error`, empty stdout, and exit 1. Valid inputs exit 0. Serialize integer results as JSON integers.
+
+An optional group that does not participate is `null` in `groups`. A participating group capturing zero characters is `""`. Number groups by opening parenthesis, including nested groups; repeated groups retain their last capture. Spans have an inclusive start and exclusive end.

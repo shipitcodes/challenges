@@ -13,7 +13,7 @@ For 64-byte block size ($B = 64$):
    - `k_ipad = key ^ 0x36` (64 bytes).
    - `k_opad = key ^ 0x5c` (64 bytes).
 3. **Two-Pass Hashing**:
-   $$	ext{HMAC}(K, m) = 	ext{SHA-256}(k_opad mathbin{Vert} 	ext{SHA-256}(k_ipad mathbin{Vert} m))$$
+   $$\text{HMAC}(K, m) = \text{SHA-256}(k_opad mathbin{Vert} \text{SHA-256}(k_ipad mathbin{Vert} m))$$
 
 ### Your Goal in this Stage
 
@@ -24,7 +24,7 @@ Read a JSON object from **stdin** with `op: "hmac-sha256"`, `keyHex`, and `text`
 ```json
 {
   "op": "hmac-sha256",
-  "keyHex": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+  "keyHex": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
   "text": "Hi There"
 }
 ```
@@ -48,3 +48,8 @@ Read a JSON object from **stdin** with `op: "hmac-sha256"`, `keyHex`, and `text`
 
 - ✅ Conforms to RFC 2104 / RFC 4231 standards.
 - ✅ Emits 64-character lowercase hex digest.
+
+## Output and errors
+
+Multiline examples are formatted for readability. Emit compact JSON without optional spaces, with properties in the order shown by the output examples, and a final newline. Keep logs off stdout. Tests compare exact text.
+Invalid inputs use stderr containing `error`, empty stdout, and exit 1. Valid inputs exit 0. Serialize integer results as JSON integers.

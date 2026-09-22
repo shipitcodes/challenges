@@ -1,0 +1,9 @@
+{
+  "blockers": [
+    {
+      "key": "artifact-integration",
+      "reason": "Component exercises do not yet establish the advertised integrated artifact.",
+      "exitCriteria": "Decode the promised A/AAAA/CNAME/MX/NS/TXT records and resolve using controlled UDP root/delegation/answer fixtures, including TTL expiry."
+    }
+  ]
+}

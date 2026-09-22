@@ -1,5 +1,8 @@
 # Content clarity and development readiness audit
 
+Historical baseline. See [the mitigation status](CONTENT_READINESS_MITIGATION.md)
+for corrections, enforced containment, and work still required to enable projects.
+
 Audit date: 2026-09-22. Scope: the complete repository catalog and its active
 starters. This is an audit, not a release approval or a curriculum migration.
 

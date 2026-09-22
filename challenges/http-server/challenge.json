@@ -5,7 +5,7 @@
   "tags": ["sockets", "tcp", "http", "concurrencia"],
   "languages": ["go", "python", "c", "rust"],
   "estimatedHours": 12,
-  "status": "beta",
+  "status": "soon",
   "publishedAt": "2026-07-20",
   "defaultLocale": "es"
 }

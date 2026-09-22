@@ -1,6 +1,6 @@
 ## Descomposición en Palabras de 32 bits (Message Words)
 
-SHA-256 opera sobre palabras de 32 bits sin signo en orden _big-endian_. Cada bloque de 64 bytes se divide en **16 palabras de 32 bits** ($W_0, W_1, dots, W_{15}$).
+SHA-256 opera sobre palabras de 32 bits sin signo en orden _big-endian_. Cada bloque de 64 bytes se divide en **16 palabras de 32 bits** ($W_0, W_1, \dots, W_{15}$).
 
 ### Modelo mental: 4 bytes por palabra de 32 bits
 
@@ -45,3 +45,8 @@ Leer por **stdin** un JSON con `op: "words"` y una cadena `hex`. Descomponer la 
 
 - ✅ Descompone cadenas hex en enteros de 32 bits big-endian sin signo.
 - ✅ Maneja enteros que superan `0x7FFFFFFF` manteniéndolos como positivos sin signo.
+
+## Formato de salida y errores
+
+Los ejemplos multilínea se muestran así para facilitar la lectura. Emite JSON compacto, sin espacios opcionales, con las propiedades en el orden de los ejemplos de salida y un salto de línea final. No escribas logs en stdout. Las pruebas comparan texto exacto.
+Para entradas inválidas, usa stderr con la palabra `error`, stdout vacío y código 1. Para entradas válidas, código 0. Usa números JSON enteros cuando el resultado sea entero.

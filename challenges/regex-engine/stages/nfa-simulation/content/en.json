@@ -1,6 +1,6 @@
 {
   "title": "NFA simulation",
-  "summary": "Run states in parallel to avoid exponential blow-ups and report performed work.",
+  "summary": "Simulate active states in parallel and process long ambiguous inputs within the execution deadline.",
   "testLabels": {
     "representative-case": "NFA simulation representative case",
     "case-02": "Simulation with direct literal pattern",
@@ -22,6 +22,8 @@
     "case-18": "Advanced composite pattern",
     "case-19": "Rejects malformed NFA JSON payload",
     "case-20": "Rejects operation other than nfa-match",
-    "case-21": "Rejects request missing pattern"
+    "case-21": "Rejects request missing pattern",
+    "long-ambiguous-rejection": "Rejects long ambiguous input within the deadline",
+    "long-ambiguous-acceptance": "Accepts long ambiguous input within the deadline"
   }
 }

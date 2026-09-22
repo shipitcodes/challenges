@@ -40,7 +40,7 @@ Leer por **stdin** un JSON con `op: "connection-policy"`, la versión del protoc
 ### Qué debes hacer paso a paso
 
 1. **Validación de tiempos**:
-   - `idleMs` y `timeoutMs` deben ser números no negativos ($ge 0$).
+   - `idleMs` y `timeoutMs` deben ser números no negativos ($\ge 0$).
    - Si `idleMs < 0` o `timeoutMs < 0`, emite `error` en stderr y sal con código 1.
 2. **Evaluación de reglas en orden de prioridad**:
    - **Paso A: Verificar Timeout**: Si `idleMs > timeoutMs`, la conexión expiró:

@@ -2,6 +2,7 @@
   "title": "Build your own grep",
   "summary": "Read stdin, filter by pattern and honour exit codes. The gateway to Unix tooling.",
   "overview": [
+    "Project in preparation: we are completing and verifying the implementation path and its tests. The capabilities below describe the project goal; starting the project is not enabled yet.",
     "grep is the perfect Unix tool: it does one thing, it does it fast, and it composes with everything else. Rebuilding it teaches as much about design philosophy as it does about code.",
     "You'll build a clone that searches by pattern in stdin and in files, with the flags you actually use (-i, -v, -n, -c, -r), and with correct behaviour in the part nobody looks at but everybody depends on: exit codes."
   ],

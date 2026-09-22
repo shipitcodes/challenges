@@ -34,7 +34,7 @@
       "name": "expiración exacta en el límite TTL (t = put_time + ttl)",
       "stdin": "{\"op\":\"cache\",\"now\":50,\"actions\":[{\"put\":[\"test.com\",\"2.2.2.2\",10]},{\"get\":[\"test.com\",60]}]}\n",
       "expect": {
-        "stdout_equals": "{\"results\":[null,\"2.2.2.2\"]}\n",
+        "stdout_equals": "{\"results\":[null,null]}\n",
         "exit_code": 0
       }
     },
@@ -70,7 +70,7 @@
       "name": "TTL de cero expira inmediatamente después del instante de inserción",
       "stdin": "{\"op\":\"cache\",\"now\":100,\"actions\":[{\"put\":[\"zero.com\",\"3.3.3.3\",0]},{\"get\":[\"zero.com\",100]},{\"get\":[\"zero.com\",101]}]}\n",
       "expect": {
-        "stdout_equals": "{\"results\":[null,\"3.3.3.3\",null]}\n",
+        "stdout_equals": "{\"results\":[null,null,null]}\n",
         "exit_code": 0
       }
     },
@@ -189,6 +189,15 @@
       "expect": {
         "stderr_contains": "error",
         "exit_code": 1
+      }
+    },
+    {
+      "key": "expires-at-boundary",
+      "name": "Expires exactly at TTL boundary",
+      "stdin": "{\"op\":\"cache\",\"now\":10,\"actions\":[{\"put\":[\"a\",\"1\",2]},{\"get\":[\"a\",12]},{\"put\":[\"b\",\"2\",1]},{\"get\":[\"b\",12]}]}\n",
+      "expect": {
+        "exit_code": 0,
+        "stdout_equals": "{\"results\":[null,null,null,\"2\"]}\n"
       }
     }
   ]

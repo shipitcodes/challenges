@@ -69,6 +69,9 @@ Milestones should represent meaningful capability boundaries, not arbitrary equa
 - globally unique positive `position` within the challenge;
 - an existing `milestoneKey`;
 - `optional` boolean.
+- `revisionVersion`: positive integer, default 1. Increment through
+  `pnpm version:stage` before authorized test-contract edits; preserve earlier
+  `revisions/<version>.json` files unchanged.
 
 The localized stage content contains `title`, `summary`, and `testLabels`. Stage positions are global across the project, not restarted for each milestone.
 
@@ -76,4 +79,6 @@ The localized stage content contains `title`, `summary`, and `testLabels`. Stage
 
 - `soon` may declare the curriculum before all stages exist.
 - `beta` and `available` are startable: all declared stages and active starters for every language are mandatory.
+- `readiness.json` records blockers (`key`, `reason`, `exitCriteria`); projects
+  with open blockers must remain `soon`. It is source-only metadata.
 - Slugs and positions may be edited only after considering existing links and active attempts. Stable keys are permanent identities.

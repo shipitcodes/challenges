@@ -80,6 +80,11 @@ declared language needs a URL. The same file serves every locale.
 ## Compatibility rules
 
 - Changing test inputs or expectations creates a new platform revision.
+- Before changing a test contract, run `pnpm version:stage <challenge> <stage>`.
+  This archives the previous `tests.json` under `revisions/<version>.json` and
+  increments `stage.json.revisionVersion`. Edit only the current `tests.json`;
+  historical contracts are immutable and excluded from formatting. The compiler
+  exports the selected revision and requires every preceding archive.
 - Retiring or reordering stages requires reviewing the effect on active attempts.
 - Changing any starter file requires incrementing its version.
 - Each startable language track requires exactly one active starter version.
@@ -101,6 +106,15 @@ credentials, `.shipcode/context.json`, compiled artifacts, or dependencies.
 
 Changing status is a product decision. A passing schema check is necessary but
 does not by itself establish release readiness.
+
+Projects with unresolved readiness findings use `readiness.json`, containing a
+`blockers` array of `{ key, reason, exitCriteria }` records, and remain `soon`.
+The compiler refuses `beta`/`available` while blockers remain and refuses
+acknowledgement-only `capability`/`status` tests in startable projects even if the
+readiness file is removed. Closing a blocker requires evidence for its exit
+criteria, not just deleting the record. `pnpm quality:report` distinguishes
+planned stages from startable stages. This file is repository metadata and is
+not added to the application catalog payload.
 
 ## Change classification
 

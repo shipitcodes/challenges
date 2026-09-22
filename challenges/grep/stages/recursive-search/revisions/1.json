@@ -1,0 +1,195 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Recursive traversal representative case",
+      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"TODO\",\"tree\":{\"b.txt\":\"TODO\\n\",\"a.txt\":\"ok\\nTODO\\n\",\"bin.dat\":\"\\\\u0000TODO\"}}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"a.txt:2:TODO\",\"b.txt:1:TODO\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "un solo archivo en el árbol",
+      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"fix\",\"tree\":{\"src/main.go\":\"package main\\n// fix: typo\\n\"}}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"src/main.go:2:// fix: typo\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "orden lexicográfico estricto de rutas",
+      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"findme\",\"tree\":{\"z/last.txt\":\"findme\\n\",\"a/first.txt\":\"findme\\n\",\"m/mid.txt\":\"findme\\n\"}}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"a/first.txt:1:findme\",\"m/mid.txt:1:findme\",\"z/last.txt:1:findme\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "múltiples coincidencias en un mismo archivo",
+      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"match\",\"tree\":{\"test.txt\":\"match 1\\nno\\nmatch 2\\nmatch 3\\n\"}}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"test.txt:1:match 1\",\"test.txt:3:match 2\",\"test.txt:4:match 3\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "árbol sin ninguna coincidencia",
+      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"missing\",\"tree\":{\"a.txt\":\"uno\\n\",\"b.txt\":\"dos\\n\"}}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[],\"exit\":1}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "ignora múltiples archivos binarios",
+      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"key\",\"tree\":{\"lib.bin\":\"\\\\u0000key\",\"image.png\":\"\\\\u0000key\\\\u0000\",\"doc.txt\":\"key found\\n\"}}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"doc.txt:1:key found\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "árbol con subdirectorios anidados",
+      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"export\",\"tree\":{\"src/app/core/service.ts\":\"export class Service {}\\n\",\"src/index.ts\":\"export * from './app';\\n\"}}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"src/app/core/service.ts:1:export class Service {}\",\"src/index.ts:1:export * from './app';\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "árbol vacío",
+      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"anything\",\"tree\":{}}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[],\"exit\":1}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "coincidencia en la primera línea",
+      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"license\",\"tree\":{\"pkg/a.js\":\"// license: MIT\\ncode();\\n\",\"pkg/b.js\":\"// license: Apache\\n\"}}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"pkg/a.js:1:// license: MIT\",\"pkg/b.js:1:// license: Apache\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "coincidencia en la última línea",
+      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"end\",\"tree\":{\"log.txt\":\"start\\nmiddle\\nend\\n\"}}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"log.txt:3:end\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "archivos con contenido vacío en el árbol",
+      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"target\",\"tree\":{\"empty1.txt\":\"\",\"target.txt\":\"target\\n\",\"empty2.txt\":\"\"}}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"target.txt:1:target\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "patrón numérico en árbol",
+      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"500\",\"tree\":{\"access.log\":\"200 /ok\\n500 /error\\n\",\"debug.log\":\"500 internal\\n\"}}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"access.log:2:500 /error\",\"debug.log:1:500 internal\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "archivo sin salto de línea final en el árbol",
+      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"eof\",\"tree\":{\"test.txt\":\"line 1\\neof\"}}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"test.txt:2:eof\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "búsqueda con caracteres unicode en el árbol",
+      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"español\",\"tree\":{\"i18n/es.json\":\"idioma español\\n\",\"i18n/en.json\":\"english language\\n\"}}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"i18n/es.json:1:idioma español\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "múltiples extensiones de archivo",
+      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"shipcode\",\"tree\":{\"README.md\":\"# shipcode\\n\",\"app.js\":\"const name = 'shipcode';\\n\"}}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"README.md:1:# shipcode\",\"app.js:1:const name = 'shipcode';\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "preserva números de línea mayores a diez",
+      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"deep\",\"tree\":{\"long.txt\":\"1\\n2\\n3\\n4\\n5\\n6\\n7\\n8\\n9\\n10\\n11\\ndeep match\\n\"}}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"long.txt:12:deep match\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "espacios en blanco en líneas coincidentes",
+      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"return\",\"tree\":{\"fn.js\":\"function test() {\\n    return true;\\n}\\n\"}}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[\"fn.js:2:    return true;\"],\"exit\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "solo archivos binarios en el árbol",
+      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"data\",\"tree\":{\"a.bin\":\"\\\\u0000data\",\"b.bin\":\"\\\\u0000data2\"}}\n",
+      "expect": {
+        "stdout_equals": "{\"matches\":[],\"exit\":1}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza árbol que no es un objeto",
+      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"a\",\"tree\":[\"file.txt\"]}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza JSON malformado",
+      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"test\",",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza falta de patrón en search-tree",
+      "stdin": "{\"op\":\"search-tree\",\"tree\":{\"a.txt\":\"a\\n\"}}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}

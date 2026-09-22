@@ -5,7 +5,7 @@
     {
       "key": "representative-case",
       "name": "Name compression representative case",
-      "stdin": "{\"op\":\"decode-name\",\"packetHex\":\"03777777076578616d706c6503636f6d0000010001c00c\",\"offset\":21}\n",
+      "stdin": "{\"op\":\"decode-name\",\"packetHex\":\"03777777076578616d706c6503636f6d0000010001c000\",\"offset\":21}\n",
       "expect": {
         "stdout_equals": "{\"name\":\"www.example.com\",\"nextOffset\":23}\n",
         "exit_code": 0
@@ -70,7 +70,7 @@
       "name": "múltiples subdominios comprimidos",
       "stdin": "{\"op\":\"decode-name\",\"packetHex\":\"03617069076578616d706c6503636f6d00027631c000\",\"offset\":17}\n",
       "expect": {
-        "stdout_equals": "{\"name\":\"v1.api.example.com\",\"nextOffset\":21}\n",
+        "stdout_equals": "{\"name\":\"v1.api.example.com\",\"nextOffset\":22}\n",
         "exit_code": 0
       }
     },

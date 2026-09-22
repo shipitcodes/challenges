@@ -3,6 +3,7 @@
   "summary": "Implement initialize and advertise server identity and capabilities.",
   "testLabels": {
     "initialize-supported": "Negotiates the supported version",
-    "ping-still-works": "Keeps ping after the handshake"
+    "ping-still-works": "Keeps ping after the handshake",
+    "unsupported-version": "Offers the supported version when another is requested"
   }
 }

@@ -5,6 +5,7 @@ import {
   challengeFileSchema,
   milestoneContentSchema,
   milestoneFileSchema,
+  readinessSchema,
   stageContentSchema,
   stageFileSchema,
   stageReferencesSchema,
@@ -154,6 +155,10 @@ async function compileStages(root, locales, milestoneKeys, languages) {
         );
       }
       const testSpec = await json(join(path, "tests.json"), testSpecSchema);
+      const { revisionVersion, ...publicMetadata } = metadata;
+      for (let version = 1; version < revisionVersion; version++) {
+        await json(join(path, "revisions", `${version}.json`), testSpecSchema);
+      }
       assertUnique(
         testSpec.tests.map((test) => test.key),
         `${path}: test key`,
@@ -195,10 +200,10 @@ async function compileStages(root, locales, milestoneKeys, languages) {
         Object.values(content).map((item) => item.guide),
       );
       return {
-        ...metadata,
+        ...publicMetadata,
         references,
         content,
-        revision: { version: 1, testSpec },
+        revision: { version: revisionVersion, testSpec },
       };
     }),
   );
@@ -224,6 +229,19 @@ async function compileChallenge(path, technologySlugs) {
   );
   if (metadata.slug !== basename(path)) {
     throw new Error(`${path}: slug debe coincidir con la carpeta.`);
+  }
+  const readinessPath = join(path, "readiness.json");
+  const readiness = (await fileExists(readinessPath))
+    ? await json(readinessPath, readinessSchema)
+    : { blockers: [] };
+  assertUnique(
+    readiness.blockers.map((item) => item.key),
+    `${path}: readiness key`,
+  );
+  if (metadata.status !== "soon" && readiness.blockers.length > 0) {
+    throw new Error(
+      `${path}: tiene bloqueos de preparación abiertos: ${readiness.blockers.map((item) => item.key).join(", ")}.`,
+    );
   }
   for (const language of metadata.languages) {
     if (!technologySlugs.has(language)) {
@@ -259,6 +277,30 @@ async function compileChallenge(path, technologySlugs) {
   const stagesPerMilestone = new Map(
     milestones.map((milestone) => [milestone.stableKey, 0]),
   );
+  if (metadata.status !== "soon") {
+    for (const stage of stages) {
+      for (const test of stage.revision.testSpec.tests) {
+        let output;
+        try {
+          output = JSON.parse(test.expect.stdout_equals ?? "");
+        } catch {
+          continue;
+        }
+        if (
+          output &&
+          typeof output === "object" &&
+          !Array.isArray(output) &&
+          output.status === "ok" &&
+          typeof output.capability === "string" &&
+          Object.keys(output).length === 2
+        ) {
+          throw new Error(
+            `${path}/stages/${stage.stableKey}: una confirmación capability/status no evalúa funcionalidad.`,
+          );
+        }
+      }
+    }
+  }
   for (const stage of stages) {
     stagesPerMilestone.set(
       stage.milestoneKey,

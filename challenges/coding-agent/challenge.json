@@ -5,7 +5,7 @@
   "tags": ["agent", "openrouter", "llm", "tools", "react-loop", "cli"],
   "languages": ["python", "ts"],
   "estimatedHours": 6,
-  "status": "beta",
+  "status": "soon",
   "publishedAt": "2026-09-08",
   "defaultLocale": "es"
 }

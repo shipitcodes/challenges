@@ -22,6 +22,7 @@
     "case-18": "Flujo mixto integral",
     "case-19": "Rechaza comando distinto de get o put",
     "case-20": "Rechaza tiempo de vida negativo en put",
-    "case-21": "Rechaza payload inválido en cache"
+    "case-21": "Rechaza payload inválido en cache",
+    "expires-at-boundary": "Expira exactamente al alcanzar el TTL"
   }
 }
