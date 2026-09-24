@@ -8,6 +8,7 @@
       "stdin": "{\"op\":\"frame\",\"chunks\":[\"GET / HTTP/1.1\\r\\nHost: ex\",\"ample\\r\\n\\r\\n\"]}\n",
       "expect": {
         "stdout_equals": "{\"request\":\"GET / HTTP/1.1\\r\\nHost: example\\r\\n\\r\\n\",\"remaining\":\"\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -17,6 +18,7 @@
       "stdin": "{\"op\":\"frame\",\"chunks\":[\"GET /index.html HTTP/1.1\\r\\nHost: site.test\\r\\n\\r\\n\"]}\n",
       "expect": {
         "stdout_equals": "{\"request\":\"GET /index.html HTTP/1.1\\r\\nHost: site.test\\r\\n\\r\\n\",\"remaining\":\"\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -26,6 +28,7 @@
       "stdin": "{\"op\":\"frame\",\"chunks\":[\"GET / HTTP/1.1\\r\\nHost: a\\r\\n\\r\",\"\\n\"]}\n",
       "expect": {
         "stdout_equals": "{\"request\":\"GET / HTTP/1.1\\r\\nHost: a\\r\\n\\r\\n\",\"remaining\":\"\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -35,6 +38,7 @@
       "stdin": "{\"op\":\"frame\",\"chunks\":[\"GET / HTTP/1.1\\r\\n\\r\\nPIPELINED_DATA\"]}\n",
       "expect": {
         "stdout_equals": "{\"request\":\"GET / HTTP/1.1\\r\\n\\r\\n\",\"remaining\":\"PIPELINED_DATA\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -44,6 +48,7 @@
       "stdin": "{\"op\":\"frame\",\"chunks\":[\"GET /a \",\"HTTP/1.1\\r\\n\",\"\\r\\n\"]}\n",
       "expect": {
         "stdout_equals": "{\"request\":\"GET /a HTTP/1.1\\r\\n\\r\\n\",\"remaining\":\"\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -53,6 +58,7 @@
       "stdin": "{\"op\":\"frame\",\"chunks\":[\"G\",\"ET\",\" /\",\" HTTP/1.1\\r\\n\",\"\\r\\n\"]}\n",
       "expect": {
         "stdout_equals": "{\"request\":\"GET / HTTP/1.1\\r\\n\\r\\n\",\"remaining\":\"\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -62,6 +68,7 @@
       "stdin": "{\"op\":\"frame\",\"chunks\":[\"GET /1 HTTP/1.1\\r\\n\\r\\nPOST /2\",\" HTTP/1.1\\r\\n\\r\\n\"]}\n",
       "expect": {
         "stdout_equals": "{\"request\":\"GET /1 HTTP/1.1\\r\\n\\r\\n\",\"remaining\":\"POST /2 HTTP/1.1\\r\\n\\r\\n\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -71,6 +78,7 @@
       "stdin": "{\"op\":\"frame\",\"chunks\":[\"POST /api HTTP/1.1\\r\\n\",\"Host: api.example.com\\r\\n\",\"Content-Length: 10\\r\\n\",\"\\r\\nbodycontent\"]}\n",
       "expect": {
         "stdout_equals": "{\"request\":\"POST /api HTTP/1.1\\r\\nHost: api.example.com\\r\\nContent-Length: 10\\r\\n\\r\\n\",\"remaining\":\"bodycontent\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -80,6 +88,7 @@
       "stdin": "{\"op\":\"frame\",\"chunks\":[\"GET / HTTP/1.0\\r\\n\\r\\n\"]}\n",
       "expect": {
         "stdout_equals": "{\"request\":\"GET / HTTP/1.0\\r\\n\\r\\n\",\"remaining\":\"\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -89,6 +98,7 @@
       "stdin": "{\"op\":\"frame\",\"chunks\":[\"\",\"GET / HTTP/1.1\\r\\n\",\"\",\"\\r\\n\",\"\"]}\n",
       "expect": {
         "stdout_equals": "{\"request\":\"GET / HTTP/1.1\\r\\n\\r\\n\",\"remaining\":\"\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -98,6 +108,7 @@
       "stdin": "{\"op\":\"frame\",\"chunks\":[\"GET / HTTP/1.1\\r\\nHeader1: v1\\r\\nHeader2: v2\\r\\n\\r\\n\"]}\n",
       "expect": {
         "stdout_equals": "{\"request\":\"GET / HTTP/1.1\\r\\nHeader1: v1\\r\\nHeader2: v2\\r\\n\\r\\n\",\"remaining\":\"\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -107,6 +118,7 @@
       "stdin": "{\"op\":\"frame\",\"chunks\":[\"PUT /file HTTP/1.1\\r\\n\\r\\n\\u0000\\u0001\\u0002\\u0003\"]}\n",
       "expect": {
         "stdout_equals": "{\"request\":\"PUT /file HTTP/1.1\\r\\n\\r\\n\",\"remaining\":\"\\u0000\\u0001\\u0002\\u0003\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -116,6 +128,7 @@
       "stdin": "{\"op\":\"frame\",\"chunks\":[\"GET /test HTTP/1.1\\r\\n\\r\\n\",\"trailing\"]}\n",
       "expect": {
         "stdout_equals": "{\"request\":\"GET /test HTTP/1.1\\r\\n\\r\\n\",\"remaining\":\"trailing\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -125,6 +138,7 @@
       "stdin": "{\"op\":\"frame\",\"chunks\":[\"GET /mid HTTP/1.1\\r\\n\",\"\\r\\nrest\"]}\n",
       "expect": {
         "stdout_equals": "{\"request\":\"GET /mid HTTP/1.1\\r\\n\\r\\n\",\"remaining\":\"rest\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -134,6 +148,7 @@
       "stdin": "{\"op\":\"frame\",\"chunks\":[\"GET /a?b=1 \",\"HTTP/1.1\\r\\nHost: x\\r\\n\\r\\n\"]}\n",
       "expect": {
         "stdout_equals": "{\"request\":\"GET /a?b=1 HTTP/1.1\\r\\nHost: x\\r\\n\\r\\n\",\"remaining\":\"\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -143,6 +158,7 @@
       "stdin": "{\"op\":\"frame\",\"chunks\":[\"DELETE /items/1 HTTP/1.1\\r\\n\\r\\n\"]}\n",
       "expect": {
         "stdout_equals": "{\"request\":\"DELETE /items/1 HTTP/1.1\\r\\n\\r\\n\",\"remaining\":\"\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -152,6 +168,7 @@
       "stdin": "{\"op\":\"frame\",\"chunks\":[\"HEAD /resource HTTP/1.1\\r\\n\\r\\n\"]}\n",
       "expect": {
         "stdout_equals": "{\"request\":\"HEAD /resource HTTP/1.1\\r\\n\\r\\n\",\"remaining\":\"\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -161,6 +178,7 @@
       "stdin": "{\"op\":\"frame\",\"chunks\":[\"\",\"GET / HTTP/1.1\\r\\n\\r\\n\",\"\"]}\n",
       "expect": {
         "stdout_equals": "{\"request\":\"GET / HTTP/1.1\\r\\n\\r\\n\",\"remaining\":\"\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },

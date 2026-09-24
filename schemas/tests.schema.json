@@ -27,6 +27,7 @@
             "type": "object",
             "properties": {
               "stdout_equals": { "type": "string", "maxLength": 262144 },
+              "stdout_compare": { "type": "string", "enum": ["exact", "json"] },
               "exit_code": { "type": "integer", "minimum": 0, "maximum": 255 },
               "stderr_contains": { "type": "string", "maxLength": 262144 }
             },

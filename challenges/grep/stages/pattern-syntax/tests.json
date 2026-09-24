@@ -8,6 +8,7 @@
       "stdin": "{\"op\":\"search\",\"pattern\":\"^[A-C][0-9]$\",\"text\":\"A1\\nD2\\nC9x\\n\"}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[\"A1\"],\"exit\":0}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -17,6 +18,7 @@
       "stdin": "{\"op\":\"search\",\"pattern\":\"^start\",\"text\":\"start here\\ndon't start\\nstart now\\n\"}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[\"start here\",\"start now\"],\"exit\":0}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -26,6 +28,7 @@
       "stdin": "{\"op\":\"search\",\"pattern\":\"end$\",\"text\":\"at the end\\nend of story\\nthe end\\n\"}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[\"at the end\",\"the end\"],\"exit\":0}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -35,6 +38,7 @@
       "stdin": "{\"op\":\"search\",\"pattern\":\"^exacto$\",\"text\":\"exacto\\nexacto extra\\npre exacto\\n\"}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[\"exacto\"],\"exit\":0}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -44,6 +48,7 @@
       "stdin": "{\"op\":\"search\",\"pattern\":\"c.t\",\"text\":\"cat\\ncot\\ncut\\nchat\\n\"}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[\"cat\",\"cot\",\"cut\"],\"exit\":0}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -53,6 +58,7 @@
       "stdin": "{\"op\":\"search\",\"pattern\":\"^...$\",\"text\":\"abc\\nab\\nabcd\\n123\\n\"}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[\"abc\",\"123\"],\"exit\":0}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -62,6 +68,7 @@
       "stdin": "{\"op\":\"search\",\"pattern\":\"[aeiou]\",\"text\":\"bcd\\nsky\\ncat\\n\"}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[\"cat\"],\"exit\":0}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -71,6 +78,7 @@
       "stdin": "{\"op\":\"search\",\"pattern\":\"id:[0-9]\",\"text\":\"id:1\\nid:9\\nid:x\\n\"}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[\"id:1\",\"id:9\"],\"exit\":0}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -80,6 +88,7 @@
       "stdin": "{\"op\":\"search\",\"pattern\":\"^[a-z]$\",\"text\":\"a\\nZ\\n1\\nm\\n\"}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[\"a\",\"m\"],\"exit\":0}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -89,6 +98,7 @@
       "stdin": "{\"op\":\"search\",\"pattern\":\"^[^0-9]$\",\"text\":\"1\\na\\n9\\n#\\n\"}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[\"a\",\"#\"],\"exit\":0}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -98,6 +108,7 @@
       "stdin": "{\"op\":\"search\",\"pattern\":\"^[A-Z]\",\"text\":\"Hello\\nworld\\nFoo\\n\"}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[\"Hello\",\"Foo\"],\"exit\":0}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -107,6 +118,7 @@
       "stdin": "{\"op\":\"search\",\"pattern\":\"[^a]$\",\"text\":\"casa\\nsol\\nluna\\n\"}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[\"sol\"],\"exit\":0}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -116,6 +128,7 @@
       "stdin": "{\"op\":\"search\",\"pattern\":\"^.x\",\"text\":\"1x\\nax\\nxx\\ny\\n\"}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[\"1x\",\"ax\",\"xx\"],\"exit\":0}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -125,6 +138,7 @@
       "stdin": "{\"op\":\"search\",\"pattern\":\"^[0-9][0-9][0-9]$\",\"text\":\"12\\n1234\\nabc\\n\"}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[],\"exit\":1}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -134,6 +148,7 @@
       "stdin": "{\"op\":\"search\",\"pattern\":\"^[A-Z0-9]+$\",\"text\":\"ABC1\\nabc1\\nXYZ\\n\"}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[\"ABC1\",\"XYZ\"],\"exit\":0}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -143,6 +158,7 @@
       "stdin": "{\"op\":\"search\",\"pattern\":\"file_[0-9]\",\"text\":\"file_1.txt\\nfile_a.txt\\nfile_2.txt\\n\"}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[\"file_1.txt\",\"file_2.txt\"],\"exit\":0}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -152,6 +168,7 @@
       "stdin": "{\"op\":\"search\",\"pattern\":\"^$\",\"text\":\"linea\\n\\notra\\n\"}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[\"\"],\"exit\":0}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -161,6 +178,7 @@
       "stdin": "{\"op\":\"search\",\"pattern\":\"^[^aeiou]$\",\"text\":\"a\\nb\\ne\\nc\\n\"}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[\"b\",\"c\"],\"exit\":0}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },

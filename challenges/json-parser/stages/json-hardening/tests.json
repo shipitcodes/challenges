@@ -8,6 +8,7 @@
       "stdin": "{\"project\":\"shipcode\",\"stages\":6,\"ready\":true,\"meta\":null}",
       "expect": {
         "stdout_equals": "{\"project\":\"shipcode\",\"stages\":6,\"ready\":true,\"meta\":null}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -44,6 +45,7 @@
       "stdin": "{\"user\":{\"id\":1,\"name\":\"dev\",\"roles\":[\"admin\",\"user\"],\"active\":true}}",
       "expect": {
         "stdout_equals": "{\"user\":{\"id\":1,\"name\":\"dev\",\"roles\":[\"admin\",\"user\"],\"active\":true}}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -62,6 +64,7 @@
       "stdin": "{\"config\":{\"retries\":3,\"timeout\":5000,\"debug\":false,\"tags\":[\"beta\",\"v1\"]}}",
       "expect": {
         "stdout_equals": "{\"config\":{\"retries\":3,\"timeout\":5000,\"debug\":false,\"tags\":[\"beta\",\"v1\"]}}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -80,6 +83,7 @@
       "stdin": "{\"empty_obj\":{},\"empty_arr\":[],\"null_val\":null}",
       "expect": {
         "stdout_equals": "{\"empty_obj\":{},\"empty_arr\":[],\"null_val\":null}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -143,6 +147,7 @@
       "stdin": "{\"total\":0,\"items\":[]}",
       "expect": {
         "stdout_equals": "{\"total\":0,\"items\":[]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -152,6 +157,7 @@
       "stdin": "{\"k1\":\"v1\",\"k2\":2,\"k3\":true}",
       "expect": {
         "stdout_equals": "{\"k1\":\"v1\",\"k2\":2,\"k3\":true}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -161,6 +167,7 @@
       "stdin": "[{\"x\":1,\"y\":2},{\"x\":3,\"y\":4}]",
       "expect": {
         "stdout_equals": "[{\"x\":1,\"y\":2},{\"x\":3,\"y\":4}]\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },

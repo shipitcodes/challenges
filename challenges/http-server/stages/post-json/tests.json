@@ -17,6 +17,7 @@
       "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"{\\\"id\\\":42,\\\"active\\\":true,\\\"name\\\":\\\"Carlos\\\"}\"}\n",
       "expect": {
         "stdout_equals": "{\"value\":{\"id\":42,\"active\":true,\"name\":\"Carlos\"}}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -35,6 +36,7 @@
       "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"{\\\"user\\\":{\\\"id\\\":10,\\\"address\\\":{\\\"city\\\":\\\"Madrid\\\"}}}\"}\n",
       "expect": {
         "stdout_equals": "{\"value\":{\"user\":{\"id\":10,\"address\":{\"city\":\"Madrid\"}}}}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -89,6 +91,7 @@
       "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"{\\\"price\\\":19.99,\\\"discount\\\":0.15}\"}\n",
       "expect": {
         "stdout_equals": "{\"value\":{\"price\":19.99,\"discount\":0.15}}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -98,6 +101,7 @@
       "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"{\\\"ciudad\\\":\\\"Córdoba\\\",\\\"país\\\":\\\"España\\\"}\"}\n",
       "expect": {
         "stdout_equals": "{\"value\":{\"ciudad\":\"Córdoba\",\"país\":\"España\"}}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -107,6 +111,7 @@
       "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"{\\\"msg\\\":\\\"hola\\\\nmundo\\\",\\\"quote\\\":\\\"\\\\\\\"citado\\\\\\\"\\\"}\"}\n",
       "expect": {
         "stdout_equals": "{\"value\":{\"msg\":\"hola\\nmundo\",\"quote\":\"\\\"citado\\\"\"}}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },

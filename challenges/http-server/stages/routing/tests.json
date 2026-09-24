@@ -8,6 +8,7 @@
       "stdin": "{\"op\":\"route\",\"method\":\"GET\",\"target\":\"/users/42?full=1\",\"routes\":[\"GET /\",\"GET /users/:id\"]}\n",
       "expect": {
         "stdout_equals": "{\"route\":\"GET /users/:id\",\"params\":{\"id\":\"42\"},\"query\":{\"full\":\"1\"}}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -17,6 +18,7 @@
       "stdin": "{\"op\":\"route\",\"method\":\"GET\",\"target\":\"/\",\"routes\":[\"GET /\",\"POST /\"]}\n",
       "expect": {
         "stdout_equals": "{\"route\":\"GET /\",\"params\":{},\"query\":{}}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -26,6 +28,7 @@
       "stdin": "{\"op\":\"route\",\"method\":\"GET\",\"target\":\"/about\",\"routes\":[\"GET /\",\"GET /about\"]}\n",
       "expect": {
         "stdout_equals": "{\"route\":\"GET /about\",\"params\":{},\"query\":{}}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -35,6 +38,7 @@
       "stdin": "{\"op\":\"route\",\"method\":\"POST\",\"target\":\"/items\",\"routes\":[\"GET /items\",\"POST /items\"]}\n",
       "expect": {
         "stdout_equals": "{\"route\":\"POST /items\",\"params\":{},\"query\":{}}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -44,6 +48,7 @@
       "stdin": "{\"op\":\"route\",\"method\":\"GET\",\"target\":\"/orgs/deepmind/repos/antigravity\",\"routes\":[\"GET /orgs/:org/repos/:repo\"]}\n",
       "expect": {
         "stdout_equals": "{\"route\":\"GET /orgs/:org/repos/:repo\",\"params\":{\"org\":\"deepmind\",\"repo\":\"antigravity\"},\"query\":{}}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -53,6 +58,7 @@
       "stdin": "{\"op\":\"route\",\"method\":\"GET\",\"target\":\"/search?q=shipcode&page=1&limit=20\",\"routes\":[\"GET /search\"]}\n",
       "expect": {
         "stdout_equals": "{\"route\":\"GET /search\",\"params\":{},\"query\":{\"q\":\"shipcode\",\"page\":\"1\",\"limit\":\"20\"}}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -62,6 +68,7 @@
       "stdin": "{\"op\":\"route\",\"method\":\"GET\",\"target\":\"/posts/hello-world\",\"routes\":[\"GET /posts/:slug\"]}\n",
       "expect": {
         "stdout_equals": "{\"route\":\"GET /posts/:slug\",\"params\":{\"slug\":\"hello-world\"},\"query\":{}}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -71,6 +78,7 @@
       "stdin": "{\"op\":\"route\",\"method\":\"GET\",\"target\":\"/items?active\",\"routes\":[\"GET /items\"]}\n",
       "expect": {
         "stdout_equals": "{\"route\":\"GET /items\",\"params\":{},\"query\":{\"active\":\"\"}}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -80,6 +88,7 @@
       "stdin": "{\"op\":\"route\",\"method\":\"GET\",\"target\":\"/unknown\",\"routes\":[\"GET /\",\"GET /users\"]}\n",
       "expect": {
         "stdout_equals": "{\"route\":null,\"params\":{},\"query\":{}}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -89,6 +98,7 @@
       "stdin": "{\"op\":\"route\",\"method\":\"DELETE\",\"target\":\"/about\",\"routes\":[\"GET /about\"]}\n",
       "expect": {
         "stdout_equals": "{\"route\":null,\"params\":{},\"query\":{}}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -98,6 +108,7 @@
       "stdin": "{\"op\":\"route\",\"method\":\"GET\",\"target\":\"/users/me\",\"routes\":[\"GET /users/me\",\"GET /users/:id\"]}\n",
       "expect": {
         "stdout_equals": "{\"route\":\"GET /users/me\",\"params\":{},\"query\":{}}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -107,6 +118,7 @@
       "stdin": "{\"op\":\"route\",\"method\":\"PUT\",\"target\":\"/documents/doc-123\",\"routes\":[\"PUT /documents/:docId\"]}\n",
       "expect": {
         "stdout_equals": "{\"route\":\"PUT /documents/:docId\",\"params\":{\"docId\":\"doc-123\"},\"query\":{}}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -116,6 +128,7 @@
       "stdin": "{\"op\":\"route\",\"method\":\"GET\",\"target\":\"/api/v1/users/99/profile\",\"routes\":[\"GET /api/v1/users/:id/profile\"]}\n",
       "expect": {
         "stdout_equals": "{\"route\":\"GET /api/v1/users/:id/profile\",\"params\":{\"id\":\"99\"},\"query\":{}}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -125,6 +138,7 @@
       "stdin": "{\"op\":\"route\",\"method\":\"GET\",\"target\":\"/items?name=John%20Doe\",\"routes\":[\"GET /items\"]}\n",
       "expect": {
         "stdout_equals": "{\"route\":\"GET /items\",\"params\":{},\"query\":{\"name\":\"John Doe\"}}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -134,6 +148,7 @@
       "stdin": "{\"op\":\"route\",\"method\":\"GET\",\"target\":\"/version/10\",\"routes\":[\"GET /version/:num\"]}\n",
       "expect": {
         "stdout_equals": "{\"route\":\"GET /version/:num\",\"params\":{\"num\":\"10\"},\"query\":{}}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -143,6 +158,7 @@
       "stdin": "{\"op\":\"route\",\"method\":\"GET\",\"target\":\"/users?\",\"routes\":[\"GET /users\"]}\n",
       "expect": {
         "stdout_equals": "{\"route\":\"GET /users\",\"params\":{},\"query\":{}}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -152,6 +168,7 @@
       "stdin": "{\"op\":\"route\",\"method\":\"PATCH\",\"target\":\"/tasks/t1?status=done\",\"routes\":[\"PATCH /tasks/:tid\"]}\n",
       "expect": {
         "stdout_equals": "{\"route\":\"PATCH /tasks/:tid\",\"params\":{\"tid\":\"t1\"},\"query\":{\"status\":\"done\"}}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -161,6 +178,7 @@
       "stdin": "{\"op\":\"route\",\"method\":\"GET\",\"target\":\"/any\",\"routes\":[]}\n",
       "expect": {
         "stdout_equals": "{\"route\":null,\"params\":{},\"query\":{}}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },

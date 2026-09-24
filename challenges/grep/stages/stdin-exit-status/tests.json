@@ -8,6 +8,7 @@
       "stdin": "{\"op\":\"search\",\"pattern\":\"x\",\"text\":\"a\\nb\\n\"}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[],\"exit\":1}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -17,6 +18,7 @@
       "stdin": "{\"op\":\"search\",\"pattern\":\"hola\",\"text\":\"hola mundo\\nadios\\n\"}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[\"hola mundo\"],\"exit\":0}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -26,6 +28,7 @@
       "stdin": "{\"op\":\"search\",\"pattern\":\"test\",\"text\":\"test 1\\nno\\ntest 2\\n\"}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[\"test 1\",\"test 2\"],\"exit\":0}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -35,6 +38,7 @@
       "stdin": "{\"op\":\"search\",\"pattern\":\"primero\",\"text\":\"primero\\nsegundo\\ntercero\\n\"}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[\"primero\"],\"exit\":0}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -44,6 +48,7 @@
       "stdin": "{\"op\":\"search\",\"pattern\":\"fin\",\"text\":\"inicio\\nmedio\\nfin\\n\"}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[\"fin\"],\"exit\":0}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -53,6 +58,7 @@
       "stdin": "{\"op\":\"search\",\"pattern\":\"buscar\",\"text\":\"\"}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[],\"exit\":1}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -62,6 +68,7 @@
       "stdin": "{\"op\":\"search\",\"pattern\":\"exacto\",\"text\":\"exacto\\notro\\n\"}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[\"exacto\"],\"exit\":0}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -71,6 +78,7 @@
       "stdin": "{\"op\":\"search\",\"pattern\":\"noexiste\",\"text\":\"linea 1\\nlinea 2\\nlinea 3\\n\"}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[],\"exit\":1}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -80,6 +88,7 @@
       "stdin": "{\"op\":\"search\",\"pattern\":\"gato\",\"text\":\"los gatos juegan\\nperro\\n\"}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[\"los gatos juegan\"],\"exit\":0}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -89,6 +98,7 @@
       "stdin": "{\"op\":\"search\",\"pattern\":\"clave\",\"text\":\"  clave = valor\\notra linea\\n\"}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[\"  clave = valor\"],\"exit\":0}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -98,6 +108,7 @@
       "stdin": "{\"op\":\"search\",\"pattern\":\"a\",\"text\":\"manzana\\npera\\nnaranja\\n\"}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[\"manzana\",\"pera\",\"naranja\"],\"exit\":0}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -107,6 +118,7 @@
       "stdin": "{\"op\":\"search\",\"pattern\":\"uno\",\"text\":\"uno\"}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[\"uno\"],\"exit\":0}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -116,6 +128,7 @@
       "stdin": "{\"op\":\"search\",\"pattern\":\"dos\",\"text\":\"uno\"}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[],\"exit\":1}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -125,6 +138,7 @@
       "stdin": "{\"op\":\"search\",\"pattern\":\"404\",\"text\":\"200 OK\\n404 Not Found\\n500 Error\\n\"}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[\"404 Not Found\"],\"exit\":0}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -134,6 +148,7 @@
       "stdin": "{\"op\":\"search\",\"pattern\":\"foo.bar\",\"text\":\"import foo.bar\\nimport baz\\n\"}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[\"import foo.bar\"],\"exit\":0}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -143,6 +158,7 @@
       "stdin": "{\"op\":\"search\",\"pattern\":\"val\",\"text\":\"\\nval\\n\\notro\\n\"}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[\"val\"],\"exit\":0}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -152,6 +168,7 @@
       "stdin": "{\"op\":\"search\",\"pattern\":\"la\",\"text\":\"la casa de la vecina\\notro sitio\\n\"}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[\"la casa de la vecina\"],\"exit\":0}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -161,6 +178,7 @@
       "stdin": "{\"op\":\"search\",\"pattern\":\"error\",\"text\":\"ERROR: fallo\\nerror detectado\\n\"}\n",
       "expect": {
         "stdout_equals": "{\"matches\":[\"error detectado\"],\"exit\":0}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },

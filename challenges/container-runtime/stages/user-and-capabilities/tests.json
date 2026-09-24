@@ -8,6 +8,7 @@
       "stdin": "{\"op\":\"security-plan\",\"outsideUid\":1000,\"insideUid\":0,\"keep\":[\"CAP_NET_BIND_SERVICE\"]}\n",
       "expect": {
         "stdout_equals": "{\"uidMap\":\"0 1000 1\",\"drop\":\"all-except\",\"keep\":[\"CAP_NET_BIND_SERVICE\"]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -17,6 +18,7 @@
       "stdin": "{\"op\":\"security-plan\",\"outsideUid\":1000,\"insideUid\":0,\"keep\":[]}\n",
       "expect": {
         "stdout_equals": "{\"uidMap\":\"0 1000 1\",\"drop\":\"all-except\",\"keep\":[]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -26,6 +28,7 @@
       "stdin": "{\"op\":\"security-plan\",\"outsideUid\":1001,\"insideUid\":0,\"keep\":[\"CAP_NET_BIND_SERVICE\"]}\n",
       "expect": {
         "stdout_equals": "{\"uidMap\":\"0 1001 1\",\"drop\":\"all-except\",\"keep\":[\"CAP_NET_BIND_SERVICE\"]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -35,6 +38,7 @@
       "stdin": "{\"op\":\"security-plan\",\"outsideUid\":1000,\"insideUid\":0,\"keep\":[\"CAP_CHOWN\",\"CAP_FOWNER\"]}\n",
       "expect": {
         "stdout_equals": "{\"uidMap\":\"0 1000 1\",\"drop\":\"all-except\",\"keep\":[\"CAP_CHOWN\",\"CAP_FOWNER\"]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -44,6 +48,7 @@
       "stdin": "{\"op\":\"security-plan\",\"outsideUid\":500,\"insideUid\":0,\"keep\":[\"CAP_SYS_PTRACE\"]}\n",
       "expect": {
         "stdout_equals": "{\"uidMap\":\"0 500 1\",\"drop\":\"all-except\",\"keep\":[\"CAP_SYS_PTRACE\"]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -53,6 +58,7 @@
       "stdin": "{\"op\":\"security-plan\",\"outsideUid\":1000,\"insideUid\":1000,\"keep\":[]}\n",
       "expect": {
         "stdout_equals": "{\"uidMap\":\"1000 1000 1\",\"drop\":\"all-except\",\"keep\":[]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -62,6 +68,7 @@
       "stdin": "{\"op\":\"security-plan\",\"outsideUid\":1000,\"insideUid\":0,\"keep\":[\"CAP_NET_ADMIN\"]}\n",
       "expect": {
         "stdout_equals": "{\"uidMap\":\"0 1000 1\",\"drop\":\"all-except\",\"keep\":[\"CAP_NET_ADMIN\"]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -71,6 +78,7 @@
       "stdin": "{\"op\":\"security-plan\",\"outsideUid\":2000,\"insideUid\":0,\"keep\":[\"CAP_NET_BIND_SERVICE\",\"CAP_NET_RAW\"]}\n",
       "expect": {
         "stdout_equals": "{\"uidMap\":\"0 2000 1\",\"drop\":\"all-except\",\"keep\":[\"CAP_NET_BIND_SERVICE\",\"CAP_NET_RAW\"]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -80,6 +88,7 @@
       "stdin": "{\"op\":\"security-plan\",\"outsideUid\":1000,\"insideUid\":0,\"keep\":[\"CAP_SETUID\",\"CAP_SETGID\"]}\n",
       "expect": {
         "stdout_equals": "{\"uidMap\":\"0 1000 1\",\"drop\":\"all-except\",\"keep\":[\"CAP_SETUID\",\"CAP_SETGID\"]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -89,6 +98,7 @@
       "stdin": "{\"op\":\"security-plan\",\"outsideUid\":1002,\"insideUid\":0,\"keep\":[\"CAP_DAC_OVERRIDE\"]}\n",
       "expect": {
         "stdout_equals": "{\"uidMap\":\"0 1002 1\",\"drop\":\"all-except\",\"keep\":[\"CAP_DAC_OVERRIDE\"]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -98,6 +108,7 @@
       "stdin": "{\"op\":\"security-plan\",\"outsideUid\":1000,\"insideUid\":0,\"keep\":[\"CAP_KILL\"]}\n",
       "expect": {
         "stdout_equals": "{\"uidMap\":\"0 1000 1\",\"drop\":\"all-except\",\"keep\":[\"CAP_KILL\"]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -107,6 +118,7 @@
       "stdin": "{\"op\":\"security-plan\",\"outsideUid\":3000,\"insideUid\":0,\"keep\":[\"CAP_SYS_CHROOT\"]}\n",
       "expect": {
         "stdout_equals": "{\"uidMap\":\"0 3000 1\",\"drop\":\"all-except\",\"keep\":[\"CAP_SYS_CHROOT\"]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -116,6 +128,7 @@
       "stdin": "{\"op\":\"security-plan\",\"outsideUid\":1000,\"insideUid\":0,\"keep\":[\"CAP_AUDIT_WRITE\"]}\n",
       "expect": {
         "stdout_equals": "{\"uidMap\":\"0 1000 1\",\"drop\":\"all-except\",\"keep\":[\"CAP_AUDIT_WRITE\"]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -125,6 +138,7 @@
       "stdin": "{\"op\":\"security-plan\",\"outsideUid\":5000,\"insideUid\":0,\"keep\":[\"CAP_NET_BIND_SERVICE\"]}\n",
       "expect": {
         "stdout_equals": "{\"uidMap\":\"0 5000 1\",\"drop\":\"all-except\",\"keep\":[\"CAP_NET_BIND_SERVICE\"]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -134,6 +148,7 @@
       "stdin": "{\"op\":\"security-plan\",\"outsideUid\":1000,\"insideUid\":0,\"keep\":[\"CAP_MKNOD\"]}\n",
       "expect": {
         "stdout_equals": "{\"uidMap\":\"0 1000 1\",\"drop\":\"all-except\",\"keep\":[\"CAP_MKNOD\"]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -143,6 +158,7 @@
       "stdin": "{\"op\":\"security-plan\",\"outsideUid\":1000,\"insideUid\":0,\"keep\":[\"CAP_SYS_ADMIN\"]}\n",
       "expect": {
         "stdout_equals": "{\"uidMap\":\"0 1000 1\",\"drop\":\"all-except\",\"keep\":[\"CAP_SYS_ADMIN\"]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -152,6 +168,7 @@
       "stdin": "{\"op\":\"security-plan\",\"outsideUid\":1000,\"insideUid\":0,\"keep\":[\"CAP_SYS_RESOURCE\"]}\n",
       "expect": {
         "stdout_equals": "{\"uidMap\":\"0 1000 1\",\"drop\":\"all-except\",\"keep\":[\"CAP_SYS_RESOURCE\"]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -161,6 +178,7 @@
       "stdin": "{\"op\":\"security-plan\",\"outsideUid\":9999,\"insideUid\":0,\"keep\":[]}\n",
       "expect": {
         "stdout_equals": "{\"uidMap\":\"0 9999 1\",\"drop\":\"all-except\",\"keep\":[]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
