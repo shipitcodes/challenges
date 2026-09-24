@@ -8,6 +8,7 @@
       "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0,0]}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[1,0]}\n{\"op\":\"build\",\"m\":2,\"seed\":7}\n",
       "expect": {
         "stdout_equals": "{\"ok\":true,\"id\":\"a\"}\n{\"ok\":true,\"id\":\"b\"}\n{\"built\":true,\"nodes\":2,\"m\":2,\"seed\":7}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -17,6 +18,7 @@
       "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0,0]}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[1,0]}\n{\"op\":\"upsert\",\"id\":\"c\",\"vector\":[2,0]}\n{\"op\":\"build\",\"m\":2,\"seed\":1}\n{\"op\":\"stats\"}\n",
       "expect": {
         "stdout_equals": "{\"ok\":true,\"id\":\"a\"}\n{\"ok\":true,\"id\":\"b\"}\n{\"ok\":true,\"id\":\"c\"}\n{\"built\":true,\"nodes\":3,\"m\":2,\"seed\":1}\n{\"nodes\":3,\"dimension\":2,\"indexed\":true,\"m\":2}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -26,6 +28,7 @@
       "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0]}\n{\"op\":\"build\",\"m\":2,\"seed\":1}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[1]}\n{\"op\":\"stats\"}\n",
       "expect": {
         "stdout_equals": "{\"ok\":true,\"id\":\"a\"}\n{\"built\":true,\"nodes\":1,\"m\":2,\"seed\":1}\n{\"ok\":true,\"id\":\"b\"}\n{\"nodes\":2,\"dimension\":1,\"indexed\":false,\"m\":null}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     }

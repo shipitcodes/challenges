@@ -7,6 +7,21 @@ export const slugSchema = z
   .max(80)
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 
+// Un valor JSON, o uno por línea no vacía (JSON Lines).
+function isJsonOutput(text) {
+  const parses = (value) => {
+    try {
+      JSON.parse(value);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  if (parses(text)) return true;
+  const lines = text.split(/\r?\n/).filter((line) => line.trim() !== "");
+  return lines.length > 0 && lines.every(parses);
+}
+
 const localeSchema = z.string().regex(/^[a-z]{2}(?:-[A-Z]{2})?$/);
 
 export const challengeFileSchema = z.strictObject({
@@ -104,17 +119,32 @@ export const testSpecSchema = z.strictObject({
           .string()
           .max(256 * 1024)
           .default(""),
-        expect: z.strictObject({
-          stdout_equals: z
-            .string()
-            .max(256 * 1024)
-            .optional(),
-          exit_code: z.number().int().min(0).max(255),
-          stderr_contains: z
-            .string()
-            .max(256 * 1024)
-            .optional(),
-        }),
+        expect: z
+          .strictObject({
+            stdout_equals: z
+              .string()
+              .max(256 * 1024)
+              .optional(),
+            // `json`: compara valores JSON sin importar espacios ni el orden
+            // de las claves. Sin el campo, o con `exact`, compara bytes.
+            stdout_compare: z.enum(["exact", "json"]).optional(),
+            exit_code: z.number().int().min(0).max(255),
+            stderr_contains: z
+              .string()
+              .max(256 * 1024)
+              .optional(),
+          })
+          .refine(
+            (expect) =>
+              expect.stdout_compare !== "json" ||
+              (expect.stdout_equals !== undefined &&
+                isJsonOutput(expect.stdout_equals)),
+            {
+              path: ["stdout_equals"],
+              message:
+                "La comparación JSON necesita un stdout_equals con JSON válido.",
+            },
+          ),
       }),
     )
     .max(200),

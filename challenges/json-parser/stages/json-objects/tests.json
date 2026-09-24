@@ -8,6 +8,7 @@
       "stdin": "{ \"ok\": true, \"items\": [1, 2] }",
       "expect": {
         "stdout_equals": "{\"ok\":true,\"items\":[1,2]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -62,6 +63,7 @@
       "stdin": "{\"name\": \"Alice\", \"age\": 30}",
       "expect": {
         "stdout_equals": "{\"name\":\"Alice\",\"age\":30}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -71,6 +73,7 @@
       "stdin": "{\"a\": 1, \"b\": 2, \"c\": 3}",
       "expect": {
         "stdout_equals": "{\"a\":1,\"b\":2,\"c\":3}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -107,6 +110,7 @@
       "stdin": "{\"flag\": true, \"counter\": 0}",
       "expect": {
         "stdout_equals": "{\"flag\":true,\"counter\":0}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -143,6 +147,7 @@
       "stdin": "{\"id\": 100, \"active\": false}",
       "expect": {
         "stdout_equals": "{\"id\":100,\"active\":false}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -152,6 +157,7 @@
       "stdin": "{\"data\": [1, 2], \"meta\": {\"count\": 2}}",
       "expect": {
         "stdout_equals": "{\"data\":[1,2],\"meta\":{\"count\":2}}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -161,6 +167,7 @@
       "stdin": "{\"x\": -50, \"y\": 50}",
       "expect": {
         "stdout_equals": "{\"x\":-50,\"y\":50}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },

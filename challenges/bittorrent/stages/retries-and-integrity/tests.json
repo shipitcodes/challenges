@@ -8,6 +8,7 @@
       "stdin": "{\"op\":\"retry\",\"piece\":2,\"failedPeer\":\"a\",\"reason\":\"hash-mismatch\",\"candidates\":[\"a\",\"b\"]}\n",
       "expect": {
         "stdout_equals": "{\"peer\":\"b\",\"penalized\":[\"a\"]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -17,6 +18,7 @@
       "stdin": "{\"op\":\"retry\",\"piece\":0,\"failedPeer\":\"p1\",\"reason\":\"timeout\",\"candidates\":[\"p1\",\"p2\"]}\n",
       "expect": {
         "stdout_equals": "{\"peer\":\"p2\",\"penalized\":[\"p1\"]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -26,6 +28,7 @@
       "stdin": "{\"op\":\"retry\",\"piece\":1,\"failedPeer\":\"p1\",\"reason\":\"hash-mismatch\",\"candidates\":[\"p1\",\"p2\",\"p3\"]}\n",
       "expect": {
         "stdout_equals": "{\"peer\":\"p2\",\"penalized\":[\"p1\"]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -35,6 +38,7 @@
       "stdin": "{\"op\":\"retry\",\"piece\":2,\"failedPeer\":\"p2\",\"reason\":\"connection-reset\",\"candidates\":[\"p1\",\"p2\"]}\n",
       "expect": {
         "stdout_equals": "{\"peer\":\"p1\",\"penalized\":[\"p2\"]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -44,6 +48,7 @@
       "stdin": "{\"op\":\"retry\",\"piece\":3,\"failedPeer\":\"bad\",\"reason\":\"corrupt\",\"candidates\":[\"bad\"]}\n",
       "expect": {
         "stdout_equals": "{\"peer\":null,\"penalized\":[\"bad\"]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -53,6 +58,7 @@
       "stdin": "{\"op\":\"retry\",\"piece\":4,\"failedPeer\":\"a\",\"reason\":\"timeout\",\"candidates\":[\"a\",\"b\",\"c\",\"d\"]}\n",
       "expect": {
         "stdout_equals": "{\"peer\":\"b\",\"penalized\":[\"a\"]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -62,6 +68,7 @@
       "stdin": "{\"op\":\"retry\",\"piece\":5,\"failedPeer\":\"node1\",\"reason\":\"hash-mismatch\",\"candidates\":[\"node1\",\"node2\"]}\n",
       "expect": {
         "stdout_equals": "{\"peer\":\"node2\",\"penalized\":[\"node1\"]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -71,6 +78,7 @@
       "stdin": "{\"op\":\"retry\",\"piece\":10,\"failedPeer\":\"x\",\"reason\":\"choked\",\"candidates\":[\"x\",\"y\"]}\n",
       "expect": {
         "stdout_equals": "{\"peer\":\"y\",\"penalized\":[\"x\"]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -80,6 +88,7 @@
       "stdin": "{\"op\":\"retry\",\"piece\":20,\"failedPeer\":\"peerA\",\"reason\":\"timeout\",\"candidates\":[\"peerA\",\"peerB\"]}\n",
       "expect": {
         "stdout_equals": "{\"peer\":\"peerB\",\"penalized\":[\"peerA\"]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -89,6 +98,7 @@
       "stdin": "{\"op\":\"retry\",\"piece\":15,\"failedPeer\":\"slow\",\"reason\":\"timeout\",\"candidates\":[\"slow\",\"fast\"]}\n",
       "expect": {
         "stdout_equals": "{\"peer\":\"fast\",\"penalized\":[\"slow\"]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -98,6 +108,7 @@
       "stdin": "{\"op\":\"retry\",\"piece\":7,\"failedPeer\":\"f1\",\"reason\":\"hash-mismatch\",\"candidates\":[\"f1\",\"f2\",\"f3\"]}\n",
       "expect": {
         "stdout_equals": "{\"peer\":\"f2\",\"penalized\":[\"f1\"]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -107,6 +118,7 @@
       "stdin": "{\"op\":\"retry\",\"piece\":8,\"failedPeer\":\"p1\",\"reason\":\"refused\",\"candidates\":[\"p1\",\"p2\"]}\n",
       "expect": {
         "stdout_equals": "{\"peer\":\"p2\",\"penalized\":[\"p1\"]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -116,6 +128,7 @@
       "stdin": "{\"op\":\"retry\",\"piece\":9,\"failedPeer\":\"p1\",\"reason\":\"hash-mismatch\",\"candidates\":[\"p1\"]}\n",
       "expect": {
         "stdout_equals": "{\"peer\":null,\"penalized\":[\"p1\"]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -125,6 +138,7 @@
       "stdin": "{\"op\":\"retry\",\"piece\":100,\"failedPeer\":\"drop\",\"reason\":\"drop\",\"candidates\":[\"drop\",\"ok1\",\"ok2\"]}\n",
       "expect": {
         "stdout_equals": "{\"peer\":\"ok1\",\"penalized\":[\"drop\"]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -134,6 +148,7 @@
       "stdin": "{\"op\":\"retry\",\"piece\":42,\"failedPeer\":\"unreliable\",\"reason\":\"hash-mismatch\",\"candidates\":[\"unreliable\",\"reliable\"]}\n",
       "expect": {
         "stdout_equals": "{\"peer\":\"reliable\",\"penalized\":[\"unreliable\"]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -143,6 +158,7 @@
       "stdin": "{\"op\":\"retry\",\"piece\":0,\"failedPeer\":\"a\",\"reason\":\"error\",\"candidates\":[\"a\",\"c\"]}\n",
       "expect": {
         "stdout_equals": "{\"peer\":\"c\",\"penalized\":[\"a\"]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -152,6 +168,7 @@
       "stdin": "{\"op\":\"retry\",\"piece\":1,\"failedPeer\":\"b\",\"reason\":\"error\",\"candidates\":[\"a\",\"b\",\"c\"]}\n",
       "expect": {
         "stdout_equals": "{\"peer\":\"a\",\"penalized\":[\"b\"]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -161,6 +178,7 @@
       "stdin": "{\"op\":\"retry\",\"piece\":2,\"failedPeer\":\"c\",\"reason\":\"timeout\",\"candidates\":[\"c\",\"a\"]}\n",
       "expect": {
         "stdout_equals": "{\"peer\":\"a\",\"penalized\":[\"c\"]}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },

@@ -8,6 +8,7 @@
       "stdin": "{\"op\":\"split-body\",\"raw\":\"POST / HTTP/1.1\\r\\nContent-Length: 4\\r\\n\\r\\ntestNEXT\"}\n",
       "expect": {
         "stdout_equals": "{\"body\":\"test\",\"remaining\":\"NEXT\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -17,6 +18,7 @@
       "stdin": "{\"op\":\"split-body\",\"raw\":\"POST / HTTP/1.1\\r\\nContent-Length: 0\\r\\n\\r\\nNEXT\"}\n",
       "expect": {
         "stdout_equals": "{\"body\":\"\",\"remaining\":\"NEXT\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -26,6 +28,7 @@
       "stdin": "{\"op\":\"split-body\",\"raw\":\"POST / HTTP/1.1\\r\\nContent-Length: 5\\r\\n\\r\\nhello\"}\n",
       "expect": {
         "stdout_equals": "{\"body\":\"hello\",\"remaining\":\"\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -35,6 +38,7 @@
       "stdin": "{\"op\":\"split-body\",\"raw\":\"POST /msg HTTP/1.1\\r\\nContent-Length: 12\\r\\n\\r\\nhello world!extra\"}\n",
       "expect": {
         "stdout_equals": "{\"body\":\"hello world!\",\"remaining\":\"extra\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -44,6 +48,7 @@
       "stdin": "{\"op\":\"split-body\",\"raw\":\"POST /api HTTP/1.1\\r\\nContent-Length: 13\\r\\n\\r\\n{\\\"ready\\\":true}REST\"}\n",
       "expect": {
         "stdout_equals": "{\"body\":\"{\\\"ready\\\":true}\",\"remaining\":\"REST\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -53,6 +58,7 @@
       "stdin": "{\"op\":\"split-body\",\"raw\":\"POST /data HTTP/1.1\\r\\nContent-Length: 13\\r\\n\\r\\nrow1\\r\\nrow2\\r\\nrow3rem\"}\n",
       "expect": {
         "stdout_equals": "{\"body\":\"row1\\r\\nrow2\\r\\nrow3\",\"remaining\":\"rem\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -62,6 +68,7 @@
       "stdin": "{\"op\":\"split-body\",\"raw\":\"POST /b HTTP/1.1\\r\\nContent-Length: 1\\r\\n\\r\\nxTRAIL\"}\n",
       "expect": {
         "stdout_equals": "{\"body\":\"x\",\"remaining\":\"TRAIL\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -71,6 +78,7 @@
       "stdin": "{\"op\":\"split-body\",\"raw\":\"POST / HTTP/1.1\\r\\ncontent-length: 3\\r\\n\\r\\nabczzz\"}\n",
       "expect": {
         "stdout_equals": "{\"body\":\"abc\",\"remaining\":\"zzz\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -80,6 +88,7 @@
       "stdin": "{\"op\":\"split-body\",\"raw\":\"POST /test HTTP/1.1\\r\\nHost: example.test\\r\\nContent-Length: 4\\r\\n\\r\\nDONEpipelined\"}\n",
       "expect": {
         "stdout_equals": "{\"body\":\"DONE\",\"remaining\":\"pipelined\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -89,6 +98,7 @@
       "stdin": "{\"op\":\"split-body\",\"raw\":\"POST /x HTTP/1.1\\r\\nContent-Length: 30\\r\\n\\r\\n123456789012345678901234567890EXTRA\"}\n",
       "expect": {
         "stdout_equals": "{\"body\":\"123456789012345678901234567890\",\"remaining\":\"EXTRA\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -98,6 +108,7 @@
       "stdin": "{\"op\":\"split-body\",\"raw\":\"POST / HTTP/1.1\\r\\nContent-Length:   2   \\r\\n\\r\\nokREMAINDER\"}\n",
       "expect": {
         "stdout_equals": "{\"body\":\"ok\",\"remaining\":\"REMAINDER\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -107,6 +118,7 @@
       "stdin": "{\"op\":\"split-body\",\"raw\":\"POST /u HTTP/1.1\\r\\nContent-Length: 4\\r\\n\\r\\nCAFÉt\"}\n",
       "expect": {
         "stdout_equals": "{\"body\":\"CAFÉ\",\"remaining\":\"t\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -116,6 +128,7 @@
       "stdin": "{\"op\":\"split-body\",\"raw\":\"POST / HTTP/1.1\\r\\nContent-Length: 0\\r\\n\\r\\n\"}\n",
       "expect": {
         "stdout_equals": "{\"body\":\"\",\"remaining\":\"\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -125,6 +138,7 @@
       "stdin": "{\"op\":\"split-body\",\"raw\":\"POST /1 HTTP/1.1\\r\\nContent-Length: 1\\r\\n\\r\\n1GET /2 HTTP/1.1\\r\\n\\r\\n\"}\n",
       "expect": {
         "stdout_equals": "{\"body\":\"1\",\"remaining\":\"GET /2 HTTP/1.1\\r\\n\\r\\n\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -134,6 +148,7 @@
       "stdin": "{\"op\":\"split-body\",\"raw\":\"POST /num HTTP/1.1\\r\\nContent-Length: 3\\r\\n\\r\\n999rest\"}\n",
       "expect": {
         "stdout_equals": "{\"body\":\"999\",\"remaining\":\"rest\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -143,6 +158,7 @@
       "stdin": "{\"op\":\"split-body\",\"raw\":\"POST /esc HTTP/1.1\\r\\nContent-Length: 6\\r\\n\\r\\n\\\"a\\\\b\\\"cMORE\"}\n",
       "expect": {
         "stdout_equals": "{\"body\":\"\\\"a\\\\b\\\"c\",\"remaining\":\"MORE\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -152,6 +168,7 @@
       "stdin": "{\"op\":\"split-body\",\"raw\":\"POST /big HTTP/1.1\\r\\nContent-Length: 50\\r\\n\\r\\nabcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXend\"}\n",
       "expect": {
         "stdout_equals": "{\"body\":\"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWX\",\"remaining\":\"end\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -161,6 +178,7 @@
       "stdin": "{\"op\":\"split-body\",\"raw\":\"GET / HTTP/1.1\\r\\nHost: example.test\\r\\n\\r\\nEXTRA\"}\n",
       "expect": {
         "stdout_equals": "{\"body\":\"\",\"remaining\":\"EXTRA\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },

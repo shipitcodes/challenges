@@ -8,6 +8,7 @@
       "stdin": "{\"op\":\"static\",\"root\":\"/srv/public\",\"target\":\"/css/app.css\"}\n",
       "expect": {
         "stdout_equals": "{\"path\":\"/srv/public/css/app.css\",\"contentType\":\"text/css; charset=utf-8\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -17,6 +18,7 @@
       "stdin": "{\"op\":\"static\",\"root\":\"/srv/public\",\"target\":\"/index.html\"}\n",
       "expect": {
         "stdout_equals": "{\"path\":\"/srv/public/index.html\",\"contentType\":\"text/html; charset=utf-8\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -26,6 +28,7 @@
       "stdin": "{\"op\":\"static\",\"root\":\"/var/www\",\"target\":\"/js/bundle.js\"}\n",
       "expect": {
         "stdout_equals": "{\"path\":\"/var/www/js/bundle.js\",\"contentType\":\"application/javascript; charset=utf-8\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -35,6 +38,7 @@
       "stdin": "{\"op\":\"static\",\"root\":\"/site\",\"target\":\"/api/config.json\"}\n",
       "expect": {
         "stdout_equals": "{\"path\":\"/site/api/config.json\",\"contentType\":\"application/json; charset=utf-8\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -44,6 +48,7 @@
       "stdin": "{\"op\":\"static\",\"root\":\"/pub\",\"target\":\"/images/logo.png\"}\n",
       "expect": {
         "stdout_equals": "{\"path\":\"/pub/images/logo.png\",\"contentType\":\"image/png\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -53,6 +58,7 @@
       "stdin": "{\"op\":\"static\",\"root\":\"/pub\",\"target\":\"/images/photo.jpg\"}\n",
       "expect": {
         "stdout_equals": "{\"path\":\"/pub/images/photo.jpg\",\"contentType\":\"image/jpeg\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -62,6 +68,7 @@
       "stdin": "{\"op\":\"static\",\"root\":\"/docs\",\"target\":\"/readme.txt\"}\n",
       "expect": {
         "stdout_equals": "{\"path\":\"/docs/readme.txt\",\"contentType\":\"text/plain; charset=utf-8\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -71,6 +78,7 @@
       "stdin": "{\"op\":\"static\",\"root\":\"/assets\",\"target\":\"/icons/star.svg\"}\n",
       "expect": {
         "stdout_equals": "{\"path\":\"/assets/icons/star.svg\",\"contentType\":\"image/svg+xml\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -80,6 +88,7 @@
       "stdin": "{\"op\":\"static\",\"root\":\"/media\",\"target\":\"/loader.gif\"}\n",
       "expect": {
         "stdout_equals": "{\"path\":\"/media/loader.gif\",\"contentType\":\"image/gif\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -89,6 +98,7 @@
       "stdin": "{\"op\":\"static\",\"root\":\"/srv/public\",\"target\":\"/\"}\n",
       "expect": {
         "stdout_equals": "{\"path\":\"/srv/public/index.html\",\"contentType\":\"text/html; charset=utf-8\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -98,6 +108,7 @@
       "stdin": "{\"op\":\"static\",\"root\":\"/srv/public\",\"target\":\"/blog/\"}\n",
       "expect": {
         "stdout_equals": "{\"path\":\"/srv/public/blog/index.html\",\"contentType\":\"text/html; charset=utf-8\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -107,6 +118,7 @@
       "stdin": "{\"op\":\"static\",\"root\":\"/static\",\"target\":\"/favicon.ico\"}\n",
       "expect": {
         "stdout_equals": "{\"path\":\"/static/favicon.ico\",\"contentType\":\"image/x-icon\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -116,6 +128,7 @@
       "stdin": "{\"op\":\"static\",\"root\":\"/files\",\"target\":\"/archive.bin\"}\n",
       "expect": {
         "stdout_equals": "{\"path\":\"/files/archive.bin\",\"contentType\":\"application/octet-stream\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -125,6 +138,7 @@
       "stdin": "{\"op\":\"static\",\"root\":\"/srv/public\",\"target\":\"/css//main.css\"}\n",
       "expect": {
         "stdout_equals": "{\"path\":\"/srv/public/css/main.css\",\"contentType\":\"text/css; charset=utf-8\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -134,6 +148,7 @@
       "stdin": "{\"op\":\"static\",\"root\":\"/base\",\"target\":\"/a/b/c/d/file.txt\"}\n",
       "expect": {
         "stdout_equals": "{\"path\":\"/base/a/b/c/d/file.txt\",\"contentType\":\"text/plain; charset=utf-8\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -143,6 +158,7 @@
       "stdin": "{\"op\":\"static\",\"root\":\"/srv/public/\",\"target\":\"/test.html\"}\n",
       "expect": {
         "stdout_equals": "{\"path\":\"/srv/public/test.html\",\"contentType\":\"text/html; charset=utf-8\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -152,6 +168,7 @@
       "stdin": "{\"op\":\"static\",\"root\":\"/docs\",\"target\":\"/manual.pdf\"}\n",
       "expect": {
         "stdout_equals": "{\"path\":\"/docs/manual.pdf\",\"contentType\":\"application/pdf\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
@@ -161,6 +178,7 @@
       "stdin": "{\"op\":\"static\",\"root\":\"/pub\",\"target\":\"/style.css?v=2.1\"}\n",
       "expect": {
         "stdout_equals": "{\"path\":\"/pub/style.css\",\"contentType\":\"text/css; charset=utf-8\"}\n",
+        "stdout_compare": "json",
         "exit_code": 0
       }
     },
