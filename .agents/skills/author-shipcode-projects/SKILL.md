@@ -17,9 +17,9 @@ For new projects, broad redesigns, lifecycle changes, or consistency audits, loa
 4. Read [references/editorial-guide.md](references/editorial-guide.md) when writing or translating learner-facing content.
 5. Read [references/stages-and-tests.md](references/stages-and-tests.md) when adding or changing stages, guides, or tests.
 
-Stage guides support a deliberately small Markdown subset. The stages-and-tests
-reference documents the special explained-link syntax for technical terms that
-need a short tooltip and a link to official documentation.
+Stage guides support a deliberately small Markdown subset: formatting, lists,
+code, math, explained links, images, charts, and Mermaid diagrams. The
+stages-and-tests reference documents explained links and figures.
 
 ## Workflow
 

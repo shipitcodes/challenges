@@ -77,6 +77,47 @@ Keys are kebab-case. Track keys must be languages declared on the project.
 `default` covers any track without its own URL. Without `default`, every
 declared language needs a URL. The same file serves every locale.
 
+## Figures
+
+Guides can show an image, a chart, or a diagram. The background of the guide is
+dark, so figures need to stay readable on `#0a0b0c`.
+
+```markdown
+![Derivation tree](assets/derivation.svg "The parser groups tokens into a tree")
+
+![Board photo](https://example.com/board.webp "Board with the bus marked")
+```
+
+```chart
+type: bar
+title: Comparisons to find a key
+unit: operations
+without index: 1000
+with index: 12
+```
+
+```mermaid
+---
+title: From bytes to a value
+---
+flowchart LR
+  bytes[Bytes] --> lexer[Lexer]
+  lexer --> parser[Parser]
+```
+
+Local files live in `stages/<stable-key>/assets/`. Names are kebab-case plus
+`svg`, `png`, `jpg`, `jpeg`, `webp`, or `gif`. Cite them as `assets/<file>`
+from any locale. Alt text is required and belongs to that locale; the optional
+quoted title is the visible caption. A stage can hold 8 images, 120 KB each and
+400 KB in total. An uncited file, a missing file, or an SVG with scripts or
+external references fails the check.
+
+Charts are `bar` or `line`. A line chart needs at least two points, and neither
+chart can have more than 12. Diagrams are [Mermaid](https://mermaid.js.org/).
+Add `title` in the frontmatter or an `accTitle` line so the figure has an
+accessible name. Only `https` image URLs render; `http`, `javascript`, and
+`data` URLs are rejected. Images and diagrams are not part of the test contract.
+
 ## Compatibility rules
 
 - Changing test inputs or expectations creates a new platform revision.
