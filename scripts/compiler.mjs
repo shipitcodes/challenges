@@ -1,5 +1,6 @@
 import { access, readFile, readdir } from "node:fs/promises";
 import { basename, join } from "node:path";
+import { compileStageMedia } from "./guide-media.mjs";
 import {
   challengeContentSchema,
   challengeFileSchema,
@@ -199,9 +200,17 @@ async function compileStages(root, locales, milestoneKeys, languages) {
         references,
         Object.values(content).map((item) => item.guide),
       );
+      const assets = await compileStageMedia(
+        path,
+        Object.entries(content).map(([locale, item]) => ({
+          locale,
+          guide: item.guide,
+        })),
+      );
       return {
         ...publicMetadata,
         references,
+        ...(Object.keys(assets).length > 0 ? { assets } : {}),
         content,
         revision: { version: revisionVersion, testSpec },
       };

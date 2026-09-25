@@ -62,6 +62,39 @@ title only when a summary adds no value:
 Only `http`, `https`, and root-relative URLs render as links. Do not use this
 syntax for general asides or hide required instructions inside a tooltip.
 
+## Figures
+
+Use a figure when a structure is easier to see than to paraphrase. Keep it
+readable on the dark guide background.
+
+```markdown
+![Derivation tree](assets/derivation.svg "The parser groups tokens into a tree")
+```
+
+```chart
+type: line
+title: Training loss
+unit: error
+epoch 1: 0.82
+epoch 2: 0.41
+epoch 3: 0.19
+```
+
+```mermaid
+---
+title: From bytes to a value
+---
+flowchart LR
+  bytes[Bytes] --> lexer[Lexer]
+```
+
+Put shared image files in `stages/<stable-key>/assets/` and cite
+`assets/<kebab-name>.svg`. Alt text is required in each locale. The optional
+Markdown title is the caption. Remote images must be `https`. A chart is `bar`
+or `line`; a line needs two points. Give every diagram a `title` or `accTitle`.
+Do not hide a required step only inside a figure. These files are not part of
+the test contract.
+
 ## Change safety
 
 Published test keys are identities; preserve them unless the behavior itself is being replaced. Any input or expectation change affects executable behavior and creates a new platform revision. Call that out before editing if the request sounds merely editorial.
