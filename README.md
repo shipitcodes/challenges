@@ -11,7 +11,9 @@ The Shipcode application does not read this repository at runtime. Every
 validated change is compiled into a canonical catalog and published to
 Postgres. Starter sources are packaged deterministically, uploaded directly to
 Supabase Storage with short-lived signed URLs, and activated transactionally by
-Shipcode after their size and SHA-256 digest are verified.
+Shipcode after their size and SHA-256 digest are verified. An optional
+`challenges/<slug>/solutions/` tree is the base solution for a track. It is
+published separately and is not part of the learner catalog.
 
 ## Workflow
 

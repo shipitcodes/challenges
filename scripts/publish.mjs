@@ -1,6 +1,11 @@
 import { createHmac } from "node:crypto";
 import { compileCatalog } from "./compiler.mjs";
 import {
+  compileReferenceSolutions,
+  MAX_SOLUTION_REQUEST_BYTES,
+  referencePublicationPlan,
+} from "./solutions.mjs";
+import {
   packageStarter,
   selectStarterPackagesForPublication,
 } from "./starter-package.mjs";
@@ -14,6 +19,7 @@ function required(name) {
 
 const endpoint = required("SHIPCODE_CONTENT_SYNC_URL");
 const starterEndpoint = required("SHIPCODE_STARTER_SYNC_URL");
+const solutionsEndpoint = required("SHIPCODE_SOLUTIONS_SYNC_URL");
 const secret = required("SHIPCODE_CONTENT_SYNC_SECRET");
 const revision = required("GITHUB_SHA");
 // This is the stable identity accepted by the production publication contract.
@@ -22,6 +28,10 @@ const catalog = await compileCatalog();
 if (catalog.challenges.length === 0) {
   throw new Error("No se puede publicar un catálogo vacío.");
 }
+const referencePlan = referencePublicationPlan(
+  await compileReferenceSolutions(),
+  { repository, revision },
+);
 const starterPaths = await manifests(
   new URL("../starters", import.meta.url).pathname,
 );
@@ -60,6 +70,41 @@ if (!response.ok) {
   );
 }
 console.log(`✓ Release ${revision.slice(0, 7)} publicado.`);
+
+for (const payload of referencePlan) {
+  const requestBody = JSON.stringify(payload);
+  if (Buffer.byteLength(requestBody) > MAX_SOLUTION_REQUEST_BYTES) {
+    const stage = payload.stage?.stageSlug ?? payload.trackSlug;
+    throw new Error(
+      `${payload.challengeSlug}/${payload.trackSlug}/${stage} supera el tamaño de la petición.`,
+    );
+  }
+  const requestSignature = createHmac("sha256", secret)
+    .update(requestBody)
+    .digest("hex");
+  const result = await request(solutionsEndpoint, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-shipcode-signature": `sha256=${requestSignature}`,
+    },
+    body: requestBody,
+  });
+  if (!result.ok) {
+    throw new Error(
+      `Solución rechazada (${result.status}): ${await responseError(result)}`,
+    );
+  }
+  if (payload.action === "upsert") {
+    console.log(
+      `✓ ${payload.challengeSlug}/${payload.trackSlug}/${payload.stage.stageSlug}`,
+    );
+  } else {
+    console.log(
+      `✓ ${payload.challengeSlug}/${payload.trackSlug} conserva ${payload.stageSlugs.length} etapa(s).`,
+    );
+  }
+}
 
 async function signedRequest(payload) {
   const requestBody = JSON.stringify(payload);

@@ -19,7 +19,8 @@ Describe the learner-visible outcome and why this is the smallest coherent chang
 - [ ] New or changed starters passed their native smoke checks
 - [ ] Locales and tracks remain equivalent
 - [ ] Stable keys, retired templates, and test identities were preserved
-- [ ] No solutions, credentials, generated catalogs, or build artifacts were added
+- [ ] Solutions, if any, live only under `challenges/<slug>/solutions/`; guides, tests, starters, and the catalog stay free of them
+- [ ] No credentials, generated catalogs, or build artifacts were added
 
 ## Compatibility and release notes
 

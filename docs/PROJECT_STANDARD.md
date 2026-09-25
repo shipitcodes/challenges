@@ -34,7 +34,8 @@ locales, tracks, and historical compatibility—not only schema validity.
 ## Severity
 
 - Blocking: invalid or missing artifacts, broken commands, contradictory
-  executable behavior, solution leakage, or destructive history changes.
+  executable behavior, solution leakage outside `solutions/`, or destructive
+  history changes.
 - Major: unstated tested behavior, unmet promises, unequal locales/tracks,
   incorrect prerequisites, or curriculum dependency gaps.
 - Minor: terminology, clarity, metadata, and maintainability issues without
