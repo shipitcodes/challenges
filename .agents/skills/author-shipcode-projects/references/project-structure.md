@@ -1,6 +1,6 @@
 # Project structure and schemas
 
-Use this reference for additions or changes to paths, metadata, locales, milestones, or publication state. The executable source of truth is `scripts/schema.mjs` plus `scripts/compiler.mjs`; re-read them if this reference and code diverge.
+Use this reference for additions or changes to paths, metadata, locales, milestones, or publication state. The executable source of truth is `scripts/schema.mjs`, `scripts/compiler.mjs`, and `scripts/solutions.mjs`; re-read them if this reference and code diverge.
 
 ## Canonical tree
 
@@ -15,13 +15,17 @@ challenges/<challenge-slug>/
 │       ├── milestone.json
 │       ├── es.json
 │       └── en.json
-└── stages/                     # required in full for beta/available
-    └── <stage-stable-key>/
-        ├── stage.json
-        ├── tests.json
-        ├── content/<locale>.json
-        ├── guide.<locale>.md
-        └── references.json           # optional, shared across locales
+├── stages/                     # required in full for beta/available
+│   └── <stage-stable-key>/
+│       ├── stage.json
+│       ├── tests.json
+│       ├── content/<locale>.json
+│       ├── guide.<locale>.md
+│       └── references.json           # optional, shared across locales
+└── solutions/                  # optional reference solution, not learner content
+    └── <track-slug>/
+        └── <stage-stable-key>/
+            └── <project files>
 ```
 
 The challenge directory must equal `challenge.json.slug`. Milestone and stage directories must equal their `stableKey`. Technical identifiers are lowercase kebab-case, at most 80 characters.
@@ -74,6 +78,20 @@ Milestones should represent meaningful capability boundaries, not arbitrary equa
   `revisions/<version>.json` files unchanged.
 
 The localized stage content contains `title`, `summary`, and `testLabels`. Stage positions are global across the project, not restarted for each milestone.
+
+## Reference solutions
+
+`solutions/` is optional. Omit the directory when the project has no base solution: publication then leaves any already published reference untouched.
+
+When the directory exists, it is the complete reference for that project:
+
+- One folder per language in `challenge.json` `languages`. The folder name is the track slug. A missing language folder publishes an empty track and removes that track's reference rows from the active version.
+- Inside a track, each folder name is a stage `stableKey`. Publication sends the public `slug` from `stage.json`.
+- Files under the stage folder are the project relative to its root. Text only. No symlinks, secrets, `.git`, `node_modules`, or other blocked paths. Caps are 200 files, 64 KB per file, and 256 KB per stage.
+- A reading stage (`tests.json` has no tests) must not have a solution folder.
+- An unknown stage folder, a binary, or a file over the cap fails `pnpm check`.
+
+The learner catalog does not include these files. Guides, tests, and starters still must not contain a solution. Community attempt snapshots are not stored in this repository.
 
 ## Publication implications
 

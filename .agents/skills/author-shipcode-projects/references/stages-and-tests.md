@@ -112,4 +112,4 @@ Never weaken a test only to accept an incomplete starter or implementation. Reso
 
 ## Verification
 
-Run `pnpm check` after every coherent contract change. Read failures as structural evidence rather than patching around the compiler. Then inspect the diff for escaped characters, exact whitespace, locale parity, duplicate positions/keys, and accidental solutions in guide snippets.
+Run `pnpm check` after every coherent contract change. Read failures as structural evidence rather than patching around the compiler. Then inspect the diff for escaped characters, exact whitespace, locale parity, duplicate positions/keys, and accidental solutions in guide snippets. A base solution belongs only under `solutions/<track>/<stage-stable-key>/`.

@@ -37,13 +37,13 @@ pnpm check
 pnpm format:check
 ```
 
-Do not format `starters/**/template/` merely to satisfy repository style; those files are artifact bytes and are excluded intentionally. Review the complete diff for identity changes, test exactness, locale/track parity, retired-version mutations, secrets, solutions, dependencies, and generated output.
+Do not format `starters/**/template/` merely to satisfy repository style; those files are artifact bytes and are excluded intentionally. Review the complete diff for identity changes, test exactness, locale/track parity, retired-version mutations, secrets, solutions outside `solutions/`, dependencies, and generated output.
 
 If an export is requested for inspection, use an explicit temporary or requested output path and do not commit it unless asked. `pnpm export -- <path>` compiles the canonical catalog but does not publish it.
 
 ## Publication
 
-Production publishing is intentionally manual through the `Publish content` GitHub workflow. It compiles the catalog, packages every starter deterministically, signs requests, uploads missing artifacts without overwrite, and finalizes their metadata.
+Production publishing is intentionally manual through the `Publish content` GitHub workflow. It compiles the catalog, publishes reference solutions stage by stage, packages every starter deterministically, signs requests, uploads missing artifacts without overwrite, and finalizes their metadata. Shipcode's solutions route must be deployed before the first `solutions/` tree is published. A repository with no reference solutions does not call it.
 
 Never run `pnpm publish`, trigger the workflow, upload artifacts, or change production state solely because content is ready. Obtain explicit authorization for the external mutation and confirm the intended revision. Never expose or request secret values in committed files or logs.
 

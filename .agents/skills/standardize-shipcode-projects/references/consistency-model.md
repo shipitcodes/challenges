@@ -72,6 +72,6 @@ When fixing findings, change the smallest authoritative upstream artifact and pr
 
 ## Severity
 
-- Blocking: invalid schema, missing required artifact, multiple/no active starter for a startable track, solution leakage, forbidden file, broken command, contradictory executable behavior, or destructive identity/history change.
+- Blocking: invalid schema, missing required artifact, multiple/no active starter for a startable track, solution leakage outside `solutions/`, forbidden file, broken command, contradictory executable behavior, or destructive identity/history change.
 - Major: unstated tested behavior, unmet project promise, materially unequal locale/track, incorrect prerequisites/difficulty, or a curriculum dependency gap.
 - Minor: terminology drift, unclear example, weak label, small metadata inconsistency, or maintainability issue without behavioral impact.

@@ -134,8 +134,11 @@ accessible name. Only `https` image URLs render; `http`, `javascript`, and
   formatting because any byte-level change produces a different artifact.
 - Renaming a `stableKey` retires the old entity and creates a different one.
 
-Run `pnpm check` before opening a pull request. Do not include solutions,
-credentials, `.shipcode/context.json`, compiled artifacts, or dependencies.
+Run `pnpm check` before opening a pull request. Do not include credentials,
+`.shipcode/context.json`, compiled artifacts, or dependencies. Do not put
+solutions in guides, tests, starters, or catalog content. A base solution may
+live only under `challenges/<slug>/solutions/<track>/<stage-stable-key>/`.
+Leaving `solutions/` out does not delete a reference that was already published.
 
 ## Project lifecycle
 
@@ -204,6 +207,7 @@ For any byte or compatibility change:
 
 Keep changes focused and explain learner-visible behavior. Reviewers check
 structural validity, semantic consistency, locale and track parity, historical
-compatibility, solution leakage, native starter execution, and release impact.
+compatibility, solution leakage outside `solutions/`, native starter execution,
+and release impact.
 Merging never authorizes production publication; that remains a separate,
 protected manual action.

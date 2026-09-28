@@ -42,11 +42,24 @@ publication, and website changes in one coordinated release.
 
 ## Publication protocol
 
-The client compiles the catalog and packages every starter before making any
-external request. It publishes starter artifacts only for `beta` and `available`
-projects because `soon` projects cannot be initialized. Each archive has
-deterministic bytes, a SHA-256 digest, and a size limit. The production API
-prepares missing uploads, rejects overwrite, and finalizes starter metadata.
+The client compiles the catalog, the reference solutions, and every starter
+before making any external request. It publishes the catalog first, then one
+signed request per reference stage (`upsert`) and one request per track
+(`retain`) that deletes active-version rows whose stage slug is absent. A
+project with no `solutions/` directory is omitted, so an existing reference is
+kept. A project that has the directory publishes every declared language; a
+missing track folder clears that track.
+
+Deploy the Shipcode route `POST /api/internal/content/solutions` before the
+first `solutions/` tree is published. A repository with no reference solutions
+does not call that route. If a later solutions request fails, the catalog can
+already be live; rerun the same revision after the route is available. Stale
+reference rows remain until a later `retain` succeeds.
+
+Starter artifacts are published only for `beta` and `available` projects
+because `soon` projects cannot be initialized. Each archive has deterministic
+bytes, a SHA-256 digest, and a size limit. The production API prepares missing
+uploads, rejects overwrite, and finalizes starter metadata.
 
 The service endpoints must make `prepare` and `finalize` idempotent and retain a
 release revision so rerunning the same commit is safe. The protected environment

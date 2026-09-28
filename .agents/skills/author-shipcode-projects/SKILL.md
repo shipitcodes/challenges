@@ -41,6 +41,7 @@ For a `soon` project that intentionally omits stages or starters, treat mileston
 - `testLabels` must contain exactly the keys in that stage's `tests.json`, including the empty-object case for a reading stage.
 - `available` and `beta` projects must contain exactly the total number of stages declared by their milestones and must have one active starter for each language.
 - A test input or expected-output change is a platform revision. Flag it explicitly; do not treat it as copy editing.
-- Do not add solutions, credentials, `.shipcode/context.json`, dependencies, generated catalogs, or build artifacts.
+- Do not add credentials, `.shipcode/context.json`, dependencies, generated catalogs, or build artifacts.
+- Do not put solutions in guides, tests, starters, or catalog content. The only allowed solution tree is `challenges/<slug>/solutions/<track-slug>/<stage-stable-key>/`, and only for stages that run tests. A project without `solutions/` keeps the reference already published.
 
 When a request also needs starter work, finish the language-independent challenge contract first, then use `manage-shipcode-starters` for each language track.
