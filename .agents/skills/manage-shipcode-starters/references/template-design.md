@@ -12,7 +12,8 @@ At minimum:
 - the entry point reads the challenge's required input and writes through the expected streams;
 - unfinished behavior fails clearly rather than accidentally passing;
 - the README names the task, entry point, prerequisites, local verification command, `shipcode test`, and `shipcode submit`;
-- configuration is minimal and language-idiomatic.
+- configuration is minimal and language-idiomatic;
+- JSON files such as `package.json` and `tsconfig.json` are indented, with one field per line and a trailing newline. Do not commit a minified single-line document. Active starters are rejected when a JSON file in `template/` is a single line; retired versions stay untouched.
 
 Use the newest active starter for the same language as a convention reference, but adapt it to the target challenge contract. Do not blindly copy old dependency versions or commands.
 

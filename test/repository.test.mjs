@@ -83,6 +83,75 @@ test("starter paths and manifest identities must agree", async (context) => {
   );
 });
 
+test("active starter JSON cannot be minified", async (context) => {
+  const root = await temporaryDirectory("starter-json-format");
+  context.after(() => rm(root, { recursive: true, force: true }));
+  const directory = join(root, "demo", "ts", "1");
+  await mkdir(join(directory, "template"), { recursive: true });
+  await writeFile(join(directory, "template", "README.md"), "# Demo\n");
+  await writeFile(
+    join(directory, "template", "shipcode.yml"),
+    "run: node src/index.ts\n",
+  );
+  await writeFile(
+    join(directory, "template", "package.json"),
+    '{"private":true}\n',
+  );
+  await writeJson(join(directory, "starter.json"), {
+    slug: "demo-ts",
+    challengeSlug: "demo",
+    trackSlug: "ts",
+    version: 1,
+    status: "active",
+    formatVersion: 1,
+    minCliVersion: "0.1.0",
+    platforms: [{ os: "linux", architectures: ["x64"] }],
+    requirements: [],
+    variables: [],
+    renderPaths: [],
+  });
+  const catalog = {
+    challenges: [{ slug: "demo", status: "beta", languages: ["ts"] }],
+  };
+  await assert.rejects(
+    validateStarters(root, catalog),
+    /package\.json está en una sola línea/,
+  );
+});
+
+test("retired starters may keep historical minified JSON", async (context) => {
+  const root = await temporaryDirectory("starter-json-retired");
+  context.after(() => rm(root, { recursive: true, force: true }));
+  const directory = join(root, "demo", "ts", "1");
+  await mkdir(join(directory, "template"), { recursive: true });
+  await writeFile(join(directory, "template", "README.md"), "# Demo\n");
+  await writeFile(
+    join(directory, "template", "shipcode.yml"),
+    "run: node src/index.ts\n",
+  );
+  await writeFile(
+    join(directory, "template", "package.json"),
+    '{"private":true}\n',
+  );
+  await writeJson(join(directory, "starter.json"), {
+    slug: "demo-ts",
+    challengeSlug: "demo",
+    trackSlug: "ts",
+    version: 1,
+    status: "retired",
+    formatVersion: 1,
+    minCliVersion: "0.1.0",
+    platforms: [{ os: "linux", architectures: ["x64"] }],
+    requirements: [],
+    variables: [],
+    renderPaths: [],
+  });
+  const catalog = {
+    challenges: [{ slug: "demo", status: "soon", languages: ["ts"] }],
+  };
+  assert.equal(await validateStarters(root, catalog), 1);
+});
+
 test("all placeholders must be rendered", async (context) => {
   const root = await temporaryDirectory("starter-placeholder");
   context.after(() => rm(root, { recursive: true, force: true }));
