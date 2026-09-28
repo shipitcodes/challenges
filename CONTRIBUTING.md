@@ -132,6 +132,8 @@ accessible name. Only `https` image URLs render; `http`, `javascript`, and
 - Retired starter versions stay in the repository and must not be edited.
 - Files under `starters/**/template/` are excluded from repository-wide
   formatting because any byte-level change produces a different artifact.
+  Format JSON in the new version before committing it: an active template
+  cannot ship a minified, single-line JSON file.
 - Renaming a `stableKey` retires the old entity and creates a different one.
 
 Run `pnpm check` before opening a pull request. Do not include credentials,

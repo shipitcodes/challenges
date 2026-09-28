@@ -3,7 +3,7 @@
   "challengeSlug": "lisp-interpreter",
   "trackSlug": "js",
   "version": 1,
-  "status": "active",
+  "status": "retired",
   "formatVersion": 1,
   "minCliVersion": "0.1.0",
   "platforms": [

@@ -8,6 +8,30 @@ const MAX_TOTAL_BYTES = 10 * 1024 * 1024;
 const FORBIDDEN_PATHS = new Set([".shipcode/context.json"]);
 const PLACEHOLDER_PATTERN = /\{\{([a-z_]+)\}\}/g;
 
+function jsonDocumentLines(content) {
+  const body = content.endsWith("\n") ? content.slice(0, -1) : content;
+  return body.length === 0 ? 0 : body.split("\n").length;
+}
+
+function assertFormattedJson(manifestPath, file, content) {
+  let parsed;
+  try {
+    parsed = JSON.parse(content);
+  } catch {
+    throw new Error(`${manifestPath}: ${file} no es JSON válido.`);
+  }
+  const valueCount = Array.isArray(parsed)
+    ? parsed.length
+    : parsed !== null && typeof parsed === "object"
+      ? Object.keys(parsed).length
+      : 0;
+  if (valueCount > 0 && jsonDocumentLines(content) < 2) {
+    throw new Error(
+      `${manifestPath}: ${file} está en una sola línea. Formatea el JSON con indentación.`,
+    );
+  }
+}
+
 function portable(path) {
   return path.split(sep).join("/");
 }
@@ -141,6 +165,9 @@ export async function validateStarters(root, catalog) {
         );
       }
       PLACEHOLDER_PATTERN.lastIndex = 0;
+      if (parsed.data.status === "active" && file.endsWith(".json")) {
+        assertFormattedJson(manifestPath, file, asText);
+      }
     }
     for (const path of parsed.data.renderPaths) {
       if (!fileSet.has(path)) {
