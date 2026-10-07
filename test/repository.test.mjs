@@ -22,6 +22,28 @@ test("the repository catalog and starters validate", async () => {
   const catalog = await compileCatalog();
   assert.equal(catalog.challenges.length > 0, true);
   assert.equal((await validateStarters("starters", catalog)) >= 70, true);
+  for (const challenge of catalog.challenges) {
+    assert.equal(new Set(challenge.tags).size, challenge.tags.length);
+    for (const [locale, content] of Object.entries(challenge.content)) {
+      if (locale === "en") {
+        assert.match(
+          content.title,
+          /^(Build your own |Build .* from scratch$)/,
+        );
+        assert.match(content.summary, /^Build .* from scratch\./);
+      } else if (locale === "es") {
+        assert.match(
+          content.title,
+          /^Construye (tu propio |tu propia |tus propias )/,
+        );
+        assert.match(content.summary, /^Construye .* desde cero\./);
+      }
+      assert.doesNotMatch(
+        `${content.title} ${content.summary}`,
+        /[$€]|\b(?:USD|MXN)\b/,
+      );
+    }
+  }
 });
 
 test("starter archives are reproducible", async () => {

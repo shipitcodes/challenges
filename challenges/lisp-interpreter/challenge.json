@@ -2,7 +2,7 @@
   "slug": "lisp-interpreter",
   "category": "languages",
   "difficulty": "advanced",
-  "tags": ["parsing", "ast", "closures", "evaluacion"],
+  "tags": ["parsing", "ast", "closures", "evaluation"],
   "languages": ["python", "js", "ts"],
   "estimatedHours": 16,
   "status": "soon",

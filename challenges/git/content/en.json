@@ -1,6 +1,6 @@
 {
   "title": "Build your own Git",
-  "summary": "Blobs, trees and commits. Discover that Git is a content-addressed object store, and little else.",
+  "summary": "Build your own Git from scratch. Store blobs, trees and commits to understand content-addressed objects and how version control works.",
   "overview": [
     "Project in preparation: we are completing and verifying the implementation path and its tests. The capabilities below describe the project goal; starting the project is not enabled yet.",
     "Git has a reputation for being complicated, but its data model fits on a whiteboard: four object types, a hash and a graph. Everything confusing lives in the interface, not underneath.",

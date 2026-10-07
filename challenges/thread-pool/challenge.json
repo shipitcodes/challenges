@@ -2,7 +2,7 @@
   "slug": "thread-pool",
   "category": "concurrency",
   "difficulty": "advanced",
-  "tags": ["hilos", "sincronizacion", "colas"],
+  "tags": ["threads", "synchronization", "queues"],
   "languages": ["rust", "cpp", "go"],
   "estimatedHours": 12,
   "status": "soon",

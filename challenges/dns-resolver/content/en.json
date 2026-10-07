@@ -1,6 +1,6 @@
 {
-  "title": "A DNS resolver",
-  "summary": "Build and parse UDP packets bit by bit. Resolve names by walking the hierarchy from the root servers.",
+  "title": "Build your own DNS resolver",
+  "summary": "Build a DNS resolver from scratch. Encode and parse UDP packets, then resolve domain names by walking the hierarchy from root servers.",
   "overview": [
     "Project in preparation: we are completing and verifying the implementation path and its tests. The capabilities below describe the project goal; starting the project is not enabled yet.",
     "Every time you type a URL, something translates a name into an IP address by walking a worldwide hierarchy of servers. That something fits in a few hundred lines.",

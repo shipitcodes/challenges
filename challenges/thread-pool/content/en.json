@@ -1,6 +1,6 @@
 {
-  "title": "A thread pool",
-  "summary": "Queues, mutexes and condvars. Spread work across threads without data races, and measure it properly.",
+  "title": "Build your own thread pool",
+  "summary": "Build a thread pool from scratch. Coordinate queues, mutexes and condition variables to distribute work safely and measure concurrent performance.",
   "overview": [
     "Project in preparation: we are completing and verifying the implementation path and its tests. The capabilities below describe the project goal; starting the project is not enabled yet.",
     "You learn concurrency badly by reading: you have to watch it fail. This challenge is built so you watch it fail in a controlled setting and learn to fix it with the right tools.",

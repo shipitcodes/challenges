@@ -1,6 +1,6 @@
 {
-  "title": "SHA-256 y HMAC desde cero",
-  "summary": "Rotaciones, padding y el bloque de compresión. Firma y verifica mensajes sin tocar la librería de criptografía.",
+  "title": "Construye tus propias funciones SHA-256 y HMAC",
+  "summary": "Construye funciones SHA-256 y HMAC desde cero. Implementa rotaciones, padding y bloques de compresión, y firma mensajes sin una biblioteca criptográfica.",
   "overview": [
     "Un hash criptográfico es una función que sale en todas partes —contraseñas, firmas, blockchains, integridad de ficheros— y que casi nadie ha visto por dentro. Por dentro son rotaciones y sumas, nada más.",
     "Implementarás SHA-256 desde el padding hasta el bloque de compresión, verificarás tu salida contra los vectores de prueba oficiales y la usarás para construir HMAC y firmar tokens de verdad."

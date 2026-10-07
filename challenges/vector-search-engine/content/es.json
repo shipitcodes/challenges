@@ -1,6 +1,6 @@
 {
-  "title": "Un motor de búsqueda vectorial",
-  "summary": "Construye un índice vectorial con búsqueda exacta, filtros y un grafo HNSW simplificado.",
+  "title": "Construye tu propio buscador vectorial",
+  "summary": "Construye un buscador vectorial desde cero. Crea un índice con búsqueda exacta, filtros y un grafo HNSW simplificado para búsqueda aproximada.",
   "overview": [
     "Proyecto en preparación: estamos completando y verificando el recorrido de implementación y sus pruebas. Las capacidades descritas son el objetivo del proyecto; todavía no está habilitado para comenzar.",
     "La búsqueda vectorial recupera elementos por cercanía matemática en vez de coincidencia textual. Aquí construirás el motor que hay debajo de muchos sistemas de recuperación semántica.",

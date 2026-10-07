@@ -2,7 +2,7 @@
   "slug": "redis",
   "category": "databases",
   "difficulty": "intermediate",
-  "tags": ["resp", "tcp", "eventos", "expiracion"],
+  "tags": ["resp", "tcp", "events", "expiry"],
   "languages": ["go", "rust", "python"],
   "estimatedHours": 14,
   "status": "soon",

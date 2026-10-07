@@ -1,6 +1,6 @@
 {
-  "title": "A mini compiler to bytecode",
-  "summary": "From source code to runnable bytecode. Lexing, AST, semantic analysis, code generation and a VM that runs it.",
+  "title": "Build your own compiler",
+  "summary": "Build a compiler from scratch. Turn source code into bytecode with lexing, an AST, semantic analysis, code generation and a virtual machine.",
   "overview": [
     "Project in preparation: we are completing and verifying the implementation path and its tests. The capabilities below describe the project goal; starting the project is not enabled yet.",
     "This is the longest challenge in the catalog and the one that brings the most together: your own language, with its compiler and its virtual machine, built end to end.",

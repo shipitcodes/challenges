@@ -1,6 +1,6 @@
 {
   "title": "Build your own Redis",
-  "summary": "Implement the RESP protocol, an event loop and key expiry. A real server that talks to redis-cli.",
+  "summary": "Build a Redis-compatible server from scratch. Implement RESP, an event loop and key expiry, then connect with the official redis-cli.",
   "overview": [
     "Project in preparation: we are completing and verifying the implementation path and its tests. The capabilities below describe the project goal; starting the project is not enabled yet.",
     "Redis is fast because it is simple: one process, in-memory structures, and a protocol plain enough to read by eye. It's the perfect server to reimplement.",

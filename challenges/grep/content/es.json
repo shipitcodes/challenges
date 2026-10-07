@@ -1,6 +1,6 @@
 {
-  "title": "Tu propio grep",
-  "summary": "Lee de stdin, filtra por patrón y respeta los códigos de salida. La puerta de entrada a las herramientas Unix.",
+  "title": "Construye tu propio grep",
+  "summary": "Construye tu propio grep desde cero. Lee stdin, filtra texto por patrones y maneja códigos de salida mientras aprendes los fundamentos de las herramientas Unix.",
   "overview": [
     "Proyecto en preparación: estamos completando y verificando el recorrido de implementación y sus pruebas. Las capacidades descritas son el objetivo del proyecto; todavía no está habilitado para comenzar.",
     "grep es la herramienta Unix perfecta: hace una cosa, la hace rápido y se combina con todo lo demás. Reconstruirla enseña tanto sobre filosofía de diseño como sobre código.",

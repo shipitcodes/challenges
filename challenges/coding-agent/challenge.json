@@ -2,7 +2,7 @@
   "slug": "coding-agent",
   "category": "tooling",
   "difficulty": "beginner",
-  "tags": ["agent", "openrouter", "llm", "tools", "react-loop", "cli"],
+  "tags": ["agents", "openrouter", "llm", "tools", "react-loop", "cli"],
   "languages": ["python", "ts"],
   "estimatedHours": 6,
   "status": "soon",

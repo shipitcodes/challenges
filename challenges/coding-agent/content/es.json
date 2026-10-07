@@ -1,6 +1,6 @@
 {
-  "title": "Construye un Agente de Código",
-  "summary": "Aprende desde cero los fundamentos de los agentes de desarrollo asistido por IA: qué es un modelo, cómo conseguir y proteger una API key, por qué usar OpenRouter como enrutador, definición de herramientas y el ciclo autónomo ReAct.",
+  "title": "Construye tu propio agente de código",
+  "summary": "Construye un agente de código desde cero. Conecta modelos con OpenRouter, protege API keys, define herramientas e implementa el ciclo autónomo ReAct.",
   "overview": [
     "Proyecto en preparación: estamos completando y verificando el recorrido de implementación y sus pruebas. Las capacidades descritas son el objetivo del proyecto; todavía no está habilitado para comenzar.",
     "Herramientas como Claude Code, Codex, Pi y OpenCode están transformando la programación. Para un desarrollador junior o principiante, pueden parecer cajas negras mágicas. Sin embargo, su funcionamiento descansa sobre principios claros y accesibles de ingeniería de software: comunicación con APIs de modelos mediante un enrutador universal como OpenRouter, definición de herramientas mediante esquemas JSON, e inspección y edición segura de código en un ciclo iterativo.",

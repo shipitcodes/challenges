@@ -2,7 +2,7 @@
   "slug": "key-value-db",
   "category": "databases",
   "difficulty": "advanced",
-  "tags": ["wal", "indices", "compactacion", "persistencia"],
+  "tags": ["wal", "indexes", "compaction", "persistence"],
   "languages": ["go", "rust"],
   "estimatedHours": 22,
   "status": "soon",

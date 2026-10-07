@@ -2,7 +2,7 @@
   "slug": "bittorrent",
   "category": "networking",
   "difficulty": "advanced",
-  "tags": ["bencode", "p2p", "protocolos", "hashing"],
+  "tags": ["bencode", "p2p", "protocols", "hashing"],
   "languages": ["go", "python", "java"],
   "estimatedHours": 20,
   "status": "soon",

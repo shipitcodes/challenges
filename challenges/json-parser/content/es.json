@@ -1,6 +1,6 @@
 {
-  "title": "Un parser de JSON",
-  "summary": "Construye un parser desde cero: tokeniza JSON, crea su árbol y reporta errores útiles.",
+  "title": "Construye tu propio parser de JSON",
+  "summary": "Construye un parser de JSON desde cero. Tokeniza la entrada, analiza la gramática, crea un árbol sintáctico y reporta errores útiles para JSON inválido.",
   "overview": [
     "Proyecto en preparación: estamos completando y verificando el recorrido de implementación y sus pruebas. Las capacidades descritas son el objetivo del proyecto; todavía no está habilitado para comenzar.",
     "JSON está presente en APIs, archivos de configuración y herramientas de desarrollo. En este proyecto aprenderás a leerlo desde cero, paso a paso y sin asumir conocimientos de compiladores.",

@@ -1,6 +1,6 @@
 {
-  "title": "Una red neuronal desde cero",
-  "summary": "Construye y entrena una red neuronal con matemáticas puras: propagación hacia adelante, funciones de pérdida y descenso de gradiente.",
+  "title": "Construye tu propia red neuronal",
+  "summary": "Construye una red neuronal desde cero. Implementa propagación hacia adelante, funciones de pérdida y descenso de gradiente, y entrena tu propio modelo.",
   "overview": [
     "El aprendizaje automático moderno parece complejo debido a frameworks enormes como PyTorch o TensorFlow, pero sus fundamentos se reducen a operaciones aritméticas elementales: sumas ponderadas, funciones de activación no lineales y cálculo de gradientes con la regla de la cadena.",
     "En este proyecto construirás el núcleo de entrenamiento de una red neuronal desde cero, sin librerías externas de machine learning. Implementarás la combinación afín de una neurona, funciones de activación como ReLU y Sigmoide, métricas de pérdida como MSE y BCE, y el bucle de optimización con descenso de gradiente para clasificar datos de forma determinista."

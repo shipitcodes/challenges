@@ -1,6 +1,6 @@
 {
-  "title": "A regular expression engine",
-  "summary": "From the expression to the automaton. Backtracking, groups and character classes without your language's regex.",
+  "title": "Build your own regex engine",
+  "summary": "Build a regex engine from scratch. Turn expressions into automata with backtracking, groups and character classes without using a regex library.",
   "overview": [
     "Regular expressions look like an esoteric language until you build the engine that runs them. Then they become what they are: a small tree and a machine that walks it.",
     "You'll parse the expression, turn it into an automaton and run it against text. You'll implement groups, quantifiers and character classes, and see first-hand why certain expressions take forever."

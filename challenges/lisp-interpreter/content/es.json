@@ -1,6 +1,6 @@
 {
-  "title": "Intérprete de Lisp",
-  "summary": "Tokenizer, parser, evaluador y closures. Descubre cómo un lenguaje ejecuta tu código, paso a paso.",
+  "title": "Construye tu propio intérprete de Lisp",
+  "summary": "Construye un intérprete de Lisp desde cero. Escribe un tokenizador, parser y evaluador, y añade clausuras para descubrir cómo un lenguaje ejecuta tu código.",
   "overview": [
     "Proyecto en preparación: estamos completando y verificando el recorrido de implementación y sus pruebas. Las capacidades descritas son el objetivo del proyecto; todavía no está habilitado para comenzar.",
     "Lisp se eligió por una razón: su sintaxis es tan mínima que el parser se quita de en medio en una tarde y puedes dedicar el resto del reto a lo interesante, que es la evaluación.",

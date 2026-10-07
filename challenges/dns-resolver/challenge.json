@@ -2,7 +2,7 @@
   "slug": "dns-resolver",
   "category": "networking",
   "difficulty": "intermediate",
-  "tags": ["udp", "binario", "protocolos"],
+  "tags": ["udp", "binary", "protocols"],
   "languages": ["go", "rust", "python"],
   "estimatedHours": 9,
   "status": "soon",

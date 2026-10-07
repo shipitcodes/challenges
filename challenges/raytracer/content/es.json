@@ -1,6 +1,6 @@
 {
-  "title": "Un ray tracer",
-  "summary": "Vectores, intersecciones y materiales. Escribe un PPM y mira cómo aparece una escena renderizada píxel a píxel.",
+  "title": "Construye tu propio trazador de rayos",
+  "summary": "Construye un trazador de rayos desde cero. Calcula vectores, intersecciones y materiales, y genera una imagen PPM para renderizar una escena píxel a píxel.",
   "overview": [
     "Proyecto en preparación: estamos completando y verificando el recorrido de implementación y sus pruebas. Las capacidades descritas son el objetivo del proyecto; todavía no está habilitado para comenzar.",
     "Es el reto más visual del catálogo: cada etapa termina en una imagen que puedes abrir y mirar. La curva de recompensa es inmediata y engancha.",

@@ -1,6 +1,6 @@
 {
-  "title": "Base de datos clave-valor",
-  "summary": "Un motor de almacenamiento con WAL, índices y compactación. Entiende cómo y cuándo persisten tus datos.",
+  "title": "Construye tu propia base de datos clave-valor",
+  "summary": "Construye una base de datos clave-valor desde cero. Implementa un motor con WAL, índices y compactación para entender cómo persisten tus datos.",
   "overview": [
     "Proyecto en preparación: estamos completando y verificando el recorrido de implementación y sus pruebas. Las capacidades descritas son el objetivo del proyecto; todavía no está habilitado para comenzar.",
     "«La base de datos lo guarda» es una de esas frases que damos por hechas. Este reto la desmonta: verás exactamente en qué momento un dato deja de estar solo en memoria y sobrevive a un corte de luz.",
