@@ -2,7 +2,7 @@
   "slug": "regex-engine",
   "category": "languages",
   "difficulty": "advanced",
-  "tags": ["automatas", "parsing", "backtracking"],
+  "tags": ["automata", "parsing", "backtracking"],
   "languages": ["ts", "python", "rust"],
   "estimatedHours": 11,
   "status": "beta",

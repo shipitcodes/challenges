@@ -2,7 +2,7 @@
   "slug": "hash-functions",
   "category": "security",
   "difficulty": "intermediate",
-  "tags": ["hashing", "criptografia", "bits"],
+  "tags": ["hashing", "cryptography", "bits"],
   "languages": ["c", "python", "go"],
   "estimatedHours": 8,
   "status": "beta",

@@ -2,7 +2,7 @@
   "slug": "git",
   "category": "tooling",
   "difficulty": "advanced",
-  "tags": ["hashing", "zlib", "dag", "formato-binario"],
+  "tags": ["hashing", "zlib", "dag", "binary-format"],
   "languages": ["go", "python", "rust"],
   "estimatedHours": 18,
   "status": "soon",

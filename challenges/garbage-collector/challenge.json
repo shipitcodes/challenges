@@ -2,7 +2,7 @@
   "slug": "garbage-collector",
   "category": "systems",
   "difficulty": "expert",
-  "tags": ["memoria", "mark-sweep", "punteros"],
+  "tags": ["memory", "mark-sweep", "pointers"],
   "languages": ["c", "cpp", "rust"],
   "estimatedHours": 18,
   "status": "soon",

@@ -2,7 +2,7 @@
   "slug": "shell",
   "category": "systems",
   "difficulty": "intermediate",
-  "tags": ["procesos", "fork", "exec", "pipes", "parsing"],
+  "tags": ["processes", "fork", "exec", "pipes", "parsing"],
   "languages": ["c", "rust", "go", "zig"],
   "estimatedHours": 14,
   "status": "soon",

@@ -2,7 +2,7 @@
   "slug": "vector-search-engine",
   "category": "databases",
   "difficulty": "advanced",
-  "tags": ["vectores", "busqueda-aproximada", "hnsw", "indices"],
+  "tags": ["vectors", "approximate-search", "hnsw", "indexes"],
   "languages": ["ts", "python", "go"],
   "estimatedHours": 18,
   "status": "soon",

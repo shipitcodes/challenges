@@ -2,7 +2,7 @@
   "slug": "raytracer",
   "category": "graphics",
   "difficulty": "intermediate",
-  "tags": ["vectores", "geometria", "imagen"],
+  "tags": ["vectors", "geometry", "image"],
   "languages": ["cpp", "rust", "ts"],
   "estimatedHours": 10,
   "status": "soon",

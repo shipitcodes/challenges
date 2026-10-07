@@ -43,6 +43,15 @@ slugs, stable keys, and test keys use lowercase words separated by hyphens.
 - `starters/<challenge>/<track>/<version>/starter.json` and `template/`:
   immutable starter version and source files.
 
+## Catalog tags
+
+Tags identify concepts independently of language. Use lowercase English slugs
+such as `agents`, `concurrency`, `processes`, and `approximate-search`; do not
+create a second tag for the Spanish translation. The application owns the EN
+and ES display labels in `messages/<locale>.json` under `challenges.tags`.
+Add both labels in a companion application PR when introducing a new concept.
+Historical Spanish tags remain accepted by the application's URL aliases.
+
 ## Guide Markdown
 
 Stage guides support code, emphasis, lists, headings, ordinary links, and

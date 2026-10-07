@@ -2,7 +2,7 @@
   "slug": "container-runtime",
   "category": "systems",
   "difficulty": "expert",
-  "tags": ["namespaces", "cgroups", "procesos"],
+  "tags": ["namespaces", "cgroups", "processes"],
   "languages": ["go", "c", "rust"],
   "estimatedHours": 16,
   "status": "soon",

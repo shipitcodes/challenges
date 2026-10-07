@@ -2,7 +2,7 @@
   "slug": "sqlite-reader",
   "category": "databases",
   "difficulty": "advanced",
-  "tags": ["formato-binario", "btree", "sql"],
+  "tags": ["binary-format", "btree", "sql"],
   "languages": ["go", "python", "java"],
   "estimatedHours": 15,
   "status": "soon",
