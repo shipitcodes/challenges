@@ -1,6 +1,6 @@
 {
-  "title": "A Lisp interpreter",
-  "summary": "Tokenizer, parser, evaluator and closures. Discover how a language runs your code, step by step.",
+  "title": "Build your own Lisp interpreter",
+  "summary": "Build a Lisp interpreter from scratch. Write a tokenizer, parser and evaluator, then add closures to discover how a language executes your code.",
   "overview": [
     "Project in preparation: we are completing and verifying the implementation path and its tests. The capabilities below describe the project goal; starting the project is not enabled yet.",
     "Lisp was chosen for one reason: its syntax is so minimal that the parser gets out of the way in an afternoon, letting you spend the rest of the challenge on the interesting part, which is evaluation.",

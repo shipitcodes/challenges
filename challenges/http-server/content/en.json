@@ -1,6 +1,6 @@
 {
-  "title": "An HTTP server from the socket up",
-  "summary": "From raw bytes to a 200 response. Parse requests, manage connections and serve concurrent traffic.",
+  "title": "Build your own HTTP server",
+  "summary": "Build an HTTP server from scratch. Parse requests from socket bytes, manage connections and serve concurrent traffic with real HTTP responses.",
   "overview": [
     "Project in preparation: we are completing and verifying the implementation path and its tests. The capabilities below describe the project goal; starting the project is not enabled yet.",
     "You use web frameworks every day, but underneath all of them sits the same thing: a TCP socket listening, and a text protocol that fits on one page. This challenge takes the framework out of the way.",

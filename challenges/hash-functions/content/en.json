@@ -1,6 +1,6 @@
 {
-  "title": "SHA-256 and HMAC from scratch",
-  "summary": "Rotations, padding and the compression block. Sign and verify messages without touching a crypto library.",
+  "title": "Build SHA-256 and HMAC from scratch",
+  "summary": "Build SHA-256 and HMAC from scratch. Implement rotations, padding and compression blocks, then sign and verify messages without a crypto library.",
   "overview": [
     "A cryptographic hash is a function that shows up everywhere — passwords, signatures, blockchains, file integrity — and that almost nobody has seen from the inside. Inside, it's rotations and additions, nothing more.",
     "You'll implement SHA-256 from the padding to the compression block, check your output against the official test vectors, and use it to build HMAC and sign real tokens."

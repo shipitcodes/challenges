@@ -1,6 +1,6 @@
 {
-  "title": "Build an MCP server",
-  "summary": "Build a Model Context Protocol server from scratch with JSON-RPC, tools, and resources.",
+  "title": "Build your own MCP server",
+  "summary": "Build an MCP server from scratch. Implement Model Context Protocol with JSON-RPC, tools and resources to connect AI clients to your programs.",
   "overview": [
     "MCP lets applications and agents discover capabilities through a common protocol. In this project you will implement the server rather than integrate an SDK.",
     "You will process one JSON message per stdin line and emit compact JSON responses on stdout. You will progress from the handshake to tools, resources, and reproducible protocol errors."

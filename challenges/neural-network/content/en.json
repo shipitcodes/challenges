@@ -1,6 +1,6 @@
 {
-  "title": "A Neural Network from Scratch",
-  "summary": "Build and train a neural network from first principles: forward pass, loss functions, and gradient descent optimization.",
+  "title": "Build your own neural network",
+  "summary": "Build a neural network from scratch. Implement the forward pass, loss functions and gradient descent, then train and run your own model.",
   "overview": [
     "Modern machine learning often feels mysterious behind massive frameworks like PyTorch or TensorFlow, but its core foundations are elementary arithmetic: weighted sums, non-linear activation functions, and gradient calculation using the chain rule.",
     "In this project, you will build the training engine of a neural network from scratch without external machine learning dependencies. You will implement the affine combination of an artificial neuron, activations like ReLU and Sigmoid, loss metrics like MSE and BCE, and the gradient descent optimization loop to classify data deterministically."

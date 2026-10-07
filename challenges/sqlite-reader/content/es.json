@@ -1,6 +1,6 @@
 {
-  "title": "Lee un fichero SQLite",
-  "summary": "Abre un .db real, recorre sus B-trees y ejecuta SELECTs. Ingeniería inversa de un formato binario documentado.",
+  "title": "Construye tu propio lector de SQLite",
+  "summary": "Construye un lector de SQLite desde cero. Abre un archivo real, recorre sus B-trees y ejecuta consultas SELECT al decodificar el formato binario documentado.",
   "overview": [
     "Proyecto en preparación: estamos completando y verificando el recorrido de implementación y sus pruebas. Las capacidades descritas son el objetivo del proyecto; todavía no está habilitado para comenzar.",
     "SQLite es probablemente la pieza de software más desplegada del mundo y su formato de fichero está documentado hasta el último byte. Es el objetivo perfecto para aprender a leer estructuras de datos en disco.",

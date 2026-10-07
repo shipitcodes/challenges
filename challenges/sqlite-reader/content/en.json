@@ -1,6 +1,6 @@
 {
-  "title": "Read a SQLite file",
-  "summary": "Open a real .db, walk its B-trees and run SELECTs. Reverse engineering of a documented binary format.",
+  "title": "Build your own SQLite reader",
+  "summary": "Build a SQLite reader from scratch. Open a real database file, walk its B-trees and run SELECT queries by decoding the documented binary format.",
   "overview": [
     "Project in preparation: we are completing and verifying the implementation path and its tests. The capabilities below describe the project goal; starting the project is not enabled yet.",
     "SQLite is probably the most widely deployed piece of software in the world, and its file format is documented down to the last byte. It's the perfect target for learning to read on-disk data structures.",

@@ -1,6 +1,6 @@
 {
-  "title": "A ray tracer",
-  "summary": "Vectors, intersections and materials. Write a PPM and watch a scene appear pixel by pixel.",
+  "title": "Build your own ray tracer",
+  "summary": "Build a ray tracer from scratch. Calculate vectors, intersections and materials, then write a PPM image to render a scene pixel by pixel.",
   "overview": [
     "Project in preparation: we are completing and verifying the implementation path and its tests. The capabilities below describe the project goal; starting the project is not enabled yet.",
     "This is the most visual challenge in the catalog: every stage ends in an image you can open and look at. The payoff is immediate and addictive.",

@@ -1,6 +1,6 @@
 {
-  "title": "Un pool de hilos",
-  "summary": "Colas, mutexes y condvars. Reparte trabajo entre hilos sin data races y aprende a medirlo de verdad.",
+  "title": "Construye tu propio pool de hilos",
+  "summary": "Construye un pool de hilos desde cero. Coordina colas, mutexes y variables de condición para distribuir trabajo de forma segura y medir su rendimiento.",
   "overview": [
     "Proyecto en preparación: estamos completando y verificando el recorrido de implementación y sus pruebas. Las capacidades descritas son el objetivo del proyecto; todavía no está habilitado para comenzar.",
     "La concurrencia se aprende mal leyendo: hay que verla fallar. Este reto está diseñado para que la veas fallar en un entorno controlado y aprendas a arreglarla con las herramientas correctas.",

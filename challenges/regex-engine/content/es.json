@@ -1,6 +1,6 @@
 {
-  "title": "Un motor de expresiones regulares",
-  "summary": "De la expresión al autómata. Backtracking, grupos y clases de caracteres sin usar la regex de tu lenguaje.",
+  "title": "Construye tu propio motor de expresiones regulares",
+  "summary": "Construye un motor de expresiones regulares desde cero. Convierte expresiones en autómatas con retroceso, grupos y clases de caracteres sin bibliotecas regex.",
   "overview": [
     "Las expresiones regulares parecen un lenguaje esotérico hasta que construyes el motor que las ejecuta. Entonces se convierten en lo que son: un árbol pequeño y una máquina que lo recorre.",
     "Parsearás la expresión, la convertirás en un autómata y la ejecutarás contra un texto. Implementarás grupos, cuantificadores y clases de caracteres, y verás en primera persona por qué ciertas expresiones tardan una eternidad."

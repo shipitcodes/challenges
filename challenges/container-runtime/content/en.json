@@ -1,6 +1,6 @@
 {
-  "title": "Build your own container",
-  "summary": "namespaces, cgroups and chroot. Isolate a process by hand and understand what Docker does when it starts an image.",
+  "title": "Build your own container runtime",
+  "summary": "Build a container runtime from scratch. Isolate processes with namespaces, cgroups and chroot to understand how Docker starts an image.",
   "overview": [
     "Project in preparation: we are completing and verifying the implementation path and its tests. The capabilities below describe the project goal; starting the project is not enabled yet.",
     "A container is not a virtual machine, nor a new technology: it's an ordinary Linux process that the kernel has lied to about what it can see. This challenge teaches you to tell those lies.",

@@ -1,6 +1,6 @@
 {
-  "title": "Un resolver de DNS",
-  "summary": "Construye y parsea paquetes UDP a nivel de bit. Resuelve nombres siguiendo la jerarquía desde los root servers.",
+  "title": "Construye tu propio resolvedor DNS",
+  "summary": "Construye un resolvedor DNS desde cero. Codifica y analiza paquetes UDP, y resuelve nombres recorriendo la jerarquía desde los servidores raíz.",
   "overview": [
     "Proyecto en preparación: estamos completando y verificando el recorrido de implementación y sus pruebas. Las capacidades descritas son el objetivo del proyecto; todavía no está habilitado para comenzar.",
     "Cada vez que escribes una URL, algo traduce un nombre en una dirección IP recorriendo una jerarquía mundial de servidores. Ese algo cabe en unos cientos de líneas.",

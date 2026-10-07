@@ -1,6 +1,6 @@
 {
-  "title": "A garbage collector",
-  "summary": "Mark-and-sweep from scratch. Manage memory the way the runtimes you use daily do without you noticing.",
+  "title": "Build your own garbage collector",
+  "summary": "Build a garbage collector from scratch. Implement mark and sweep, track live objects and reclaim memory like the runtimes you use every day.",
   "overview": [
     "Project in preparation: we are completing and verifying the implementation path and its tests. The capabilities below describe the project goal; starting the project is not enabled yet.",
     "If you program in a garbage-collected language, there's a component constantly deciding what lives and what dies in your program, and you've never seen it. Here you write it.",
