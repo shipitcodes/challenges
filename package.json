@@ -23,9 +23,9 @@
     "node": ">=22"
   },
   "devDependencies": {
-    "prettier": "^3.8.3",
+    "prettier": "^3.9.10",
     "tar": "^7.5.22",
-    "zod": "^4.4.3"
+    "zod": "^4.6.7"
   },
   "packageManager": "pnpm@11.4.0"
 }
