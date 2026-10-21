@@ -69,6 +69,12 @@ application adds `| Shipcode`, so do not include the brand suffix here.
 
 ## Guide Markdown
 
+Write display math with `$$` on separate opening and closing lines, and keep
+LaTeX commands intact (for example, `\neg`, not a newline followed by `eg`).
+The compiler parses guide math and renders each formula with KaTeX before
+exporting or publishing. Invalid formulas and unclosed display blocks fail
+with the guide path and line number; fenced and inline code are excluded.
+
 Stage guides support code, emphasis, lists, headings, ordinary links, and
 explained references. To give a technical term a concise tooltip followed by an
 official-documentation link, use the optional Markdown link title:

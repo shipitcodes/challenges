@@ -23,8 +23,13 @@
     "node": ">=22"
   },
   "devDependencies": {
+    "katex": "^0.18.10",
     "prettier": "^3.8.3",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
+    "remark-parse": "^11.0.0",
     "tar": "^7.5.22",
+    "unified": "^11.0.5",
     "zod": "^4.4.3"
   },
   "packageManager": "pnpm@11.4.0"
