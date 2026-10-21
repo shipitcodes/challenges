@@ -4,8 +4,10 @@ During each of SHA-256's 64 compression rounds, non-linear bitwise functions mix
 
 ### Mental Model: Choice Definition
 
-$$ \text{Ch}(x, y, z) = (x \land y) \oplus (
-eg x \land z)$$
+$$
+\text{Ch}(x, y, z) = (x \land y) \oplus (\neg x \land z)
+$$
+
 - If bit $k$ of $x$ is 1, bit $k$ of $y$ is selected.
 - If bit $k$ of $x$ is 0, bit $k$ of $z$ is selected.
 
@@ -14,6 +16,7 @@ eg x \land z)$$
 Read a JSON object from **stdin** with `op: "choice"` and 32-bit unsigned integers `x`, `y`, `z`. Return evaluated Choice in `value`.
 
 #### Input Format
+
 ```json
 {
   "op": "choice",
@@ -24,6 +27,7 @@ Read a JSON object from **stdin** with `op: "choice"` and 32-bit unsigned intege
 ```
 
 #### Output Format
+
 ```json
 {
   "value": 2863311530
@@ -44,4 +48,3 @@ Read a JSON object from **stdin** with `op: "choice"` and 32-bit unsigned intege
 
 Multiline examples are formatted for readability. Emit compact JSON without optional spaces, with properties in the order shown by the output examples, and a final newline. Keep logs off stdout. Tests compare exact text.
 Invalid inputs use stderr containing `error`, empty stdout, and exit 1. Valid inputs exit 0. Serialize integer results as JSON integers.
-$$

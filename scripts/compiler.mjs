@@ -1,6 +1,7 @@
 import { access, readFile, readdir } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { compileStageMedia } from "./guide-media.mjs";
+import { assertGuideMath } from "./guide-math.mjs";
 import {
   challengeContentSchema,
   challengeFileSchema,
@@ -186,6 +187,7 @@ async function compileStages(root, locales, milestoneKeys, languages) {
             ).trim();
             if (!guide)
               throw new Error(`${path}: la guía ${locale} está vacía.`);
+            assertGuideMath(guide, join(path, `guide.${locale}.md`));
             return [locale, { ...localized, guide }];
           }),
         ),

@@ -4,8 +4,10 @@ En cada una de las 64 rondas de compresión de SHA-256, se utilizan funciones l�
 
 ### Modelo mental: La función Choice ($\text{Ch}$)
 
-$$ \text{Ch}(x, y, z) = (x \land y) \oplus (
-eg x \land z)$$
+$$
+\text{Ch}(x, y, z) = (x \land y) \oplus (\neg x \land z)
+$$
+
 - Para cada posición de bit:
   - Si el bit de $x$ es 1, se toma el bit correspondiente de $y$.
   - Si el bit de $x$ es 0, se toma el bit correspondiente de $z$.
@@ -15,6 +17,7 @@ eg x \land z)$$
 Leer por **stdin** un JSON con `op: "choice"` y los enteros de 32 bits sin signo `x`, `y`, `z`. Calcular el resultado de la función Choice y devolverlo como entero sin signo en `value`.
 
 #### Formato de Entrada
+
 ```json
 {
   "op": "choice",
@@ -25,6 +28,7 @@ Leer por **stdin** un JSON con `op: "choice"` y los enteros de 32 bits sin signo
 ```
 
 #### Formato de Salida
+
 ```json
 {
   "value": 2863311530
@@ -46,4 +50,3 @@ Leer por **stdin** un JSON con `op: "choice"` y los enteros de 32 bits sin signo
 
 Los ejemplos multilínea se muestran así para facilitar la lectura. Emite JSON compacto, sin espacios opcionales, con las propiedades en el orden de los ejemplos de salida y un salto de línea final. No escribas logs en stdout. Las pruebas comparan texto exacto.
 Para entradas inválidas, usa stderr con la palabra `error`, stdout vacío y código 1. Para entradas válidas, código 0. Usa números JSON enteros cuando el resultado sea entero.
-$$
