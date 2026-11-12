@@ -1,212 +1,131 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 30000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Keep-alive and timeouts representative case",
-      "stdin": "{\"op\":\"connection-policy\",\"version\":\"HTTP/1.1\",\"headers\":{\"Connection\":\"keep-alive\"},\"idleMs\":1500,\"timeoutMs\":1000}\n",
+      "key": "two-requests-one-connection",
+      "name": "HTTP/1.1 connections persist by default",
+      "stdin": "start\nconnect a\nsend a \"GET /echo/first HTTP/1.1\\r\\nHost: localhost\\r\\n\\r\\n\"\nrecv a 84\nsend a \"GET /echo/second HTTP/1.1\\r\\nHost: localhost\\r\\n\\r\\n\"\nrecv a 85\nsend a \"GET / HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"keepAlive\":false,\"reason\":\"idle-timeout\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > GET /echo/first HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 5\\r\\n\na < \\r\\n\na < first\na > GET /echo/second HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 6\\r\\n\na < \\r\\n\na < second\na > GET / HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 14\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < Hello, world!\\n\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "conexión activa dentro del plazo en HTTP/1.1",
-      "stdin": "{\"op\":\"connection-policy\",\"version\":\"HTTP/1.1\",\"headers\":{},\"idleMs\":500,\"timeoutMs\":1000}\n",
+      "key": "connection-header-tokens",
+      "name": "keep-alive and close tokens are case-insensitive lists",
+      "stdin": "start\nconnect a\nsend a \"GET /echo/one HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: keep-alive\\r\\n\\r\\n\"\nrecv a 82\nsend a \"GET /echo/two HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: Keep-Alive, CLOSE\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"keepAlive\":true,\"reason\":\"active\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > GET /echo/one HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Connection: keep-alive\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 3\\r\\n\na < \\r\\n\na < one\na > GET /echo/two HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Connection: Keep-Alive, CLOSE\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 3\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < two\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "cabecera Connection: close en HTTP/1.1",
-      "stdin": "{\"op\":\"connection-policy\",\"version\":\"HTTP/1.1\",\"headers\":{\"Connection\":\"close\"},\"idleMs\":100,\"timeoutMs\":1000}\n",
+      "key": "pipelined-requests",
+      "name": "two requests in one write",
+      "stdin": "start\nconnect a\nsend a \"GET /echo/one HTTP/1.1\\r\\nHost: localhost\\r\\n\\r\\nGET /echo/two HTTP/1.1\\r\\nHost: localhost\\r\\n\\r\\n\"\nrecv a 82\nrecv a 82\nsend a \"GET /echo/three HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"keepAlive\":false,\"reason\":\"client-close\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > GET /echo/one HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > \\r\\n\na > GET /echo/two HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 3\\r\\n\na < \\r\\n\na < one\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 3\\r\\n\na < \\r\\n\na < two\na > GET /echo/three HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 5\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < three\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "HTTP/1.0 por defecto cierra sin keep-alive",
-      "stdin": "{\"op\":\"connection-policy\",\"version\":\"HTTP/1.0\",\"headers\":{},\"idleMs\":100,\"timeoutMs\":1000}\n",
+      "key": "pipelined-post-then-get",
+      "name": "body boundary inside one write",
+      "stdin": "start\nconnect a\nsend a \"POST /echo HTTP/1.1\\r\\nHost: localhost\\r\\nContent-Type: text/plain\\r\\nContent-Length: 5\\r\\n\\r\\nhelloGET /echo/after HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a 69\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"keepAlive\":false,\"reason\":\"default-close\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > POST /echo HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Content-Type: text/plain\\r\\n\na > Content-Length: 5\\r\\n\na > \\r\\n\na > helloGET /echo/after HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain\\r\\n\na < Content-Length: 5\\r\\n\na < \\r\\n\na < hello\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 5\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < after\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "HTTP/1.0 con cabecera explícita keep-alive",
-      "stdin": "{\"op\":\"connection-policy\",\"version\":\"HTTP/1.0\",\"headers\":{\"Connection\":\"keep-alive\"},\"idleMs\":200,\"timeoutMs\":1000}\n",
+      "key": "http10-keep-alive",
+      "name": "HTTP/1.0 opts in with Connection: keep-alive",
+      "stdin": "start\nconnect a\nsend a \"GET /echo/old HTTP/1.0\\r\\nConnection: keep-alive\\r\\n\\r\\n\"\nrecv a 106\nsend a \"GET /echo/older HTTP/1.0\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"keepAlive\":true,\"reason\":\"active\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > GET /echo/old HTTP/1.0\\r\\n\na > Connection: keep-alive\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 3\\r\\n\na < Connection: keep-alive\\r\\n\na < \\r\\n\na < old\na > GET /echo/older HTTP/1.0\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 5\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < older\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "HTTP/1.0 con keep-alive pero expirado por timeout",
-      "stdin": "{\"op\":\"connection-policy\",\"version\":\"HTTP/1.0\",\"headers\":{\"Connection\":\"keep-alive\"},\"idleMs\":1200,\"timeoutMs\":1000}\n",
+      "key": "not-found-keeps-connection",
+      "name": "a 404 does not close the connection",
+      "stdin": "start\nconnect a\nsend a \"GET /missing HTTP/1.1\\r\\nHost: localhost\\r\\n\\r\\n\"\nrecv a 97\nsend a \"GET / HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"keepAlive\":false,\"reason\":\"idle-timeout\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > GET /missing HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > \\r\\n\na < HTTP/1.1 404 Not Found\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 10\\r\\n\na < \\r\\n\na < Not Found\\n\na > GET / HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 14\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < Hello, world!\\n\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "idleMs exactamente igual a timeoutMs",
-      "stdin": "{\"op\":\"connection-policy\",\"version\":\"HTTP/1.1\",\"headers\":{},\"idleMs\":1000,\"timeoutMs\":1000}\n",
+      "key": "rejected-body-is-skipped",
+      "name": "the body of a 405 request is consumed",
+      "stdin": "start\nconnect a\nsend a \"POST / HTTP/1.1\\r\\nHost: localhost\\r\\nContent-Length: 11\\r\\n\\r\\nignore this\"\nrecv a 133\nsend a \"GET /echo/next HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"keepAlive\":false,\"reason\":\"idle-timeout\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > POST / HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Content-Length: 11\\r\\n\na > \\r\\n\na > ignore this\na < HTTP/1.1 405 Method Not Allowed\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 19\\r\\n\na < Allow: GET, HEAD\\r\\n\na < \\r\\n\na < Method Not Allowed\\n\na > GET /echo/next HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 4\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < next\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "idleMs en cero",
-      "stdin": "{\"op\":\"connection-policy\",\"version\":\"HTTP/1.1\",\"headers\":{},\"idleMs\":0,\"timeoutMs\":5000}\n",
+      "key": "bad-request-closes",
+      "name": "400 always closes",
+      "stdin": "start\nconnect a\nsend a \"GET / HTTP/1.1\\r\\nHost: localhost\\r\\n\\r\\n\"\nrecv a 94\nsend a \"NOT A REQUEST\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"keepAlive\":true,\"reason\":\"active\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > GET / HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 14\\r\\n\na < \\r\\n\na < Hello, world!\\n\na > NOT A REQUEST\\r\\n\na > \\r\\n\na < HTTP/1.1 400 Bad Request\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 12\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < Bad Request\\n\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "cabecera Connection insensible a mayúsculas (Close)",
-      "stdin": "{\"op\":\"connection-policy\",\"version\":\"HTTP/1.1\",\"headers\":{\"Connection\":\"Close\"},\"idleMs\":50,\"timeoutMs\":2000}\n",
+      "key": "idle-connection-closed",
+      "name": "server closes an idle connection",
+      "stdin": "start\nconnect a\nsend a \"GET / HTTP/1.1\\r\\nHost: localhost\\r\\n\\r\\n\"\nrecv a 94\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"keepAlive\":false,\"reason\":\"client-close\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > GET / HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 14\\r\\n\na < \\r\\n\na < Hello, world!\\n\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "cabecera connection en minúsculas en el mapa",
-      "stdin": "{\"op\":\"connection-policy\",\"version\":\"HTTP/1.1\",\"headers\":{\"connection\":\"close\"},\"idleMs\":10,\"timeoutMs\":1000}\n",
+      "key": "short-pause-keeps-connection",
+      "name": "300 ms of silence is fine",
+      "stdin": "start\nconnect a\nsend a \"GET / HTTP/1.1\\r\\nHost: localhost\\r\\n\\r\\n\"\nrecv a 94\nsleep 300\nsend a \"GET /echo/still-here HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"keepAlive\":false,\"reason\":\"client-close\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > GET / HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 14\\r\\n\na < \\r\\n\na < Hello, world!\\n\na > GET /echo/still-here HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 10\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < still-here\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-11",
-      "name": "tiempo de espera prolongado (timeout grande)",
-      "stdin": "{\"op\":\"connection-policy\",\"version\":\"HTTP/1.1\",\"headers\":{},\"idleMs\":15000,\"timeoutMs\":60000}\n",
+      "key": "request-after-timeout-ignored",
+      "name": "after 2 s the connection is already closed",
+      "stdin": "start\nconnect a\nsend a \"GET / HTTP/1.1\\r\\nHost: localhost\\r\\n\\r\\n\"\nrecv a 94\nsleep 2000\nsend a \"GET / HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"keepAlive\":true,\"reason\":\"active\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > GET / HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 14\\r\\n\na < \\r\\n\na < Hello, world!\\n\na > GET / HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-12",
-      "name": "timeout de corta duración",
-      "stdin": "{\"op\":\"connection-policy\",\"version\":\"HTTP/1.1\",\"headers\":{},\"idleMs\":150,\"timeoutMs\":100}\n",
+      "key": "stalled-request-times-out",
+      "name": "half a request and silence",
+      "stdin": "start\nconnect a\nsend a \"GET / HTTP/1.1\\r\\nHost: loc\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"keepAlive\":false,\"reason\":\"idle-timeout\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > GET / HTTP/1.1\\r\\n\na > Host: loc\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-13",
-      "name": "HTTP/1.1 por defecto es keep-alive",
-      "stdin": "{\"op\":\"connection-policy\",\"version\":\"HTTP/1.1\",\"headers\":{\"Host\":\"example.org\"},\"idleMs\":200,\"timeoutMs\":1000}\n",
+      "key": "trickle-is-not-idle",
+      "name": "the timeout counts silence, not total time",
+      "stdin": "start\nconnect a\nsend a \"GET /echo/\"\nsleep 300\nsend a \"trickle HTTP/1.\"\nsleep 300\nsend a \"1\\r\\nHost: localh\"\nsleep 300\nsend a \"ost\\r\\nConnection\"\nsleep 300\nsend a \": close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"keepAlive\":true,\"reason\":\"active\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > GET /echo/\na > trickle HTTP/1.\na > 1\\r\\n\na > Host: localh\na > ost\\r\\n\na > Connection\na > : close\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 7\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < trickle\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-14",
-      "name": "HTTP/1.0 con Connection: close explícito",
-      "stdin": "{\"op\":\"connection-policy\",\"version\":\"HTTP/1.0\",\"headers\":{\"Connection\":\"close\"},\"idleMs\":50,\"timeoutMs\":1000}\n",
+      "key": "idle-keep-alive-does-not-block",
+      "name": "an idle persistent connection does not block others",
+      "stdin": "start\nconnect a\nsend a \"GET / HTTP/1.1\\r\\nHost: localhost\\r\\n\\r\\n\"\nrecv a 94\nconnect b\nsend b \"GET /echo/b HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv b eof\nsend a \"GET /echo/a HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"keepAlive\":false,\"reason\":\"client-close\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > GET / HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 14\\r\\n\na < \\r\\n\na < Hello, world!\\n\nb connect\nb > GET /echo/b HTTP/1.1\\r\\n\nb > Host: localhost\\r\\n\nb > Connection: close\\r\\n\nb > \\r\\n\nb < HTTP/1.1 200 OK\\r\\n\nb < Content-Type: text/plain; charset=utf-8\\r\\n\nb < Content-Length: 1\\r\\n\nb < Connection: close\\r\\n\nb < \\r\\n\nb < b\nb eof\na > GET /echo/a HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 1\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < a\na eof\n",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "Connection: KEEP-ALIVE todo en mayúsculas",
-      "stdin": "{\"op\":\"connection-policy\",\"version\":\"HTTP/1.0\",\"headers\":{\"Connection\":\"KEEP-ALIVE\"},\"idleMs\":100,\"timeoutMs\":500}\n",
-      "expect": {
-        "stdout_equals": "{\"keepAlive\":true,\"reason\":\"active\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "versión HTTP/2.0 asume multiplexación activa",
-      "stdin": "{\"op\":\"connection-policy\",\"version\":\"HTTP/2.0\",\"headers\":{},\"idleMs\":100,\"timeoutMs\":1000}\n",
-      "expect": {
-        "stdout_equals": "{\"keepAlive\":true,\"reason\":\"active\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "timeout cero cierra inmediatamente",
-      "stdin": "{\"op\":\"connection-policy\",\"version\":\"HTTP/1.1\",\"headers\":{},\"idleMs\":1,\"timeoutMs\":0}\n",
-      "expect": {
-        "stdout_equals": "{\"keepAlive\":false,\"reason\":\"idle-timeout\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "cabecera Connection con valores múltiples incluyendo close",
-      "stdin": "{\"op\":\"connection-policy\",\"version\":\"HTTP/1.1\",\"headers\":{\"Connection\":\"keep-alive, close\"},\"idleMs\":10,\"timeoutMs\":1000}\n",
-      "expect": {
-        "stdout_equals": "{\"keepAlive\":false,\"reason\":\"client-close\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza idleMs negativo",
-      "stdin": "{\"op\":\"connection-policy\",\"version\":\"HTTP/1.1\",\"headers\":{},\"idleMs\":-10,\"timeoutMs\":1000}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza timeoutMs negativo",
-      "stdin": "{\"op\":\"connection-policy\",\"version\":\"HTTP/1.1\",\"headers\":{},\"idleMs\":10,\"timeoutMs\":-100}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"connection-policy\",",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]

@@ -1,27 +1,11 @@
 {
-  "title": "Minimal HTTP response",
-  "summary": "Build an HTTP/1.1 200 response with exact length and CRLF separation.",
+  "title": "Your first response",
+  "summary": "Listen on a TCP port, accept clients one after another, and answer with the exact bytes of an HTTP/1.1 response.",
   "testLabels": {
-    "representative-case": "Minimal HTTP response representative case",
-    "case-02": "200 response with empty body",
-    "case-03": "404 response with body",
-    "case-04": "201 Created response",
-    "case-05": "204 No Content response",
-    "case-06": "400 Bad Request response",
-    "case-07": "403 Forbidden response",
-    "case-08": "405 Method Not Allowed response",
-    "case-09": "500 Internal Server Error response",
-    "case-10": "Response with multiple custom headers",
-    "case-11": "Response with unicode characters",
-    "case-12": "Response with text/html content type",
-    "case-13": "301 Moved Permanently response",
-    "case-14": "302 Found response",
-    "case-15": "Body of exactly 20 bytes",
-    "case-16": "Preserves CRLF inside body",
-    "case-17": "Explicit Connection header override",
-    "case-18": "503 Service Unavailable response",
-    "case-19": "Rejects malformed JSON syntax",
-    "case-20": "Rejects non-numeric or invalid HTTP status",
-    "case-21": "Rejects operation other than respond"
+    "responds-hello-world": "Answers GET / with the exact «Hello, world!» bytes and closes the connection",
+    "serves-clients-in-sequence": "Serves three clients one after another without restarting",
+    "survives-silent-client": "Keeps serving after a client that closes without sending anything",
+    "client-waits-in-backlog": "A second client that connected early waits its turn in the listen backlog",
+    "restarts-on-same-port": "Listens on the same port again right after a restart (SO_REUSEADDR)"
   }
 }

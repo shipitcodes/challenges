@@ -1,4 +1,4 @@
 {
   "title": "Servir contenido",
-  "description": "Enrutado por path, ficheros estáticos, Content-Type y manejo de POST."
+  "description": "Enrutado por método, archivos estáticos con Content-Type y una pequeña API JSON con POST."
 }

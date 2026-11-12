@@ -4,8 +4,8 @@
   "difficulty": "intermediate",
   "tags": ["sockets", "tcp", "http", "concurrency"],
   "languages": ["go", "python", "c", "rust"],
-  "estimatedHours": 12,
-  "status": "soon",
+  "estimatedHours": 16,
+  "status": "beta",
   "publishedAt": "2026-07-20",
   "defaultLocale": "es"
 }

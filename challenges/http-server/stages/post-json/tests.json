@@ -1,199 +1,122 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 30000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "POST and JSON representative case",
-      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"{\\\"name\\\":\\\"Ana\\\"}\"}\n",
+      "key": "create-note-201",
+      "name": "POST /api/notes creates note 1",
+      "stdin": "start\nconnect a\nsend a \"POST /api/notes HTTP/1.1\\r\\nHost: localhost\\r\\nContent-Type: application/json\\r\\nContent-Length: 29\\r\\nConnection: close\\r\\n\\r\\n{\\\"title\\\":\\\"Hola\\\",\\\"done\\\":false}\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"value\":{\"name\":\"Ana\"}}\n",
+        "stdout_equals": "server start\na connect\na > POST /api/notes HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Content-Type: application/json\\r\\n\na > Content-Length: 29\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na > {\"title\":\"Hola\",\"done\":false}\na < HTTP/1.1 201 Created\\r\\n\na < Content-Type: application/json\\r\\n\na < Content-Length: 8\\r\\n\na < Location: /api/notes/1\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < {\"id\":1}\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "objeto JSON con múltiples propiedades",
-      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"{\\\"id\\\":42,\\\"active\\\":true,\\\"name\\\":\\\"Carlos\\\"}\"}\n",
+      "key": "read-note-verbatim",
+      "name": "GET returns the stored bytes",
+      "stdin": "start\nconnect a\nsend a \"POST /api/notes HTTP/1.1\\r\\nHost: localhost\\r\\nContent-Type: application/json\\r\\nContent-Length: 45\\r\\nConnection: close\\r\\n\\r\\n{\\n  \\\"title\\\": \\\"Caf\\xc3\\xa9\\\",\\n  \\\"tags\\\": [\\\"a\\\", \\\"b\\\"]\\n}\\n\"\nrecv a eof\nconnect b\nsend b \"GET /api/notes/1 HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv b eof\n",
       "expect": {
-        "stdout_equals": "{\"value\":{\"id\":42,\"active\":true,\"name\":\"Carlos\"}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > POST /api/notes HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Content-Type: application/json\\r\\n\na > Content-Length: 45\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na > {\\n\na >   \"title\": \"Caf\\xc3\\xa9\",\\n\na >   \"tags\": [\"a\", \"b\"]\\n\na > }\\n\na < HTTP/1.1 201 Created\\r\\n\na < Content-Type: application/json\\r\\n\na < Content-Length: 8\\r\\n\na < Location: /api/notes/1\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < {\"id\":1}\na eof\nb connect\nb > GET /api/notes/1 HTTP/1.1\\r\\n\nb > Host: localhost\\r\\n\nb > Connection: close\\r\\n\nb > \\r\\n\nb < HTTP/1.1 200 OK\\r\\n\nb < Content-Type: application/json\\r\\n\nb < Content-Length: 45\\r\\n\nb < Connection: close\\r\\n\nb < \\r\\n\nb < {\\n\nb <   \"title\": \"Caf\\xc3\\xa9\",\\n\nb <   \"tags\": [\"a\", \"b\"]\\n\nb < }\\n\nb eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "arreglo JSON en el cuerpo",
-      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"[1,2,3,4,5]\"}\n",
+      "key": "ids-are-sequential",
+      "name": "three notes get ids 1, 2, 3",
+      "stdin": "start\nconnect p1\nsend p1 \"POST /api/notes HTTP/1.1\\r\\nHost: localhost\\r\\nContent-Type: application/json\\r\\nContent-Length: 7\\r\\nConnection: close\\r\\n\\r\\n{\\\"n\\\":1}\"\nrecv p1 eof\nconnect p2\nsend p2 \"POST /api/notes HTTP/1.1\\r\\nHost: localhost\\r\\nContent-Type: application/json\\r\\nContent-Length: 7\\r\\nConnection: close\\r\\n\\r\\n{\\\"n\\\":2}\"\nrecv p2 eof\nconnect p3\nsend p3 \"POST /api/notes HTTP/1.1\\r\\nHost: localhost\\r\\nContent-Type: application/json\\r\\nContent-Length: 7\\r\\nConnection: close\\r\\n\\r\\n{\\\"n\\\":3}\"\nrecv p3 eof\nconnect g\nsend g \"GET /api/notes/2 HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv g eof\n",
       "expect": {
-        "stdout_equals": "{\"value\":[1,2,3,4,5]}\n",
+        "stdout_equals": "server start\np1 connect\np1 > POST /api/notes HTTP/1.1\\r\\n\np1 > Host: localhost\\r\\n\np1 > Content-Type: application/json\\r\\n\np1 > Content-Length: 7\\r\\n\np1 > Connection: close\\r\\n\np1 > \\r\\n\np1 > {\"n\":1}\np1 < HTTP/1.1 201 Created\\r\\n\np1 < Content-Type: application/json\\r\\n\np1 < Content-Length: 8\\r\\n\np1 < Location: /api/notes/1\\r\\n\np1 < Connection: close\\r\\n\np1 < \\r\\n\np1 < {\"id\":1}\np1 eof\np2 connect\np2 > POST /api/notes HTTP/1.1\\r\\n\np2 > Host: localhost\\r\\n\np2 > Content-Type: application/json\\r\\n\np2 > Content-Length: 7\\r\\n\np2 > Connection: close\\r\\n\np2 > \\r\\n\np2 > {\"n\":2}\np2 < HTTP/1.1 201 Created\\r\\n\np2 < Content-Type: application/json\\r\\n\np2 < Content-Length: 8\\r\\n\np2 < Location: /api/notes/2\\r\\n\np2 < Connection: close\\r\\n\np2 < \\r\\n\np2 < {\"id\":2}\np2 eof\np3 connect\np3 > POST /api/notes HTTP/1.1\\r\\n\np3 > Host: localhost\\r\\n\np3 > Content-Type: application/json\\r\\n\np3 > Content-Length: 7\\r\\n\np3 > Connection: close\\r\\n\np3 > \\r\\n\np3 > {\"n\":3}\np3 < HTTP/1.1 201 Created\\r\\n\np3 < Content-Type: application/json\\r\\n\np3 < Content-Length: 8\\r\\n\np3 < Location: /api/notes/3\\r\\n\np3 < Connection: close\\r\\n\np3 < \\r\\n\np3 < {\"id\":3}\np3 eof\ng connect\ng > GET /api/notes/2 HTTP/1.1\\r\\n\ng > Host: localhost\\r\\n\ng > Connection: close\\r\\n\ng > \\r\\n\ng < HTTP/1.1 200 OK\\r\\n\ng < Content-Type: application/json\\r\\n\ng < Content-Length: 7\\r\\n\ng < Connection: close\\r\\n\ng < \\r\\n\ng < {\"n\":2}\ng eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "objeto JSON anidado",
-      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"{\\\"user\\\":{\\\"id\\\":10,\\\"address\\\":{\\\"city\\\":\\\"Madrid\\\"}}}\"}\n",
+      "key": "media-type-parameters",
+      "name": "charset parameter accepted",
+      "stdin": "start\nconnect a\nsend a \"POST /api/notes HTTP/1.1\\r\\nHost: localhost\\r\\nContent-Type: application/json; charset=utf-8\\r\\nContent-Length: 29\\r\\nConnection: close\\r\\n\\r\\n{\\\"title\\\":\\\"Hola\\\",\\\"done\\\":false}\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"value\":{\"user\":{\"id\":10,\"address\":{\"city\":\"Madrid\"}}}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > POST /api/notes HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Content-Type: application/json; charset=utf-8\\r\\n\na > Content-Length: 29\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na > {\"title\":\"Hola\",\"done\":false}\na < HTTP/1.1 201 Created\\r\\n\na < Content-Type: application/json\\r\\n\na < Content-Length: 8\\r\\n\na < Location: /api/notes/1\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < {\"id\":1}\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "objeto JSON vacío",
-      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"{}\"}\n",
+      "key": "media-type-case-insensitive",
+      "name": "Application/JSON accepted",
+      "stdin": "start\nconnect a\nsend a \"POST /api/notes HTTP/1.1\\r\\nHost: localhost\\r\\nContent-Type: Application/JSON\\r\\nContent-Length: 29\\r\\nConnection: close\\r\\n\\r\\n{\\\"title\\\":\\\"Hola\\\",\\\"done\\\":false}\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"value\":{}}\n",
+        "stdout_equals": "server start\na connect\na > POST /api/notes HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Content-Type: Application/JSON\\r\\n\na > Content-Length: 29\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na > {\"title\":\"Hola\",\"done\":false}\na < HTTP/1.1 201 Created\\r\\n\na < Content-Type: application/json\\r\\n\na < Content-Length: 8\\r\\n\na < Location: /api/notes/1\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < {\"id\":1}\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "arreglo JSON vacío",
-      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"[]\"}\n",
+      "key": "wrong-media-type-415",
+      "name": "text/plain is rejected",
+      "stdin": "start\nconnect a\nsend a \"POST /api/notes HTTP/1.1\\r\\nHost: localhost\\r\\nContent-Type: text/plain\\r\\nContent-Length: 29\\r\\nConnection: close\\r\\n\\r\\n{\\\"title\\\":\\\"Hola\\\",\\\"done\\\":false}\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"value\":[]}\n",
+        "stdout_equals": "server start\na connect\na > POST /api/notes HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Content-Type: text/plain\\r\\n\na > Content-Length: 29\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na > {\"title\":\"Hola\",\"done\":false}\na < HTTP/1.1 415 Unsupported Media Type\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 23\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < Unsupported Media Type\\n\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "content-type con parámetro charset",
-      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json; charset=utf-8\",\"body\":\"{\\\"ok\\\":true}\"}\n",
+      "key": "missing-media-type-415",
+      "name": "no Content-Type is rejected",
+      "stdin": "start\nconnect a\nsend a \"POST /api/notes HTTP/1.1\\r\\nHost: localhost\\r\\nContent-Length: 29\\r\\nConnection: close\\r\\n\\r\\n{\\\"title\\\":\\\"Hola\\\",\\\"done\\\":false}\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"value\":{\"ok\":true}}\n",
+        "stdout_equals": "server start\na connect\na > POST /api/notes HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Content-Length: 29\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na > {\"title\":\"Hola\",\"done\":false}\na < HTTP/1.1 415 Unsupported Media Type\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 23\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < Unsupported Media Type\\n\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "content-type con mayúsculas",
-      "stdin": "{\"op\":\"json-body\",\"contentType\":\"APPLICATION/JSON\",\"body\":\"{\\\"token\\\":\\\"xyz\\\"}\"}\n",
+      "key": "empty-note-400",
+      "name": "empty JSON body",
+      "stdin": "start\nconnect a\nsend a \"POST /api/notes HTTP/1.1\\r\\nHost: localhost\\r\\nContent-Type: application/json\\r\\nContent-Length: 0\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"value\":{\"token\":\"xyz\"}}\n",
+        "stdout_equals": "server start\na connect\na > POST /api/notes HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Content-Type: application/json\\r\\n\na > Content-Length: 0\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 400 Bad Request\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 12\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < Bad Request\\n\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "valores nulos dentro del JSON",
-      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"{\\\"data\\\":null}\"}\n",
+      "key": "unknown-note-404",
+      "name": "note that does not exist",
+      "stdin": "start\nconnect a\nsend a \"POST /api/notes HTTP/1.1\\r\\nHost: localhost\\r\\nContent-Type: application/json\\r\\nContent-Length: 29\\r\\nConnection: close\\r\\n\\r\\n{\\\"title\\\":\\\"Hola\\\",\\\"done\\\":false}\"\nrecv a eof\nconnect b\nsend b \"GET /api/notes/7 HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv b eof\n",
       "expect": {
-        "stdout_equals": "{\"value\":{\"data\":null}}\n",
+        "stdout_equals": "server start\na connect\na > POST /api/notes HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Content-Type: application/json\\r\\n\na > Content-Length: 29\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na > {\"title\":\"Hola\",\"done\":false}\na < HTTP/1.1 201 Created\\r\\n\na < Content-Type: application/json\\r\\n\na < Content-Length: 8\\r\\n\na < Location: /api/notes/1\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < {\"id\":1}\na eof\nb connect\nb > GET /api/notes/7 HTTP/1.1\\r\\n\nb > Host: localhost\\r\\n\nb > Connection: close\\r\\n\nb > \\r\\n\nb < HTTP/1.1 404 Not Found\\r\\n\nb < Content-Type: text/plain; charset=utf-8\\r\\n\nb < Content-Length: 10\\r\\n\nb < Connection: close\\r\\n\nb < \\r\\n\nb < Not Found\\n\nb eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "valores numéricos con decimales",
-      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"{\\\"price\\\":19.99,\\\"discount\\\":0.15}\"}\n",
+      "key": "malformed-note-id-404",
+      "name": "ids must be canonical decimal",
+      "stdin": "start\nconnect a\nsend a \"POST /api/notes HTTP/1.1\\r\\nHost: localhost\\r\\nContent-Type: application/json\\r\\nContent-Length: 29\\r\\nConnection: close\\r\\n\\r\\n{\\\"title\\\":\\\"Hola\\\",\\\"done\\\":false}\"\nrecv a eof\nconnect b\nsend b \"GET /api/notes/abc HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv b eof\nconnect c\nsend c \"GET /api/notes/01 HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv c eof\nconnect d\nsend d \"GET /api/notes/ HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv d eof\n",
       "expect": {
-        "stdout_equals": "{\"value\":{\"price\":19.99,\"discount\":0.15}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > POST /api/notes HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Content-Type: application/json\\r\\n\na > Content-Length: 29\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na > {\"title\":\"Hola\",\"done\":false}\na < HTTP/1.1 201 Created\\r\\n\na < Content-Type: application/json\\r\\n\na < Content-Length: 8\\r\\n\na < Location: /api/notes/1\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < {\"id\":1}\na eof\nb connect\nb > GET /api/notes/abc HTTP/1.1\\r\\n\nb > Host: localhost\\r\\n\nb > Connection: close\\r\\n\nb > \\r\\n\nb < HTTP/1.1 404 Not Found\\r\\n\nb < Content-Type: text/plain; charset=utf-8\\r\\n\nb < Content-Length: 10\\r\\n\nb < Connection: close\\r\\n\nb < \\r\\n\nb < Not Found\\n\nb eof\nc connect\nc > GET /api/notes/01 HTTP/1.1\\r\\n\nc > Host: localhost\\r\\n\nc > Connection: close\\r\\n\nc > \\r\\n\nc < HTTP/1.1 404 Not Found\\r\\n\nc < Content-Type: text/plain; charset=utf-8\\r\\n\nc < Content-Length: 10\\r\\n\nc < Connection: close\\r\\n\nc < \\r\\n\nc < Not Found\\n\nc eof\nd connect\nd > GET /api/notes/ HTTP/1.1\\r\\n\nd > Host: localhost\\r\\n\nd > Connection: close\\r\\n\nd > \\r\\n\nd < HTTP/1.1 404 Not Found\\r\\n\nd < Content-Type: text/plain; charset=utf-8\\r\\n\nd < Content-Length: 10\\r\\n\nd < Connection: close\\r\\n\nd < \\r\\n\nd < Not Found\\n\nd eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-11",
-      "name": "valores con caracteres unicode y tildes",
-      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"{\\\"ciudad\\\":\\\"Córdoba\\\",\\\"país\\\":\\\"España\\\"}\"}\n",
+      "key": "notes-methods-405",
+      "name": "wrong methods on the notes routes",
+      "stdin": "start\nconnect a\nsend a \"GET /api/notes HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\nconnect b\nsend b \"DELETE /api/notes/1 HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv b eof\n",
       "expect": {
-        "stdout_equals": "{\"value\":{\"ciudad\":\"Córdoba\",\"país\":\"España\"}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > GET /api/notes HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 405 Method Not Allowed\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 19\\r\\n\na < Allow: POST\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < Method Not Allowed\\n\na eof\nb connect\nb > DELETE /api/notes/1 HTTP/1.1\\r\\n\nb > Host: localhost\\r\\n\nb > Connection: close\\r\\n\nb > \\r\\n\nb < HTTP/1.1 405 Method Not Allowed\\r\\n\nb < Content-Type: text/plain; charset=utf-8\\r\\n\nb < Content-Length: 19\\r\\n\nb < Allow: GET, HEAD\\r\\n\nb < Connection: close\\r\\n\nb < \\r\\n\nb < Method Not Allowed\\n\nb eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-12",
-      "name": "cadenas con caracteres de escape",
-      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"{\\\"msg\\\":\\\"hola\\\\nmundo\\\",\\\"quote\\\":\\\"\\\\\\\"citado\\\\\\\"\\\"}\"}\n",
+      "key": "head-note",
+      "name": "HEAD on a note",
+      "stdin": "start\nconnect a\nsend a \"POST /api/notes HTTP/1.1\\r\\nHost: localhost\\r\\nContent-Type: application/json\\r\\nContent-Length: 29\\r\\nConnection: close\\r\\n\\r\\n{\\\"title\\\":\\\"Hola\\\",\\\"done\\\":false}\"\nrecv a eof\nconnect b\nsend b \"HEAD /api/notes/1 HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv b eof\n",
       "expect": {
-        "stdout_equals": "{\"value\":{\"msg\":\"hola\\nmundo\",\"quote\":\"\\\"citado\\\"\"}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > POST /api/notes HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Content-Type: application/json\\r\\n\na > Content-Length: 29\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na > {\"title\":\"Hola\",\"done\":false}\na < HTTP/1.1 201 Created\\r\\n\na < Content-Type: application/json\\r\\n\na < Content-Length: 8\\r\\n\na < Location: /api/notes/1\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < {\"id\":1}\na eof\nb connect\nb > HEAD /api/notes/1 HTTP/1.1\\r\\n\nb > Host: localhost\\r\\n\nb > Connection: close\\r\\n\nb > \\r\\n\nb < HTTP/1.1 200 OK\\r\\n\nb < Content-Type: application/json\\r\\n\nb < Content-Length: 29\\r\\n\nb < Connection: close\\r\\n\nb < \\r\\n\nb eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-13",
-      "name": "arreglo de objetos JSON",
-      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"[{\\\"id\\\":1},{\\\"id\\\":2}]\"}\n",
+      "key": "rejected-posts-create-nothing",
+      "name": "failed POSTs do not consume ids",
+      "stdin": "start\nconnect a\nsend a \"POST /api/notes HTTP/1.1\\r\\nHost: localhost\\r\\nContent-Type: text/plain\\r\\nContent-Length: 29\\r\\nConnection: close\\r\\n\\r\\n{\\\"title\\\":\\\"Hola\\\",\\\"done\\\":false}\"\nrecv a eof\nconnect b\nsend b \"POST /api/notes HTTP/1.1\\r\\nHost: localhost\\r\\nContent-Type: application/json\\r\\nContent-Length: 0\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv b eof\nconnect c\nsend c \"POST /api/notes HTTP/1.1\\r\\nHost: localhost\\r\\nContent-Type: application/json\\r\\nContent-Length: 29\\r\\nConnection: close\\r\\n\\r\\n{\\\"title\\\":\\\"Hola\\\",\\\"done\\\":false}\"\nrecv c eof\n",
       "expect": {
-        "stdout_equals": "{\"value\":[{\"id\":1},{\"id\":2}]}\n",
+        "stdout_equals": "server start\na connect\na > POST /api/notes HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Content-Type: text/plain\\r\\n\na > Content-Length: 29\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na > {\"title\":\"Hola\",\"done\":false}\na < HTTP/1.1 415 Unsupported Media Type\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 23\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < Unsupported Media Type\\n\na eof\nb connect\nb > POST /api/notes HTTP/1.1\\r\\n\nb > Host: localhost\\r\\n\nb > Content-Type: application/json\\r\\n\nb > Content-Length: 0\\r\\n\nb > Connection: close\\r\\n\nb > \\r\\n\nb < HTTP/1.1 400 Bad Request\\r\\n\nb < Content-Type: text/plain; charset=utf-8\\r\\n\nb < Content-Length: 12\\r\\n\nb < Connection: close\\r\\n\nb < \\r\\n\nb < Bad Request\\n\nb eof\nc connect\nc > POST /api/notes HTTP/1.1\\r\\n\nc > Host: localhost\\r\\n\nc > Content-Type: application/json\\r\\n\nc > Content-Length: 29\\r\\n\nc > Connection: close\\r\\n\nc > \\r\\n\nc > {\"title\":\"Hola\",\"done\":false}\nc < HTTP/1.1 201 Created\\r\\n\nc < Content-Type: application/json\\r\\n\nc < Content-Length: 8\\r\\n\nc < Location: /api/notes/1\\r\\n\nc < Connection: close\\r\\n\nc < \\r\\n\nc < {\"id\":1}\nc eof\n",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "booleano directo como cuerpo JSON",
-      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"true\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":true}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "número directo como cuerpo JSON",
-      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"12345\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":12345}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "cadena directa como cuerpo JSON",
-      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"\\\"simple string\\\"\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":\"simple string\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "espacios y saltos de línea en el JSON",
-      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"{\\n  \\\"indent\\\": true\\n}\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":{\"indent\":true}}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "content-type con espacios alrededor del punto y coma",
-      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json ; charset=UTF-8\",\"body\":\"{\\\"status\\\":\\\"ready\\\"}\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":{\"status\":\"ready\"}}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza content-type incompatible",
-      "stdin": "{\"op\":\"json-body\",\"contentType\":\"text/plain\",\"body\":\"{\\\"a\\\":1}\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza cuerpo JSON malformado",
-      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"{\\\"unclosed\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza cuerpo vacío para application/json",
-      "stdin": "{\"op\":\"json-body\",\"contentType\":\"application/json\",\"body\":\"\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]

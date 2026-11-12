@@ -1,9 +1,0 @@
-{
-  "blockers": [
-    {
-      "key": "artifact-integration",
-      "reason": "Component exercises do not yet establish the advertised integrated artifact.",
-      "exitCriteria": "Bind a local TCP socket, accept fragmented requests, route and serve a file/POST body, reuse a connection and serve independent clients. Exercise the real server with local clients."
-    }
-  ]
-}

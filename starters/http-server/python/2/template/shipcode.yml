@@ -1,0 +1,2 @@
+challenge: {{challenge_slug}}
+run: python3 harness/harness.py python3 -u main.py

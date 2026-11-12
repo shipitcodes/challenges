@@ -1,4 +1,4 @@
 {
   "title": "Serving content",
-  "description": "Path routing, static files, Content-Type and POST handling."
+  "description": "Method-aware routing, static files with Content-Type, and a small JSON API with POST."
 }

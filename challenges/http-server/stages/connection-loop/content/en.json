@@ -1,27 +1,14 @@
 {
-  "title": "Connection reading",
-  "summary": "Accumulate partial reads until the end of headers without confusing fragments.",
+  "title": "Requests in pieces",
+  "summary": "Accumulate reads until the blank line, cap the header section at 8192 bytes, and survive clients that leave.",
   "testLabels": {
-    "representative-case": "Connection reading representative case",
-    "case-02": "Single chunk containing complete request",
-    "case-03": "Critical fragmentation splitting the CRLF CRLF delimiter",
-    "case-04": "Frames headers and leaves trailing pipelined bytes",
-    "case-05": "Three small chunks accumulated",
-    "case-06": "Incremental reconstruction from tiny fragments",
-    "case-07": "Second request data spanning after delimiter",
-    "case-08": "Long headers divided across irregular chunks",
-    "case-09": "Minimal single-line HTTP request",
-    "case-10": "Zero-length chunks handled gracefully",
-    "case-11": "Single CRLF inside headers does not stop framing",
-    "case-12": "Strict byte preservation in remaining data",
-    "case-13": "Split delimiter \\r\\n\\r and \\n",
-    "case-14": "Delimiter split exactly in two",
-    "case-15": "Preserves line spaces intact",
-    "case-16": "DELETE method framing",
-    "case-17": "HEAD method framing",
-    "case-18": "Ignores interleaved empty chunks",
-    "case-19": "Rejects stream closed before double CRLF found",
-    "case-20": "Rejects request without chunks",
-    "case-21": "Rejects invalid non-string chunks"
+    "request-line-in-pieces": "Joins a request line that arrives split across two writes",
+    "headers-in-pieces": "Waits for every header even when they arrive split across several writes",
+    "blank-line-in-pieces": "Detects the blank line even when \\r\\n\\r\\n is split between two writes",
+    "one-byte-at-a-time": "Serves a request whose first line arrives one byte at a time",
+    "header-section-at-limit": "Accepts a header section of exactly 8192 bytes",
+    "header-section-over-limit-431": "Rejects an 8193-byte header section with 431",
+    "endless-headers-431": "Answers 431 without waiting for more when 20000 bytes arrive without a blank line",
+    "client-leaves-mid-request": "Keeps serving after a client leaves in the middle of a request"
   }
 }

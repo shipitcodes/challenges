@@ -1,212 +1,59 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 30000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Concurrent clients representative case",
-      "stdin": "{\"op\":\"schedule\",\"limit\":2,\"durations\":[3,1,1]}\n",
+      "key": "idle-client-does-not-block",
+      "name": "B is served while A is connected and silent",
+      "stdin": "start\nconnect a\nconnect b\nsend b \"GET /echo/b HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv b eof\nsend a \"GET /echo/a HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"startOrder\":[0,1,2],\"finishOrder\":[1,2,0],\"maxActive\":2}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\nb connect\nb > GET /echo/b HTTP/1.1\\r\\n\nb > Host: localhost\\r\\n\nb > Connection: close\\r\\n\nb > \\r\\n\nb < HTTP/1.1 200 OK\\r\\n\nb < Content-Type: text/plain; charset=utf-8\\r\\n\nb < Content-Length: 1\\r\\n\nb < Connection: close\\r\\n\nb < \\r\\n\nb < b\nb eof\na > GET /echo/a HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 1\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < a\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "un solo cliente con límite 1",
-      "stdin": "{\"op\":\"schedule\",\"limit\":1,\"durations\":[5]}\n",
+      "key": "partial-request-does-not-block",
+      "name": "B is served while A has half a request",
+      "stdin": "start\nconnect a\nsend a \"GET /echo/a HTTP/1.1\\r\\nHos\"\nconnect b\nsend b \"GET /echo/b HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv b eof\nsend a \"t: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"startOrder\":[0],\"finishOrder\":[0],\"maxActive\":1}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > GET /echo/a HTTP/1.1\\r\\n\na > Hos\nb connect\nb > GET /echo/b HTTP/1.1\\r\\n\nb > Host: localhost\\r\\n\nb > Connection: close\\r\\n\nb > \\r\\n\nb < HTTP/1.1 200 OK\\r\\n\nb < Content-Type: text/plain; charset=utf-8\\r\\n\nb < Content-Length: 1\\r\\n\nb < Connection: close\\r\\n\nb < \\r\\n\nb < b\nb eof\na > t: localhost\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 1\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < a\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "duraciones idénticas con límite 2",
-      "stdin": "{\"op\":\"schedule\",\"limit\":2,\"durations\":[2,2]}\n",
+      "key": "slow-body-does-not-block",
+      "name": "B is served while A's body is incomplete",
+      "stdin": "start\nconnect a\nsend a \"POST /echo HTTP/1.1\\r\\nHost: localhost\\r\\nContent-Type: text/plain\\r\\nContent-Length: 10\\r\\nConnection: close\\r\\n\\r\\nslo\"\nconnect b\nsend b \"GET /headers HTTP/1.1\\r\\nHost: localhost\\r\\nX-Client: b\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv b eof\nsend a \"w body!\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"startOrder\":[0,1],\"finishOrder\":[0,1],\"maxActive\":2}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > POST /echo HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Content-Type: text/plain\\r\\n\na > Content-Length: 10\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na > slo\nb connect\nb > GET /headers HTTP/1.1\\r\\n\nb > Host: localhost\\r\\n\nb > X-Client: b\\r\\n\nb > Connection: close\\r\\n\nb > \\r\\n\nb < HTTP/1.1 200 OK\\r\\n\nb < Content-Type: text/plain; charset=utf-8\\r\\n\nb < Content-Length: 46\\r\\n\nb < Connection: close\\r\\n\nb < \\r\\n\nb < host: localhost\\n\nb < x-client: b\\n\nb < connection: close\\n\nb eof\na > w body!\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain\\r\\n\na < Content-Length: 10\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < slow body!\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "límite 1 serializa todas las tareas",
-      "stdin": "{\"op\":\"schedule\",\"limit\":1,\"durations\":[2,1,3]}\n",
+      "key": "interleaved-requests-stay-separate",
+      "name": "two clients alternate fragments",
+      "stdin": "start\nconnect a\nconnect b\nsend a \"GET /echo\"\nsleep 20\nsend b \"GET /echo/fr\"\nsleep 20\nsend a \"/from-a HTT\"\nsleep 20\nsend b \"om-b-longer HTTP/1\"\nsleep 20\nsend a \"P/1.1\\r\\nHost: localho\"\nsleep 20\nsend b \".1\\r\\nHost: localhost\\r\"\nsleep 20\nsend a \"st\\r\\nConnection: close\\r\\n\\r\\n\"\nsleep 20\nsend b \"\\nConnection: close\\r\\n\\r\\n\"\nsleep 20\nrecv b eof\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"startOrder\":[0,1,2],\"finishOrder\":[0,1,2],\"maxActive\":1}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\nb connect\na > GET /echo\nb > GET /echo/fr\na > /from-a HTT\nb > om-b-longer HTTP/1\na > P/1.1\\r\\n\na > Host: localho\nb > .1\\r\\n\nb > Host: localhost\\r\na > st\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\nb > \\n\nb > Connection: close\\r\\n\nb > \\r\\n\nb < HTTP/1.1 200 OK\\r\\n\nb < Content-Type: text/plain; charset=utf-8\\r\\n\nb < Content-Length: 13\\r\\n\nb < Connection: close\\r\\n\nb < \\r\\n\nb < from-b-longer\nb eof\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 6\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < from-a\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "límite mayor que el número total de clientes",
-      "stdin": "{\"op\":\"schedule\",\"limit\":5,\"durations\":[4,1,2]}\n",
+      "key": "sixteen-simultaneous-clients",
+      "name": "16 partial requests completed in reverse order",
+      "stdin": "start\nconnect c1\nsend c1 \"GET /echo/c1 HTTP/1.\"\nconnect c2\nsend c2 \"GET /echo/c2 HTTP/1.\"\nconnect c3\nsend c3 \"GET /echo/c3 HTTP/1.\"\nconnect c4\nsend c4 \"GET /echo/c4 HTTP/1.\"\nconnect c5\nsend c5 \"GET /echo/c5 HTTP/1.\"\nconnect c6\nsend c6 \"GET /echo/c6 HTTP/1.\"\nconnect c7\nsend c7 \"GET /echo/c7 HTTP/1.\"\nconnect c8\nsend c8 \"GET /echo/c8 HTTP/1.\"\nconnect c9\nsend c9 \"GET /echo/c9 HTTP/1.\"\nconnect c10\nsend c10 \"GET /echo/c10 HTTP/1\"\nconnect c11\nsend c11 \"GET /echo/c11 HTTP/1\"\nconnect c12\nsend c12 \"GET /echo/c12 HTTP/1\"\nconnect c13\nsend c13 \"GET /echo/c13 HTTP/1\"\nconnect c14\nsend c14 \"GET /echo/c14 HTTP/1\"\nconnect c15\nsend c15 \"GET /echo/c15 HTTP/1\"\nconnect c16\nsend c16 \"GET /echo/c16 HTTP/1\"\nsend c16 \".1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv c16 eof\nsend c15 \".1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv c15 eof\nsend c14 \".1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv c14 eof\nsend c13 \".1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv c13 eof\nsend c12 \".1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv c12 eof\nsend c11 \".1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv c11 eof\nsend c10 \".1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv c10 eof\nsend c9 \"1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv c9 eof\nsend c8 \"1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv c8 eof\nsend c7 \"1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv c7 eof\nsend c6 \"1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv c6 eof\nsend c5 \"1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv c5 eof\nsend c4 \"1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv c4 eof\nsend c3 \"1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv c3 eof\nsend c2 \"1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv c2 eof\nsend c1 \"1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv c1 eof\n",
       "expect": {
-        "stdout_equals": "{\"startOrder\":[0,1,2],\"finishOrder\":[1,2,0],\"maxActive\":3}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\nc1 connect\nc1 > GET /echo/c1 HTTP/1.\nc2 connect\nc2 > GET /echo/c2 HTTP/1.\nc3 connect\nc3 > GET /echo/c3 HTTP/1.\nc4 connect\nc4 > GET /echo/c4 HTTP/1.\nc5 connect\nc5 > GET /echo/c5 HTTP/1.\nc6 connect\nc6 > GET /echo/c6 HTTP/1.\nc7 connect\nc7 > GET /echo/c7 HTTP/1.\nc8 connect\nc8 > GET /echo/c8 HTTP/1.\nc9 connect\nc9 > GET /echo/c9 HTTP/1.\nc10 connect\nc10 > GET /echo/c10 HTTP/1\nc11 connect\nc11 > GET /echo/c11 HTTP/1\nc12 connect\nc12 > GET /echo/c12 HTTP/1\nc13 connect\nc13 > GET /echo/c13 HTTP/1\nc14 connect\nc14 > GET /echo/c14 HTTP/1\nc15 connect\nc15 > GET /echo/c15 HTTP/1\nc16 connect\nc16 > GET /echo/c16 HTTP/1\nc16 > .1\\r\\n\nc16 > Host: localhost\\r\\n\nc16 > Connection: close\\r\\n\nc16 > \\r\\n\nc16 < HTTP/1.1 200 OK\\r\\n\nc16 < Content-Type: text/plain; charset=utf-8\\r\\n\nc16 < Content-Length: 3\\r\\n\nc16 < Connection: close\\r\\n\nc16 < \\r\\n\nc16 < c16\nc16 eof\nc15 > .1\\r\\n\nc15 > Host: localhost\\r\\n\nc15 > Connection: close\\r\\n\nc15 > \\r\\n\nc15 < HTTP/1.1 200 OK\\r\\n\nc15 < Content-Type: text/plain; charset=utf-8\\r\\n\nc15 < Content-Length: 3\\r\\n\nc15 < Connection: close\\r\\n\nc15 < \\r\\n\nc15 < c15\nc15 eof\nc14 > .1\\r\\n\nc14 > Host: localhost\\r\\n\nc14 > Connection: close\\r\\n\nc14 > \\r\\n\nc14 < HTTP/1.1 200 OK\\r\\n\nc14 < Content-Type: text/plain; charset=utf-8\\r\\n\nc14 < Content-Length: 3\\r\\n\nc14 < Connection: close\\r\\n\nc14 < \\r\\n\nc14 < c14\nc14 eof\nc13 > .1\\r\\n\nc13 > Host: localhost\\r\\n\nc13 > Connection: close\\r\\n\nc13 > \\r\\n\nc13 < HTTP/1.1 200 OK\\r\\n\nc13 < Content-Type: text/plain; charset=utf-8\\r\\n\nc13 < Content-Length: 3\\r\\n\nc13 < Connection: close\\r\\n\nc13 < \\r\\n\nc13 < c13\nc13 eof\nc12 > .1\\r\\n\nc12 > Host: localhost\\r\\n\nc12 > Connection: close\\r\\n\nc12 > \\r\\n\nc12 < HTTP/1.1 200 OK\\r\\n\nc12 < Content-Type: text/plain; charset=utf-8\\r\\n\nc12 < Content-Length: 3\\r\\n\nc12 < Connection: close\\r\\n\nc12 < \\r\\n\nc12 < c12\nc12 eof\nc11 > .1\\r\\n\nc11 > Host: localhost\\r\\n\nc11 > Connection: close\\r\\n\nc11 > \\r\\n\nc11 < HTTP/1.1 200 OK\\r\\n\nc11 < Content-Type: text/plain; charset=utf-8\\r\\n\nc11 < Content-Length: 3\\r\\n\nc11 < Connection: close\\r\\n\nc11 < \\r\\n\nc11 < c11\nc11 eof\nc10 > .1\\r\\n\nc10 > Host: localhost\\r\\n\nc10 > Connection: close\\r\\n\nc10 > \\r\\n\nc10 < HTTP/1.1 200 OK\\r\\n\nc10 < Content-Type: text/plain; charset=utf-8\\r\\n\nc10 < Content-Length: 3\\r\\n\nc10 < Connection: close\\r\\n\nc10 < \\r\\n\nc10 < c10\nc10 eof\nc9 > 1\\r\\n\nc9 > Host: localhost\\r\\n\nc9 > Connection: close\\r\\n\nc9 > \\r\\n\nc9 < HTTP/1.1 200 OK\\r\\n\nc9 < Content-Type: text/plain; charset=utf-8\\r\\n\nc9 < Content-Length: 2\\r\\n\nc9 < Connection: close\\r\\n\nc9 < \\r\\n\nc9 < c9\nc9 eof\nc8 > 1\\r\\n\nc8 > Host: localhost\\r\\n\nc8 > Connection: close\\r\\n\nc8 > \\r\\n\nc8 < HTTP/1.1 200 OK\\r\\n\nc8 < Content-Type: text/plain; charset=utf-8\\r\\n\nc8 < Content-Length: 2\\r\\n\nc8 < Connection: close\\r\\n\nc8 < \\r\\n\nc8 < c8\nc8 eof\nc7 > 1\\r\\n\nc7 > Host: localhost\\r\\n\nc7 > Connection: close\\r\\n\nc7 > \\r\\n\nc7 < HTTP/1.1 200 OK\\r\\n\nc7 < Content-Type: text/plain; charset=utf-8\\r\\n\nc7 < Content-Length: 2\\r\\n\nc7 < Connection: close\\r\\n\nc7 < \\r\\n\nc7 < c7\nc7 eof\nc6 > 1\\r\\n\nc6 > Host: localhost\\r\\n\nc6 > Connection: close\\r\\n\nc6 > \\r\\n\nc6 < HTTP/1.1 200 OK\\r\\n\nc6 < Content-Type: text/plain; charset=utf-8\\r\\n\nc6 < Content-Length: 2\\r\\n\nc6 < Connection: close\\r\\n\nc6 < \\r\\n\nc6 < c6\nc6 eof\nc5 > 1\\r\\n\nc5 > Host: localhost\\r\\n\nc5 > Connection: close\\r\\n\nc5 > \\r\\n\nc5 < HTTP/1.1 200 OK\\r\\n\nc5 < Content-Type: text/plain; charset=utf-8\\r\\n\nc5 < Content-Length: 2\\r\\n\nc5 < Connection: close\\r\\n\nc5 < \\r\\n\nc5 < c5\nc5 eof\nc4 > 1\\r\\n\nc4 > Host: localhost\\r\\n\nc4 > Connection: close\\r\\n\nc4 > \\r\\n\nc4 < HTTP/1.1 200 OK\\r\\n\nc4 < Content-Type: text/plain; charset=utf-8\\r\\n\nc4 < Content-Length: 2\\r\\n\nc4 < Connection: close\\r\\n\nc4 < \\r\\n\nc4 < c4\nc4 eof\nc3 > 1\\r\\n\nc3 > Host: localhost\\r\\n\nc3 > Connection: close\\r\\n\nc3 > \\r\\n\nc3 < HTTP/1.1 200 OK\\r\\n\nc3 < Content-Type: text/plain; charset=utf-8\\r\\n\nc3 < Content-Length: 2\\r\\n\nc3 < Connection: close\\r\\n\nc3 < \\r\\n\nc3 < c3\nc3 eof\nc2 > 1\\r\\n\nc2 > Host: localhost\\r\\n\nc2 > Connection: close\\r\\n\nc2 > \\r\\n\nc2 < HTTP/1.1 200 OK\\r\\n\nc2 < Content-Type: text/plain; charset=utf-8\\r\\n\nc2 < Content-Length: 2\\r\\n\nc2 < Connection: close\\r\\n\nc2 < \\r\\n\nc2 < c2\nc2 eof\nc1 > 1\\r\\n\nc1 > Host: localhost\\r\\n\nc1 > Connection: close\\r\\n\nc1 > \\r\\n\nc1 < HTTP/1.1 200 OK\\r\\n\nc1 < Content-Type: text/plain; charset=utf-8\\r\\n\nc1 < Content-Length: 2\\r\\n\nc1 < Connection: close\\r\\n\nc1 < \\r\\n\nc1 < c1\nc1 eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "cuatro clientes con límite 2",
-      "stdin": "{\"op\":\"schedule\",\"limit\":2,\"durations\":[4,2,1,1]}\n",
+      "key": "notes-shared-between-clients",
+      "name": "a note created by one client is visible to others",
+      "stdin": "start\nconnect a\nconnect b\nconnect c\nsend c \"POST /api/notes HTTP/1.1\\r\\nHost: localhost\\r\\nContent-Type: application/json\\r\\nContent-Length: 15\\r\\nConnection: close\\r\\n\\r\\n{\\\"shared\\\":true}\"\nrecv c eof\nsend b \"GET /api/notes/1 HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv b eof\nsend a \"GET /api/notes/1 HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"startOrder\":[0,1,2,3],\"finishOrder\":[1,2,3,0],\"maxActive\":2}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\nb connect\nc connect\nc > POST /api/notes HTTP/1.1\\r\\n\nc > Host: localhost\\r\\n\nc > Content-Type: application/json\\r\\n\nc > Content-Length: 15\\r\\n\nc > Connection: close\\r\\n\nc > \\r\\n\nc > {\"shared\":true}\nc < HTTP/1.1 201 Created\\r\\n\nc < Content-Type: application/json\\r\\n\nc < Content-Length: 8\\r\\n\nc < Location: /api/notes/1\\r\\n\nc < Connection: close\\r\\n\nc < \\r\\n\nc < {\"id\":1}\nc eof\nb > GET /api/notes/1 HTTP/1.1\\r\\n\nb > Host: localhost\\r\\n\nb > Connection: close\\r\\n\nb > \\r\\n\nb < HTTP/1.1 200 OK\\r\\n\nb < Content-Type: application/json\\r\\n\nb < Content-Length: 15\\r\\n\nb < Connection: close\\r\\n\nb < \\r\\n\nb < {\"shared\":true}\nb eof\na > GET /api/notes/1 HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: application/json\\r\\n\na < Content-Length: 15\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < {\"shared\":true}\na eof\n",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "case-07",
-      "name": "clientes con duración 1",
-      "stdin": "{\"op\":\"schedule\",\"limit\":3,\"durations\":[1,1,1]}\n",
-      "expect": {
-        "stdout_equals": "{\"startOrder\":[0,1,2],\"finishOrder\":[0,1,2],\"maxActive\":3}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-08",
-      "name": "cinco clientes con límite 2",
-      "stdin": "{\"op\":\"schedule\",\"limit\":2,\"durations\":[5,2,2,1,1]}\n",
-      "expect": {
-        "stdout_equals": "{\"startOrder\":[0,1,2,3,4],\"finishOrder\":[1,2,3,4,0],\"maxActive\":2}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-09",
-      "name": "límite 3 con finalización inversa",
-      "stdin": "{\"op\":\"schedule\",\"limit\":3,\"durations\":[6,4,2]}\n",
-      "expect": {
-        "stdout_equals": "{\"startOrder\":[0,1,2],\"finishOrder\":[2,1,0],\"maxActive\":3}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-10",
-      "name": "sin tareas (duraciones vacías)",
-      "stdin": "{\"op\":\"schedule\",\"limit\":2,\"durations\":[]}\n",
-      "expect": {
-        "stdout_equals": "{\"startOrder\":[],\"finishOrder\":[],\"maxActive\":0}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "tres clientes rápidos y uno largo con límite 2",
-      "stdin": "{\"op\":\"schedule\",\"limit\":2,\"durations\":[10,1,1,1]}\n",
-      "expect": {
-        "stdout_equals": "{\"startOrder\":[0,1,2,3],\"finishOrder\":[1,2,3,0],\"maxActive\":2}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "límite 4 con 4 tareas de duración decreciente",
-      "stdin": "{\"op\":\"schedule\",\"limit\":4,\"durations\":[4,3,2,1]}\n",
-      "expect": {
-        "stdout_equals": "{\"startOrder\":[0,1,2,3],\"finishOrder\":[3,2,1,0],\"maxActive\":4}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "límite 2 con dos clientes",
-      "stdin": "{\"op\":\"schedule\",\"limit\":2,\"durations\":[3,5]}\n",
-      "expect": {
-        "stdout_equals": "{\"startOrder\":[0,1],\"finishOrder\":[0,1],\"maxActive\":2}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "seis clientes con límite 3",
-      "stdin": "{\"op\":\"schedule\",\"limit\":3,\"durations\":[3,3,3,1,1,1]}\n",
-      "expect": {
-        "stdout_equals": "{\"startOrder\":[0,1,2,3,4,5],\"finishOrder\":[0,1,2,3,4,5],\"maxActive\":3}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "empates de tiempo resueltos por orden de inicio",
-      "stdin": "{\"op\":\"schedule\",\"limit\":2,\"durations\":[2,2,2]}\n",
-      "expect": {
-        "stdout_equals": "{\"startOrder\":[0,1,2],\"finishOrder\":[0,1,2],\"maxActive\":2}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "límite alto con una sola tarea",
-      "stdin": "{\"op\":\"schedule\",\"limit\":100,\"durations\":[1]}\n",
-      "expect": {
-        "stdout_equals": "{\"startOrder\":[0],\"finishOrder\":[0],\"maxActive\":1}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "duraciones con valores crecientes",
-      "stdin": "{\"op\":\"schedule\",\"limit\":3,\"durations\":[1,2,3]}\n",
-      "expect": {
-        "stdout_equals": "{\"startOrder\":[0,1,2],\"finishOrder\":[0,1,2],\"maxActive\":3}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "tres tareas lentas y dos rápidas con límite 2",
-      "stdin": "{\"op\":\"schedule\",\"limit\":2,\"durations\":[4,1,1,4]}\n",
-      "expect": {
-        "stdout_equals": "{\"startOrder\":[0,1,2,3],\"finishOrder\":[1,2,0,3],\"maxActive\":2}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza límite menor o igual a 0",
-      "stdin": "{\"op\":\"schedule\",\"limit\":0,\"durations\":[1,2]}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza duraciones con valores negativos",
-      "stdin": "{\"op\":\"schedule\",\"limit\":2,\"durations\":[1,-3]}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"schedule\",\"limit\":2,",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]

@@ -1,4 +1,4 @@
 {
   "title": "Parsing real HTTP",
-  "description": "Request line, headers, body, and well-formed error responses."
+  "description": "Headers, requests that arrive in pieces, Content-Length bodies, and well-formed framing errors."
 }

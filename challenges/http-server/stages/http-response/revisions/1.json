@@ -1,0 +1,195 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Minimal HTTP response representative case",
+      "stdin": "{\"op\":\"respond\",\"status\":200,\"body\":\"hello\",\"headers\":{\"Content-Type\":\"text/plain\"}}\n",
+      "expect": {
+        "stdout_equals": "{\"raw\":\"HTTP/1.1 200 OK\\r\\nContent-Type: text/plain\\r\\nContent-Length: 5\\r\\nConnection: close\\r\\n\\r\\nhello\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "respuesta 200 con cuerpo vacío",
+      "stdin": "{\"op\":\"respond\",\"status\":200,\"body\":\"\",\"headers\":{}}\n",
+      "expect": {
+        "stdout_equals": "{\"raw\":\"HTTP/1.1 200 OK\\r\\nContent-Length: 0\\r\\nConnection: close\\r\\n\\r\\n\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "respuesta 404 Not Found",
+      "stdin": "{\"op\":\"respond\",\"status\":404,\"body\":\"Not Found\",\"headers\":{\"Content-Type\":\"text/plain\"}}\n",
+      "expect": {
+        "stdout_equals": "{\"raw\":\"HTTP/1.1 404 Not Found\\r\\nContent-Type: text/plain\\r\\nContent-Length: 9\\r\\nConnection: close\\r\\n\\r\\nNot Found\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "respuesta 201 Created",
+      "stdin": "{\"op\":\"respond\",\"status\":201,\"body\":\"{\\\"id\\\":1}\",\"headers\":{\"Content-Type\":\"application/json\"}}\n",
+      "expect": {
+        "stdout_equals": "{\"raw\":\"HTTP/1.1 201 Created\\r\\nContent-Type: application/json\\r\\nContent-Length: 8\\r\\nConnection: close\\r\\n\\r\\n{\\\"id\\\":1}\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "respuesta 204 No Content",
+      "stdin": "{\"op\":\"respond\",\"status\":204,\"body\":\"\",\"headers\":{}}\n",
+      "expect": {
+        "stdout_equals": "{\"raw\":\"HTTP/1.1 204 No Content\\r\\nContent-Length: 0\\r\\nConnection: close\\r\\n\\r\\n\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "respuesta 400 Bad Request",
+      "stdin": "{\"op\":\"respond\",\"status\":400,\"body\":\"Bad Request\",\"headers\":{}}\n",
+      "expect": {
+        "stdout_equals": "{\"raw\":\"HTTP/1.1 400 Bad Request\\r\\nContent-Length: 11\\r\\nConnection: close\\r\\n\\r\\nBad Request\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "respuesta 403 Forbidden",
+      "stdin": "{\"op\":\"respond\",\"status\":403,\"body\":\"Forbidden\",\"headers\":{}}\n",
+      "expect": {
+        "stdout_equals": "{\"raw\":\"HTTP/1.1 403 Forbidden\\r\\nContent-Length: 9\\r\\nConnection: close\\r\\n\\r\\nForbidden\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "respuesta 405 Method Not Allowed",
+      "stdin": "{\"op\":\"respond\",\"status\":405,\"body\":\"Method Not Allowed\",\"headers\":{\"Allow\":\"GET, POST\"}}\n",
+      "expect": {
+        "stdout_equals": "{\"raw\":\"HTTP/1.1 405 Method Not Allowed\\r\\nAllow: GET, POST\\r\\nContent-Length: 18\\r\\nConnection: close\\r\\n\\r\\nMethod Not Allowed\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "respuesta 500 Internal Server Error",
+      "stdin": "{\"op\":\"respond\",\"status\":500,\"body\":\"Error\",\"headers\":{}}\n",
+      "expect": {
+        "stdout_equals": "{\"raw\":\"HTTP/1.1 500 Internal Server Error\\r\\nContent-Length: 5\\r\\nConnection: close\\r\\n\\r\\nError\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "respuesta con múltiples cabeceras personalizadas",
+      "stdin": "{\"op\":\"respond\",\"status\":200,\"body\":\"ok\",\"headers\":{\"X-Server\":\"custom\",\"X-Env\":\"test\"}}\n",
+      "expect": {
+        "stdout_equals": "{\"raw\":\"HTTP/1.1 200 OK\\r\\nX-Server: custom\\r\\nX-Env: test\\r\\nContent-Length: 2\\r\\nConnection: close\\r\\n\\r\\nok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "respuesta con caracteres unicode",
+      "stdin": "{\"op\":\"respond\",\"status\":200,\"body\":\"¡Éxito!\",\"headers\":{\"Content-Type\":\"text/plain; charset=utf-8\"}}\n",
+      "expect": {
+        "stdout_equals": "{\"raw\":\"HTTP/1.1 200 OK\\r\\nContent-Type: text/plain; charset=utf-8\\r\\nContent-Length: 9\\r\\nConnection: close\\r\\n\\r\\n¡Éxito!\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "respuesta con cuerpo html",
+      "stdin": "{\"op\":\"respond\",\"status\":200,\"body\":\"<h1>Hi</h1>\",\"headers\":{\"Content-Type\":\"text/html\"}}\n",
+      "expect": {
+        "stdout_equals": "{\"raw\":\"HTTP/1.1 200 OK\\r\\nContent-Type: text/html\\r\\nContent-Length: 11\\r\\nConnection: close\\r\\n\\r\\n<h1>Hi</h1>\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "respuesta 301 Moved Permanently",
+      "stdin": "{\"op\":\"respond\",\"status\":301,\"body\":\"\",\"headers\":{\"Location\":\"https://example.test/\"}}\n",
+      "expect": {
+        "stdout_equals": "{\"raw\":\"HTTP/1.1 301 Moved Permanently\\r\\nLocation: https://example.test/\\r\\nContent-Length: 0\\r\\nConnection: close\\r\\n\\r\\n\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "respuesta 302 Found",
+      "stdin": "{\"op\":\"respond\",\"status\":302,\"body\":\"\",\"headers\":{\"Location\":\"/login\"}}\n",
+      "expect": {
+        "stdout_equals": "{\"raw\":\"HTTP/1.1 302 Found\\r\\nLocation: /login\\r\\nContent-Length: 0\\r\\nConnection: close\\r\\n\\r\\n\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "respuesta con cuerpo de longitud exacta 20",
+      "stdin": "{\"op\":\"respond\",\"status\":200,\"body\":\"12345678901234567890\",\"headers\":{}}\n",
+      "expect": {
+        "stdout_equals": "{\"raw\":\"HTTP/1.1 200 OK\\r\\nContent-Length: 20\\r\\nConnection: close\\r\\n\\r\\n12345678901234567890\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "cuerpo con saltos de línea CRLF internos",
+      "stdin": "{\"op\":\"respond\",\"status\":200,\"body\":\"linea1\\r\\nlinea2\",\"headers\":{}}\n",
+      "expect": {
+        "stdout_equals": "{\"raw\":\"HTTP/1.1 200 OK\\r\\nContent-Length: 14\\r\\nConnection: close\\r\\n\\r\\nlinea1\\r\\nlinea2\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "respuesta con cabecera Connection personalizada",
+      "stdin": "{\"op\":\"respond\",\"status\":200,\"body\":\"k\",\"headers\":{\"Connection\":\"keep-alive\"}}\n",
+      "expect": {
+        "stdout_equals": "{\"raw\":\"HTTP/1.1 200 OK\\r\\nContent-Length: 1\\r\\nConnection: keep-alive\\r\\n\\r\\nk\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "respuesta 503 Service Unavailable",
+      "stdin": "{\"op\":\"respond\",\"status\":503,\"body\":\"Overloaded\",\"headers\":{\"Retry-After\":\"120\"}}\n",
+      "expect": {
+        "stdout_equals": "{\"raw\":\"HTTP/1.1 503 Service Unavailable\\r\\nRetry-After: 120\\r\\nContent-Length: 10\\r\\nConnection: close\\r\\n\\r\\nOverloaded\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza JSON malformado",
+      "stdin": "{\"op\":\"respond\",\"status\":200,",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza código de estado desconocido",
+      "stdin": "{\"op\":\"respond\",\"status\":9999,\"body\":\"bad\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza op incorrecto",
+      "stdin": "{\"op\":\"invalid\",\"status\":200}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}

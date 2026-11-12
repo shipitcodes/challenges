@@ -1,4 +1,4 @@
 {
   "title": "Hablar TCP",
-  "description": "Abre un socket, acepta una conexión y devuelve un 200 escrito a mano."
+  "description": "Abre un socket, atiende clientes uno tras otro con bytes HTTP exactos y elige la respuesta según la línea de petición."
 }

@@ -1,7 +1,8 @@
 {
   "stableKey": "request-line",
   "slug": "request-line",
-  "position": 3,
-  "milestoneKey": "phase-02",
-  "optional": false
+  "position": 2,
+  "milestoneKey": "phase-01",
+  "optional": false,
+  "revisionVersion": 2
 }

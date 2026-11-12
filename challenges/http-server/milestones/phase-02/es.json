@@ -1,4 +1,4 @@
 {
   "title": "Parsear HTTP de verdad",
-  "description": "Línea de petición, cabeceras, cuerpo y respuestas de error bien formadas."
+  "description": "Cabeceras, peticiones que llegan a trozos, cuerpos con Content-Length y errores de encuadre bien formados."
 }
