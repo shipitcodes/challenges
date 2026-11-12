@@ -1,27 +1,15 @@
 {
   "title": "Peer handshake",
-  "summary": "Build and validate all 68 peer-handshake bytes, including the expected infohash.",
+  "summary": "Open a TCP connection, exchange the 68-byte handshake and check that the peer shares your torrent.",
   "testLabels": {
-    "representative-case": "Peer handshake representative case",
-    "case-02": "Frame structure validation: 1 byte pstrlen + pstr + 8B reserved + 20B hash + 20B peerId",
-    "case-03": "Frame structure validation: 1 byte pstrlen + pstr + 8B reserved + 20B hash + 20B peerId",
-    "case-04": "Frame structure validation: 1 byte pstrlen + pstr + 8B reserved + 20B hash + 20B peerId",
-    "case-05": "Frame structure validation: 1 byte pstrlen + pstr + 8B reserved + 20B hash + 20B peerId",
-    "case-06": "Frame structure validation: 1 byte pstrlen + pstr + 8B reserved + 20B hash + 20B peerId",
-    "case-07": "Frame structure validation: 1 byte pstrlen + pstr + 8B reserved + 20B hash + 20B peerId",
-    "case-08": "Frame structure validation: 1 byte pstrlen + pstr + 8B reserved + 20B hash + 20B peerId",
-    "case-09": "Frame structure validation: 1 byte pstrlen + pstr + 8B reserved + 20B hash + 20B peerId",
-    "case-10": "Frame structure validation: 1 byte pstrlen + pstr + 8B reserved + 20B hash + 20B peerId",
-    "case-11": "Frame structure validation: 1 byte pstrlen + pstr + 8B reserved + 20B hash + 20B peerId",
-    "case-12": "Frame structure validation: 1 byte pstrlen + pstr + 8B reserved + 20B hash + 20B peerId",
-    "case-13": "Frame structure validation: 1 byte pstrlen + pstr + 8B reserved + 20B hash + 20B peerId",
-    "case-14": "Frame structure validation: 1 byte pstrlen + pstr + 8B reserved + 20B hash + 20B peerId",
-    "case-15": "Frame structure validation: 1 byte pstrlen + pstr + 8B reserved + 20B hash + 20B peerId",
-    "case-16": "Frame structure validation: 1 byte pstrlen + pstr + 8B reserved + 20B hash + 20B peerId",
-    "case-17": "Frame structure validation: 1 byte pstrlen + pstr + 8B reserved + 20B hash + 20B peerId",
-    "case-18": "Frame structure validation: 1 byte pstrlen + pstr + 8B reserved + 20B hash + 20B peerId",
-    "case-19": "Rejects reservedHex not 16 hex chars",
-    "case-20": "Rejects hash not 40 hex chars",
-    "case-21": "Rejects malformed syntax"
+    "handshake-exchange": "Exchanges handshakes and prints the peer id",
+    "binary-peer-id": "Prints a binary peer id in hex",
+    "fragmented-handshake-reply": "Reads a handshake that arrives in fragments",
+    "reserved-bits-ignored": "Accepts a peer with extension bits set",
+    "messages-after-handshake": "Reads exactly 68 bytes even when more arrive",
+    "wrong-info-hash-rejected": "Rejects a peer from another torrent",
+    "wrong-protocol-rejected": "Rejects a different protocol identifier",
+    "peer-closes-during-handshake": "Fails when the handshake is incomplete",
+    "connection-refused": "Fails when nobody listens on the port"
   }
 }

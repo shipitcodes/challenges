@@ -1,0 +1,213 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Retries and integrity representative case",
+      "stdin": "{\"op\":\"retry\",\"piece\":2,\"failedPeer\":\"a\",\"reason\":\"hash-mismatch\",\"candidates\":[\"a\",\"b\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"peer\":\"b\",\"penalized\":[\"a\"]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "Reintento de pieza 0: fallo de peer 'p1' por 'timeout'",
+      "stdin": "{\"op\":\"retry\",\"piece\":0,\"failedPeer\":\"p1\",\"reason\":\"timeout\",\"candidates\":[\"p1\",\"p2\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"peer\":\"p2\",\"penalized\":[\"p1\"]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "Reintento de pieza 1: fallo de peer 'p1' por 'hash-mismatch'",
+      "stdin": "{\"op\":\"retry\",\"piece\":1,\"failedPeer\":\"p1\",\"reason\":\"hash-mismatch\",\"candidates\":[\"p1\",\"p2\",\"p3\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"peer\":\"p2\",\"penalized\":[\"p1\"]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "Reintento de pieza 2: fallo de peer 'p2' por 'connection-reset'",
+      "stdin": "{\"op\":\"retry\",\"piece\":2,\"failedPeer\":\"p2\",\"reason\":\"connection-reset\",\"candidates\":[\"p1\",\"p2\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"peer\":\"p1\",\"penalized\":[\"p2\"]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "Reintento de pieza 3: fallo de peer 'bad' por 'corrupt'",
+      "stdin": "{\"op\":\"retry\",\"piece\":3,\"failedPeer\":\"bad\",\"reason\":\"corrupt\",\"candidates\":[\"bad\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"peer\":null,\"penalized\":[\"bad\"]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "Reintento de pieza 4: fallo de peer 'a' por 'timeout'",
+      "stdin": "{\"op\":\"retry\",\"piece\":4,\"failedPeer\":\"a\",\"reason\":\"timeout\",\"candidates\":[\"a\",\"b\",\"c\",\"d\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"peer\":\"b\",\"penalized\":[\"a\"]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "Reintento de pieza 5: fallo de peer 'node1' por 'hash-mismatch'",
+      "stdin": "{\"op\":\"retry\",\"piece\":5,\"failedPeer\":\"node1\",\"reason\":\"hash-mismatch\",\"candidates\":[\"node1\",\"node2\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"peer\":\"node2\",\"penalized\":[\"node1\"]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "Reintento de pieza 10: fallo de peer 'x' por 'choked'",
+      "stdin": "{\"op\":\"retry\",\"piece\":10,\"failedPeer\":\"x\",\"reason\":\"choked\",\"candidates\":[\"x\",\"y\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"peer\":\"y\",\"penalized\":[\"x\"]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "Reintento de pieza 20: fallo de peer 'peerA' por 'timeout'",
+      "stdin": "{\"op\":\"retry\",\"piece\":20,\"failedPeer\":\"peerA\",\"reason\":\"timeout\",\"candidates\":[\"peerA\",\"peerB\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"peer\":\"peerB\",\"penalized\":[\"peerA\"]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "Reintento de pieza 15: fallo de peer 'slow' por 'timeout'",
+      "stdin": "{\"op\":\"retry\",\"piece\":15,\"failedPeer\":\"slow\",\"reason\":\"timeout\",\"candidates\":[\"slow\",\"fast\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"peer\":\"fast\",\"penalized\":[\"slow\"]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "Reintento de pieza 7: fallo de peer 'f1' por 'hash-mismatch'",
+      "stdin": "{\"op\":\"retry\",\"piece\":7,\"failedPeer\":\"f1\",\"reason\":\"hash-mismatch\",\"candidates\":[\"f1\",\"f2\",\"f3\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"peer\":\"f2\",\"penalized\":[\"f1\"]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "Reintento de pieza 8: fallo de peer 'p1' por 'refused'",
+      "stdin": "{\"op\":\"retry\",\"piece\":8,\"failedPeer\":\"p1\",\"reason\":\"refused\",\"candidates\":[\"p1\",\"p2\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"peer\":\"p2\",\"penalized\":[\"p1\"]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "Reintento de pieza 9: fallo de peer 'p1' por 'hash-mismatch'",
+      "stdin": "{\"op\":\"retry\",\"piece\":9,\"failedPeer\":\"p1\",\"reason\":\"hash-mismatch\",\"candidates\":[\"p1\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"peer\":null,\"penalized\":[\"p1\"]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "Reintento de pieza 100: fallo de peer 'drop' por 'drop'",
+      "stdin": "{\"op\":\"retry\",\"piece\":100,\"failedPeer\":\"drop\",\"reason\":\"drop\",\"candidates\":[\"drop\",\"ok1\",\"ok2\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"peer\":\"ok1\",\"penalized\":[\"drop\"]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "Reintento de pieza 42: fallo de peer 'unreliable' por 'hash-mismatch'",
+      "stdin": "{\"op\":\"retry\",\"piece\":42,\"failedPeer\":\"unreliable\",\"reason\":\"hash-mismatch\",\"candidates\":[\"unreliable\",\"reliable\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"peer\":\"reliable\",\"penalized\":[\"unreliable\"]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "Reintento de pieza 0: fallo de peer 'a' por 'error'",
+      "stdin": "{\"op\":\"retry\",\"piece\":0,\"failedPeer\":\"a\",\"reason\":\"error\",\"candidates\":[\"a\",\"c\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"peer\":\"c\",\"penalized\":[\"a\"]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "Reintento de pieza 1: fallo de peer 'b' por 'error'",
+      "stdin": "{\"op\":\"retry\",\"piece\":1,\"failedPeer\":\"b\",\"reason\":\"error\",\"candidates\":[\"a\",\"b\",\"c\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"peer\":\"a\",\"penalized\":[\"b\"]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "Reintento de pieza 2: fallo de peer 'c' por 'timeout'",
+      "stdin": "{\"op\":\"retry\",\"piece\":2,\"failedPeer\":\"c\",\"reason\":\"timeout\",\"candidates\":[\"c\",\"a\"]}\n",
+      "expect": {
+        "stdout_equals": "{\"peer\":\"a\",\"penalized\":[\"c\"]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza piece negativo",
+      "stdin": "{\"op\":\"retry\",\"piece\":-1,\"failedPeer\":\"a\",\"reason\":\"error\",\"candidates\":[]}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza falta de failedPeer",
+      "stdin": "{\"op\":\"retry\",\"piece\":0,\"reason\":\"error\",\"candidates\":[]}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza JSON malformado",
+      "stdin": "{\"op\":\"retry\",",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}

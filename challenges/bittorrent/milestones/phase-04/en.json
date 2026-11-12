@@ -1,4 +1,4 @@
 {
   "title": "Downloading the file",
-  "description": "Several peers in parallel, retries, and final assembly on disk."
+  "description": "The whole file from one peer, then from several in parallel, surviving corrupt pieces and failing peers."
 }

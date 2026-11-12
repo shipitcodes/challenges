@@ -1,27 +1,14 @@
 {
-  "title": "Choking and bitfield state",
-  "summary": "Track availability and validate spare bits against the piece count.",
+  "title": "Choking and availability",
+  "summary": "Respect the choke state and the availability announced by bitfield and have, and reject invalid announcements.",
   "testLabels": {
-    "representative-case": "Bitfield state representative case",
-    "case-02": "Available pieces extraction from MSB-first bitfield map",
-    "case-03": "Available pieces extraction from MSB-first bitfield map",
-    "case-04": "Available pieces extraction from MSB-first bitfield map",
-    "case-05": "Available pieces extraction from MSB-first bitfield map",
-    "case-06": "Available pieces extraction from MSB-first bitfield map",
-    "case-07": "Available pieces extraction from MSB-first bitfield map",
-    "case-08": "Available pieces extraction from MSB-first bitfield map",
-    "case-09": "Available pieces extraction from MSB-first bitfield map",
-    "case-10": "Available pieces extraction from MSB-first bitfield map",
-    "case-11": "Available pieces extraction from MSB-first bitfield map",
-    "case-12": "Available pieces extraction from MSB-first bitfield map",
-    "case-13": "Available pieces extraction from MSB-first bitfield map",
-    "case-14": "Available pieces extraction from MSB-first bitfield map",
-    "case-15": "Available pieces extraction from MSB-first bitfield map",
-    "case-16": "Available pieces extraction from MSB-first bitfield map",
-    "case-17": "Available pieces extraction from MSB-first bitfield map",
-    "case-18": "Available pieces extraction from MSB-first bitfield map",
-    "case-19": "Rejects negative pieceCount",
-    "case-20": "Rejects odd-length hex",
-    "case-21": "Rejects malformed syntax"
+    "waits-for-unchoke": "Sends no request while choked",
+    "request-repeated-after-choke": "Repeats the request after choke and unchoke",
+    "piece-announced-by-have": "A have message adds a piece to the bitfield",
+    "have-without-bitfield": "Accepts a peer that only sends have",
+    "peer-without-the-piece": "Fails without requesting a piece the peer lacks",
+    "spare-bits-rejected": "Rejects a bitfield with spare bits set",
+    "bitfield-length-rejected": "Rejects a bitfield of the wrong size",
+    "have-out-of-range-rejected": "Rejects a have for a piece that does not exist"
   }
 }

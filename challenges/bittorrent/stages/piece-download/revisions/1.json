@@ -1,0 +1,213 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Piece download representative case",
+      "stdin": "{\"op\":\"assemble-piece\",\"length\":6,\"blocks\":[[3,\"646566\"],[0,\"616263\"]],\"sha1\":\"1f8ac10f23c5b5bc1167bda84b833e5c057a77d2\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"616263646566\",\"verified\":true}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "Ensamblado de pieza de 4B a partir de 1 bloques (verificado: true)",
+      "stdin": "{\"op\":\"assemble-piece\",\"length\":4,\"blocks\":[[0,\"61626364\"]],\"sha1\":\"81fe8bfe87576c3ecb22426f8e57847382917acf\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"61626364\",\"verified\":true}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "Ensamblado de pieza de 4B a partir de 2 bloques (verificado: true)",
+      "stdin": "{\"op\":\"assemble-piece\",\"length\":4,\"blocks\":[[0,\"6162\"],[2,\"6364\"]],\"sha1\":\"81fe8bfe87576c3ecb22426f8e57847382917acf\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"61626364\",\"verified\":true}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "Ensamblado de pieza de 4B a partir de 2 bloques (verificado: true)",
+      "stdin": "{\"op\":\"assemble-piece\",\"length\":4,\"blocks\":[[2,\"6364\"],[0,\"6162\"]],\"sha1\":\"81fe8bfe87576c3ecb22426f8e57847382917acf\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"61626364\",\"verified\":true}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "Ensamblado de pieza de 8B a partir de 2 bloques (verificado: true)",
+      "stdin": "{\"op\":\"assemble-piece\",\"length\":8,\"blocks\":[[0,\"30313233\"],[4,\"34353637\"]],\"sha1\":\"ccaa8d8dcc7d030cd6a6768db81f90d0ef976c3d\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"3031323334353637\",\"verified\":true}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "Ensamblado de pieza de 6B a partir de 2 bloques (verificado: false)",
+      "stdin": "{\"op\":\"assemble-piece\",\"length\":6,\"blocks\":[[0,\"616263\"],[3,\"646566\"]],\"sha1\":\"0000000000000000000000000000000000000000\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"616263646566\",\"verified\":false}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "Ensamblado de pieza de 2B a partir de 2 bloques (verificado: true)",
+      "stdin": "{\"op\":\"assemble-piece\",\"length\":2,\"blocks\":[[0,\"aa\"],[1,\"bb\"]],\"sha1\":\"65b1e351a6cbfeb41c927222bc9ef53aad3396b0\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"aabb\",\"verified\":true}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "Ensamblado de pieza de 10B a partir de 2 bloques (verificado: true)",
+      "stdin": "{\"op\":\"assemble-piece\",\"length\":10,\"blocks\":[[0,\"0011223344\"],[5,\"5566778899\"]],\"sha1\":\"e214c74fc6cccf08b11b2e1ceba5e5e910d9bc74\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"00112233445566778899\",\"verified\":true}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "Ensamblado de pieza de 3B a partir de 3 bloques (verificado: true)",
+      "stdin": "{\"op\":\"assemble-piece\",\"length\":3,\"blocks\":[[0,\"01\"],[1,\"02\"],[2,\"03\"]],\"sha1\":\"7037807198c22a7d2b0807371d763779a84fdfcf\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"010203\",\"verified\":true}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "Ensamblado de pieza de 5B a partir de 1 bloques (verificado: true)",
+      "stdin": "{\"op\":\"assemble-piece\",\"length\":5,\"blocks\":[[0,\"68656c6c6f\"]],\"sha1\":\"aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"68656c6c6f\",\"verified\":true}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "Ensamblado de pieza de 4B a partir de 1 bloques (verificado: true)",
+      "stdin": "{\"op\":\"assemble-piece\",\"length\":4,\"blocks\":[[0,\"00000000\"]],\"sha1\":\"9069ca78e7450a285173431b3e52c5c25299e473\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"00000000\",\"verified\":true}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "Ensamblado de pieza de 4B a partir de 1 bloques (verificado: true)",
+      "stdin": "{\"op\":\"assemble-piece\",\"length\":4,\"blocks\":[[0,\"ffffffff\"]],\"sha1\":\"d9be6524a5f5047db5866813acf3277892a7a30a\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"ffffffff\",\"verified\":true}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "Ensamblado de pieza de 8B a partir de 2 bloques (verificado: false)",
+      "stdin": "{\"op\":\"assemble-piece\",\"length\":8,\"blocks\":[[0,\"01020304\"],[4,\"05060708\"]],\"sha1\":\"0000000000000000000000000000000000000000\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"0102030405060708\",\"verified\":false}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "Ensamblado de pieza de 12B a partir de 3 bloques (verificado: true)",
+      "stdin": "{\"op\":\"assemble-piece\",\"length\":12,\"blocks\":[[0,\"61626364\"],[4,\"65666768\"],[8,\"696a6b6c\"]],\"sha1\":\"eb4608cebfcfd4df81410cbd06507ea6af978d9c\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"6162636465666768696a6b6c\",\"verified\":true}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "Ensamblado de pieza de 1B a partir de 1 bloques (verificado: true)",
+      "stdin": "{\"op\":\"assemble-piece\",\"length\":1,\"blocks\":[[0,\"ff\"]],\"sha1\":\"85e53271e14006f0265921d02d4d736cdc580b0b\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"ff\",\"verified\":true}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "Ensamblado de pieza de 16B a partir de 2 bloques (verificado: true)",
+      "stdin": "{\"op\":\"assemble-piece\",\"length\":16,\"blocks\":[[0,\"0001020304050607\"],[8,\"08090a0b0c0d0e0f\"]],\"sha1\":\"56178b86a57fac22899a9964185c2cc96e7da589\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"000102030405060708090a0b0c0d0e0f\",\"verified\":true}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "Ensamblado de pieza de 4B a partir de 1 bloques (verificado: true)",
+      "stdin": "{\"op\":\"assemble-piece\",\"length\":4,\"blocks\":[[0,\"11223344\"]],\"sha1\":\"fc9def6a4f847576458241bf11c2a906140b1db2\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"11223344\",\"verified\":true}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "Ensamblado de pieza de 6B a partir de 2 bloques (verificado: true)",
+      "stdin": "{\"op\":\"assemble-piece\",\"length\":6,\"blocks\":[[0,\"deadbeef\"],[4,\"cafe\"]],\"sha1\":\"780784506b71ac2342dd5b287f7c260af841436a\"}\n",
+      "expect": {
+        "stdout_equals": "{\"hex\":\"deadbeefcafe\",\"verified\":true}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza length menor a 1",
+      "stdin": "{\"op\":\"assemble-piece\",\"length\":0,\"blocks\":[],\"sha1\":\"0000000000000000000000000000000000000000\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza sha1 con longitud incorrecta",
+      "stdin": "{\"op\":\"assemble-piece\",\"length\":4,\"blocks\":[[0,\"61626364\"]],\"sha1\":\"123\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza JSON malformado",
+      "stdin": "{\"op\":\"assemble-piece\",",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}

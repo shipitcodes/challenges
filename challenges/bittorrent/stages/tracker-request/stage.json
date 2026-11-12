@@ -3,5 +3,6 @@
   "slug": "tracker-request",
   "position": 4,
   "milestoneKey": "phase-02",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }

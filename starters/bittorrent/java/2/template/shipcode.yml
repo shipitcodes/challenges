@@ -1,0 +1,3 @@
+challenge: {{challenge_slug}}
+build: rm -rf .shipcode/classes .shipcode/harness && javac -d .shipcode/classes $(find src -name '*.java') && javac -d .shipcode/harness harness/Swarm.java
+run: sh harness/run.sh

@@ -1,27 +1,14 @@
 {
-  "title": "Ensamblado final",
-  "summary": "Coloca piezas verificadas en offsets exactos, recorta la última y reporta progreso estable.",
+  "title": "Descarga del archivo completo",
+  "summary": "Une tracker y par en bt download y escribe el archivo exacto cuando todas sus piezas están verificadas.",
   "testLabels": {
-    "representative-case": "Prueba representativa de ensamblado de archivo final",
-    "case-02": "Concatenación ordenada por índice de pieza y cálculo de completitud",
-    "case-03": "Concatenación ordenada por índice de pieza y cálculo de completitud",
-    "case-04": "Concatenación ordenada por índice de pieza y cálculo de completitud",
-    "case-05": "Concatenación ordenada por índice de pieza y cálculo de completitud",
-    "case-06": "Concatenación ordenada por índice de pieza y cálculo de completitud",
-    "case-07": "Concatenación ordenada por índice de pieza y cálculo de completitud",
-    "case-08": "Concatenación ordenada por índice de pieza y cálculo de completitud",
-    "case-09": "Concatenación ordenada por índice de pieza y cálculo de completitud",
-    "case-10": "Concatenación ordenada por índice de pieza y cálculo de completitud",
-    "case-11": "Concatenación ordenada por índice de pieza y cálculo de completitud",
-    "case-12": "Concatenación ordenada por índice de pieza y cálculo de completitud",
-    "case-13": "Concatenación ordenada por índice de pieza y cálculo de completitud",
-    "case-14": "Concatenación ordenada por índice de pieza y cálculo de completitud",
-    "case-15": "Concatenación ordenada por índice de pieza y cálculo de completitud",
-    "case-16": "Concatenación ordenada por índice de pieza y cálculo de completitud",
-    "case-17": "Concatenación ordenada por índice de pieza y cálculo de completitud",
-    "case-18": "Concatenación ordenada por índice de pieza y cálculo de completitud",
-    "case-19": "Rechaza tamaño de archivo inválido",
-    "case-20": "Rechaza solicitud sin pieces",
-    "case-21": "Rechaza sintaxis inválida"
+    "download-from-one-peer": "Descarga todas las piezas de un par",
+    "multi-block-pieces": "Descarga piezas de varios bloques",
+    "one-byte-last-piece": "Recorta el archivo a su longitud exacta",
+    "single-piece-file": "Descarga un archivo menor que un bloque",
+    "existing-output-replaced": "Reemplaza un archivo de salida más grande",
+    "no-peers": "Falla si el tracker no da pares",
+    "corrupt-piece-without-alternative": "Falla sin escribir si el único par miente",
+    "tracker-unreachable": "Falla si el tracker no responde"
   }
 }

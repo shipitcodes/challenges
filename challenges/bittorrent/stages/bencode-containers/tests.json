@@ -1,212 +1,109 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 20000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Bencode containers representative case",
-      "stdin": "{\"op\":\"bdecode\",\"data\":\"d3:cow3:moo4:spamli1ei2eee\"}\n",
+      "key": "list-of-scalars",
+      "name": "decodes a list",
+      "stdin": "printf 'l4:spami42ee' | bt decode\n",
       "expect": {
-        "stdout_equals": "{\"value\":{\"cow\":\"moo\",\"spam\":[1,2]},\"consumed\":26}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "[\"spam\", 42]\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "lista vacía",
-      "stdin": "{\"op\":\"bdecode\",\"data\":\"le\"}\n",
+      "key": "empty-containers",
+      "name": "decodes empty containers",
+      "stdin": "printf 'le' | bt decode\nprintf 'de' | bt decode\nprintf 'lldeee' | bt decode\n",
       "expect": {
-        "stdout_equals": "{\"value\":[],\"consumed\":2}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "[]\n{}\n[[{}]]\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "diccionario vacío",
-      "stdin": "{\"op\":\"bdecode\",\"data\":\"de\"}\n",
+      "key": "dictionary",
+      "name": "decodes a dictionary",
+      "stdin": "printf 'd3:cow3:moo4:spaml1:a1:bee' | bt decode\n",
       "expect": {
-        "stdout_equals": "{\"value\":{},\"consumed\":2}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "{\"cow\": \"moo\", \"spam\": [\"a\", \"b\"]}\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "lista de enteros",
-      "stdin": "{\"op\":\"bdecode\",\"data\":\"li1ei2ei3ee\"}\n",
+      "key": "deep-nesting",
+      "name": "decodes nested lists and dictionaries",
+      "stdin": "printf 'd1:ald1:bld1:ci-7eeleeee1:zdee' | bt decode\n",
       "expect": {
-        "stdout_equals": "{\"value\":[1,2,3],\"consumed\":11}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "{\"a\": [{\"b\": [{\"c\": -7}, []]}], \"z\": {}}\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "lista de cadenas",
-      "stdin": "{\"op\":\"bdecode\",\"data\":\"l4:spam4:eggse\"}\n",
+      "key": "keys-sorted-as-raw-bytes",
+      "name": "accepts keys sorted as unsigned bytes",
+      "stdin": "printf 'd1:Zi1e1:ai2e1:\\377i3ee' | bt decode\nprintf 'd1:ai1e2:abi2ee' | bt decode\n",
       "expect": {
-        "stdout_equals": "{\"value\":[\"spam\",\"eggs\"],\"consumed\":14}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "{\"Z\": 1, \"a\": 2, \"\\xff\": 3}\n{\"a\": 1, \"ab\": 2}\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "diccionario simple con un par",
-      "stdin": "{\"op\":\"bdecode\",\"data\":\"d3:bar4:spame\"}\n",
+      "key": "unsorted-keys-rejected",
+      "name": "rejects keys out of byte order",
+      "stdin": "printf 'd1:ai2e1:bi1ee' | bt decode\nprintf 'd1:bi1e1:ai2ee' | bt decode || echo \"exit=$?\"\nprintf 'd2:abi1e1:ai2ee' | bt decode || echo \"exit=$?\"\nprintf 'd1:\\377i1e1:ai2ee' | bt decode || echo \"exit=$?\"\n",
       "expect": {
-        "stdout_equals": "{\"value\":{\"bar\":\"spam\"},\"consumed\":13}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "{\"a\": 2, \"b\": 1}\nexit=1\nexit=1\nexit=1\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
+      }
+    },
+    {
+      "key": "duplicate-key-rejected",
+      "name": "rejects a repeated key",
+      "stdin": "printf 'd1:ai1e1:bi2ee' | bt decode\nprintf 'd1:ai1e1:ai2ee' | bt decode || echo \"exit=$?\"\n",
+      "expect": {
+        "stdout_equals": "{\"a\": 1, \"b\": 2}\nexit=1\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
+      }
+    },
+    {
+      "key": "non-string-key-rejected",
+      "name": "rejects keys that are not strings",
+      "stdin": "printf 'd1:1i2ee' | bt decode\nprintf 'di1ei2ee' | bt decode || echo \"exit=$?\"\nprintf 'dlei1ee' | bt decode || echo \"exit=$?\"\n",
+      "expect": {
+        "stdout_equals": "{\"1\": 2}\nexit=1\nexit=1\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
+      }
+    },
+    {
+      "key": "truncated-containers",
+      "name": "rejects unterminated containers",
+      "stdin": "printf 'l4:spame' | bt decode\nprintf 'l4:spam' | bt decode || echo \"exit=$?\"\nprintf 'd1:ai1e' | bt decode || echo \"exit=$?\"\nprintf 'd1:ae' | bt decode || echo \"exit=$?\"\nprintf 'li1e' | bt decode || echo \"exit=$?\"\n",
+      "expect": {
+        "stdout_equals": "[\"spam\"]\nexit=1\nexit=1\nexit=1\nexit=1\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
+      }
+    },
+    {
+      "key": "trailing-data-after-container",
+      "name": "rejects bytes after the container",
+      "stdin": "printf 'le' | bt decode\nprintf 'lee' | bt decode || echo \"exit=$?\"\nprintf 'dei0e' | bt decode || echo \"exit=$?\"\n",
+      "expect": {
+        "stdout_equals": "[]\nexit=1\nexit=1\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
+      }
+    },
+    {
+      "key": "torrent-structure",
+      "name": "decodes a whole torrent file",
+      "stdin": "printf 'd6:lengthi12e4:name9:hello.txt12:piece lengthi16384e6:pieces20:\"Ycc\\263\\336@\\260o\\230\\037\\270]\\2021.\\214\\016\\325\\021e' > info.bin\n{ printf 'd8:announce31:http://tracker.example/announce4:info'; cat info.bin; printf 'e'; } > hello.torrent\nbt decode < hello.torrent\n",
+      "expect": {
+        "stdout_equals": "{\"announce\": \"http://tracker.example/announce\", \"info\": {\"length\": 12, \"name\": \"hello.txt\", \"piece length\": 16384, \"pieces\": \"\\\"Ycc\\xb3\\xde@\\xb0o\\x98\\x1f\\xb8]\\x821.\\x8c\\x0e\\xd5\\x11\"}}\n",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "case-07",
-      "name": "diccionario con dos pares",
-      "stdin": "{\"op\":\"bdecode\",\"data\":\"d3:foo3:bar3:numi42ee\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":{\"foo\":\"bar\",\"num\":42},\"consumed\":21}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-08",
-      "name": "listas anidadas",
-      "stdin": "{\"op\":\"bdecode\",\"data\":\"lli1eee\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":[[1]],\"consumed\":7}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-09",
-      "name": "diccionario anidado",
-      "stdin": "{\"op\":\"bdecode\",\"data\":\"d1:ad1:bi1eee\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":{\"a\":{\"b\":1}},\"consumed\":13}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-10",
-      "name": "lista mixta de enteros y listas",
-      "stdin": "{\"op\":\"bdecode\",\"data\":\"li10eli20eee\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":[10,[20]],\"consumed\":12}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "diccionario con lista vacía y dict vacío",
-      "stdin": "{\"op\":\"bdecode\",\"data\":\"d4:dictde4:listlee\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":{\"dict\":{},\"list\":[]},\"consumed\":18}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "lista de tres diccionarios",
-      "stdin": "{\"op\":\"bdecode\",\"data\":\"ld1:ai1eed1:bi2eed1:ci3eee\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":[{\"a\":1},{\"b\":2},{\"c\":3}],\"consumed\":26}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "diccionario info representativo",
-      "stdin": "{\"op\":\"bdecode\",\"data\":\"d6:lengthi1024e4:name4:filee\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":{\"length\":1024,\"name\":\"file\"},\"consumed\":27}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "lista con cuatro elementos simples",
-      "stdin": "{\"op\":\"bdecode\",\"data\":\"li1ei2ei3ei4ee\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":[1,2,3,4],\"consumed\":14}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "diccionario con enteros negativos",
-      "stdin": "{\"op\":\"bdecode\",\"data\":\"d1:xi-5e1:yi-10ee\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":{\"x\":-5,\"y\":-10},\"consumed\":17}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "tres niveles de anidación de listas",
-      "stdin": "{\"op\":\"bdecode\",\"data\":\"llleee\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":[[[]]],\"consumed\":6}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "diccionario con claves ordenadas alfabéticamente",
-      "stdin": "{\"op\":\"bdecode\",\"data\":\"d1:a1:x1:b1:y1:c1:ze\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":{\"a\":\"x\",\"b\":\"y\",\"c\":\"z\"},\"consumed\":19}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "lista con cadenas vacías",
-      "stdin": "{\"op\":\"bdecode\",\"data\":\"l0:0:0:e\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":[\"\",\"\",\"\"],\"consumed\":8}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza lista sin 'e' final",
-      "stdin": "{\"op\":\"bdecode\",\"data\":\"li1ei2e\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza diccionario sin 'e' final",
-      "stdin": "{\"op\":\"bdecode\",\"data\":\"d3:cow3:moo\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"bdecode\",",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]

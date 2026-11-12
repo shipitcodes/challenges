@@ -1,7 +1,8 @@
 {
   "stableKey": "piece-scheduler",
   "slug": "piece-scheduler",
-  "position": 10,
+  "position": 11,
   "milestoneKey": "phase-04",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }

@@ -1,27 +1,13 @@
 {
   "title": "Lista compacta de pares",
-  "summary": "Decodifica grupos de seis bytes como IPv4 y puerto big-endian, eliminando duplicados.",
+  "summary": "Decodifica cada par de 6 bytes como IPv4 y puerto big-endian, en el orden del tracker y sin duplicados.",
   "testLabels": {
-    "representative-case": "Prueba representativa de decodificación de peers compactos",
-    "case-02": "Extracción de IPv4 (4 bytes) y puerto big-endian (2 bytes) por cada par de 6 bytes",
-    "case-03": "Extracción de IPv4 (4 bytes) y puerto big-endian (2 bytes) por cada par de 6 bytes",
-    "case-04": "Extracción de IPv4 (4 bytes) y puerto big-endian (2 bytes) por cada par de 6 bytes",
-    "case-05": "Extracción de IPv4 (4 bytes) y puerto big-endian (2 bytes) por cada par de 6 bytes",
-    "case-06": "Extracción de IPv4 (4 bytes) y puerto big-endian (2 bytes) por cada par de 6 bytes",
-    "case-07": "Extracción de IPv4 (4 bytes) y puerto big-endian (2 bytes) por cada par de 6 bytes",
-    "case-08": "Extracción de IPv4 (4 bytes) y puerto big-endian (2 bytes) por cada par de 6 bytes",
-    "case-09": "Extracción de IPv4 (4 bytes) y puerto big-endian (2 bytes) por cada par de 6 bytes",
-    "case-10": "Extracción de IPv4 (4 bytes) y puerto big-endian (2 bytes) por cada par de 6 bytes",
-    "case-11": "Extracción de IPv4 (4 bytes) y puerto big-endian (2 bytes) por cada par de 6 bytes",
-    "case-12": "Extracción de IPv4 (4 bytes) y puerto big-endian (2 bytes) por cada par de 6 bytes",
-    "case-13": "Extracción de IPv4 (4 bytes) y puerto big-endian (2 bytes) por cada par de 6 bytes",
-    "case-14": "Extracción de IPv4 (4 bytes) y puerto big-endian (2 bytes) por cada par de 6 bytes",
-    "case-15": "Extracción de IPv4 (4 bytes) y puerto big-endian (2 bytes) por cada par de 6 bytes",
-    "case-16": "Extracción de IPv4 (4 bytes) y puerto big-endian (2 bytes) por cada par de 6 bytes",
-    "case-17": "Extracción de IPv4 (4 bytes) y puerto big-endian (2 bytes) por cada par de 6 bytes",
-    "case-18": "Extracción de IPv4 (4 bytes) y puerto big-endian (2 bytes) por cada par de 6 bytes",
-    "case-19": "Rechaza hex de peers no múltiplo de 6 bytes",
-    "case-20": "Rechaza solicitud sin hex",
-    "case-21": "Rechaza sintaxis inválida"
+    "two-peers": "Decodifica dos pares compactos",
+    "high-octets-and-ports": "Trata como sin signo los bytes mayores que 127",
+    "duplicate-peers-removed": "Conserva solo la primera aparición de cada par",
+    "peer-bytes-look-like-bencode": "Lee los pares como bytes aunque parezcan bencode",
+    "many-peers-keep-order": "Mantiene el orden del tracker con muchos pares",
+    "truncated-peer-entry": "Rechaza una lista que no es múltiplo de 6 bytes",
+    "dictionary-peer-list-rejected": "Rechaza la lista de pares no compacta"
   }
 }

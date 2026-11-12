@@ -1,0 +1,7 @@
+{
+  "sha1": {
+    "go": "https://pkg.go.dev/crypto/sha1",
+    "python": "https://docs.python.org/3/library/hashlib.html",
+    "java": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/security/MessageDigest.html"
+  }
+}

@@ -1,27 +1,13 @@
 {
   "title": "Compact peer list",
-  "summary": "Decode six-byte groups as IPv4 plus big-endian port and remove duplicates.",
+  "summary": "Decode each 6-byte peer as IPv4 plus a big-endian port, in tracker order and without duplicates.",
   "testLabels": {
-    "representative-case": "Compact peers representative case",
-    "case-02": "Extraction of IPv4 (4 bytes) and big-endian port (2 bytes) per 6-byte pair",
-    "case-03": "Extraction of IPv4 (4 bytes) and big-endian port (2 bytes) per 6-byte pair",
-    "case-04": "Extraction of IPv4 (4 bytes) and big-endian port (2 bytes) per 6-byte pair",
-    "case-05": "Extraction of IPv4 (4 bytes) and big-endian port (2 bytes) per 6-byte pair",
-    "case-06": "Extraction of IPv4 (4 bytes) and big-endian port (2 bytes) per 6-byte pair",
-    "case-07": "Extraction of IPv4 (4 bytes) and big-endian port (2 bytes) per 6-byte pair",
-    "case-08": "Extraction of IPv4 (4 bytes) and big-endian port (2 bytes) per 6-byte pair",
-    "case-09": "Extraction of IPv4 (4 bytes) and big-endian port (2 bytes) per 6-byte pair",
-    "case-10": "Extraction of IPv4 (4 bytes) and big-endian port (2 bytes) per 6-byte pair",
-    "case-11": "Extraction of IPv4 (4 bytes) and big-endian port (2 bytes) per 6-byte pair",
-    "case-12": "Extraction of IPv4 (4 bytes) and big-endian port (2 bytes) per 6-byte pair",
-    "case-13": "Extraction of IPv4 (4 bytes) and big-endian port (2 bytes) per 6-byte pair",
-    "case-14": "Extraction of IPv4 (4 bytes) and big-endian port (2 bytes) per 6-byte pair",
-    "case-15": "Extraction of IPv4 (4 bytes) and big-endian port (2 bytes) per 6-byte pair",
-    "case-16": "Extraction of IPv4 (4 bytes) and big-endian port (2 bytes) per 6-byte pair",
-    "case-17": "Extraction of IPv4 (4 bytes) and big-endian port (2 bytes) per 6-byte pair",
-    "case-18": "Extraction of IPv4 (4 bytes) and big-endian port (2 bytes) per 6-byte pair",
-    "case-19": "Rejects peers hex not multiple of 6 bytes",
-    "case-20": "Rejects request missing hex",
-    "case-21": "Rejects malformed syntax"
+    "two-peers": "Decodes two compact peers",
+    "high-octets-and-ports": "Treats bytes above 127 as unsigned",
+    "duplicate-peers-removed": "Keeps only the first copy of each peer",
+    "peer-bytes-look-like-bencode": "Reads peers as bytes even if they look like bencode",
+    "many-peers-keep-order": "Keeps the tracker order with many peers",
+    "truncated-peer-entry": "Rejects a list that is not a multiple of 6 bytes",
+    "dictionary-peer-list-rejected": "Rejects the non-compact peer list"
   }
 }

@@ -1,194 +1,71 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 20000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Tracker request URL representative case",
-      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://tracker/announce\",\"infoHashHex\":\"000102\",\"peerId\":\"-SC0001-abcdefghijkl\",\"port\":6881,\"left\":4}\n",
+      "key": "announce-query-parameters",
+      "name": "sends every announce parameter",
+      "stdin": "cat > swarm.txt <<'EOF'\nhttp tracker\n  reply 200 \"d8:intervali1800e5:peers0:e\"\nEOF\nswarm start swarm.txt\nprintf 'd6:lengthi40000e4:name9:notes.txt12:piece lengthi16384e6:pieces60:\\310/\\236\\020\\362w\\364\\232\\006\\221\\020\\211bka\\267\\0146\\272\\234\\210\\371KOH\\015]\\325v\\207Dq#\\021\\373*\\315r\\343\\045\\237\\272\\332q\\010\\014\\240\\201\\134\\263\\230)\\365\\317\\313\\342\\315\\245}\\000e' > info.bin\nurl=\"http://127.0.0.1:$(swarm port tracker)/announce\"\n{ printf 'd8:announce%d:%s4:info' ${#url} \"$url\"; cat info.bin; printf 'e'; } > t.torrent\nbt peers t.torrent\nswarm stop\n",
       "expect": {
-        "stdout_equals": "{\"url\":\"http://tracker/announce?info_hash=%00%01%02&peer_id=-SC0001-abcdefghijkl&port=6881&uploaded=0&downloaded=0&left=4&compact=1\"}\n",
+        "stdout_equals": "interval: 1800\npeers: 0\nhttp tracker: GET /announce\n  compact=1\n  downloaded=0\n  info_hash=%EE%FC%BD%8B~X%FAIi%B2K%ACK%FE%90l%05%D6z%E9\n  left=40000\n  peer_id=-SC0001-shipcode0001\n  port=6881\n  uploaded=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "URL de anuncio a tracker: http://tr.local/ann con hash 123456",
-      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://tr.local/ann\",\"infoHashHex\":\"123456\",\"peerId\":\"-SC0001-012345678901\",\"port\":6882,\"left\":1024}\n",
+      "key": "info-hash-escaping",
+      "name": "percent-encodes binary info hash bytes",
+      "stdin": "cat > swarm.txt <<'EOF'\nhttp tracker\n  reply 200 \"d8:intervali60e5:peers0:e\"\nEOF\nswarm start swarm.txt\nprintf 'd6:lengthi1e4:name18:escape-1092811.bin12:piece lengthi16384e6:pieces20:\\352\\205\\345$mX\\236]F\\020\\262\\275\\326\\252\\231\\304\\032\\012{\\364e' > info.bin\nurl=\"http://127.0.0.1:$(swarm port tracker)/announce\"\n{ printf 'd8:announce%d:%s4:info' ${#url} \"$url\"; cat info.bin; printf 'e'; } > t.torrent\nbt peers t.torrent\nswarm stop\n",
       "expect": {
-        "stdout_equals": "{\"url\":\"http://tr.local/ann?info_hash=%12%34%56&peer_id=-SC0001-012345678901&port=6882&uploaded=0&downloaded=0&left=1024&compact=1\"}\n",
+        "stdout_equals": "interval: 60\npeers: 0\nhttp tracker: GET /announce\n  compact=1\n  downloaded=0\n  info_hash=%B1%8F%E1%9F%AC%26F%20%1E%25%17%0D%89%2B%3Dr%CD%0E%13%94\n  left=1\n  peer_id=-SC0001-shipcode0001\n  port=6881\n  uploaded=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "URL de anuncio a tracker: https://tracker.org/announce con hash abcdef",
-      "stdin": "{\"op\":\"tracker-url\",\"base\":\"https://tracker.org/announce\",\"infoHashHex\":\"abcdef\",\"peerId\":\"-BT0001-abcdefghijkl\",\"port\":6889,\"left\":0}\n",
+      "key": "announce-url-with-query",
+      "name": "appends parameters to an announce URL that has a query",
+      "stdin": "cat > swarm.txt <<'EOF'\nhttp tracker\n  reply 200 \"d8:intervali1800e5:peers0:e\"\nEOF\nswarm start swarm.txt\nprintf 'd6:lengthi40000e4:name9:notes.txt12:piece lengthi16384e6:pieces60:\\310/\\236\\020\\362w\\364\\232\\006\\221\\020\\211bka\\267\\0146\\272\\234\\210\\371KOH\\015]\\325v\\207Dq#\\021\\373*\\315r\\343\\045\\237\\272\\332q\\010\\014\\240\\201\\134\\263\\230)\\365\\317\\313\\342\\315\\245}\\000e' > info.bin\nurl=\"http://127.0.0.1:$(swarm port tracker)/private/announce.php?passkey=a1b2c3\"\n{ printf 'd8:announce%d:%s4:info' ${#url} \"$url\"; cat info.bin; printf 'e'; } > t.torrent\nbt peers t.torrent\nswarm stop\n",
       "expect": {
-        "stdout_equals": "{\"url\":\"https://tracker.org/announce?info_hash=%ab%cd%ef&peer_id=-BT0001-abcdefghijkl&port=6889&uploaded=0&downloaded=0&left=0&compact=1\"}\n",
+        "stdout_equals": "interval: 1800\npeers: 0\nhttp tracker: GET /private/announce.php\n  compact=1\n  downloaded=0\n  info_hash=%EE%FC%BD%8B~X%FAIi%B2K%ACK%FE%90l%05%D6z%E9\n  left=40000\n  passkey=a1b2c3\n  peer_id=-SC0001-shipcode0001\n  port=6881\n  uploaded=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "URL de anuncio a tracker: http://10.0.0.1:8080/announce con hash ff00aa",
-      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://10.0.0.1:8080/announce\",\"infoHashHex\":\"ff00aa\",\"peerId\":\"-TR2940-112233445566\",\"port\":51413,\"left\":2048}\n",
+      "key": "response-with-extra-keys",
+      "name": "ignores tracker keys it does not use",
+      "stdin": "cat > swarm.txt <<'EOF'\nhttp tracker\n  reply 200 \"d8:completei3e10:incompletei1e8:intervali900e12:min intervali60e5:peers0:e\"\nEOF\nswarm start swarm.txt\nprintf 'd6:lengthi40000e4:name9:notes.txt12:piece lengthi16384e6:pieces60:\\310/\\236\\020\\362w\\364\\232\\006\\221\\020\\211bka\\267\\0146\\272\\234\\210\\371KOH\\015]\\325v\\207Dq#\\021\\373*\\315r\\343\\045\\237\\272\\332q\\010\\014\\240\\201\\134\\263\\230)\\365\\317\\313\\342\\315\\245}\\000e' > info.bin\nurl=\"http://127.0.0.1:$(swarm port tracker)/announce\"\n{ printf 'd8:announce%d:%s4:info' ${#url} \"$url\"; cat info.bin; printf 'e'; } > t.torrent\nbt peers t.torrent\nswarm stop\n",
       "expect": {
-        "stdout_equals": "{\"url\":\"http://10.0.0.1:8080/announce?info_hash=%ff%00%aa&peer_id=-TR2940-112233445566&port=51413&uploaded=0&downloaded=0&left=2048&compact=1\"}\n",
+        "stdout_equals": "interval: 900\npeers: 0\nhttp tracker: GET /announce\n  compact=1\n  downloaded=0\n  info_hash=%EE%FC%BD%8B~X%FAIi%B2K%ACK%FE%90l%05%D6z%E9\n  left=40000\n  peer_id=-SC0001-shipcode0001\n  port=6881\n  uploaded=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "URL de anuncio a tracker: http://tracker/announce con hash aabbccdd",
-      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://tracker/announce\",\"infoHashHex\":\"aabbccdd\",\"peerId\":\"-DE1360-123456789012\",\"port\":6881,\"left\":500}\n",
+      "key": "tracker-failure-reason",
+      "name": "reports the failure reason",
+      "stdin": "cat > swarm.txt <<'EOF'\nhttp tracker\n  reply 200 \"d14:failure reason17:torrent not founde\"\nEOF\nswarm start swarm.txt\nprintf 'd6:lengthi40000e4:name9:notes.txt12:piece lengthi16384e6:pieces60:\\310/\\236\\020\\362w\\364\\232\\006\\221\\020\\211bka\\267\\0146\\272\\234\\210\\371KOH\\015]\\325v\\207Dq#\\021\\373*\\315r\\343\\045\\237\\272\\332q\\010\\014\\240\\201\\134\\263\\230)\\365\\317\\313\\342\\315\\245}\\000e' > info.bin\nurl=\"http://127.0.0.1:$(swarm port tracker)/announce\"\n{ printf 'd8:announce%d:%s4:info' ${#url} \"$url\"; cat info.bin; printf 'e'; } > t.torrent\nbt peers t.torrent || echo \"exit=$?\"\nswarm stop\n",
       "expect": {
-        "stdout_equals": "{\"url\":\"http://tracker/announce?info_hash=%aa%bb%cc%dd&peer_id=-DE1360-123456789012&port=6881&uploaded=0&downloaded=0&left=500&compact=1\"}\n",
-        "exit_code": 0
+        "stdout_equals": "exit=1\nhttp tracker: GET /announce\n  compact=1\n  downloaded=0\n  info_hash=%EE%FC%BD%8B~X%FAIi%B2K%ACK%FE%90l%05%D6z%E9\n  left=40000\n  peer_id=-SC0001-shipcode0001\n  port=6881\n  uploaded=0\n",
+        "exit_code": 0,
+        "stderr_contains": "torrent not found"
       }
     },
     {
-      "key": "case-06",
-      "name": "URL de anuncio a tracker: http://bt.tracker.com/announce con hash 0102030405",
-      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://bt.tracker.com/announce\",\"infoHashHex\":\"0102030405\",\"peerId\":\"-qB4390-abcdefghijkl\",\"port\":8999,\"left\":10000}\n",
+      "key": "http-error-status",
+      "name": "fails on a non-200 status",
+      "stdin": "cat > swarm.txt <<'EOF'\nhttp tracker\n  reply 503 \"busy\"\nEOF\nswarm start swarm.txt\nprintf 'd6:lengthi40000e4:name9:notes.txt12:piece lengthi16384e6:pieces60:\\310/\\236\\020\\362w\\364\\232\\006\\221\\020\\211bka\\267\\0146\\272\\234\\210\\371KOH\\015]\\325v\\207Dq#\\021\\373*\\315r\\343\\045\\237\\272\\332q\\010\\014\\240\\201\\134\\263\\230)\\365\\317\\313\\342\\315\\245}\\000e' > info.bin\nurl=\"http://127.0.0.1:$(swarm port tracker)/announce\"\n{ printf 'd8:announce%d:%s4:info' ${#url} \"$url\"; cat info.bin; printf 'e'; } > t.torrent\nbt peers t.torrent || echo \"exit=$?\"\nswarm stop\n",
       "expect": {
-        "stdout_equals": "{\"url\":\"http://bt.tracker.com/announce?info_hash=%01%02%03%04%05&peer_id=-qB4390-abcdefghijkl&port=8999&uploaded=0&downloaded=0&left=10000&compact=1\"}\n",
-        "exit_code": 0
+        "stdout_equals": "exit=1\nhttp tracker: GET /announce\n  compact=1\n  downloaded=0\n  info_hash=%EE%FC%BD%8B~X%FAIi%B2K%ACK%FE%90l%05%D6z%E9\n  left=40000\n  peer_id=-SC0001-shipcode0001\n  port=6881\n  uploaded=0\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
       }
     },
     {
-      "key": "case-07",
-      "name": "URL de anuncio a tracker: http://localhost:6969/announce con hash ffffff",
-      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://localhost:6969/announce\",\"infoHashHex\":\"ffffff\",\"peerId\":\"-UT3300-112233445566\",\"port\":6881,\"left\":100}\n",
+      "key": "malformed-tracker-responses",
+      "name": "fails on invalid bencode or a missing interval",
+      "stdin": "cat > swarm.txt <<'EOF'\nhttp t1\n  reply 200 \"d8:intervali1800e5:peers0:\"\nhttp t2\n  reply 200 \"d5:peers0:e\"\nEOF\nswarm start swarm.txt\nprintf 'd6:lengthi40000e4:name9:notes.txt12:piece lengthi16384e6:pieces60:\\310/\\236\\020\\362w\\364\\232\\006\\221\\020\\211bka\\267\\0146\\272\\234\\210\\371KOH\\015]\\325v\\207Dq#\\021\\373*\\315r\\343\\045\\237\\272\\332q\\010\\014\\240\\201\\134\\263\\230)\\365\\317\\313\\342\\315\\245}\\000e' > info.bin\nurl=\"http://127.0.0.1:$(swarm port t1)/announce\"\n{ printf 'd8:announce%d:%s4:info' ${#url} \"$url\"; cat info.bin; printf 'e'; } > a.torrent\nurl=\"http://127.0.0.1:$(swarm port t2)/announce\"\n{ printf 'd8:announce%d:%s4:info' ${#url} \"$url\"; cat info.bin; printf 'e'; } > b.torrent\nbt peers a.torrent || echo \"exit=$?\"\nbt peers b.torrent || echo \"exit=$?\"\nswarm stop\n",
       "expect": {
-        "stdout_equals": "{\"url\":\"http://localhost:6969/announce?info_hash=%ff%ff%ff&peer_id=-UT3300-112233445566&port=6881&uploaded=0&downloaded=0&left=100&compact=1\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-08",
-      "name": "URL de anuncio a tracker: http://tracker.openbittorrent.com/announce con hash 00ff00ff",
-      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://tracker.openbittorrent.com/announce\",\"infoHashHex\":\"00ff00ff\",\"peerId\":\"-AZ5760-123456789012\",\"port\":6881,\"left\":50000}\n",
-      "expect": {
-        "stdout_equals": "{\"url\":\"http://tracker.openbittorrent.com/announce?info_hash=%00%ff%00%ff&peer_id=-AZ5760-123456789012&port=6881&uploaded=0&downloaded=0&left=50000&compact=1\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-09",
-      "name": "URL de anuncio a tracker: http://tr1/announce con hash 10203040",
-      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://tr1/announce\",\"infoHashHex\":\"10203040\",\"peerId\":\"-SC0001-000000000000\",\"port\":6885,\"left\":256}\n",
-      "expect": {
-        "stdout_equals": "{\"url\":\"http://tr1/announce?info_hash=%10%20%30%40&peer_id=-SC0001-000000000000&port=6885&uploaded=0&downloaded=0&left=256&compact=1\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-10",
-      "name": "URL de anuncio a tracker: http://tr2/announce con hash 0a0b0c",
-      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://tr2/announce\",\"infoHashHex\":\"0a0b0c\",\"peerId\":\"-SC0001-111111111111\",\"port\":6886,\"left\":128}\n",
-      "expect": {
-        "stdout_equals": "{\"url\":\"http://tr2/announce?info_hash=%0a%0b%0c&peer_id=-SC0001-111111111111&port=6886&uploaded=0&downloaded=0&left=128&compact=1\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "URL de anuncio a tracker: https://sec.tracker/ann con hash 445566",
-      "stdin": "{\"op\":\"tracker-url\",\"base\":\"https://sec.tracker/ann\",\"infoHashHex\":\"445566\",\"peerId\":\"-SC0001-222222222222\",\"port\":443,\"left\":64}\n",
-      "expect": {
-        "stdout_equals": "{\"url\":\"https://sec.tracker/ann?info_hash=%44%55%66&peer_id=-SC0001-222222222222&port=443&uploaded=0&downloaded=0&left=64&compact=1\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "URL de anuncio a tracker: http://box:8000/announce con hash 998877",
-      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://box:8000/announce\",\"infoHashHex\":\"998877\",\"peerId\":\"-SC0001-333333333333\",\"port\":8000,\"left\":32}\n",
-      "expect": {
-        "stdout_equals": "{\"url\":\"http://box:8000/announce?info_hash=%99%88%77&peer_id=-SC0001-333333333333&port=8000&uploaded=0&downloaded=0&left=32&compact=1\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "URL de anuncio a tracker: http://t/a con hash 11",
-      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://t/a\",\"infoHashHex\":\"11\",\"peerId\":\"-SC0001-444444444444\",\"port\":6881,\"left\":16}\n",
-      "expect": {
-        "stdout_equals": "{\"url\":\"http://t/a?info_hash=%11&peer_id=-SC0001-444444444444&port=6881&uploaded=0&downloaded=0&left=16&compact=1\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "URL de anuncio a tracker: http://tracker.domain.net/ann con hash 22334455",
-      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://tracker.domain.net/ann\",\"infoHashHex\":\"22334455\",\"peerId\":\"-SC0001-555555555555\",\"port\":6888,\"left\":8}\n",
-      "expect": {
-        "stdout_equals": "{\"url\":\"http://tracker.domain.net/ann?info_hash=%22%33%44%55&peer_id=-SC0001-555555555555&port=6888&uploaded=0&downloaded=0&left=8&compact=1\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "URL de anuncio a tracker: http://custom-tracker/ann con hash 00112233",
-      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://custom-tracker/ann\",\"infoHashHex\":\"00112233\",\"peerId\":\"-SC0001-666666666666\",\"port\":6881,\"left\":4}\n",
-      "expect": {
-        "stdout_equals": "{\"url\":\"http://custom-tracker/ann?info_hash=%00%11%22%33&peer_id=-SC0001-666666666666&port=6881&uploaded=0&downloaded=0&left=4&compact=1\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "URL de anuncio a tracker: http://test/announce con hash ddeeff",
-      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://test/announce\",\"infoHashHex\":\"ddeeff\",\"peerId\":\"-SC0001-777777777777\",\"port\":6881,\"left\":2}\n",
-      "expect": {
-        "stdout_equals": "{\"url\":\"http://test/announce?info_hash=%dd%ee%ff&peer_id=-SC0001-777777777777&port=6881&uploaded=0&downloaded=0&left=2&compact=1\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "URL de anuncio a tracker: http://tracker/announce con hash 121212",
-      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://tracker/announce\",\"infoHashHex\":\"121212\",\"peerId\":\"-SC0001-888888888888\",\"port\":6881,\"left\":1}\n",
-      "expect": {
-        "stdout_equals": "{\"url\":\"http://tracker/announce?info_hash=%12%12%12&peer_id=-SC0001-888888888888&port=6881&uploaded=0&downloaded=0&left=1&compact=1\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "URL de anuncio a tracker: http://tracker/announce con hash 343434",
-      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://tracker/announce\",\"infoHashHex\":\"343434\",\"peerId\":\"-SC0001-999999999999\",\"port\":6881,\"left\":0}\n",
-      "expect": {
-        "stdout_equals": "{\"url\":\"http://tracker/announce?info_hash=%34%34%34&peer_id=-SC0001-999999999999&port=6881&uploaded=0&downloaded=0&left=0&compact=1\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza port inválido",
-      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://t\",\"infoHashHex\":\"00\",\"peerId\":\"a\",\"port\":999999,\"left\":0}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza infoHashHex impar",
-      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://t\",\"infoHashHex\":\"001\",\"peerId\":\"a\",\"port\":6881,\"left\":0}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"tracker-url\",",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "exit=1\nexit=1\nhttp t1: GET /announce\n  compact=1\n  downloaded=0\n  info_hash=%EE%FC%BD%8B~X%FAIi%B2K%ACK%FE%90l%05%D6z%E9\n  left=40000\n  peer_id=-SC0001-shipcode0001\n  port=6881\n  uploaded=0\nhttp t2: GET /announce\n  compact=1\n  downloaded=0\n  info_hash=%EE%FC%BD%8B~X%FAIi%B2K%ACK%FE%90l%05%D6z%E9\n  left=40000\n  peer_id=-SC0001-shipcode0001\n  port=6881\n  uploaded=0\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
       }
     }
   ]

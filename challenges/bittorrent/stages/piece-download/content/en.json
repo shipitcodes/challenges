@@ -1,27 +1,13 @@
 {
-  "title": "Single-piece download",
-  "summary": "Schedule blocks, associate replies with offsets, and verify SHA-1 before accepting a piece.",
+  "title": "Downloading a piece in blocks",
+  "summary": "Request 16 KiB blocks with five in flight, survive a choke and verify the piece's SHA-1.",
   "testLabels": {
-    "representative-case": "Piece download representative case",
-    "case-02": "Out-of-order block assembly and SHA-1 integrity verification",
-    "case-03": "Out-of-order block assembly and SHA-1 integrity verification",
-    "case-04": "Out-of-order block assembly and SHA-1 integrity verification",
-    "case-05": "Out-of-order block assembly and SHA-1 integrity verification",
-    "case-06": "Out-of-order block assembly and SHA-1 integrity verification",
-    "case-07": "Out-of-order block assembly and SHA-1 integrity verification",
-    "case-08": "Out-of-order block assembly and SHA-1 integrity verification",
-    "case-09": "Out-of-order block assembly and SHA-1 integrity verification",
-    "case-10": "Out-of-order block assembly and SHA-1 integrity verification",
-    "case-11": "Out-of-order block assembly and SHA-1 integrity verification",
-    "case-12": "Out-of-order block assembly and SHA-1 integrity verification",
-    "case-13": "Out-of-order block assembly and SHA-1 integrity verification",
-    "case-14": "Out-of-order block assembly and SHA-1 integrity verification",
-    "case-15": "Out-of-order block assembly and SHA-1 integrity verification",
-    "case-16": "Out-of-order block assembly and SHA-1 integrity verification",
-    "case-17": "Out-of-order block assembly and SHA-1 integrity verification",
-    "case-18": "Out-of-order block assembly and SHA-1 integrity verification",
-    "case-19": "Rejects non-positive piece length",
-    "case-20": "Rejects sha1 not 40 hex",
-    "case-21": "Rejects broken syntax"
+    "pipelined-blocks": "Keeps five requests in flight",
+    "final-block-shorter": "The last block of the last piece is shorter",
+    "blocks-in-any-order": "Places each block by its offset",
+    "choke-drops-outstanding-requests": "Requests pending blocks again after a choke",
+    "unrequested-blocks-ignored": "Ignores blocks it did not request",
+    "corrupt-piece-rejected": "Rejects a piece whose SHA-1 does not match",
+    "wrong-block-length-rejected": "Rejects a block of a size other than requested"
   }
 }

@@ -1,0 +1,12 @@
+{
+  "threads": {
+    "go": "https://go.dev/ref/spec#Go_statements",
+    "python": "https://docs.python.org/3/library/threading.html",
+    "java": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html"
+  },
+  "condition": {
+    "go": "https://pkg.go.dev/sync#Cond",
+    "python": "https://docs.python.org/3/library/threading.html#condition-objects",
+    "java": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/Condition.html"
+  }
+}

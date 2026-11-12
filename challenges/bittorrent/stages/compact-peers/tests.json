@@ -1,194 +1,70 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 20000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Compact peers representative case",
-      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"7f0000011ae17f0000011ae2\"}\n",
+      "key": "two-peers",
+      "name": "decodes two compact peers",
+      "stdin": "cat > swarm.txt <<'EOF'\nhttp tracker\n  reply 200 \"d8:intervali900e5:peers12:\" 7f0000011ae1 7f0000011ae2 \"e\"\nEOF\nswarm start swarm.txt\nprintf 'd6:lengthi40000e4:name9:notes.txt12:piece lengthi16384e6:pieces60:\\310/\\236\\020\\362w\\364\\232\\006\\221\\020\\211bka\\267\\0146\\272\\234\\210\\371KOH\\015]\\325v\\207Dq#\\021\\373*\\315r\\343\\045\\237\\272\\332q\\010\\014\\240\\201\\134\\263\\230)\\365\\317\\313\\342\\315\\245}\\000e' > info.bin\nurl=\"http://127.0.0.1:$(swarm port tracker)/announce\"\n{ printf 'd8:announce%d:%s4:info' ${#url} \"$url\"; cat info.bin; printf 'e'; } > t.torrent\nbt peers t.torrent\nswarm stop\n",
       "expect": {
-        "stdout_equals": "{\"peers\":[[\"127.0.0.1\",6881],[\"127.0.0.1\",6882]]}\n",
+        "stdout_equals": "interval: 900\npeers: 2\n127.0.0.1:6881\n127.0.0.1:6882\nhttp tracker: GET /announce\n  compact=1\n  downloaded=0\n  info_hash=%EE%FC%BD%8B~X%FAIi%B2K%ACK%FE%90l%05%D6z%E9\n  left=40000\n  peer_id=-SC0001-shipcode0001\n  port=6881\n  uploaded=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "Decodificación de formato compacto binario hex: 7f0000011ae1...",
-      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"7f0000011ae1\"}\n",
+      "key": "high-octets-and-ports",
+      "name": "bytes above 127 are unsigned",
+      "stdin": "cat > swarm.txt <<'EOF'\nhttp tracker\n  reply 200 \"d8:intervali900e5:peers18:\" c0a8c801c8d5 0aff00feffff ac10800901bb \"e\"\nEOF\nswarm start swarm.txt\nprintf 'd6:lengthi40000e4:name9:notes.txt12:piece lengthi16384e6:pieces60:\\310/\\236\\020\\362w\\364\\232\\006\\221\\020\\211bka\\267\\0146\\272\\234\\210\\371KOH\\015]\\325v\\207Dq#\\021\\373*\\315r\\343\\045\\237\\272\\332q\\010\\014\\240\\201\\134\\263\\230)\\365\\317\\313\\342\\315\\245}\\000e' > info.bin\nurl=\"http://127.0.0.1:$(swarm port tracker)/announce\"\n{ printf 'd8:announce%d:%s4:info' ${#url} \"$url\"; cat info.bin; printf 'e'; } > t.torrent\nbt peers t.torrent\nswarm stop\n",
       "expect": {
-        "stdout_equals": "{\"peers\":[[\"127.0.0.1\",6881]]}\n",
+        "stdout_equals": "interval: 900\npeers: 3\n192.168.200.1:51413\n10.255.0.254:65535\n172.16.128.9:443\nhttp tracker: GET /announce\n  compact=1\n  downloaded=0\n  info_hash=%EE%FC%BD%8B~X%FAIi%B2K%ACK%FE%90l%05%D6z%E9\n  left=40000\n  peer_id=-SC0001-shipcode0001\n  port=6881\n  uploaded=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "Decodificación de formato compacto binario hex: 0a0000011ae1...",
-      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"0a0000011ae1\"}\n",
+      "key": "duplicate-peers-removed",
+      "name": "keeps the first copy of each peer",
+      "stdin": "cat > swarm.txt <<'EOF'\nhttp tracker\n  reply 200 \"d8:intervali900e5:peers30:\" 0a0000011ae1 0a0000021ae1 0a0000011ae1 0a0000031ae2 0a0000021ae1 \"e\"\nEOF\nswarm start swarm.txt\nprintf 'd6:lengthi40000e4:name9:notes.txt12:piece lengthi16384e6:pieces60:\\310/\\236\\020\\362w\\364\\232\\006\\221\\020\\211bka\\267\\0146\\272\\234\\210\\371KOH\\015]\\325v\\207Dq#\\021\\373*\\315r\\343\\045\\237\\272\\332q\\010\\014\\240\\201\\134\\263\\230)\\365\\317\\313\\342\\315\\245}\\000e' > info.bin\nurl=\"http://127.0.0.1:$(swarm port tracker)/announce\"\n{ printf 'd8:announce%d:%s4:info' ${#url} \"$url\"; cat info.bin; printf 'e'; } > t.torrent\nbt peers t.torrent\nswarm stop\n",
       "expect": {
-        "stdout_equals": "{\"peers\":[[\"10.0.0.1\",6881]]}\n",
+        "stdout_equals": "interval: 900\npeers: 3\n10.0.0.1:6881\n10.0.0.2:6881\n10.0.0.3:6882\nhttp tracker: GET /announce\n  compact=1\n  downloaded=0\n  info_hash=%EE%FC%BD%8B~X%FAIi%B2K%ACK%FE%90l%05%D6z%E9\n  left=40000\n  peer_id=-SC0001-shipcode0001\n  port=6881\n  uploaded=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "Decodificación de formato compacto binario hex: c0a801011ae1...",
-      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"c0a801011ae1\"}\n",
+      "key": "peer-bytes-look-like-bencode",
+      "name": "treats the peers string as raw bytes",
+      "stdin": "cat > swarm.txt <<'EOF'\nhttp tracker\n  reply 200 \"d8:intervali900e5:peers12:\" 653a313a69656c343a646500 \"e\"\nEOF\nswarm start swarm.txt\nprintf 'd6:lengthi40000e4:name9:notes.txt12:piece lengthi16384e6:pieces60:\\310/\\236\\020\\362w\\364\\232\\006\\221\\020\\211bka\\267\\0146\\272\\234\\210\\371KOH\\015]\\325v\\207Dq#\\021\\373*\\315r\\343\\045\\237\\272\\332q\\010\\014\\240\\201\\134\\263\\230)\\365\\317\\313\\342\\315\\245}\\000e' > info.bin\nurl=\"http://127.0.0.1:$(swarm port tracker)/announce\"\n{ printf 'd8:announce%d:%s4:info' ${#url} \"$url\"; cat info.bin; printf 'e'; } > t.torrent\nbt peers t.torrent\nswarm stop\n",
       "expect": {
-        "stdout_equals": "{\"peers\":[[\"192.168.1.1\",6881]]}\n",
+        "stdout_equals": "interval: 900\npeers: 2\n101.58.49.58:26981\n108.52.58.100:25856\nhttp tracker: GET /announce\n  compact=1\n  downloaded=0\n  info_hash=%EE%FC%BD%8B~X%FAIi%B2K%ACK%FE%90l%05%D6z%E9\n  left=40000\n  peer_id=-SC0001-shipcode0001\n  port=6881\n  uploaded=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "Decodificación de formato compacto binario hex: c0a801021ae2...",
-      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"c0a801021ae2\"}\n",
+      "key": "many-peers-keep-order",
+      "name": "keeps the tracker order",
+      "stdin": "cat > swarm.txt <<'EOF'\nhttp tracker\n  reply 200 \"d8:intervali900e5:peers72:\" 0a0000c81b58 0a0001c11f29 0a0002ba22fa 0a0000b326cb 0a0001ac1ee4 0a0002a522b5 0a00009e2686 0a0001971e9f 0a0002902270 0a0000892641 0a0001821e5a 0a00027b222b \"e\"\nEOF\nswarm start swarm.txt\nprintf 'd6:lengthi40000e4:name9:notes.txt12:piece lengthi16384e6:pieces60:\\310/\\236\\020\\362w\\364\\232\\006\\221\\020\\211bka\\267\\0146\\272\\234\\210\\371KOH\\015]\\325v\\207Dq#\\021\\373*\\315r\\343\\045\\237\\272\\332q\\010\\014\\240\\201\\134\\263\\230)\\365\\317\\313\\342\\315\\245}\\000e' > info.bin\nurl=\"http://127.0.0.1:$(swarm port tracker)/announce\"\n{ printf 'd8:announce%d:%s4:info' ${#url} \"$url\"; cat info.bin; printf 'e'; } > t.torrent\nbt peers t.torrent\nswarm stop\n",
       "expect": {
-        "stdout_equals": "{\"peers\":[[\"192.168.1.2\",6882]]}\n",
+        "stdout_equals": "interval: 900\npeers: 12\n10.0.0.200:7000\n10.0.1.193:7977\n10.0.2.186:8954\n10.0.0.179:9931\n10.0.1.172:7908\n10.0.2.165:8885\n10.0.0.158:9862\n10.0.1.151:7839\n10.0.2.144:8816\n10.0.0.137:9793\n10.0.1.130:7770\n10.0.2.123:8747\nhttp tracker: GET /announce\n  compact=1\n  downloaded=0\n  info_hash=%EE%FC%BD%8B~X%FAIi%B2K%ACK%FE%90l%05%D6z%E9\n  left=40000\n  peer_id=-SC0001-shipcode0001\n  port=6881\n  uploaded=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "Decodificación de formato compacto binario hex: 0a0000011ae10a0000021ae2...",
-      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"0a0000011ae10a0000021ae2\"}\n",
+      "key": "truncated-peer-entry",
+      "name": "rejects a peers string that is not a multiple of 6",
+      "stdin": "cat > swarm.txt <<'EOF'\nhttp tracker\n  reply 200 \"d8:intervali900e5:peers10:\" 7f0000011ae17f000001 \"e\"\nEOF\nswarm start swarm.txt\nprintf 'd6:lengthi40000e4:name9:notes.txt12:piece lengthi16384e6:pieces60:\\310/\\236\\020\\362w\\364\\232\\006\\221\\020\\211bka\\267\\0146\\272\\234\\210\\371KOH\\015]\\325v\\207Dq#\\021\\373*\\315r\\343\\045\\237\\272\\332q\\010\\014\\240\\201\\134\\263\\230)\\365\\317\\313\\342\\315\\245}\\000e' > info.bin\nurl=\"http://127.0.0.1:$(swarm port tracker)/announce\"\n{ printf 'd8:announce%d:%s4:info' ${#url} \"$url\"; cat info.bin; printf 'e'; } > t.torrent\nbt peers t.torrent || echo \"exit=$?\"\nswarm stop\n",
       "expect": {
-        "stdout_equals": "{\"peers\":[[\"10.0.0.1\",6881],[\"10.0.0.2\",6882]]}\n",
-        "exit_code": 0
+        "stdout_equals": "exit=1\nhttp tracker: GET /announce\n  compact=1\n  downloaded=0\n  info_hash=%EE%FC%BD%8B~X%FAIi%B2K%ACK%FE%90l%05%D6z%E9\n  left=40000\n  peer_id=-SC0001-shipcode0001\n  port=6881\n  uploaded=0\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
       }
     },
     {
-      "key": "case-07",
-      "name": "Decodificación de formato compacto binario hex: 7f0000011ae17f0000011ae2...",
-      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"7f0000011ae17f0000011ae27f0000011ae3\"}\n",
+      "key": "dictionary-peer-list-rejected",
+      "name": "rejects the non-compact peer list",
+      "stdin": "cat > swarm.txt <<'EOF'\nhttp tracker\n  reply 200 \"d8:intervali900e5:peersld2:ip9:127.0.0.14:porti6881eeee\"\nEOF\nswarm start swarm.txt\nprintf 'd6:lengthi40000e4:name9:notes.txt12:piece lengthi16384e6:pieces60:\\310/\\236\\020\\362w\\364\\232\\006\\221\\020\\211bka\\267\\0146\\272\\234\\210\\371KOH\\015]\\325v\\207Dq#\\021\\373*\\315r\\343\\045\\237\\272\\332q\\010\\014\\240\\201\\134\\263\\230)\\365\\317\\313\\342\\315\\245}\\000e' > info.bin\nurl=\"http://127.0.0.1:$(swarm port tracker)/announce\"\n{ printf 'd8:announce%d:%s4:info' ${#url} \"$url\"; cat info.bin; printf 'e'; } > t.torrent\nbt peers t.torrent || echo \"exit=$?\"\nswarm stop\n",
       "expect": {
-        "stdout_equals": "{\"peers\":[[\"127.0.0.1\",6881],[\"127.0.0.1\",6882],[\"127.0.0.1\",6883]]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-08",
-      "name": "Decodificación de formato compacto binario hex: c0a800010050...",
-      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"c0a800010050\"}\n",
-      "expect": {
-        "stdout_equals": "{\"peers\":[[\"192.168.0.1\",80]]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-09",
-      "name": "Decodificación de formato compacto binario hex: c0a8000101bb...",
-      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"c0a8000101bb\"}\n",
-      "expect": {
-        "stdout_equals": "{\"peers\":[[\"192.168.0.1\",443]]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-10",
-      "name": "Decodificación de formato compacto binario hex: 0808080814eb...",
-      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"0808080814eb\"}\n",
-      "expect": {
-        "stdout_equals": "{\"peers\":[[\"8.8.8.8\",5355]]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "Decodificación de formato compacto binario hex: 010101011f90...",
-      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"010101011f90\"}\n",
-      "expect": {
-        "stdout_equals": "{\"peers\":[[\"1.1.1.1\",8080]]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "Decodificación de formato compacto binario hex: 0a00010a22b8...",
-      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"0a00010a22b8\"}\n",
-      "expect": {
-        "stdout_equals": "{\"peers\":[[\"10.0.1.10\",8888]]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "Decodificación de formato compacto binario hex: ac1000011ae1...",
-      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"ac1000011ae1\"}\n",
-      "expect": {
-        "stdout_equals": "{\"peers\":[[\"172.16.0.1\",6881]]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "Decodificación de formato compacto binario hex: 7f0000011ae10a0000011ae2...",
-      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"7f0000011ae10a0000011ae2c0a801011ae3\"}\n",
-      "expect": {
-        "stdout_equals": "{\"peers\":[[\"127.0.0.1\",6881],[\"10.0.0.1\",6882],[\"192.168.1.1\",6883]]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "Decodificación de formato compacto binario hex: 0a0a0a0a0400...",
-      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"0a0a0a0a0400\"}\n",
-      "expect": {
-        "stdout_equals": "{\"peers\":[[\"10.10.10.10\",1024]]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "Decodificación de formato compacto binario hex: 02020202270f...",
-      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"02020202270f\"}\n",
-      "expect": {
-        "stdout_equals": "{\"peers\":[[\"2.2.2.2\",9999]]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "Decodificación de formato compacto binario hex: 7f000001ffff...",
-      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"7f000001ffff\"}\n",
-      "expect": {
-        "stdout_equals": "{\"peers\":[[\"127.0.0.1\",65535]]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "Decodificación de formato compacto binario hex: ...",
-      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"\"}\n",
-      "expect": {
-        "stdout_equals": "{\"peers\":[]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza longitud no múltiplo de 12",
-      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"7f0000011ae\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza falta de campo hex",
-      "stdin": "{\"op\":\"compact-peers\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"compact-peers\",",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "exit=1\nhttp tracker: GET /announce\n  compact=1\n  downloaded=0\n  info_hash=%EE%FC%BD%8B~X%FAIi%B2K%ACK%FE%90l%05%D6z%E9\n  left=40000\n  peer_id=-SC0001-shipcode0001\n  port=6881\n  uploaded=0\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
       }
     }
   ]

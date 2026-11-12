@@ -1,4 +1,4 @@
 {
   "title": "Hablar con un par",
-  "description": "Handshake, mensajes del protocolo y descarga de una pieza verificada."
+  "description": "El handshake por TCP, los mensajes con prefijo de longitud, el estado de choke y disponibilidad, y una pieza verificada descargada en bloques."
 }

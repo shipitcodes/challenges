@@ -4,8 +4,8 @@
   "difficulty": "advanced",
   "tags": ["bencode", "p2p", "protocols", "hashing"],
   "languages": ["go", "python", "java"],
-  "estimatedHours": 20,
-  "status": "soon",
+  "estimatedHours": 24,
+  "status": "beta",
   "publishedAt": "2026-08-26",
   "defaultLocale": "es"
 }

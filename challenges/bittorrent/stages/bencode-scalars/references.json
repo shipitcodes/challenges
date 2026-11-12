@@ -1,0 +1,17 @@
+{
+  "read-stdin-bytes": {
+    "go": "https://pkg.go.dev/io#ReadAll",
+    "python": "https://docs.python.org/3/library/sys.html#sys.stdin",
+    "java": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/InputStream.html#readAllBytes()"
+  },
+  "byte-type": {
+    "go": "https://go.dev/ref/spec#Numeric_types",
+    "python": "https://docs.python.org/3/library/stdtypes.html#bytes",
+    "java": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Byte.html#toUnsignedInt(byte)"
+  },
+  "parse-int64": {
+    "go": "https://pkg.go.dev/strconv#ParseInt",
+    "python": "https://docs.python.org/3/library/functions.html#int",
+    "java": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Long.html#parseLong(java.lang.String)"
+  }
+}

@@ -1,4 +1,4 @@
 {
   "title": "Understanding the .torrent",
-  "description": "A bencode decoder, file metadata and the infohash."
+  "description": "A strict bencode decoder, the torrent's metadata and its exact info hash."
 }

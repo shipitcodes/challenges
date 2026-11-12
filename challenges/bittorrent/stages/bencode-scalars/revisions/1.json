@@ -1,0 +1,213 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Bencode scalars representative case",
+      "stdin": "{\"op\":\"bdecode\",\"data\":\"i-42e\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":-42,\"consumed\":5}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "entero positivo 0",
+      "stdin": "{\"op\":\"bdecode\",\"data\":\"i0e\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":0,\"consumed\":3}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "entero positivo 42",
+      "stdin": "{\"op\":\"bdecode\",\"data\":\"i42e\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":42,\"consumed\":4}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "entero grande",
+      "stdin": "{\"op\":\"bdecode\",\"data\":\"i123456e\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":123456,\"consumed\":8}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "cadena vacía",
+      "stdin": "{\"op\":\"bdecode\",\"data\":\"0:\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":\"\",\"consumed\":2}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "cadena corta spam",
+      "stdin": "{\"op\":\"bdecode\",\"data\":\"4:spam\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":\"spam\",\"consumed\":6}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "cadena con longitud 1",
+      "stdin": "{\"op\":\"bdecode\",\"data\":\"1:a\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":\"a\",\"consumed\":3}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "cadena con espacios",
+      "stdin": "{\"op\":\"bdecode\",\"data\":\"11:hello world\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":\"hello world\",\"consumed\":14}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "entero negativo -1",
+      "stdin": "{\"op\":\"bdecode\",\"data\":\"i-1e\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":-1,\"consumed\":4}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "cadena numérica 3:123",
+      "stdin": "{\"op\":\"bdecode\",\"data\":\"3:123\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":\"123\",\"consumed\":5}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "entero 1000",
+      "stdin": "{\"op\":\"bdecode\",\"data\":\"i1000e\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":1000,\"consumed\":6}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "cadena bittorrent",
+      "stdin": "{\"op\":\"bdecode\",\"data\":\"10:bittorrent\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":\"bittorrent\",\"consumed\":13}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "entero negativo grande",
+      "stdin": "{\"op\":\"bdecode\",\"data\":\"i-987654e\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":-987654,\"consumed\":9}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "cadena con signos de puntuación",
+      "stdin": "{\"op\":\"bdecode\",\"data\":\"5:a:b:c\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":\"a:b:c\",\"consumed\":7}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "entero 1",
+      "stdin": "{\"op\":\"bdecode\",\"data\":\"i1e\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":1,\"consumed\":3}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "cadena larga",
+      "stdin": "{\"op\":\"bdecode\",\"data\":\"20:01234567890123456789\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":\"01234567890123456789\",\"consumed\":23}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "entero 999999999",
+      "stdin": "{\"op\":\"bdecode\",\"data\":\"i999999999e\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":999999999,\"consumed\":11}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "cadena con guiones",
+      "stdin": "{\"op\":\"bdecode\",\"data\":\"8:BT-0001-\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":\"BT-0001-\",\"consumed\":10}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza entero sin 'e' de cierre",
+      "stdin": "{\"op\":\"bdecode\",\"data\":\"i42\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza longitud de cadena mayor al buffer",
+      "stdin": "{\"op\":\"bdecode\",\"data\":\"10:short\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza JSON malformado",
+      "stdin": "{\"op\":\"bdecode\",",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}

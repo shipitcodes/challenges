@@ -1,212 +1,70 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 20000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Piece download representative case",
-      "stdin": "{\"op\":\"assemble-piece\",\"length\":6,\"blocks\":[[3,\"646566\"],[0,\"616263\"]],\"sha1\":\"1f8ac10f23c5b5bc1167bda84b833e5c057a77d2\"}\n",
+      "key": "pipelined-blocks",
+      "name": "keeps five requests in flight",
+      "stdin": "p='\\000\\001\\002\\003\\004\\005\\006\\007\\010\\011\\012\\013\\014\\015\\016\\017\\020\\021\\022\\023\\024\\025\\026\\027\\030\\031\\032\\033\\034\\035\\036\\037\\040\\041\\042\\043\\044\\045\\046\\047\\050\\051\\052\\053\\054\\055\\056\\057\\060\\061\\062\\063\\064\\065\\066\\067\\070\\071\\072\\073\\074\\075\\076\\077\\100\\101\\102\\103\\104\\105\\106\\107\\110\\111\\112\\113\\114\\115\\116\\117\\120\\121\\122\\123\\124\\125\\126\\127\\130\\131\\132\\133\\134\\135\\136\\137\\140\\141\\142\\143\\144\\145\\146\\147\\150\\151\\152\\153\\154\\155\\156\\157\\160\\161\\162\\163\\164\\165\\166\\167\\170\\171\\172\\173\\174\\175\\176\\177\\200\\201\\202\\203\\204\\205\\206\\207\\210\\211\\212\\213\\214\\215\\216\\217\\220\\221\\222\\223\\224\\225\\226\\227\\230\\231\\232\\233\\234\\235\\236\\237\\240\\241\\242\\243\\244\\245\\246\\247\\250\\251\\252\\253\\254\\255\\256\\257\\260\\261\\262\\263\\264\\265\\266\\267\\270\\271\\272\\273\\274\\275\\276\\277\\300\\301\\302\\303\\304\\305\\306\\307\\310\\311\\312\\313\\314\\315\\316\\317\\320\\321\\322\\323\\324\\325\\326\\327\\330\\331\\332\\333\\334\\335\\336\\337\\340\\341\\342\\343\\344\\345\\346\\347\\350\\351\\352\\353\\354\\355\\356\\357\\360\\361\\362\\363\\364\\365\\366\\367'\ni=0\nwhile [ $i -lt 600 ]; do printf \"%08d$p\" $i; i=$((i+1)); done > data.bin\nprintf 'd6:lengthi153600e4:name7:big.bin12:piece lengthi131072e6:pieces40:\\212\\276\\272\\245\\271\\301Z?\\234e6\\330t\\355\\375(j\\351\\275\\354\\312\\231g\\351\\365S\\000#\\005n\\2633\\004\\256d\\000\\260m\\263]e' > info.bin\n{ printf 'd8:announce31:http://tracker.invalid/announce4:info'; cat info.bin; printf 'e'; } > t.torrent\ncat > swarm.txt <<'EOF'\ntcp a\n  expect 13 \"BitTorrent protocol\" 0000000000000000 c366862d1068d3550d767a18a203a368fb8f783c \"-SC0001-shipcode0001\"\n  send 13 \"BitTorrent protocol\" 0000000000000000 c366862d1068d3550d767a18a203a368fb8f783c \"-XX0100-pipeline0000\"\n  send 00000002 05 c0\n  expect 00000001 02\n  send 00000001 01\n  expect 0000000d 06 00000000 00000000 00004000  0000000d 06 00000000 00004000 00004000  0000000d 06 00000000 00008000 00004000  0000000d 06 00000000 0000c000 00004000  0000000d 06 00000000 00010000 00004000\n  send 00004009 07 00000000 00000000\n  send-file data.bin 0 16384\n  expect 0000000d 06 00000000 00014000 00004000\n  send 00004009 07 00000000 00004000\n  send-file data.bin 16384 16384\n  expect 0000000d 06 00000000 00018000 00004000\n  send 00004009 07 00000000 00008000\n  send-file data.bin 32768 16384\n  expect 0000000d 06 00000000 0001c000 00004000\n  send 00004009 07 00000000 0000c000\n  send-file data.bin 49152 16384\n  send 00004009 07 00000000 00010000\n  send-file data.bin 65536 16384\n  send 00004009 07 00000000 00014000\n  send-file data.bin 81920 16384\n  send 00004009 07 00000000 00018000\n  send-file data.bin 98304 16384\n  send 00004009 07 00000000 0001c000\n  send-file data.bin 114688 16384\nEOF\nswarm start swarm.txt\nbt piece t.torrent 127.0.0.1:$(swarm port a) 0 piece.bin\nswarm stop\ndd if=data.bin of=want.bin bs=131072 skip=0 count=1 2>/dev/null\nswarm cmp want.bin piece.bin\n",
       "expect": {
-        "stdout_equals": "{\"hex\":\"616263646566\",\"verified\":true}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "piece 0: 131072 bytes\ntcp a: script complete\npiece.bin: identical (131072 bytes)\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "Ensamblado de pieza de 4B a partir de 1 bloques (verificado: true)",
-      "stdin": "{\"op\":\"assemble-piece\",\"length\":4,\"blocks\":[[0,\"61626364\"]],\"sha1\":\"81fe8bfe87576c3ecb22426f8e57847382917acf\"}\n",
+      "key": "final-block-shorter",
+      "name": "the last block of the last piece is shorter",
+      "stdin": "p='\\000\\001\\002\\003\\004\\005\\006\\007\\010\\011\\012\\013\\014\\015\\016\\017\\020\\021\\022\\023\\024\\025\\026\\027\\030\\031\\032\\033\\034\\035\\036\\037\\040\\041\\042\\043\\044\\045\\046\\047\\050\\051\\052\\053\\054\\055\\056\\057\\060\\061\\062\\063\\064\\065\\066\\067\\070\\071\\072\\073\\074\\075\\076\\077\\100\\101\\102\\103\\104\\105\\106\\107\\110\\111\\112\\113\\114\\115\\116\\117\\120\\121\\122\\123\\124\\125\\126\\127\\130\\131\\132\\133\\134\\135\\136\\137\\140\\141\\142\\143\\144\\145\\146\\147\\150\\151\\152\\153\\154\\155\\156\\157\\160\\161\\162\\163\\164\\165\\166\\167\\170\\171\\172\\173\\174\\175\\176\\177\\200\\201\\202\\203\\204\\205\\206\\207\\210\\211\\212\\213\\214\\215\\216\\217\\220\\221\\222\\223\\224\\225\\226\\227\\230\\231\\232\\233\\234\\235\\236\\237\\240\\241\\242\\243\\244\\245\\246\\247\\250\\251\\252\\253\\254\\255\\256\\257\\260\\261\\262\\263\\264\\265\\266\\267\\270\\271\\272\\273\\274\\275\\276\\277\\300\\301\\302\\303\\304\\305\\306\\307\\310\\311\\312\\313\\314\\315\\316\\317\\320\\321\\322\\323\\324\\325\\326\\327\\330\\331\\332\\333\\334\\335\\336\\337\\340\\341\\342\\343\\344\\345\\346\\347\\350\\351\\352\\353\\354\\355\\356\\357\\360\\361\\362\\363\\364\\365\\366\\367'\ni=0\nwhile [ $i -lt 600 ]; do printf \"%08d$p\" $i; i=$((i+1)); done > data.bin\nprintf 'd6:lengthi153600e4:name7:big.bin12:piece lengthi131072e6:pieces40:\\212\\276\\272\\245\\271\\301Z?\\234e6\\330t\\355\\375(j\\351\\275\\354\\312\\231g\\351\\365S\\000#\\005n\\2633\\004\\256d\\000\\260m\\263]e' > info.bin\n{ printf 'd8:announce31:http://tracker.invalid/announce4:info'; cat info.bin; printf 'e'; } > t.torrent\ncat > swarm.txt <<'EOF'\ntcp a\n  expect 13 \"BitTorrent protocol\" 0000000000000000 c366862d1068d3550d767a18a203a368fb8f783c \"-SC0001-shipcode0001\"\n  send 13 \"BitTorrent protocol\" 0000000000000000 c366862d1068d3550d767a18a203a368fb8f783c \"-XX0100-tail00000000\"\n  send 00000002 05 c0\n  expect 00000001 02\n  send 00000001 01\n  expect 0000000d 06 00000001 00000000 00004000  0000000d 06 00000001 00004000 00001800\n  send 00004009 07 00000001 00000000\n  send-file data.bin 131072 16384\n  send 00001809 07 00000001 00004000\n  send-file data.bin 147456 6144\nEOF\nswarm start swarm.txt\nbt piece t.torrent 127.0.0.1:$(swarm port a) 1 piece.bin\nswarm stop\ndd if=data.bin of=want.bin bs=131072 skip=1 count=1 2>/dev/null\nswarm cmp want.bin piece.bin\n",
       "expect": {
-        "stdout_equals": "{\"hex\":\"61626364\",\"verified\":true}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "piece 1: 22528 bytes\ntcp a: script complete\npiece.bin: identical (22528 bytes)\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "Ensamblado de pieza de 4B a partir de 2 bloques (verificado: true)",
-      "stdin": "{\"op\":\"assemble-piece\",\"length\":4,\"blocks\":[[0,\"6162\"],[2,\"6364\"]],\"sha1\":\"81fe8bfe87576c3ecb22426f8e57847382917acf\"}\n",
+      "key": "blocks-in-any-order",
+      "name": "places blocks by their offset",
+      "stdin": "p='\\000\\001\\002\\003\\004\\005\\006\\007\\010\\011\\012\\013\\014\\015\\016\\017\\020\\021\\022\\023\\024\\025\\026\\027\\030\\031\\032\\033\\034\\035\\036\\037\\040\\041\\042\\043\\044\\045\\046\\047\\050\\051\\052\\053\\054\\055\\056\\057\\060\\061\\062\\063\\064\\065\\066\\067\\070\\071\\072\\073\\074\\075\\076\\077\\100\\101\\102\\103\\104\\105\\106\\107\\110\\111\\112\\113\\114\\115\\116\\117\\120\\121\\122\\123\\124\\125\\126\\127\\130\\131\\132\\133\\134\\135\\136\\137\\140\\141\\142\\143\\144\\145\\146\\147\\150\\151\\152\\153\\154\\155\\156\\157\\160\\161\\162\\163\\164\\165\\166\\167\\170\\171\\172\\173\\174\\175\\176\\177\\200\\201\\202\\203\\204\\205\\206\\207\\210\\211\\212\\213\\214\\215\\216\\217\\220\\221\\222\\223\\224\\225\\226\\227\\230\\231\\232\\233\\234\\235\\236\\237\\240\\241\\242\\243\\244\\245\\246\\247\\250\\251\\252\\253\\254\\255\\256\\257\\260\\261\\262\\263\\264\\265\\266\\267\\270\\271\\272\\273\\274\\275\\276\\277\\300\\301\\302\\303\\304\\305\\306\\307\\310\\311\\312\\313\\314\\315\\316\\317\\320\\321\\322\\323\\324\\325\\326\\327\\330\\331\\332\\333\\334\\335\\336\\337\\340\\341\\342\\343\\344\\345\\346\\347\\350\\351\\352\\353\\354\\355\\356\\357\\360\\361\\362\\363\\364\\365\\366\\367'\ni=0\nwhile [ $i -lt 600 ]; do printf \"%08d$p\" $i; i=$((i+1)); done > data.bin\nprintf 'd6:lengthi153600e4:name7:big.bin12:piece lengthi131072e6:pieces40:\\212\\276\\272\\245\\271\\301Z?\\234e6\\330t\\355\\375(j\\351\\275\\354\\312\\231g\\351\\365S\\000#\\005n\\2633\\004\\256d\\000\\260m\\263]e' > info.bin\n{ printf 'd8:announce31:http://tracker.invalid/announce4:info'; cat info.bin; printf 'e'; } > t.torrent\ncat > swarm.txt <<'EOF'\ntcp a\n  expect 13 \"BitTorrent protocol\" 0000000000000000 c366862d1068d3550d767a18a203a368fb8f783c \"-SC0001-shipcode0001\"\n  send 13 \"BitTorrent protocol\" 0000000000000000 c366862d1068d3550d767a18a203a368fb8f783c \"-XX0100-shuffle00000\"\n  send 00000002 05 c0\n  expect 00000001 02\n  send 00000001 01\n  expect 0000000d 06 00000000 00000000 00004000  0000000d 06 00000000 00004000 00004000  0000000d 06 00000000 00008000 00004000  0000000d 06 00000000 0000c000 00004000  0000000d 06 00000000 00010000 00004000\n  send 00004009 07 00000000 0000c000\n  send-file data.bin 49152 16384\n  expect 0000000d 06 00000000 00014000 00004000\n  send 00004009 07 00000000 00000000\n  send-file data.bin 0 16384\n  expect 0000000d 06 00000000 00018000 00004000\n  send 00004009 07 00000000 00010000\n  send-file data.bin 65536 16384\n  expect 0000000d 06 00000000 0001c000 00004000\n  send 00004009 07 00000000 00004000\n  send-file data.bin 16384 16384\n  send 00004009 07 00000000 00008000\n  send-file data.bin 32768 16384\n  send 00004009 07 00000000 0001c000\n  send-file data.bin 114688 16384\n  send 00004009 07 00000000 00014000\n  send-file data.bin 81920 16384\n  send 00004009 07 00000000 00018000\n  send-file data.bin 98304 16384\nEOF\nswarm start swarm.txt\nbt piece t.torrent 127.0.0.1:$(swarm port a) 0 piece.bin\nswarm stop\ndd if=data.bin of=want.bin bs=131072 skip=0 count=1 2>/dev/null\nswarm cmp want.bin piece.bin\n",
       "expect": {
-        "stdout_equals": "{\"hex\":\"61626364\",\"verified\":true}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "piece 0: 131072 bytes\ntcp a: script complete\npiece.bin: identical (131072 bytes)\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "Ensamblado de pieza de 4B a partir de 2 bloques (verificado: true)",
-      "stdin": "{\"op\":\"assemble-piece\",\"length\":4,\"blocks\":[[2,\"6364\"],[0,\"6162\"]],\"sha1\":\"81fe8bfe87576c3ecb22426f8e57847382917acf\"}\n",
+      "key": "choke-drops-outstanding-requests",
+      "name": "requests missing blocks again after a choke",
+      "stdin": "p='\\000\\001\\002\\003\\004\\005\\006\\007\\010\\011\\012\\013\\014\\015\\016\\017\\020\\021\\022\\023\\024\\025\\026\\027\\030\\031\\032\\033\\034\\035\\036\\037\\040\\041\\042\\043\\044\\045\\046\\047\\050\\051\\052\\053\\054\\055\\056\\057\\060\\061\\062\\063\\064\\065\\066\\067\\070\\071\\072\\073\\074\\075\\076\\077\\100\\101\\102\\103\\104\\105\\106\\107\\110\\111\\112\\113\\114\\115\\116\\117\\120\\121\\122\\123\\124\\125\\126\\127\\130\\131\\132\\133\\134\\135\\136\\137\\140\\141\\142\\143\\144\\145\\146\\147\\150\\151\\152\\153\\154\\155\\156\\157\\160\\161\\162\\163\\164\\165\\166\\167\\170\\171\\172\\173\\174\\175\\176\\177\\200\\201\\202\\203\\204\\205\\206\\207\\210\\211\\212\\213\\214\\215\\216\\217\\220\\221\\222\\223\\224\\225\\226\\227\\230\\231\\232\\233\\234\\235\\236\\237\\240\\241\\242\\243\\244\\245\\246\\247\\250\\251\\252\\253\\254\\255\\256\\257\\260\\261\\262\\263\\264\\265\\266\\267\\270\\271\\272\\273\\274\\275\\276\\277\\300\\301\\302\\303\\304\\305\\306\\307\\310\\311\\312\\313\\314\\315\\316\\317\\320\\321\\322\\323\\324\\325\\326\\327\\330\\331\\332\\333\\334\\335\\336\\337\\340\\341\\342\\343\\344\\345\\346\\347\\350\\351\\352\\353\\354\\355\\356\\357\\360\\361\\362\\363\\364\\365\\366\\367'\ni=0\nwhile [ $i -lt 600 ]; do printf \"%08d$p\" $i; i=$((i+1)); done > data.bin\nprintf 'd6:lengthi153600e4:name7:big.bin12:piece lengthi131072e6:pieces40:\\212\\276\\272\\245\\271\\301Z?\\234e6\\330t\\355\\375(j\\351\\275\\354\\312\\231g\\351\\365S\\000#\\005n\\2633\\004\\256d\\000\\260m\\263]e' > info.bin\n{ printf 'd8:announce31:http://tracker.invalid/announce4:info'; cat info.bin; printf 'e'; } > t.torrent\ncat > swarm.txt <<'EOF'\ntcp a\n  expect 13 \"BitTorrent protocol\" 0000000000000000 c366862d1068d3550d767a18a203a368fb8f783c \"-SC0001-shipcode0001\"\n  send 13 \"BitTorrent protocol\" 0000000000000000 c366862d1068d3550d767a18a203a368fb8f783c \"-XX0100-chokemid0000\"\n  send 00000002 05 c0\n  expect 00000001 02\n  send 00000001 01\n  expect 0000000d 06 00000000 00000000 00004000  0000000d 06 00000000 00004000 00004000  0000000d 06 00000000 00008000 00004000  0000000d 06 00000000 0000c000 00004000  0000000d 06 00000000 00010000 00004000\n  send 00004009 07 00000000 00000000\n  send-file data.bin 0 16384\n  expect 0000000d 06 00000000 00014000 00004000\n  send 00000001 00\n  quiet 300\n  send 00000001 01\n  expect 0000000d 06 00000000 00004000 00004000  0000000d 06 00000000 00008000 00004000  0000000d 06 00000000 0000c000 00004000  0000000d 06 00000000 00010000 00004000  0000000d 06 00000000 00014000 00004000\n  send 00004009 07 00000000 00004000\n  send-file data.bin 16384 16384\n  expect 0000000d 06 00000000 00018000 00004000\n  send 00004009 07 00000000 00008000\n  send-file data.bin 32768 16384\n  expect 0000000d 06 00000000 0001c000 00004000\n  send 00004009 07 00000000 0000c000\n  send-file data.bin 49152 16384\n  send 00004009 07 00000000 00010000\n  send-file data.bin 65536 16384\n  send 00004009 07 00000000 00014000\n  send-file data.bin 81920 16384\n  send 00004009 07 00000000 00018000\n  send-file data.bin 98304 16384\n  send 00004009 07 00000000 0001c000\n  send-file data.bin 114688 16384\nEOF\nswarm start swarm.txt\nbt piece t.torrent 127.0.0.1:$(swarm port a) 0 piece.bin\nswarm stop\ndd if=data.bin of=want.bin bs=131072 skip=0 count=1 2>/dev/null\nswarm cmp want.bin piece.bin\n",
       "expect": {
-        "stdout_equals": "{\"hex\":\"61626364\",\"verified\":true}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "piece 0: 131072 bytes\ntcp a: script complete\npiece.bin: identical (131072 bytes)\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "Ensamblado de pieza de 8B a partir de 2 bloques (verificado: true)",
-      "stdin": "{\"op\":\"assemble-piece\",\"length\":8,\"blocks\":[[0,\"30313233\"],[4,\"34353637\"]],\"sha1\":\"ccaa8d8dcc7d030cd6a6768db81f90d0ef976c3d\"}\n",
+      "key": "unrequested-blocks-ignored",
+      "name": "ignores blocks it did not ask for",
+      "stdin": "p='\\000\\001\\002\\003\\004\\005\\006\\007\\010\\011\\012\\013\\014\\015\\016\\017\\020\\021\\022\\023\\024\\025\\026\\027\\030\\031\\032\\033\\034\\035\\036\\037\\040\\041\\042\\043\\044\\045\\046\\047\\050\\051\\052\\053\\054\\055\\056\\057\\060\\061\\062\\063\\064\\065\\066\\067\\070\\071\\072\\073\\074\\075\\076\\077\\100\\101\\102\\103\\104\\105\\106\\107\\110\\111\\112\\113\\114\\115\\116\\117\\120\\121\\122\\123\\124\\125\\126\\127\\130\\131\\132\\133\\134\\135\\136\\137\\140\\141\\142\\143\\144\\145\\146\\147\\150\\151\\152\\153\\154\\155\\156\\157\\160\\161\\162\\163\\164\\165\\166\\167\\170\\171\\172\\173\\174\\175\\176\\177\\200\\201\\202\\203\\204\\205\\206\\207\\210\\211\\212\\213\\214\\215\\216\\217\\220\\221\\222\\223\\224\\225\\226\\227\\230\\231\\232\\233\\234\\235\\236\\237\\240\\241\\242\\243\\244\\245\\246\\247\\250\\251\\252\\253\\254\\255\\256\\257\\260\\261\\262\\263\\264\\265\\266\\267\\270\\271\\272\\273\\274\\275\\276\\277\\300\\301\\302\\303\\304\\305\\306\\307\\310\\311\\312\\313\\314\\315\\316\\317\\320\\321\\322\\323\\324\\325\\326\\327\\330\\331\\332\\333\\334\\335\\336\\337\\340\\341\\342\\343\\344\\345\\346\\347\\350\\351\\352\\353\\354\\355\\356\\357\\360\\361\\362\\363\\364\\365\\366\\367'\ni=0\nwhile [ $i -lt 600 ]; do printf \"%08d$p\" $i; i=$((i+1)); done > data.bin\nprintf 'd6:lengthi153600e4:name7:big.bin12:piece lengthi131072e6:pieces40:\\212\\276\\272\\245\\271\\301Z?\\234e6\\330t\\355\\375(j\\351\\275\\354\\312\\231g\\351\\365S\\000#\\005n\\2633\\004\\256d\\000\\260m\\263]e' > info.bin\n{ printf 'd8:announce31:http://tracker.invalid/announce4:info'; cat info.bin; printf 'e'; } > t.torrent\ncat > swarm.txt <<'EOF'\ntcp a\n  expect 13 \"BitTorrent protocol\" 0000000000000000 c366862d1068d3550d767a18a203a368fb8f783c \"-SC0001-shipcode0001\"\n  send 13 \"BitTorrent protocol\" 0000000000000000 c366862d1068d3550d767a18a203a368fb8f783c \"-XX0100-chatty000000\"\n  send 00000002 05 c0\n  expect 00000001 02\n  send 00000001 01\n  expect 0000000d 06 00000001 00000000 00004000  0000000d 06 00000001 00004000 00001800\n  send 00004009 07 00000000 00000000\n  send-file data.bin 0 16384\n  send 00001809 07 00000001 00002000\n  send-file data.bin 0 6144\n  send 00004009 07 00000001 00000000\n  send-file data.bin 131072 16384\n  send 00001809 07 00000001 00004000\n  send-file data.bin 147456 6144\nEOF\nswarm start swarm.txt\nbt piece t.torrent 127.0.0.1:$(swarm port a) 1 piece.bin\nswarm stop\ndd if=data.bin of=want.bin bs=131072 skip=1 count=1 2>/dev/null\nswarm cmp want.bin piece.bin\n",
       "expect": {
-        "stdout_equals": "{\"hex\":\"3031323334353637\",\"verified\":true}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "piece 1: 22528 bytes\ntcp a: script complete\npiece.bin: identical (22528 bytes)\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "Ensamblado de pieza de 6B a partir de 2 bloques (verificado: false)",
-      "stdin": "{\"op\":\"assemble-piece\",\"length\":6,\"blocks\":[[0,\"616263\"],[3,\"646566\"]],\"sha1\":\"0000000000000000000000000000000000000000\"}\n",
+      "key": "corrupt-piece-rejected",
+      "name": "rejects a piece whose SHA-1 does not match",
+      "stdin": "p='\\000\\001\\002\\003\\004\\005\\006\\007\\010\\011\\012\\013\\014\\015\\016\\017\\020\\021\\022\\023\\024\\025\\026\\027\\030\\031\\032\\033\\034\\035\\036\\037\\040\\041\\042\\043\\044\\045\\046\\047\\050\\051\\052\\053\\054\\055\\056\\057\\060\\061\\062\\063\\064\\065\\066\\067\\070\\071\\072\\073\\074\\075\\076\\077\\100\\101\\102\\103\\104\\105\\106\\107\\110\\111\\112\\113\\114\\115\\116\\117\\120\\121\\122\\123\\124\\125\\126\\127\\130\\131\\132\\133\\134\\135\\136\\137\\140\\141\\142\\143\\144\\145\\146\\147\\150\\151\\152\\153\\154\\155\\156\\157\\160\\161\\162\\163\\164\\165\\166\\167\\170\\171\\172\\173\\174\\175\\176\\177\\200\\201\\202\\203\\204\\205\\206\\207\\210\\211\\212\\213\\214\\215\\216\\217\\220\\221\\222\\223\\224\\225\\226\\227\\230\\231\\232\\233\\234\\235\\236\\237\\240\\241\\242\\243\\244\\245\\246\\247\\250\\251\\252\\253\\254\\255\\256\\257\\260\\261\\262\\263\\264\\265\\266\\267\\270\\271\\272\\273\\274\\275\\276\\277\\300\\301\\302\\303\\304\\305\\306\\307\\310\\311\\312\\313\\314\\315\\316\\317\\320\\321\\322\\323\\324\\325\\326\\327\\330\\331\\332\\333\\334\\335\\336\\337\\340\\341\\342\\343\\344\\345\\346\\347\\350\\351\\352\\353\\354\\355\\356\\357\\360\\361\\362\\363\\364\\365\\366\\367'\ni=0\nwhile [ $i -lt 600 ]; do printf \"%08d$p\" $i; i=$((i+1)); done > data.bin\nprintf 'd6:lengthi153600e4:name7:big.bin12:piece lengthi131072e6:pieces40:\\212\\276\\272\\245\\271\\301Z?\\234e6\\330t\\355\\375(j\\351\\275\\354\\312\\231g\\351\\365S\\000#\\005n\\2633\\004\\256d\\000\\260m\\263]e' > info.bin\n{ printf 'd8:announce31:http://tracker.invalid/announce4:info'; cat info.bin; printf 'e'; } > t.torrent\ncat > swarm.txt <<'EOF'\ntcp a\n  expect 13 \"BitTorrent protocol\" 0000000000000000 c366862d1068d3550d767a18a203a368fb8f783c \"-SC0001-shipcode0001\"\n  send 13 \"BitTorrent protocol\" 0000000000000000 c366862d1068d3550d767a18a203a368fb8f783c \"-XX0100-liar00000000\"\n  send 00000002 05 c0\n  expect 00000001 02\n  send 00000001 01\n  expect 0000000d 06 00000001 00000000 00004000  0000000d 06 00000001 00004000 00001800\n  send 00004009 07 00000001 00000000\n  send-file data.bin 131072 16384\n  send 00001809 07 00000001 00004000\n  send-file data.bin 7 6144\nEOF\nswarm start swarm.txt\nbt piece t.torrent 127.0.0.1:$(swarm port a) 1 piece.bin || echo \"exit=$?\"\nswarm stop\ntest -e piece.bin || echo \"no piece.bin\"\n",
       "expect": {
-        "stdout_equals": "{\"hex\":\"616263646566\",\"verified\":false}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "exit=1\ntcp a: script complete\nno piece.bin\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
       }
     },
     {
-      "key": "case-07",
-      "name": "Ensamblado de pieza de 2B a partir de 2 bloques (verificado: true)",
-      "stdin": "{\"op\":\"assemble-piece\",\"length\":2,\"blocks\":[[0,\"aa\"],[1,\"bb\"]],\"sha1\":\"65b1e351a6cbfeb41c927222bc9ef53aad3396b0\"}\n",
+      "key": "wrong-block-length-rejected",
+      "name": "rejects a block that is not the requested size",
+      "stdin": "p='\\000\\001\\002\\003\\004\\005\\006\\007\\010\\011\\012\\013\\014\\015\\016\\017\\020\\021\\022\\023\\024\\025\\026\\027\\030\\031\\032\\033\\034\\035\\036\\037\\040\\041\\042\\043\\044\\045\\046\\047\\050\\051\\052\\053\\054\\055\\056\\057\\060\\061\\062\\063\\064\\065\\066\\067\\070\\071\\072\\073\\074\\075\\076\\077\\100\\101\\102\\103\\104\\105\\106\\107\\110\\111\\112\\113\\114\\115\\116\\117\\120\\121\\122\\123\\124\\125\\126\\127\\130\\131\\132\\133\\134\\135\\136\\137\\140\\141\\142\\143\\144\\145\\146\\147\\150\\151\\152\\153\\154\\155\\156\\157\\160\\161\\162\\163\\164\\165\\166\\167\\170\\171\\172\\173\\174\\175\\176\\177\\200\\201\\202\\203\\204\\205\\206\\207\\210\\211\\212\\213\\214\\215\\216\\217\\220\\221\\222\\223\\224\\225\\226\\227\\230\\231\\232\\233\\234\\235\\236\\237\\240\\241\\242\\243\\244\\245\\246\\247\\250\\251\\252\\253\\254\\255\\256\\257\\260\\261\\262\\263\\264\\265\\266\\267\\270\\271\\272\\273\\274\\275\\276\\277\\300\\301\\302\\303\\304\\305\\306\\307\\310\\311\\312\\313\\314\\315\\316\\317\\320\\321\\322\\323\\324\\325\\326\\327\\330\\331\\332\\333\\334\\335\\336\\337\\340\\341\\342\\343\\344\\345\\346\\347\\350\\351\\352\\353\\354\\355\\356\\357\\360\\361\\362\\363\\364\\365\\366\\367'\ni=0\nwhile [ $i -lt 600 ]; do printf \"%08d$p\" $i; i=$((i+1)); done > data.bin\nprintf 'd6:lengthi153600e4:name7:big.bin12:piece lengthi131072e6:pieces40:\\212\\276\\272\\245\\271\\301Z?\\234e6\\330t\\355\\375(j\\351\\275\\354\\312\\231g\\351\\365S\\000#\\005n\\2633\\004\\256d\\000\\260m\\263]e' > info.bin\n{ printf 'd8:announce31:http://tracker.invalid/announce4:info'; cat info.bin; printf 'e'; } > t.torrent\ncat > swarm.txt <<'EOF'\ntcp a\n  expect 13 \"BitTorrent protocol\" 0000000000000000 c366862d1068d3550d767a18a203a368fb8f783c \"-SC0001-shipcode0001\"\n  send 13 \"BitTorrent protocol\" 0000000000000000 c366862d1068d3550d767a18a203a368fb8f783c \"-XX0100-shortblk0000\"\n  send 00000002 05 c0\n  expect 00000001 02\n  send 00000001 01\n  expect 0000000d 06 00000001 00000000 00004000  0000000d 06 00000001 00004000 00001800\n  send 000003f1 07 00000001 00000000\n  send-file data.bin 131072 1000\nEOF\nswarm start swarm.txt\nbt piece t.torrent 127.0.0.1:$(swarm port a) 1 piece.bin || echo \"exit=$?\"\nswarm stop\ntest -e piece.bin || echo \"no piece.bin\"\n",
       "expect": {
-        "stdout_equals": "{\"hex\":\"aabb\",\"verified\":true}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-08",
-      "name": "Ensamblado de pieza de 10B a partir de 2 bloques (verificado: true)",
-      "stdin": "{\"op\":\"assemble-piece\",\"length\":10,\"blocks\":[[0,\"0011223344\"],[5,\"5566778899\"]],\"sha1\":\"e214c74fc6cccf08b11b2e1ceba5e5e910d9bc74\"}\n",
-      "expect": {
-        "stdout_equals": "{\"hex\":\"00112233445566778899\",\"verified\":true}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-09",
-      "name": "Ensamblado de pieza de 3B a partir de 3 bloques (verificado: true)",
-      "stdin": "{\"op\":\"assemble-piece\",\"length\":3,\"blocks\":[[0,\"01\"],[1,\"02\"],[2,\"03\"]],\"sha1\":\"7037807198c22a7d2b0807371d763779a84fdfcf\"}\n",
-      "expect": {
-        "stdout_equals": "{\"hex\":\"010203\",\"verified\":true}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-10",
-      "name": "Ensamblado de pieza de 5B a partir de 1 bloques (verificado: true)",
-      "stdin": "{\"op\":\"assemble-piece\",\"length\":5,\"blocks\":[[0,\"68656c6c6f\"]],\"sha1\":\"aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d\"}\n",
-      "expect": {
-        "stdout_equals": "{\"hex\":\"68656c6c6f\",\"verified\":true}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "Ensamblado de pieza de 4B a partir de 1 bloques (verificado: true)",
-      "stdin": "{\"op\":\"assemble-piece\",\"length\":4,\"blocks\":[[0,\"00000000\"]],\"sha1\":\"9069ca78e7450a285173431b3e52c5c25299e473\"}\n",
-      "expect": {
-        "stdout_equals": "{\"hex\":\"00000000\",\"verified\":true}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "Ensamblado de pieza de 4B a partir de 1 bloques (verificado: true)",
-      "stdin": "{\"op\":\"assemble-piece\",\"length\":4,\"blocks\":[[0,\"ffffffff\"]],\"sha1\":\"d9be6524a5f5047db5866813acf3277892a7a30a\"}\n",
-      "expect": {
-        "stdout_equals": "{\"hex\":\"ffffffff\",\"verified\":true}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "Ensamblado de pieza de 8B a partir de 2 bloques (verificado: false)",
-      "stdin": "{\"op\":\"assemble-piece\",\"length\":8,\"blocks\":[[0,\"01020304\"],[4,\"05060708\"]],\"sha1\":\"0000000000000000000000000000000000000000\"}\n",
-      "expect": {
-        "stdout_equals": "{\"hex\":\"0102030405060708\",\"verified\":false}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "Ensamblado de pieza de 12B a partir de 3 bloques (verificado: true)",
-      "stdin": "{\"op\":\"assemble-piece\",\"length\":12,\"blocks\":[[0,\"61626364\"],[4,\"65666768\"],[8,\"696a6b6c\"]],\"sha1\":\"eb4608cebfcfd4df81410cbd06507ea6af978d9c\"}\n",
-      "expect": {
-        "stdout_equals": "{\"hex\":\"6162636465666768696a6b6c\",\"verified\":true}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "Ensamblado de pieza de 1B a partir de 1 bloques (verificado: true)",
-      "stdin": "{\"op\":\"assemble-piece\",\"length\":1,\"blocks\":[[0,\"ff\"]],\"sha1\":\"85e53271e14006f0265921d02d4d736cdc580b0b\"}\n",
-      "expect": {
-        "stdout_equals": "{\"hex\":\"ff\",\"verified\":true}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "Ensamblado de pieza de 16B a partir de 2 bloques (verificado: true)",
-      "stdin": "{\"op\":\"assemble-piece\",\"length\":16,\"blocks\":[[0,\"0001020304050607\"],[8,\"08090a0b0c0d0e0f\"]],\"sha1\":\"56178b86a57fac22899a9964185c2cc96e7da589\"}\n",
-      "expect": {
-        "stdout_equals": "{\"hex\":\"000102030405060708090a0b0c0d0e0f\",\"verified\":true}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "Ensamblado de pieza de 4B a partir de 1 bloques (verificado: true)",
-      "stdin": "{\"op\":\"assemble-piece\",\"length\":4,\"blocks\":[[0,\"11223344\"]],\"sha1\":\"fc9def6a4f847576458241bf11c2a906140b1db2\"}\n",
-      "expect": {
-        "stdout_equals": "{\"hex\":\"11223344\",\"verified\":true}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "Ensamblado de pieza de 6B a partir de 2 bloques (verificado: true)",
-      "stdin": "{\"op\":\"assemble-piece\",\"length\":6,\"blocks\":[[0,\"deadbeef\"],[4,\"cafe\"]],\"sha1\":\"780784506b71ac2342dd5b287f7c260af841436a\"}\n",
-      "expect": {
-        "stdout_equals": "{\"hex\":\"deadbeefcafe\",\"verified\":true}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza length menor a 1",
-      "stdin": "{\"op\":\"assemble-piece\",\"length\":0,\"blocks\":[],\"sha1\":\"0000000000000000000000000000000000000000\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza sha1 con longitud incorrecta",
-      "stdin": "{\"op\":\"assemble-piece\",\"length\":4,\"blocks\":[[0,\"61626364\"]],\"sha1\":\"123\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"assemble-piece\",",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "exit=1\ntcp a: script complete\nno piece.bin\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
       }
     }
   ]

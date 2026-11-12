@@ -1,27 +1,12 @@
 {
   "title": "Reintentos e integridad",
-  "summary": "Reasigna timeouts y piezas corruptas sin confiar inmediatamente en el mismo peer.",
+  "summary": "Descarta pares que mienten, se van o dejan de responder, y reasigna sus piezas pendientes a los demás.",
   "testLabels": {
-    "representative-case": "Prueba representativa de reintentos e integridad",
-    "case-02": "Penalización del peer defectuoso y reasignación al siguiente candidato disponible",
-    "case-03": "Penalización del peer defectuoso y reasignación al siguiente candidato disponible",
-    "case-04": "Penalización del peer defectuoso y reasignación al siguiente candidato disponible",
-    "case-05": "Penalización del peer defectuoso y reasignación al siguiente candidato disponible",
-    "case-06": "Penalización del peer defectuoso y reasignación al siguiente candidato disponible",
-    "case-07": "Penalización del peer defectuoso y reasignación al siguiente candidato disponible",
-    "case-08": "Penalización del peer defectuoso y reasignación al siguiente candidato disponible",
-    "case-09": "Penalización del peer defectuoso y reasignación al siguiente candidato disponible",
-    "case-10": "Penalización del peer defectuoso y reasignación al siguiente candidato disponible",
-    "case-11": "Penalización del peer defectuoso y reasignación al siguiente candidato disponible",
-    "case-12": "Penalización del peer defectuoso y reasignación al siguiente candidato disponible",
-    "case-13": "Penalización del peer defectuoso y reasignación al siguiente candidato disponible",
-    "case-14": "Penalización del peer defectuoso y reasignación al siguiente candidato disponible",
-    "case-15": "Penalización del peer defectuoso y reasignación al siguiente candidato disponible",
-    "case-16": "Penalización del peer defectuoso y reasignación al siguiente candidato disponible",
-    "case-17": "Penalización del peer defectuoso y reasignación al siguiente candidato disponible",
-    "case-18": "Penalización del peer defectuoso y reasignación al siguiente candidato disponible",
-    "case-19": "Rechaza número de pieza negativo",
-    "case-20": "Rechaza solicitud sin failedPeer",
-    "case-21": "Rechaza sintaxis inválida"
+    "corrupt-piece-retried-elsewhere": "Descarga de nuevo en otro par una pieza corrupta",
+    "peer-disconnects-mid-piece": "Reasigna el trabajo de un par que se desconecta",
+    "reassignment-balances-peers": "Reparte las piezas reasignadas entre los pares restantes",
+    "silent-peer-times-out": "Abandona a un par que deja de responder 5 segundos",
+    "chained-failures": "Nunca vuelve a usar un par que ya falló",
+    "only-source-corrupt": "Falla si ningún otro par tiene la pieza corrupta"
   }
 }

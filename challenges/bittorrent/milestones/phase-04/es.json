@@ -1,4 +1,4 @@
 {
-  "title": "Descargar el fichero",
-  "description": "Varios pares en paralelo, reintentos y ensamblado final en disco."
+  "title": "Descargar el archivo",
+  "description": "El archivo completo de un par, luego de varios en paralelo, resistiendo piezas corruptas y pares que fallan."
 }
