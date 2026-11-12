@@ -1,7 +1,8 @@
 {
   "stableKey": "delete-and-exists",
   "slug": "delete-and-exists",
-  "position": 4,
+  "position": 5,
   "milestoneKey": "phase-02",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }

@@ -4,8 +4,8 @@
   "difficulty": "intermediate",
   "tags": ["resp", "tcp", "events", "expiry"],
   "languages": ["go", "rust", "python"],
-  "estimatedHours": 14,
-  "status": "soon",
+  "estimatedHours": 20,
+  "status": "beta",
   "publishedAt": "2026-08-01",
   "defaultLocale": "es"
 }

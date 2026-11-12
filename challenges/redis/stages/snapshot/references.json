@@ -1,0 +1,8 @@
+{
+  "atomic-rename": {
+    "default": "https://man7.org/linux/man-pages/man2/rename.2.html",
+    "go": "https://pkg.go.dev/os#Rename",
+    "rust": "https://doc.rust-lang.org/std/fs/fn.rename.html",
+    "python": "https://docs.python.org/3/library/os.html#os.replace"
+  }
+}

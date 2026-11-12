@@ -1,7 +1,8 @@
 {
   "stableKey": "ttl",
   "slug": "ttl",
-  "position": 6,
+  "position": 8,
   "milestoneKey": "phase-03",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }

@@ -1,4 +1,4 @@
 {
   "title": "El tiempo importa",
-  "description": "TTL, expiración perezosa y activa, y comandos sobre listas."
+  "description": "Plazos con EXPIRE y TTL, expiración perezosa al leer una clave y expiración activa en segundo plano."
 }

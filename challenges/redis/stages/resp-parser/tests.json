@@ -1,212 +1,104 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 10000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "RESP parser representative case",
-      "stdin": "{\"op\":\"parse-resp\",\"raw\":\"*2\\r\\n$4\\r\\nECHO\\r\\n$3\\r\\nhey\\r\\n\"}\n",
+      "key": "ping-replies-pong",
+      "name": "PING answers +PONG",
+      "stdin": "A: PING\n",
       "expect": {
-        "stdout_equals": "{\"value\":[\"ECHO\",\"hey\"],\"consumed\":23}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "A> PING\nA< +PONG\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "cadena simple positiva",
-      "stdin": "{\"op\":\"parse-resp\",\"raw\":\"+OK\\r\\n\"}\n",
+      "key": "command-names-ignore-case",
+      "name": "Command names ignore letter case",
+      "stdin": "A: ping\nA: PiNg\n",
       "expect": {
-        "stdout_equals": "{\"value\":\"OK\",\"consumed\":5}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "A> ping\nA< +PONG\\r\\n\nA> PiNg\nA< +PONG\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "cadena simple pong",
-      "stdin": "{\"op\":\"parse-resp\",\"raw\":\"+PONG\\r\\n\"}\n",
+      "key": "ping-message-returns-bulk",
+      "name": "PING with a message returns it as a bulk string",
+      "stdin": "A: PING hello\nA: PING \"hello world\"\n",
       "expect": {
-        "stdout_equals": "{\"value\":\"PONG\",\"consumed\":7}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "A> PING hello\nA< $5\\r\\nhello\\r\\n\nA> PING \"hello world\"\nA< $11\\r\\nhello world\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "error simple",
-      "stdin": "{\"op\":\"parse-resp\",\"raw\":\"-Error message\\r\\n\"}\n",
+      "key": "bulk-payloads-are-binary-safe",
+      "name": "Bulk payloads keep empty, CRLF, UTF-8 and long content",
+      "stdin": "A: PING \"\"\nA: PING \"line\\r\\nbreak\"\nA: PING \"caf\\xc3\\xa9\"\nA: PING abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij\n",
       "expect": {
-        "stdout_equals": "{\"value\":{\"error\":\"Error message\"},\"consumed\":16}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "A> PING \"\"\nA< $0\\r\\n\\r\\n\nA> PING \"line\\r\\nbreak\"\nA< $11\\r\\nline\\r\\nbreak\\r\\n\nA> PING \"caf\\xc3\\xa9\"\nA< $5\\r\\ncaf\\xc3\\xa9\\r\\n\nA> PING abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij\nA< $120\\r\\nabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "entero positivo",
-      "stdin": "{\"op\":\"parse-resp\",\"raw\":\":1000\\r\\n\"}\n",
+      "key": "several-commands-per-connection",
+      "name": "One connection sends several commands in turn",
+      "stdin": "A: PING\nA: PING one\nA: ping\nA: PING two\n",
       "expect": {
-        "stdout_equals": "{\"value\":1000,\"consumed\":7}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "A> PING\nA< +PONG\\r\\n\nA> PING one\nA< $3\\r\\none\\r\\n\nA> ping\nA< +PONG\\r\\n\nA> PING two\nA< $3\\r\\ntwo\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "entero cero",
-      "stdin": "{\"op\":\"parse-resp\",\"raw\":\":0\\r\\n\"}\n",
+      "key": "pipelined-commands",
+      "name": "Three commands in one write get three replies in order",
+      "stdin": "raw A \"*1\\r\\n$4\\r\\nPING\\r\\n*2\\r\\n$4\\r\\nPING\\r\\n$3\\r\\nabc\\r\\n*1\\r\\n$4\\r\\nping\\r\\n\"\nread A 3\n",
       "expect": {
-        "stdout_equals": "{\"value\":0,\"consumed\":4}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "A> \"*1\\r\\n$4\\r\\nPING\\r\\n*2\\r\\n$4\\r\\nPING\\r\\n$3\\r\\nabc\\r\\n*1\\r\\n$4\\r\\nping\\r\\n\"\nA< +PONG\\r\\n\nA< $3\\r\\nabc\\r\\n\nA< +PONG\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "entero negativo",
-      "stdin": "{\"op\":\"parse-resp\",\"raw\":\":-42\\r\\n\"}\n",
+      "key": "command-split-across-writes",
+      "name": "A command split across three writes is answered once complete",
+      "stdin": "raw A \"*2\\r\\n$4\\r\\nPI\"\nsleep 100\nraw A \"NG\\r\\n$5\\r\\nhel\"\nsleep 100\nraw A \"lo\\r\\n\"\nread A\n",
       "expect": {
-        "stdout_equals": "{\"value\":-42,\"consumed\":6}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "A> \"*2\\r\\n$4\\r\\nPI\"\n-- sleep 100\nA> \"NG\\r\\n$5\\r\\nhel\"\n-- sleep 100\nA> \"lo\\r\\n\"\nA< $5\\r\\nhello\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "bulk string normal",
-      "stdin": "{\"op\":\"parse-resp\",\"raw\":\"$5\\r\\nhello\\r\\n\"}\n",
+      "key": "split-between-cr-and-lf",
+      "name": "Fragments that split CR from LF are reassembled",
+      "stdin": "raw A \"*1\\r\"\nsleep 100\nraw A \"\\n$4\\r\\nPING\\r\"\nsleep 100\nraw A \"\\n\"\nread A\n",
       "expect": {
-        "stdout_equals": "{\"value\":\"hello\",\"consumed\":11}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "A> \"*1\\r\"\n-- sleep 100\nA> \"\\n$4\\r\\nPING\\r\"\n-- sleep 100\nA> \"\\n\"\nA< +PONG\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "bulk string vacío",
-      "stdin": "{\"op\":\"parse-resp\",\"raw\":\"$0\\r\\n\\r\\n\"}\n",
+      "key": "pipeline-ending-mid-command",
+      "name": "A complete command is answered while the next one is still partial",
+      "stdin": "raw A \"*1\\r\\n$4\\r\\nPING\\r\\n*2\\r\\n$4\\r\\nPING\\r\\n$2\\r\\nh\"\nread A\nsleep 100\nraw A \"i\\r\\n\"\nread A\n",
       "expect": {
-        "stdout_equals": "{\"value\":\"\",\"consumed\":6}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "A> \"*1\\r\\n$4\\r\\nPING\\r\\n*2\\r\\n$4\\r\\nPING\\r\\n$2\\r\\nh\"\nA< +PONG\\r\\n\n-- sleep 100\nA> \"i\\r\\n\"\nA< $2\\r\\nhi\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "bulk string nulo",
-      "stdin": "{\"op\":\"parse-resp\",\"raw\":\"$-1\\r\\n\"}\n",
+      "key": "sequential-connections",
+      "name": "Connections opened one after another are all served",
+      "stdin": "A: PING\nclose A\nB: PING b\nclose B\nC: PING\n",
       "expect": {
-        "stdout_equals": "{\"value\":null,\"consumed\":5}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "A> PING\nA< +PONG\\r\\n\n-- close A\nB> PING b\nB< $1\\r\\nb\\r\\n\n-- close B\nC> PING\nC< +PONG\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-11",
-      "name": "arreglo vacío",
-      "stdin": "{\"op\":\"parse-resp\",\"raw\":\"*0\\r\\n\"}\n",
+      "key": "disconnect-mid-command",
+      "name": "A client that leaves mid-command does not stop the server",
+      "stdin": "raw A \"*2\\r\\n$4\\r\\nPING\\r\\n$5\\r\\nhal\"\nclose A\nB: PING\n",
       "expect": {
-        "stdout_equals": "{\"value\":[],\"consumed\":4}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "A> \"*2\\r\\n$4\\r\\nPING\\r\\n$5\\r\\nhal\"\n-- close A\nB> PING\nB< +PONG\\r\\n\n",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "arreglo con un elemento",
-      "stdin": "{\"op\":\"parse-resp\",\"raw\":\"*1\\r\\n$4\\r\\nPING\\r\\n\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":[\"PING\"],\"consumed\":14}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "arreglo con tres elementos",
-      "stdin": "{\"op\":\"parse-resp\",\"raw\":\"*3\\r\\n$3\\r\\nSET\\r\\n$1\\r\\na\\r\\n$1\\r\\n1\\r\\n\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":[\"SET\",\"a\",\"1\"],\"consumed\":26}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "arreglo mixto",
-      "stdin": "{\"op\":\"parse-resp\",\"raw\":\"*2\\r\\n:1\\r\\n$2\\r\\nok\\r\\n\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":[1,\"ok\"],\"consumed\":14}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "arreglo anidado",
-      "stdin": "{\"op\":\"parse-resp\",\"raw\":\"*2\\r\\n*1\\r\\n$1\\r\\nx\\r\\n$1\\r\\ny\\r\\n\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":[[\"x\"],\"y\"],\"consumed\":18}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "bulk string con espacios",
-      "stdin": "{\"op\":\"parse-resp\",\"raw\":\"$11\\r\\nhello world\\r\\n\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":\"hello world\",\"consumed\":18}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "consumo exacto ignorando trailing bytes",
-      "stdin": "{\"op\":\"parse-resp\",\"raw\":\"+OK\\r\\nEXTRA_DATA\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":\"OK\",\"consumed\":5}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "arreglo nulo (*-1)",
-      "stdin": "{\"op\":\"parse-resp\",\"raw\":\"*-1\\r\\n\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":null,\"consumed\":5}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza prefijo de tipo desconocido",
-      "stdin": "{\"op\":\"parse-resp\",\"raw\":\"?unknown\\r\\n\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza buffer incompleto",
-      "stdin": "{\"op\":\"parse-resp\",\"raw\":\"$10\\r\\nincomplete\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"parse-resp\",\"raw\":",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]

@@ -1,0 +1,213 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "RESP parser representative case",
+      "stdin": "{\"op\":\"parse-resp\",\"raw\":\"*2\\r\\n$4\\r\\nECHO\\r\\n$3\\r\\nhey\\r\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":[\"ECHO\",\"hey\"],\"consumed\":23}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "cadena simple positiva",
+      "stdin": "{\"op\":\"parse-resp\",\"raw\":\"+OK\\r\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":\"OK\",\"consumed\":5}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "cadena simple pong",
+      "stdin": "{\"op\":\"parse-resp\",\"raw\":\"+PONG\\r\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":\"PONG\",\"consumed\":7}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "error simple",
+      "stdin": "{\"op\":\"parse-resp\",\"raw\":\"-Error message\\r\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":{\"error\":\"Error message\"},\"consumed\":16}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "entero positivo",
+      "stdin": "{\"op\":\"parse-resp\",\"raw\":\":1000\\r\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":1000,\"consumed\":7}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "entero cero",
+      "stdin": "{\"op\":\"parse-resp\",\"raw\":\":0\\r\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":0,\"consumed\":4}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "entero negativo",
+      "stdin": "{\"op\":\"parse-resp\",\"raw\":\":-42\\r\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":-42,\"consumed\":6}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "bulk string normal",
+      "stdin": "{\"op\":\"parse-resp\",\"raw\":\"$5\\r\\nhello\\r\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":\"hello\",\"consumed\":11}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "bulk string vacío",
+      "stdin": "{\"op\":\"parse-resp\",\"raw\":\"$0\\r\\n\\r\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":\"\",\"consumed\":6}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "bulk string nulo",
+      "stdin": "{\"op\":\"parse-resp\",\"raw\":\"$-1\\r\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":null,\"consumed\":5}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "arreglo vacío",
+      "stdin": "{\"op\":\"parse-resp\",\"raw\":\"*0\\r\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":[],\"consumed\":4}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "arreglo con un elemento",
+      "stdin": "{\"op\":\"parse-resp\",\"raw\":\"*1\\r\\n$4\\r\\nPING\\r\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":[\"PING\"],\"consumed\":14}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "arreglo con tres elementos",
+      "stdin": "{\"op\":\"parse-resp\",\"raw\":\"*3\\r\\n$3\\r\\nSET\\r\\n$1\\r\\na\\r\\n$1\\r\\n1\\r\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":[\"SET\",\"a\",\"1\"],\"consumed\":26}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "arreglo mixto",
+      "stdin": "{\"op\":\"parse-resp\",\"raw\":\"*2\\r\\n:1\\r\\n$2\\r\\nok\\r\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":[1,\"ok\"],\"consumed\":14}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "arreglo anidado",
+      "stdin": "{\"op\":\"parse-resp\",\"raw\":\"*2\\r\\n*1\\r\\n$1\\r\\nx\\r\\n$1\\r\\ny\\r\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":[[\"x\"],\"y\"],\"consumed\":18}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "bulk string con espacios",
+      "stdin": "{\"op\":\"parse-resp\",\"raw\":\"$11\\r\\nhello world\\r\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":\"hello world\",\"consumed\":18}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "consumo exacto ignorando trailing bytes",
+      "stdin": "{\"op\":\"parse-resp\",\"raw\":\"+OK\\r\\nEXTRA_DATA\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":\"OK\",\"consumed\":5}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "arreglo nulo (*-1)",
+      "stdin": "{\"op\":\"parse-resp\",\"raw\":\"*-1\\r\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":null,\"consumed\":5}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza prefijo de tipo desconocido",
+      "stdin": "{\"op\":\"parse-resp\",\"raw\":\"?unknown\\r\\n\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza buffer incompleto",
+      "stdin": "{\"op\":\"parse-resp\",\"raw\":\"$10\\r\\nincomplete\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza JSON malformado",
+      "stdin": "{\"op\":\"parse-resp\",\"raw\":",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}

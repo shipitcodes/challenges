@@ -1,7 +1,8 @@
 {
   "stableKey": "set-and-get",
   "slug": "set-and-get",
-  "position": 3,
+  "position": 4,
   "milestoneKey": "phase-02",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }

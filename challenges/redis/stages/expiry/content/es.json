@@ -1,27 +1,14 @@
 {
-  "title": "Expiración perezosa y activa",
-  "summary": "Descarta claves vencidas al leerlas y mediante muestreo sin bloquear el servidor.",
+  "title": "Expiración activa",
+  "summary": "Elimina en segundo plano las claves vencidas, aunque nadie las lea, sin bloquear a los clientes.",
   "testLabels": {
-    "representative-case": "Prueba representativa de expiración perezosa y activa",
-    "case-02": "Muestreo donde todas las claves expiran",
-    "case-03": "Muestreo donde ninguna clave ha expirado aún",
-    "case-04": "Claves persistentes sin TTL nunca expiran",
-    "case-05": "Clave con tiempo de expiración igual a nowMs",
-    "case-06": "Muestreo que solo inspecciona una parte de las claves",
-    "case-07": "Muestra vacía no elimina ninguna clave",
-    "case-08": "Sin claves registradas en el ciclo",
-    "case-09": "Varias claves sin expiración",
-    "case-10": "Preserva ordenamiento alfabético en resultados",
-    "case-11": "Preserva ordenamiento en claves no expiradas",
-    "case-12": "Reloj fijado en 0 ms",
-    "case-13": "Claves fuera del sample no son procesadas",
-    "case-14": "Tiempos de expiración de 64 bits",
-    "case-15": "Elemento de muestra no existe en la base",
-    "case-16": "Muestra diversa de cinco claves",
-    "case-17": "Prueba atómica de expiración unitaria",
-    "case-18": "Prueba atómica de retención unitaria",
-    "case-19": "Rechaza tiempo actual negativo",
-    "case-20": "Rechaza tupla de clave sin formato correcto",
-    "case-21": "Rechaza payload roto"
+    "unread-keys-are-removed": "Las claves vencidas que nadie lee se eliminan en segundo plano",
+    "only-expired-keys-are-removed": "La expiración activa conserva claves persistentes y claves con tiempo restante",
+    "many-keys-are-removed": "Cincuenta claves vencidas se eliminan todas sin leerlas",
+    "expired-lists-are-removed": "Las listas vencidas también se eliminan en segundo plano",
+    "persist-cancels-expiry": "PERSIST evita la eliminación en segundo plano",
+    "overwrite-cancels-expiry": "Sobrescribir una clave con SET cancela su plazo anterior",
+    "extended-deadline-is-respected": "Se respeta un plazo posterior fijado con PEXPIRE",
+    "recreated-key-survives-old-deadline": "Una clave borrada y recreada no hereda el plazo anterior"
   }
 }

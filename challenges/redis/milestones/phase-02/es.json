@@ -1,4 +1,4 @@
 {
   "title": "Un almacén de verdad",
-  "description": "SET, GET, DEL, tipos de datos y errores compatibles."
+  "description": "Cadenas y listas compartidas por todos los clientes: SET, GET, DEL, EXISTS, DBSIZE, comandos de listas, TYPE y WRONGTYPE."
 }

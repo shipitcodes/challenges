@@ -1,194 +1,113 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 15000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Persistent snapshot representative case",
-      "stdin": "{\"op\":\"snapshot\",\"nowMs\":100,\"entries\":[[\"b\",\"2\",null],[\"a\",\"1\",200]]}\n",
+      "key": "save-and-restart-restores-strings",
+      "name": "SAVE writes a snapshot that a restart loads",
+      "stdin": "A: SET a 1\nA: SET b \"two words\"\nA: SAVE\nrestart\nA: GET a\nA: GET b\nA: DBSIZE\n",
       "expect": {
-        "stdout_equals": "{\"records\":[[\"a\",\"1\",200],[\"b\",\"2\",null]]}\n",
+        "stdout_equals": "A> SET a 1\nA< +OK\\r\\n\nA> SET b \"two words\"\nA< +OK\\r\\n\nA> SAVE\nA< +OK\\r\\n\n-- restart\nA> GET a\nA< $1\\r\\n1\\r\\n\nA> GET b\nA< $9\\r\\ntwo words\\r\\n\nA> DBSIZE\nA< :2\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "filtra entradas ya expiradas",
-      "stdin": "{\"op\":\"snapshot\",\"nowMs\":500,\"entries\":[[\"expirada\",\"val1\",400],[\"vigente\",\"val2\",600]]}\n",
+      "key": "restart-without-snapshot-is-empty",
+      "name": "Without a snapshot the server restarts empty",
+      "stdin": "A: SET a 1\nrestart\nA: DBSIZE\nA: GET a\n",
       "expect": {
-        "stdout_equals": "{\"records\":[[\"vigente\",\"val2\",600]]}\n",
+        "stdout_equals": "A> SET a 1\nA< +OK\\r\\n\n-- restart\nA> DBSIZE\nA< :0\\r\\n\nA> GET a\nA< $-1\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "clave que expira en nowMs exacto se descarta",
-      "stdin": "{\"op\":\"snapshot\",\"nowMs\":1000,\"entries\":[[\"exact\",\"v\",1000]]}\n",
+      "key": "unsaved-writes-are-lost",
+      "name": "Writes after the last SAVE are lost in a crash",
+      "stdin": "A: SET a 1\nA: SAVE\nA: SET b 2\nA: DEL a\nrestart\nA: GET a\nA: GET b\n",
       "expect": {
-        "stdout_equals": "{\"records\":[]}\n",
+        "stdout_equals": "A> SET a 1\nA< +OK\\r\\n\nA> SAVE\nA< +OK\\r\\n\nA> SET b 2\nA< +OK\\r\\n\nA> DEL a\nA< :1\\r\\n\n-- restart\nA> GET a\nA< $1\\r\\n1\\r\\n\nA> GET b\nA< $-1\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "orden lexicográfico de registros por clave",
-      "stdin": "{\"op\":\"snapshot\",\"nowMs\":100,\"entries\":[[\"z\",\"3\",null],[\"a\",\"1\",null],[\"m\",\"2\",null]]}\n",
+      "key": "save-replaces-previous-snapshot",
+      "name": "A new SAVE replaces the previous snapshot",
+      "stdin": "A: SET a 1\nA: SAVE\nA: DEL a\nA: SET b 2\nA: SAVE\nrestart\nA: EXISTS a\nA: GET b\n",
       "expect": {
-        "stdout_equals": "{\"records\":[[\"a\",\"1\",null],[\"m\",\"2\",null],[\"z\",\"3\",null]]}\n",
+        "stdout_equals": "A> SET a 1\nA< +OK\\r\\n\nA> SAVE\nA< +OK\\r\\n\nA> DEL a\nA< :1\\r\\n\nA> SET b 2\nA< +OK\\r\\n\nA> SAVE\nA< +OK\\r\\n\n-- restart\nA> EXISTS a\nA< :0\\r\\n\nA> GET b\nA< $1\\r\\n2\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "todas las claves expiradas",
-      "stdin": "{\"op\":\"snapshot\",\"nowMs\":2000,\"entries\":[[\"k1\",\"v1\",1000],[\"k2\",\"v2\",1500]]}\n",
+      "key": "lists-survive-restart",
+      "name": "Lists and their order survive a restart",
+      "stdin": "A: RPUSH l a \"b c\" \"\"\nA: LPUSH l z\nA: SET s v\nA: SAVE\nrestart\nA: LRANGE l 0 -1\nA: TYPE l\nA: TYPE s\n",
       "expect": {
-        "stdout_equals": "{\"records\":[]}\n",
+        "stdout_equals": "A> RPUSH l a \"b c\" \"\"\nA< :3\\r\\n\nA> LPUSH l z\nA< :4\\r\\n\nA> SET s v\nA< +OK\\r\\n\nA> SAVE\nA< +OK\\r\\n\n-- restart\nA> LRANGE l 0 -1\nA< *4\\r\\n$1\\r\\nz\\r\\n$1\\r\\na\\r\\n$3\\r\\nb c\\r\\n$0\\r\\n\\r\\n\nA> TYPE l\nA< +list\\r\\n\nA> TYPE s\nA< +string\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "lista de entradas vacía",
-      "stdin": "{\"op\":\"snapshot\",\"nowMs\":100,\"entries\":[]}\n",
+      "key": "binary-data-survives-restart",
+      "name": "Arbitrary bytes in keys and values survive a restart",
+      "stdin": "A: SET \"k\\r\\n\" \"\\x00\\xff\\r\\nend\"\nA: SET empty \"\"\nA: SET \"\" \"empty key\"\nA: RPUSH bl \"\\r\\n\" \"\\x00\"\nA: SAVE\nrestart\nA: GET \"k\\r\\n\"\nA: GET empty\nA: GET \"\"\nA: LRANGE bl 0 -1\nA: DBSIZE\n",
       "expect": {
-        "stdout_equals": "{\"records\":[]}\n",
+        "stdout_equals": "A> SET \"k\\r\\n\" \"\\x00\\xff\\r\\nend\"\nA< +OK\\r\\n\nA> SET empty \"\"\nA< +OK\\r\\n\nA> SET \"\" \"empty key\"\nA< +OK\\r\\n\nA> RPUSH bl \"\\r\\n\" \"\\x00\"\nA< :2\\r\\n\nA> SAVE\nA< +OK\\r\\n\n-- restart\nA> GET \"k\\r\\n\"\nA< $7\\r\\n\\x00\\xff\\r\\nend\\r\\n\nA> GET empty\nA< $0\\r\\n\\r\\n\nA> GET \"\"\nA< $9\\r\\nempty key\\r\\n\nA> LRANGE bl 0 -1\nA< *2\\r\\n$2\\r\\n\\r\\n\\r\\n$1\\r\\n\\x00\\r\\n\nA> DBSIZE\nA< :4\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "múltiples claves persistentes sin ttl",
-      "stdin": "{\"op\":\"snapshot\",\"nowMs\":10000,\"entries\":[[\"x\",\"uno\",null],[\"y\",\"dos\",null]]}\n",
+      "key": "ttl-survives-restart",
+      "name": "Deadlines survive a restart",
+      "stdin": "A: SET k v EX 100\nA: SET p v\nA: SAVE\nrestart\nrange A 95 100 TTL k\nA: TTL p\n",
       "expect": {
-        "stdout_equals": "{\"records\":[[\"x\",\"uno\",null],[\"y\",\"dos\",null]]}\n",
+        "stdout_equals": "A> SET k v EX 100\nA< +OK\\r\\n\nA> SET p v\nA< +OK\\r\\n\nA> SAVE\nA< +OK\\r\\n\n-- restart\nA> TTL k\nA< (integer in 95..100)\nA> TTL p\nA< :-1\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "valores con espacios y caracteres especiales",
-      "stdin": "{\"op\":\"snapshot\",\"nowMs\":50,\"entries\":[[\"saludo\",\"hola mundo con espacios\",null]]}\n",
+      "key": "expired-keys-are-not-restored",
+      "name": "Keys that expired while the server was down are not loaded",
+      "stdin": "A: SET k v PX 600\nA: SET p v\nA: SAVE\nsleep 1200\nrestart\nA: DBSIZE\nA: GET k\nA: GET p\n",
       "expect": {
-        "stdout_equals": "{\"records\":[[\"saludo\",\"hola mundo con espacios\",null]]}\n",
+        "stdout_equals": "A> SET k v PX 600\nA< +OK\\r\\n\nA> SET p v\nA< +OK\\r\\n\nA> SAVE\nA< +OK\\r\\n\n-- sleep 1200\n-- restart\nA> DBSIZE\nA< :1\\r\\n\nA> GET k\nA< $-1\\r\\n\nA> GET p\nA< $1\\r\\nv\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "valores con cadenas vacías",
-      "stdin": "{\"op\":\"snapshot\",\"nowMs\":100,\"entries\":[[\"vacio\",\"\",null]]}\n",
+      "key": "deadlines-are-absolute",
+      "name": "A restored deadline keeps counting from the original time",
+      "stdin": "A: SET k v PX 4000\nA: SAVE\nsleep 1500\nrestart\nA: GET k\nsleep 3000\nA: GET k\n",
       "expect": {
-        "stdout_equals": "{\"records\":[[\"vacio\",\"\",null]]}\n",
+        "stdout_equals": "A> SET k v PX 4000\nA< +OK\\r\\n\nA> SAVE\nA< +OK\\r\\n\n-- sleep 1500\n-- restart\nA> GET k\nA< $1\\r\\nv\\r\\n\n-- sleep 3000\nA> GET k\nA< $-1\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "claves con prefijos numéricos",
-      "stdin": "{\"op\":\"snapshot\",\"nowMs\":100,\"entries\":[[\"10\",\"diez\",null],[\"2\",\"dos\",null],[\"1\",\"uno\",null]]}\n",
+      "key": "dbfilename-is-honored",
+      "name": "The snapshot lives in --dir under the --dbfilename name",
+      "stdin": "A: SET a 1\nA: SAVE\nrestart --dbfilename other.rdb\nA: DBSIZE\nA: SET z 9\nA: SAVE\nrestart --dbfilename dump.rdb\nA: GET a\nA: EXISTS z\n",
       "expect": {
-        "stdout_equals": "{\"records\":[[\"1\",\"uno\",null],[\"10\",\"diez\",null],[\"2\",\"dos\",null]]}\n",
+        "stdout_equals": "A> SET a 1\nA< +OK\\r\\n\nA> SAVE\nA< +OK\\r\\n\n-- restart --dbfilename other.rdb\nA> DBSIZE\nA< :0\\r\\n\nA> SET z 9\nA< +OK\\r\\n\nA> SAVE\nA< +OK\\r\\n\n-- restart --dbfilename dump.rdb\nA> GET a\nA< $1\\r\\n1\\r\\n\nA> EXISTS z\nA< :0\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-11",
-      "name": "expiración con marcas de tiempo grandes",
-      "stdin": "{\"op\":\"snapshot\",\"nowMs\":1700000000000,\"entries\":[[\"futuro\",\"ok\",1800000000000],[\"pasado\",\"no\",1600000000000]]}\n",
+      "key": "save-arity-and-empty-database",
+      "name": "SAVE rejects arguments and an empty database restarts empty",
+      "stdin": "A: SAVE now\nA: SAVE\nrestart\nA: DBSIZE\n",
       "expect": {
-        "stdout_equals": "{\"records\":[[\"futuro\",\"ok\",1800000000000]]}\n",
+        "stdout_equals": "A> SAVE now\nA< -ERR wrong number of arguments for 'save' command\\r\\n\nA> SAVE\nA< +OK\\r\\n\n-- restart\nA> DBSIZE\nA< :0\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-12",
-      "name": "un solo registro válido",
-      "stdin": "{\"op\":\"snapshot\",\"nowMs\":50,\"entries\":[[\"unico\",\"valor\",100]]}\n",
+      "key": "many-keys-survive-restart",
+      "name": "Twenty-five keys survive a restart",
+      "stdin": "send A SET user:1 v1\nsend A SET user:2 v2\nsend A SET user:3 v3\nsend A SET user:4 v4\nsend A SET user:5 v5\nsend A SET user:6 v6\nsend A SET user:7 v7\nsend A SET user:8 v8\nsend A SET user:9 v9\nsend A SET user:10 v10\nsend A SET user:11 v11\nsend A SET user:12 v12\nsend A SET user:13 v13\nsend A SET user:14 v14\nsend A SET user:15 v15\nsend A SET user:16 v16\nsend A SET user:17 v17\nsend A SET user:18 v18\nsend A SET user:19 v19\nsend A SET user:20 v20\nsend A SET user:21 v21\nsend A SET user:22 v22\nsend A SET user:23 v23\nsend A SET user:24 v24\nsend A SET user:25 v25\nread A 25\nA: SAVE\nrestart\nA: DBSIZE\nA: GET user:17\nA: GET user:25\n",
       "expect": {
-        "stdout_equals": "{\"records\":[[\"unico\",\"valor\",100]]}\n",
+        "stdout_equals": "A> SET user:1 v1\nA> SET user:2 v2\nA> SET user:3 v3\nA> SET user:4 v4\nA> SET user:5 v5\nA> SET user:6 v6\nA> SET user:7 v7\nA> SET user:8 v8\nA> SET user:9 v9\nA> SET user:10 v10\nA> SET user:11 v11\nA> SET user:12 v12\nA> SET user:13 v13\nA> SET user:14 v14\nA> SET user:15 v15\nA> SET user:16 v16\nA> SET user:17 v17\nA> SET user:18 v18\nA> SET user:19 v19\nA> SET user:20 v20\nA> SET user:21 v21\nA> SET user:22 v22\nA> SET user:23 v23\nA> SET user:24 v24\nA> SET user:25 v25\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA> SAVE\nA< +OK\\r\\n\n-- restart\nA> DBSIZE\nA< :25\\r\\n\nA> GET user:17\nA< $3\\r\\nv17\\r\\n\nA> GET user:25\nA< $3\\r\\nv25\\r\\n\n",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "preserva mayúsculas y minúsculas en claves ordenadas",
-      "stdin": "{\"op\":\"snapshot\",\"nowMs\":10,\"entries\":[[\"b\",\"lower_b\",null],[\"A\",\"upper_a\",null],[\"a\",\"lower_a\",null]]}\n",
-      "expect": {
-        "stdout_equals": "{\"records\":[[\"A\",\"upper_a\",null],[\"a\",\"lower_a\",null],[\"b\",\"lower_b\",null]]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "cinco registros con mezcla de persistencia y expiración",
-      "stdin": "{\"op\":\"snapshot\",\"nowMs\":150,\"entries\":[[\"e1\",\"v\",100],[\"p1\",\"v\",null],[\"e2\",\"v\",200],[\"e3\",\"v\",150],[\"p2\",\"v\",null]]}\n",
-      "expect": {
-        "stdout_equals": "{\"records\":[[\"e2\",\"v\",200],[\"p1\",\"v\",null],[\"p2\",\"v\",null]]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "claves con dos puntos y nombres estructurados",
-      "stdin": "{\"op\":\"snapshot\",\"nowMs\":10,\"entries\":[[\"user:2\",\"bob\",null],[\"user:1\",\"alice\",null]]}\n",
-      "expect": {
-        "stdout_equals": "{\"records\":[[\"user:1\",\"alice\",null],[\"user:2\",\"bob\",null]]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "valores con caracteres numéricos",
-      "stdin": "{\"op\":\"snapshot\",\"nowMs\":100,\"entries\":[[\"contador\",\"42\",null]]}\n",
-      "expect": {
-        "stdout_equals": "{\"records\":[[\"contador\",\"42\",null]]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "nowMs en 0 preserva claves con expiración positiva",
-      "stdin": "{\"op\":\"snapshot\",\"nowMs\":0,\"entries\":[[\"k\",\"v\",1]]}\n",
-      "expect": {
-        "stdout_equals": "{\"records\":[[\"k\",\"v\",1]]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "instantánea con valores unicode",
-      "stdin": "{\"op\":\"snapshot\",\"nowMs\":50,\"entries\":[[\"estrella\",\"⭐\",null]]}\n",
-      "expect": {
-        "stdout_equals": "{\"records\":[[\"estrella\",\"⭐\",null]]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"snapshot\",\"nowMs\":100,",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza entries si no es lista",
-      "stdin": "{\"op\":\"snapshot\",\"nowMs\":100,\"entries\":\"invalid\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza tupla de registro incompleta",
-      "stdin": "{\"op\":\"snapshot\",\"nowMs\":100,\"entries\":[[\"k\",\"v\"]]}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]

@@ -1,0 +1,7 @@
+{
+  "background-work": {
+    "go": "https://go.dev/tour/concurrency/1",
+    "rust": "https://doc.rust-lang.org/std/thread/fn.spawn.html",
+    "python": "https://docs.python.org/3/library/threading.html"
+  }
+}

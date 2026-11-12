@@ -1,0 +1,12 @@
+{
+  "listen": {
+    "go": "https://pkg.go.dev/net#Listen",
+    "rust": "https://doc.rust-lang.org/std/net/struct.TcpListener.html",
+    "python": "https://docs.python.org/3/library/socket.html"
+  },
+  "read-bytes": {
+    "go": "https://pkg.go.dev/net#Conn",
+    "rust": "https://doc.rust-lang.org/std/io/trait.Read.html",
+    "python": "https://docs.python.org/3/library/socket.html#socket.socket.recv"
+  }
+}

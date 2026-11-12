@@ -1,0 +1,11 @@
+{
+  "title": "Background and periodic snapshots",
+  "summary": "Add BGSAVE and --save rules that write a snapshot automatically after enough changes.",
+  "testLabels": {
+    "bgsave-replies-and-persists": "BGSAVE answers at once and writes the snapshot in the background",
+    "bgsave-is-point-in-time": "BGSAVE saves the data as it was when the command ran",
+    "save-rule-triggers-snapshot": "A --save rule writes a snapshot automatically",
+    "save-rule-needs-enough-changes": "A --save rule waits for its number of changes",
+    "change-count-resets-after-save": "The change count starts over after each snapshot"
+  }
+}
