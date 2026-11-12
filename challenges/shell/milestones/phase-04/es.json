@@ -1,4 +1,4 @@
 {
   "title": "Señales y segundo plano",
-  "description": "Ctrl-C que no te mata, trabajos en background y limpieza de zombis."
+  "description": "Grupos de procesos, un SIGINT que llega al trabajo y no al shell, trabajos en segundo plano con jobs y wait, y cero zombis."
 }

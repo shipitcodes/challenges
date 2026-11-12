@@ -1,27 +1,13 @@
 {
-  "title": "Signals and foreground",
-  "summary": "Implement signals and foreground as one cumulative capability of the project.",
+  "title": "Signals and process groups",
+  "summary": "The shell survives SIGINT and forwards it to the foreground job's process group.",
   "testLabels": {
-    "capability-contract": "Validates signals and foreground",
-    "case-02": "Validates Signals and foreground with minimal fixture",
-    "case-03": "Validates Signals and foreground with empty fixture",
-    "case-04": "Validates Signals and foreground with default fixture",
-    "case-05": "Validates Signals and foreground with boundary fixture",
-    "case-06": "Validates Signals and foreground with composite fixture",
-    "case-07": "Validates Signals and foreground with nested fixture",
-    "case-08": "Validates Signals and foreground with sequential fixture",
-    "case-09": "Validates Signals and foreground with concurrency and ordering fixture",
-    "case-10": "Validates Signals and foreground with resilience fixture",
-    "case-11": "Validates Signals and foreground with large payload fixture",
-    "case-12": "Validates Signals and foreground with unicode fixture",
-    "case-13": "Validates Signals and foreground with lower bound fixture",
-    "case-14": "Validates Signals and foreground with upper bound fixture",
-    "case-15": "Validates Signals and foreground with idempotent fixture",
-    "case-16": "Validates Signals and foreground with isolated fixture",
-    "case-17": "Validates Signals and foreground with warmup fixture",
-    "case-18": "Validates Signals and foreground with teardown fixture",
-    "case-19": "Rejects malformed JSON in Signals and foreground",
-    "case-20": "Rejects unknown operation in Signals and foreground",
-    "case-21": "Rejects request without fixture in Signals and foreground"
+    "dollar-dollar-is-shell-pid": "$$ is the shell's PID (the child's parent)",
+    "shell-survives-sigint": "SIGINT sent to the shell does not end it",
+    "forwards-sigint-to-foreground-job": "The shell forwards SIGINT to the foreground job (130)",
+    "whole-pipeline-is-interrupted": "SIGINT reaches every process of the pipeline",
+    "children-start-with-default-sigint": "Children start with SIGINT at its default action",
+    "job-has-its-own-process-group": "Each job lives in its own process group",
+    "interrupted-job-sets-exit-status": "If the last job is interrupted, the shell exits 130"
   }
 }

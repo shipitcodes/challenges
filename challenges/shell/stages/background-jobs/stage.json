@@ -3,5 +3,6 @@
   "slug": "background-jobs",
   "position": 12,
   "milestoneKey": "phase-04",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }

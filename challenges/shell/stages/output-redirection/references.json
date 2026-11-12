@@ -1,0 +1,14 @@
+{
+  "open-file": {
+    "c": "https://man7.org/linux/man-pages/man2/open.2.html",
+    "rust": "https://doc.rust-lang.org/std/fs/struct.OpenOptions.html",
+    "go": "https://pkg.go.dev/os#OpenFile",
+    "zig": "https://ziglang.org/documentation/0.15.2/std/#std.posix.open"
+  },
+  "duplicate-descriptor": {
+    "c": "https://man7.org/linux/man-pages/man2/dup2.2.html",
+    "rust": "https://doc.rust-lang.org/std/fs/struct.File.html#method.try_clone",
+    "go": "https://pkg.go.dev/syscall#ProcAttr",
+    "zig": "https://ziglang.org/documentation/0.15.2/std/#std.posix.dup2"
+  }
+}

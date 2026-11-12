@@ -1,0 +1,20 @@
+{
+  "change-directory": {
+    "c": "https://man7.org/linux/man-pages/man2/chdir.2.html",
+    "rust": "https://doc.rust-lang.org/std/env/fn.set_current_dir.html",
+    "go": "https://pkg.go.dev/os#Chdir",
+    "zig": "https://ziglang.org/documentation/0.15.2/std/#std.posix.chdir"
+  },
+  "current-directory": {
+    "c": "https://man7.org/linux/man-pages/man3/getcwd.3.html",
+    "rust": "https://doc.rust-lang.org/std/env/fn.current_dir.html",
+    "go": "https://pkg.go.dev/syscall#Getwd",
+    "zig": "https://ziglang.org/documentation/0.15.2/std/#std.posix.getcwd"
+  },
+  "child-environment": {
+    "c": "https://man7.org/linux/man-pages/man2/execve.2.html",
+    "rust": "https://doc.rust-lang.org/std/process/struct.Command.html#method.env_clear",
+    "go": "https://pkg.go.dev/syscall#ProcAttr",
+    "zig": "https://ziglang.org/documentation/0.15.2/std/#std.posix.execveZ"
+  }
+}

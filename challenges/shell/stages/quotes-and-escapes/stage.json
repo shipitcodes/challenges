@@ -3,5 +3,6 @@
   "slug": "quotes-and-escapes",
   "position": 6,
   "milestoneKey": "phase-02",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }

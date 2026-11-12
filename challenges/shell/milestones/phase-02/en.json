@@ -1,4 +1,4 @@
 {
-  "title": "Built-ins and the PATH",
-  "description": "cd, pwd and exit, PATH lookup, and correct exit codes."
+  "title": "Shell state, PATH and quoting",
+  "description": "cd, pwd, exit, variables and export inside the shell, your own PATH lookup with 126 and 127, and quotes and escapes."
 }

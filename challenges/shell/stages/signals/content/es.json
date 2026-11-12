@@ -1,27 +1,13 @@
 {
-  "title": "Señales y primer plano",
-  "summary": "Entrega Ctrl-C al job sin matar el shell.",
+  "title": "Señales y grupos de procesos",
+  "summary": "El shell sobrevive a SIGINT y lo reenvía al grupo del trabajo en primer plano.",
   "testLabels": {
-    "capability-contract": "Valida señales y primer plano",
-    "case-02": "Valida Señales y primer plano con fixture mínimo",
-    "case-03": "Valida Señales y primer plano con fixture vacío",
-    "case-04": "Valida Señales y primer plano con fixture por defecto",
-    "case-05": "Valida Señales y primer plano con fixture de valores límite",
-    "case-06": "Valida Señales y primer plano con fixture compuesto",
-    "case-07": "Valida Señales y primer plano con fixture anidado",
-    "case-08": "Valida Señales y primer plano con fixture secuencial",
-    "case-09": "Valida Señales y primer plano con fixture de concurrencia y orden",
-    "case-10": "Valida Señales y primer plano con fixture de resiliencia",
-    "case-11": "Valida Señales y primer plano con fixture de gran volumen",
-    "case-12": "Valida Señales y primer plano con fixture unicode e internacionalización",
-    "case-13": "Valida Señales y primer plano con fixture de límite inferior",
-    "case-14": "Valida Señales y primer plano con fixture de límite superior",
-    "case-15": "Valida Señales y primer plano con fixture de idempotencia",
-    "case-16": "Valida Señales y primer plano con fixture en aislamiento",
-    "case-17": "Valida Señales y primer plano con fixture de calentamiento",
-    "case-18": "Valida Señales y primer plano con fixture de cierre y limpieza",
-    "case-19": "Rechaza JSON malformado en Señales y primer plano",
-    "case-20": "Rechaza operación desconocida en Señales y primer plano",
-    "case-21": "Rechaza solicitud sin fixture en Señales y primer plano"
+    "dollar-dollar-is-shell-pid": "$$ es el PID del shell (el padre del hijo)",
+    "shell-survives-sigint": "SIGINT al shell no lo termina",
+    "forwards-sigint-to-foreground-job": "El shell reenvía SIGINT al trabajo en primer plano (130)",
+    "whole-pipeline-is-interrupted": "SIGINT llega a todos los procesos de la tubería",
+    "children-start-with-default-sigint": "Los hijos arrancan con SIGINT en su acción por defecto",
+    "job-has-its-own-process-group": "Cada trabajo vive en su propio grupo de procesos",
+    "interrupted-job-sets-exit-status": "Si el último trabajo se interrumpe, el shell sale con 130"
   }
 }

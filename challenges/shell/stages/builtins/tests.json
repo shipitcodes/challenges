@@ -1,212 +1,132 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 10000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "Built-ins capability contract",
-      "stdin": "{\"op\":\"builtins\",\"fixture\":\"representative\"}\n",
+      "key": "cd-changes-directory-for-children",
+      "name": "cd changes the directory children see",
+      "stdin": "### setup\nmkdir -p sub/inner\necho inside sub > sub/note.txt\n### script\ncd sub\ncat note.txt\nls\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"builtins\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "inside sub\ninner\nnote.txt\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "builtins with minimal fixture",
-      "stdin": "{\"op\":\"builtins\",\"fixture\":\"minimal\"}\n",
+      "key": "pwd-prints-absolute-path",
+      "name": "pwd after cd /, cd usr and cd ..",
+      "stdin": "cd /\npwd\ncd usr\npwd\ncd ..\npwd\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"builtins\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "/\n/usr\n/\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "builtins with empty fixture",
-      "stdin": "{\"op\":\"builtins\",\"fixture\":\"empty\"}\n",
+      "key": "cd-without-arguments-goes-home",
+      "name": "cd alone goes to $HOME",
+      "stdin": "### setup\necho home sweet home > \"$HOME/where.txt\"\n### script\ncd\ncat where.txt\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"builtins\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "home sweet home\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "builtins with default fixture",
-      "stdin": "{\"op\":\"builtins\",\"fixture\":\"default\"}\n",
+      "key": "cd-failure-keeps-running",
+      "name": "cd to a missing directory fails with 1",
+      "stdin": "cd missing-dir\necho $?\necho alive\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"builtins\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "1\nalive\n",
+        "exit_code": 0,
+        "stderr_contains": "cd: missing-dir: No such file or directory"
+      }
+    },
+    {
+      "key": "cd-updates-pwd-variable",
+      "name": "cd updates $PWD",
+      "stdin": "cd /usr\necho $PWD\ncd ..\necho $PWD\n",
+      "expect": {
+        "stdout_equals": "/usr\n/\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "builtins with boundary fixture",
-      "stdin": "{\"op\":\"builtins\",\"fixture\":\"boundary\"}\n",
+      "key": "exit-with-explicit-status",
+      "name": "exit 3 stops the script",
+      "stdin": "echo before\nexit 3\necho after\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"builtins\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "before\n",
+        "exit_code": 3
+      }
+    },
+    {
+      "key": "exit-uses-last-status",
+      "name": "exit without argument uses $?",
+      "stdin": "### setup\ncat > code <<'EOF'\n#!/bin/sh\nexit \"$1\"\nEOF\nchmod +x code\n### script\n./code 6\nexit\necho unreachable\n",
+      "expect": {
+        "stdout_equals": "",
+        "exit_code": 6
+      }
+    },
+    {
+      "key": "exit-zero-after-failure",
+      "name": "exit 0 after a failure",
+      "stdin": "false\nexit 0\n",
+      "expect": {
+        "stdout_equals": "",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "builtins with composite fixture",
-      "stdin": "{\"op\":\"builtins\",\"fixture\":\"composite\"}\n",
+      "key": "assign-and-expand",
+      "name": "NAME=value then $NAME",
+      "stdin": "NAME=world\necho hello $NAME\nNAME=again\necho $NAME\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"builtins\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "hello world\nagain\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "builtins with nested fixture",
-      "stdin": "{\"op\":\"builtins\",\"fixture\":\"nested\"}\n",
+      "key": "expansion-inside-words",
+      "name": "$NAME inside words, name ends at non-name char",
+      "stdin": "X=ab\necho pre-$X-post $X$X x$X/y\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"builtins\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "pre-ab-post abab xab/y\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "builtins with sequential fixture",
-      "stdin": "{\"op\":\"builtins\",\"fixture\":\"sequential\"}\n",
+      "key": "unset-variable-is-empty",
+      "name": "unset variable expands to nothing",
+      "stdin": "### setup\ncat > args <<'EOF'\n#!/bin/sh\nfor a in \"$@\"; do printf '[%s]\\n' \"$a\"; done\nEOF\nchmod +x args\n### script\necho start$NOPE.end\n./args $NOPE kept\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"builtins\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "start.end\n[kept]\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "builtins with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"builtins\",\"fixture\":\"concurrency\"}\n",
+      "key": "assignment-is-not-exported-by-default",
+      "name": "export makes a variable visible to children",
+      "stdin": "### setup\ncat > getenv <<'EOF'\n#!/bin/sh\neval \"v=\\${$1-unset}\"\nprintf '%s=%s\\n' \"$1\" \"$v\"\nEOF\nchmod +x getenv\n### script\nGREETING=hola\n./getenv GREETING\nexport GREETING\n./getenv GREETING\nexport COLOR=blue\n./getenv COLOR\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"builtins\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "GREETING=unset\nGREETING=hola\nCOLOR=blue\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "builtins with resilience fixture",
-      "stdin": "{\"op\":\"builtins\",\"fixture\":\"resilience\"}\n",
+      "key": "inherited-variables-stay-exported",
+      "name": "variables from the environment stay exported",
+      "stdin": "### setup\ncat > getenv <<'EOF'\n#!/bin/sh\neval \"v=\\${$1-unset}\"\nprintf '%s=%s\\n' \"$1\" \"$v\"\nEOF\nchmod +x getenv\n### script\n./getenv TZ\nTZ=Mars\n./getenv TZ\necho $LC_ALL\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"builtins\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "TZ=UTC\nTZ=Mars\nC\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-11",
-      "name": "builtins with large payload fixture",
-      "stdin": "{\"op\":\"builtins\",\"fixture\":\"large-payload\"}\n",
+      "key": "assignment-status-is-zero",
+      "name": "an assignment sets $? to 0",
+      "stdin": "false\nX=1\necho $?\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"builtins\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "0\n",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "builtins with unicode fixture",
-      "stdin": "{\"op\":\"builtins\",\"fixture\":\"unicode\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"builtins\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "builtins with lower bound fixture",
-      "stdin": "{\"op\":\"builtins\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"builtins\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "builtins with upper bound fixture",
-      "stdin": "{\"op\":\"builtins\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"builtins\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "builtins with idempotent fixture",
-      "stdin": "{\"op\":\"builtins\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"builtins\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "builtins with isolated fixture",
-      "stdin": "{\"op\":\"builtins\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"builtins\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "builtins with warmup fixture",
-      "stdin": "{\"op\":\"builtins\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"builtins\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "builtins with teardown fixture",
-      "stdin": "{\"op\":\"builtins\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"builtins\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "builtins rejects malformed JSON",
-      "stdin": "{\"op\":\"builtins\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "builtins rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "builtins rejects missing fixture",
-      "stdin": "{\"op\":\"builtins\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]

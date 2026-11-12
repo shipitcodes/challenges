@@ -1,212 +1,133 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 10000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "Output redirection capability contract",
-      "stdin": "{\"op\":\"output-redirection\",\"fixture\":\"representative\"}\n",
+      "key": "creates-and-truncates",
+      "name": "> creates and truncates",
+      "stdin": "echo first > out.txt\necho second > out.txt\ncat out.txt\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"output-redirection\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "second\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "output-redirection with minimal fixture",
-      "stdin": "{\"op\":\"output-redirection\",\"fixture\":\"minimal\"}\n",
+      "key": "appends",
+      "name": ">> appends",
+      "stdin": "echo one >> log.txt\necho two >> log.txt\ncat log.txt\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"output-redirection\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "one\ntwo\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "output-redirection with empty fixture",
-      "stdin": "{\"op\":\"output-redirection\",\"fixture\":\"empty\"}\n",
+      "key": "redirects-program-output",
+      "name": "> on an external program",
+      "stdin": "printf 'a\\nb\\n' > data.txt\nls\ncat data.txt\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"output-redirection\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "data.txt\na\nb\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "output-redirection with default fixture",
-      "stdin": "{\"op\":\"output-redirection\",\"fixture\":\"default\"}\n",
+      "key": "builtin-output-restored",
+      "name": "the shell's stdout is restored after echo > file",
+      "stdin": "echo to-file > f.txt\necho to-terminal\ncat f.txt\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"output-redirection\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "to-terminal\nto-file\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "output-redirection with boundary fixture",
-      "stdin": "{\"op\":\"output-redirection\",\"fixture\":\"boundary\"}\n",
+      "key": "operator-without-spaces-and-anywhere",
+      "name": "redirections without spaces and in any position",
+      "stdin": "echo hi>a.txt\n>b.txt echo there\necho x>c.txt y\ncat a.txt b.txt c.txt\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"output-redirection\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "hi\nthere\nx y\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "output-redirection with composite fixture",
-      "stdin": "{\"op\":\"output-redirection\",\"fixture\":\"composite\"}\n",
+      "key": "stderr-to-file",
+      "name": "2> sends stderr to a file",
+      "stdin": "### setup\ncat > warn <<'EOF'\n#!/bin/sh\necho out\necho warning >&2\nEOF\nchmod +x warn\n### script\n./warn 2> err.txt\ncat err.txt\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"output-redirection\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "out\nwarning\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "output-redirection with nested fixture",
-      "stdin": "{\"op\":\"output-redirection\",\"fixture\":\"nested\"}\n",
+      "key": "stderr-joins-stdout",
+      "name": "> file 2>&1 captures both streams",
+      "stdin": "### setup\ncat > warn <<'EOF'\n#!/bin/sh\necho out\necho warning >&2\nEOF\nchmod +x warn\n### script\n./warn > all.txt 2>&1\ncat all.txt\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"output-redirection\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "out\nwarning\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "output-redirection with sequential fixture",
-      "stdin": "{\"op\":\"output-redirection\",\"fixture\":\"sequential\"}\n",
+      "key": "redirection-order-matters",
+      "name": "2>&1 > file keeps stderr on the old stdout",
+      "stdin": "### setup\ncat > warn <<'EOF'\n#!/bin/sh\necho out\necho warning >&2\nEOF\nchmod +x warn\n### script\n./warn 2>&1 > only-out.txt\ncat only-out.txt\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"output-redirection\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "warning\nout\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "output-redirection with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"output-redirection\",\"fixture\":\"concurrency\"}\n",
+      "key": "digit-must-start-the-word",
+      "name": "x2>f redirects stdout, not stderr",
+      "stdin": "echo x2>f.txt\ncat f.txt\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"output-redirection\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "x2\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "output-redirection with resilience fixture",
-      "stdin": "{\"op\":\"output-redirection\",\"fixture\":\"resilience\"}\n",
+      "key": "last-redirection-wins",
+      "name": "> a > b opens both, writes to b",
+      "stdin": "echo hi > a.txt > b.txt\nls\ncat b.txt\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"output-redirection\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "a.txt\nb.txt\nhi\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-11",
-      "name": "output-redirection with large payload fixture",
-      "stdin": "{\"op\":\"output-redirection\",\"fixture\":\"large-payload\"}\n",
+      "key": "pipeline-output-to-file",
+      "name": "the last command of a pipeline writes to a file",
+      "stdin": "printf 'b\\na\\n' | sort > sorted.txt\ncat sorted.txt\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"output-redirection\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "a\nb\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-12",
-      "name": "output-redirection with unicode fixture",
-      "stdin": "{\"op\":\"output-redirection\",\"fixture\":\"unicode\"}\n",
+      "key": "open-failure-skips-command",
+      "name": "a failed open skips the command with status 1",
+      "stdin": "echo hidden > missing/out.txt\necho $?\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"output-redirection\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "1\n",
+        "exit_code": 0,
+        "stderr_contains": "missing/out.txt: No such file or directory"
+      }
+    },
+    {
+      "key": "missing-target-is-syntax-error",
+      "name": "> without a file name is a syntax error",
+      "stdin": "echo before\necho oops >\necho after\n",
+      "expect": {
+        "stdout_equals": "before\n",
+        "exit_code": 2,
+        "stderr_contains": "syntax error"
+      }
+    },
+    {
+      "key": "quoted-operators-are-literal",
+      "name": "quoted or escaped > is text",
+      "stdin": "echo '>' \"2>\" \\> x\n",
+      "expect": {
+        "stdout_equals": "> 2> > x\n",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "output-redirection with lower bound fixture",
-      "stdin": "{\"op\":\"output-redirection\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"output-redirection\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "output-redirection with upper bound fixture",
-      "stdin": "{\"op\":\"output-redirection\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"output-redirection\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "output-redirection with idempotent fixture",
-      "stdin": "{\"op\":\"output-redirection\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"output-redirection\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "output-redirection with isolated fixture",
-      "stdin": "{\"op\":\"output-redirection\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"output-redirection\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "output-redirection with warmup fixture",
-      "stdin": "{\"op\":\"output-redirection\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"output-redirection\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "output-redirection with teardown fixture",
-      "stdin": "{\"op\":\"output-redirection\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"output-redirection\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "output-redirection rejects malformed JSON",
-      "stdin": "{\"op\":\"output-redirection\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "output-redirection rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "output-redirection rejects missing fixture",
-      "stdin": "{\"op\":\"output-redirection\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]

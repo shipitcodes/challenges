@@ -1,0 +1,28 @@
+{
+  "catch-signal": {
+    "default": "https://man7.org/linux/man-pages/man2/sigaction.2.html",
+    "go": "https://pkg.go.dev/os/signal#Notify",
+    "zig": "https://ziglang.org/documentation/0.15.2/std/#std.posix.sigaction"
+  },
+  "process-group": {
+    "c": "https://man7.org/linux/man-pages/man2/setpgid.2.html",
+    "rust": "https://doc.rust-lang.org/std/os/unix/process/trait.CommandExt.html#tymethod.process_group",
+    "go": "https://pkg.go.dev/syscall#SysProcAttr",
+    "zig": "https://ziglang.org/documentation/0.15.2/std/#std.posix.setpgid"
+  },
+  "send-signal": {
+    "default": "https://man7.org/linux/man-pages/man2/kill.2.html",
+    "go": "https://pkg.go.dev/syscall#Kill",
+    "zig": "https://ziglang.org/documentation/0.15.2/std/#std.posix.kill"
+  },
+  "block-signal": {
+    "default": "https://man7.org/linux/man-pages/man2/sigprocmask.2.html",
+    "zig": "https://ziglang.org/documentation/0.15.2/std/#std.posix.sigprocmask"
+  },
+  "shell-pid": {
+    "c": "https://man7.org/linux/man-pages/man2/getpid.2.html",
+    "rust": "https://doc.rust-lang.org/std/process/fn.id.html",
+    "go": "https://pkg.go.dev/os#Getpid",
+    "zig": "https://ziglang.org/documentation/0.15.2/std/#std.os.linux.getpid"
+  }
+}

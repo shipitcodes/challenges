@@ -1,4 +1,4 @@
 {
-  "title": "Comandos internos y PATH",
-  "description": "cd, pwd y exit, búsqueda en el PATH y códigos de salida correctos."
+  "title": "Estado del shell, PATH y comillas",
+  "description": "cd, pwd, exit, variables y export dentro del shell, tu propia búsqueda en el PATH con 126 y 127, y comillas y escapes."
 }

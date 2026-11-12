@@ -1,212 +1,107 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 10000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "Input redirection capability contract",
-      "stdin": "{\"op\":\"input-redirection\",\"fixture\":\"representative\"}\n",
+      "key": "reads-stdin-from-file",
+      "name": "sort < file",
+      "stdin": "### setup\nprintf 'banana\\napple\\ncherry\\n' > fruits.txt\n### script\nsort < fruits.txt\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"input-redirection\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "apple\nbanana\ncherry\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "input-redirection with minimal fixture",
-      "stdin": "{\"op\":\"input-redirection\",\"fixture\":\"minimal\"}\n",
+      "key": "operator-without-spaces",
+      "name": "< needs no spaces",
+      "stdin": "### setup\nprintf 'banana\\napple\\ncherry\\n' > fruits.txt\n### script\ntr a-z A-Z<fruits.txt\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"input-redirection\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "BANANA\nAPPLE\nCHERRY\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "input-redirection with empty fixture",
-      "stdin": "{\"op\":\"input-redirection\",\"fixture\":\"empty\"}\n",
+      "key": "input-and-output-together",
+      "name": "< in > out",
+      "stdin": "### setup\nprintf 'banana\\napple\\ncherry\\n' > fruits.txt\n### script\nsort < fruits.txt > sorted.txt\ncat sorted.txt\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"input-redirection\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "apple\nbanana\ncherry\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "input-redirection with default fixture",
-      "stdin": "{\"op\":\"input-redirection\",\"fixture\":\"default\"}\n",
+      "key": "input-before-command",
+      "name": "< file before the command name",
+      "stdin": "### setup\nprintf 'banana\\napple\\ncherry\\n' > fruits.txt\n### script\n< fruits.txt head -n 1\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"input-redirection\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "banana\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "input-redirection with boundary fixture",
-      "stdin": "{\"op\":\"input-redirection\",\"fixture\":\"boundary\"}\n",
+      "key": "first-command-of-pipeline",
+      "name": "sort < file | head",
+      "stdin": "### setup\nprintf 'banana\\napple\\ncherry\\n' > fruits.txt\n### script\nsort < fruits.txt | head -n 2\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"input-redirection\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "apple\nbanana\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "input-redirection with composite fixture",
-      "stdin": "{\"op\":\"input-redirection\",\"fixture\":\"composite\"}\n",
+      "key": "redirection-overrides-pipe",
+      "name": "cat < file ignores the incoming pipe",
+      "stdin": "### setup\nprintf 'banana\\napple\\ncherry\\n' > fruits.txt\n### script\necho ignored | cat < fruits.txt\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"input-redirection\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "banana\napple\ncherry\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "input-redirection with nested fixture",
-      "stdin": "{\"op\":\"input-redirection\",\"fixture\":\"nested\"}\n",
+      "key": "missing-input-file",
+      "name": "< of a missing file gives 1 and skips the command",
+      "stdin": "cat < nope.txt\necho $?\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"input-redirection\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "1\n",
+        "exit_code": 0,
+        "stderr_contains": "nope.txt: No such file or directory"
+      }
+    },
+    {
+      "key": "missing-input-skips-builtin",
+      "name": "the error also applies to echo",
+      "stdin": "echo hidden < nope.txt\necho $?\n",
+      "expect": {
+        "stdout_equals": "1\n",
+        "exit_code": 0,
+        "stderr_contains": "nope.txt: No such file or directory"
+      }
+    },
+    {
+      "key": "builtin-ignores-input",
+      "name": "echo < file still prints its arguments",
+      "stdin": "### setup\nprintf 'banana\\napple\\ncherry\\n' > fruits.txt\n### script\necho fine < fruits.txt\n",
+      "expect": {
+        "stdout_equals": "fine\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "input-redirection with sequential fixture",
-      "stdin": "{\"op\":\"input-redirection\",\"fixture\":\"sequential\"}\n",
+      "key": "each-command-gets-fresh-stdin",
+      "name": "a later command does not inherit the redirection",
+      "stdin": "### setup\nprintf 'banana\\napple\\ncherry\\n' > fruits.txt\n### script\ncat < fruits.txt\ncat\necho end\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"input-redirection\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "banana\napple\ncherry\nend\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "input-redirection with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"input-redirection\",\"fixture\":\"concurrency\"}\n",
+      "key": "missing-input-target-is-syntax-error",
+      "name": "< without a file name",
+      "stdin": "echo before\ncat <\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"input-redirection\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-10",
-      "name": "input-redirection with resilience fixture",
-      "stdin": "{\"op\":\"input-redirection\",\"fixture\":\"resilience\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"input-redirection\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "input-redirection with large payload fixture",
-      "stdin": "{\"op\":\"input-redirection\",\"fixture\":\"large-payload\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"input-redirection\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "input-redirection with unicode fixture",
-      "stdin": "{\"op\":\"input-redirection\",\"fixture\":\"unicode\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"input-redirection\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "input-redirection with lower bound fixture",
-      "stdin": "{\"op\":\"input-redirection\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"input-redirection\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "input-redirection with upper bound fixture",
-      "stdin": "{\"op\":\"input-redirection\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"input-redirection\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "input-redirection with idempotent fixture",
-      "stdin": "{\"op\":\"input-redirection\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"input-redirection\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "input-redirection with isolated fixture",
-      "stdin": "{\"op\":\"input-redirection\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"input-redirection\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "input-redirection with warmup fixture",
-      "stdin": "{\"op\":\"input-redirection\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"input-redirection\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "input-redirection with teardown fixture",
-      "stdin": "{\"op\":\"input-redirection\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"input-redirection\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "input-redirection rejects malformed JSON",
-      "stdin": "{\"op\":\"input-redirection\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "input-redirection rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "input-redirection rejects missing fixture",
-      "stdin": "{\"op\":\"input-redirection\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "before\n",
+        "exit_code": 2,
+        "stderr_contains": "syntax error"
       }
     }
   ]

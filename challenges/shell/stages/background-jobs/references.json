@@ -1,0 +1,8 @@
+{
+  "reap-nonblocking": {
+    "c": "https://man7.org/linux/man-pages/man2/waitpid.2.html",
+    "rust": "https://doc.rust-lang.org/std/process/struct.Child.html#method.try_wait",
+    "go": "https://pkg.go.dev/syscall#Wait4",
+    "zig": "https://ziglang.org/documentation/0.15.2/std/#std.posix.waitpid"
+  }
+}

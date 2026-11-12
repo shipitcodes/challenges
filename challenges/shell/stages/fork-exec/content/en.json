@@ -1,27 +1,14 @@
 {
   "title": "fork and exec",
-  "summary": "Implement fork and exec as one cumulative capability of the project.",
+  "summary": "Launch external programs as child processes and wait for each one.",
   "testLabels": {
-    "capability-contract": "Validates fork and exec",
-    "case-02": "Validates fork and exec with minimal fixture",
-    "case-03": "Validates fork and exec with empty fixture",
-    "case-04": "Validates fork and exec with default fixture",
-    "case-05": "Validates fork and exec with boundary fixture",
-    "case-06": "Validates fork and exec with composite fixture",
-    "case-07": "Validates fork and exec with nested fixture",
-    "case-08": "Validates fork and exec with sequential fixture",
-    "case-09": "Validates fork and exec with concurrency and ordering fixture",
-    "case-10": "Validates fork and exec with resilience fixture",
-    "case-11": "Validates fork and exec with large payload fixture",
-    "case-12": "Validates fork and exec with unicode fixture",
-    "case-13": "Validates fork and exec with lower bound fixture",
-    "case-14": "Validates fork and exec with upper bound fixture",
-    "case-15": "Validates fork and exec with idempotent fixture",
-    "case-16": "Validates fork and exec with isolated fixture",
-    "case-17": "Validates fork and exec with warmup fixture",
-    "case-18": "Validates fork and exec with teardown fixture",
-    "case-19": "Rejects malformed JSON in fork and exec",
-    "case-20": "Rejects unknown operation in fork and exec",
-    "case-21": "Rejects request without fixture in fork and exec"
+    "runs-program-from-path": "Runs a system program by name",
+    "passes-each-argument": "The child receives each word as one argument",
+    "runs-program-by-relative-path": "A name containing / runs that file directly",
+    "child-inherits-working-directory": "Children inherit the working directory",
+    "output-order-is-preserved": "echo and child output keep their order",
+    "waits-for-each-child": "Waits for the child to finish before continuing",
+    "child-does-not-read-the-script": "A child reading stdin does not consume the script",
+    "failed-exec-does-not-duplicate": "A failed exec does not duplicate output or commands"
   }
 }
