@@ -1,193 +1,104 @@
 {
   "format_version": 1,
-  "timeout_ms": 2000,
+  "timeout_ms": 20000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Tail calls representative case",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define loop (lambda (n acc) (if (= n 0) acc (loop (- n 1) (+ acc 1))))) (loop 10000 0))\"}\n",
+      "key": "countdown-100000",
+      "name": "100000 tail calls in an if branch",
+      "stdin": "(define (count-down n) (if (= n 0) 'done (count-down (- n 1))))\n(count-down 100000)\n",
       "expect": {
-        "stdout_equals": "{\"value\":10000}\n",
+        "stdout_equals": "done\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "bucle de cola con 20000 iteraciones",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define loop (lambda (n acc) (if (= n 0) acc (loop (- n 1) (+ acc 1))))) (loop 20000 0))\"}\n",
+      "key": "accumulator-loop",
+      "name": "tail recursion with an accumulator",
+      "stdin": "(define (sum-to n acc) (if (= n 0) acc (sum-to (- n 1) (+ acc n))))\n(sum-to 100000 0)\n",
       "expect": {
-        "stdout_equals": "{\"value\":20000}\n",
+        "stdout_equals": "5000050000\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "suma acumulativa en posición de cola hasta 100",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define sum-tail (lambda (n acc) (if (= n 0) acc (sum-tail (- n 1) (+ acc n))))) (sum-tail 100 0))\"}\n",
+      "key": "mutual-recursion",
+      "name": "tail calls between two procedures",
+      "stdin": "(define (my-even? n) (if (= n 0) #t (my-odd? (- n 1))))\n(define (my-odd? n) (if (= n 0) #f (my-even? (- n 1))))\n(my-even? 100000)\n(my-odd? 7)\n",
       "expect": {
-        "stdout_equals": "{\"value\":5050}\n",
+        "stdout_equals": "#t\n#t\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "cuenta regresiva de cola",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define countdown (lambda (n) (if (<= n 0) 0 (countdown (- n 1))))) (countdown 15000))\"}\n",
+      "key": "tail-position-in-cond",
+      "name": "the last expression of a cond clause is a tail call",
+      "stdin": "(define (count-multiples n acc) (cond ((= n 0) acc) ((= (remainder n 3) 0) (count-multiples (- n 1) (+ acc 1))) (else (count-multiples (- n 1) acc))))\n(count-multiples 50000 0)\n",
       "expect": {
-        "stdout_equals": "{\"value\":0}\n",
+        "stdout_equals": "16666\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "recursión mutua en posición de cola (par / impar)",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define is-even (lambda (n) (if (= n 0) #t (is-odd (- n 1))))) (define is-odd (lambda (n) (if (= n 0) #f (is-even (- n 1))))) (is-even 5000))\"}\n",
+      "key": "tail-position-in-and-or",
+      "name": "the last operand of and/or is a tail call",
+      "stdin": "(define (all-positive? n) (or (= n 0) (and (> n 0) (all-positive? (- n 1)))))\n(all-positive? 50000)\n",
       "expect": {
-        "stdout_equals": "{\"value\":true}\n",
+        "stdout_equals": "#t\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "recursión mutua impar devuelve falso",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define is-even (lambda (n) (if (= n 0) #t (is-odd (- n 1))))) (define is-odd (lambda (n) (if (= n 0) #f (is-even (- n 1))))) (is-even 5001))\"}\n",
+      "key": "tail-position-in-let-and-begin",
+      "name": "the ends of let and begin bodies are tail calls",
+      "stdin": "(define (loop n) (let ((next (- n 1))) (begin 'ignored (if (= next 0) 'finished (loop next)))))\n(loop 50000)\n",
       "expect": {
-        "stdout_equals": "{\"value\":false}\n",
+        "stdout_equals": "finished\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "factorial en posición de cola con acumulador",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define fact-tail (lambda (n acc) (if (<= n 1) acc (fact-tail (- n 1) (* acc n))))) (fact-tail 10 1))\"}\n",
+      "key": "tail-position-after-internal-define",
+      "name": "the last body expression after a define is a tail call",
+      "stdin": "(define (loop n) (define m (- n 1)) (if (< m 0) 'ok (loop m)))\n(loop 50000)\n",
       "expect": {
-        "stdout_equals": "{\"value\":3628800}\n",
+        "stdout_equals": "ok\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "fibonacci en posición de cola con dos acumuladores",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define fib-tail (lambda (n a b) (if (= n 0) a (fib-tail (- n 1) b (+ a b))))) (fib-tail 20 0 1))\"}\n",
+      "key": "higher-order-tail-loop",
+      "name": "a tail loop that calls a closure each step",
+      "stdin": "(define (repeat f n x) (if (= n 0) x (repeat f (- n 1) (f x))))\n(repeat (lambda (v) (+ v 2)) 50000 0)\n",
       "expect": {
-        "stdout_equals": "{\"value\":6765}\n",
+        "stdout_equals": "100000\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "llamada de cola dentro de rama then de if",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define f (lambda (n) (if (> n 0) (f (- n 1)) 42))) (f 10000))\"}\n",
+      "key": "non-tail-recursion-still-works",
+      "name": "ordinary recursion keeps its pending work",
+      "stdin": "(define (build n) (if (= n 0) '() (cons n (build (- n 1)))))\n(build 10)\n",
       "expect": {
-        "stdout_equals": "{\"value\":42}\n",
+        "stdout_equals": "(10 9 8 7 6 5 4 3 2 1)\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "llamada de cola dentro de bloque begin",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define f (lambda (n) (if (= n 0) 100 (begin 1 2 (f (- n 1)))))) (f 10000))\"}\n",
+      "key": "output-inside-tail-loop",
+      "name": "side effects in a tail loop happen in order",
+      "stdin": "(define (launch n) (if (= n 0) 'liftoff (begin (display n) (display \" \") (launch (- n 1)))))\n(launch 5)\n",
       "expect": {
-        "stdout_equals": "{\"value\":100}\n",
+        "stdout_equals": "5 4 3 2 1 liftoff\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-11",
-      "name": "bucle de cola con paso de 2",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define step2 (lambda (n acc) (if (<= n 0) acc (step2 (- n 2) (+ acc 1))))) (step2 10000 0))\"}\n",
+      "key": "error-after-deep-loop",
+      "name": "a runtime error raised after 100000 tail calls",
+      "stdin": "(define (find-zero n) (if (= n 0) (car '()) (find-zero (- n 1))))\n(find-zero 100000)\n",
       "expect": {
-        "stdout_equals": "{\"value\":5000}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "bucle de cola multiplicativo",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define pow2 (lambda (n acc) (if (= n 0) acc (pow2 (- n 1) (* acc 2))))) (pow2 10 1))\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":1024}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "máximo común divisor con algoritmo de Euclides en cola",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define gcd (lambda (a b) (if (= b 0) a (gcd b (- a (* (/ a b) b)))))) (gcd 48 18))\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":6}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "llamada de cola pasando resultado a función final",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define loop (lambda (n) (if (= n 0) 999 (loop (- n 1))))) (loop 5000))\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":999}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "bucle con tres parámetros acumuladores",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define loop3 (lambda (n a b c) (if (= n 0) (+ a b c) (loop3 (- n 1) (+ a 1) (+ b 2) (+ c 3))))) (loop3 1000 0 0 0))\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":6000}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "bucle de cola sin argumentos adicionales",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define f (lambda (n) (if (= n 0) \\\"done\\\" (f (- n 1))))) (f 1000))\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":\"done\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "bucle de cola con condición de parada no cero",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define loop (lambda (n) (if (= n 500) n (loop (+ n 1))))) (loop 0))\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":500}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "bucle de cola con condición booleana",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define toggle (lambda (n b) (if (= n 0) b (toggle (- n 1) (if b #f #t))))) (toggle 1000 #t))\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":true}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza llamada recursiva con error interno",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define loop (lambda (n) (if (= n 0) (/ 1 0) (loop (- n 1))))) (loop 10))\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza variable no declarada en bucle de cola",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define loop (lambda (n) (if (= n 0) bad-var (loop (- n 1))))) (loop 5))\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"eval\",",
-      "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": "error: car: expected non-empty list, got ()\n",
         "exit_code": 1
       }
     }

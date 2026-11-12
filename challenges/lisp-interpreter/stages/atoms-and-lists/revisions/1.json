@@ -1,0 +1,195 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Atoms and lists representative case",
+      "stdin": "{\"op\":\"read\",\"source\":\"(+ 1 (* 2 3))\"}\n",
+      "expect": {
+        "stdout_equals": "{\"ast\":[\"+\",1,[\"*\",2,3]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "lectura de un número entero",
+      "stdin": "{\"op\":\"read\",\"source\":\"42\"}\n",
+      "expect": {
+        "stdout_equals": "{\"ast\":42}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "lectura de un símbolo",
+      "stdin": "{\"op\":\"read\",\"source\":\"x\"}\n",
+      "expect": {
+        "stdout_equals": "{\"ast\":\"x\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "lectura de lista vacía",
+      "stdin": "{\"op\":\"read\",\"source\":\"()\"}\n",
+      "expect": {
+        "stdout_equals": "{\"ast\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "lectura de lista plana",
+      "stdin": "{\"op\":\"read\",\"source\":\"(a b c)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"ast\":[\"a\",\"b\",\"c\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "lectura de lista con números y símbolos",
+      "stdin": "{\"op\":\"read\",\"source\":\"(add 10 20)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"ast\":[\"add\",10,20]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "lectura de listas anidadas profundas",
+      "stdin": "{\"op\":\"read\",\"source\":\"(a (b (c 1)))\"}\n",
+      "expect": {
+        "stdout_equals": "{\"ast\":[\"a\",[\"b\",[\"c\",1]]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "lectura de número negativo",
+      "stdin": "{\"op\":\"read\",\"source\":\"-100\"}\n",
+      "expect": {
+        "stdout_equals": "{\"ast\":-100}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "lectura de expresión begin simple",
+      "stdin": "{\"op\":\"read\",\"source\":\"(begin (define x 1) x)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"ast\":[\"begin\",[\"define\",\"x\",1],\"x\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "lectura de definición lambda",
+      "stdin": "{\"op\":\"read\",\"source\":\"(lambda (x) (* x x))\"}\n",
+      "expect": {
+        "stdout_equals": "{\"ast\":[\"lambda\",[\"x\"],[\"*\",\"x\",\"x\"]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "lectura de condicional if",
+      "stdin": "{\"op\":\"read\",\"source\":\"(if (> x 0) 1 -1)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"ast\":[\"if\",[\">\",\"x\",0],1,-1]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "lectura de llamada anidada a suma y resta",
+      "stdin": "{\"op\":\"read\",\"source\":\"(- (+ 10 5) 3)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"ast\":[\"-\",[\"+\",10,5],3]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "lectura de dos listas hermanas",
+      "stdin": "{\"op\":\"read\",\"source\":\"((1 2) (3 4))\"}\n",
+      "expect": {
+        "stdout_equals": "{\"ast\":[[1,2],[3,4]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "lectura de llamada con argumento cero",
+      "stdin": "{\"op\":\"read\",\"source\":\"(f 0)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"ast\":[\"f\",0]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "lectura con comentario intercalado",
+      "stdin": "{\"op\":\"read\",\"source\":\"(+ 1 ; suma uno\\n 2)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"ast\":[\"+\",1,2]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "lectura de múltiples argumentos numéricos",
+      "stdin": "{\"op\":\"read\",\"source\":\"(+ 1 2 3 4 5)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"ast\":[\"+\",1,2,3,4,5]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "lectura de lista con listas vacías adentro",
+      "stdin": "{\"op\":\"read\",\"source\":\"(() ())\"}\n",
+      "expect": {
+        "stdout_equals": "{\"ast\":[[],[]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "lectura de símbolo de resta solo",
+      "stdin": "{\"op\":\"read\",\"source\":\"-\"}\n",
+      "expect": {
+        "stdout_equals": "{\"ast\":\"-\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza paréntesis desbalanceado",
+      "stdin": "{\"op\":\"read\",\"source\":\"(+ 1 2\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza falta de source",
+      "stdin": "{\"op\":\"read\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza JSON malformado",
+      "stdin": "{\"op\":\"read\",",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}

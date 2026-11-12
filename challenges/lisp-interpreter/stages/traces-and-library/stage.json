@@ -3,5 +3,6 @@
   "slug": "traces-and-library",
   "position": 11,
   "milestoneKey": "phase-04",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }

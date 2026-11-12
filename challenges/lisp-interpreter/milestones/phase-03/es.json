@@ -1,4 +1,4 @@
 {
   "title": "Funciones y closures",
-  "description": "Lambdas, ámbito léxico, recursión y llamadas de cola optimizadas."
+  "description": "Lambdas, ámbito léxico, closures con estado y llamadas de cola con pila constante."
 }

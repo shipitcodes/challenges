@@ -1,0 +1,195 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Standard library and map representative case",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(map (lambda (x) (* x 2)) '(1 2 3))\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":[2,4,6]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "map aplicando incremento a cada elemento",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(map (lambda (x) (+ x 1)) '(10 20 30))\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":[11,21,31]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "map sobre lista vacía devuelve lista vacía",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(map (lambda (x) (* x x)) '())\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "filter filtrando números pares",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(filter (lambda (x) (> x 5)) '(2 4 6 8 10))\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":[6,8,10]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "filter sin coincidencias devuelve lista vacía",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(filter (lambda (x) (< x 0)) '(1 2 3))\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "filter conservando todos los elementos",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(filter (lambda (x) (> x 0)) '(1 2 3))\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":[1,2,3]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "función list creando lista de valores evaluados",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(list 1 (+ 1 1) (* 3 1))\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":[1,2,3]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "función cons agregando elemento al inicio",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(cons 1 '(2 3))\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":[1,2,3]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "función car obteniendo la cabeza de la lista",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(car '(10 20 30))\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":10}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "función cdr obteniendo la cola de la lista",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(cdr '(10 20 30))\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":[20,30]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "función length calculando la longitud de la lista",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(length '(a b c d))\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":4}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "función length de lista vacía es 0",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(length '())\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "función null? verificando lista vacía",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(null? '())\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":true}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "función null? sobre lista con elementos devuelve falso",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(null? '(1))\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":false}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "función append uniendo dos listas",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(append '(1 2) '(3 4))\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":[1,2,3,4]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "función reverse invirtiendo el orden de la lista",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(reverse '(1 2 3))\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":[3,2,1]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "composición de map y filter",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(map (lambda (x) (* x 10)) (filter (lambda (x) (> x 2)) '(1 2 3 4)))\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":[30,40]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "fold-left / reduce sumando elementos de la lista",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define fold (lambda (f acc xs) (if (null? xs) acc (fold f (f acc (car xs)) (cdr xs))))) (fold (lambda (a b) (+ a b)) 0 '(1 2 3 4 5)))\"}\n",
+      "expect": {
+        "stdout_equals": "{\"value\":15}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza car sobre lista vacía",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(car '())\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza cdr sobre lista vacía",
+      "stdin": "{\"op\":\"eval\",\"source\":\"(cdr '())\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza JSON malformado",
+      "stdin": "{\"op\":\"eval\",",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}

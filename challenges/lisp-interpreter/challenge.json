@@ -4,8 +4,8 @@
   "difficulty": "advanced",
   "tags": ["parsing", "ast", "closures", "evaluation"],
   "languages": ["python", "js", "ts"],
-  "estimatedHours": 16,
-  "status": "soon",
+  "estimatedHours": 20,
+  "status": "beta",
   "publishedAt": "2026-08-20",
   "defaultLocale": "es"
 }

@@ -1,193 +1,143 @@
 {
   "format_version": 1,
-  "timeout_ms": 2000,
+  "timeout_ms": 20000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Quote and macros representative case",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define-macro unless (lambda (c x) (list 'if c '() x))) (unless #f 42))\"}\n",
+      "key": "quasiquote-fills-template",
+      "name": "unquote evaluates inside a template",
+      "stdin": "(define x 5)\n`(x is ,x)\n`(sum ,(+ x 1) (nested ,x))\n",
       "expect": {
-        "stdout_equals": "{\"value\":42}\n",
+        "stdout_equals": "(x is 5)\n(sum 6 (nested 5))\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "evaluación de símbolo entrecomillado quote",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(quote foo)\"}\n",
+      "key": "unquote-splicing-inserts-elements",
+      "name": ",@ splices list elements",
+      "stdin": "(define xs '(1 2))\n`(0 ,@xs 3)\n`(,@xs)\n`(a ,@'() b)\n",
       "expect": {
-        "stdout_equals": "{\"value\":\"foo\"}\n",
+        "stdout_equals": "(0 1 2 3)\n(1 2)\n(a b)\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "evaluación con abreviatura de comilla simple '",
-      "stdin": "{\"op\":\"eval\",\"source\":\"'bar\"}\n",
+      "key": "quasiquote-without-unquote",
+      "name": "a template without unquote is plain data",
+      "stdin": "`(a \"b\" (c))\n`sym\n",
       "expect": {
-        "stdout_equals": "{\"value\":\"bar\"}\n",
+        "stdout_equals": "(a \"b\" (c))\nsym\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "evaluación de lista entrecomillada",
-      "stdin": "{\"op\":\"eval\",\"source\":\"'(1 2 3)\"}\n",
+      "key": "macro-receives-code",
+      "name": "macro arguments arrive unevaluated",
+      "stdin": "(defmacro show-code (x) `(quote ,x))\n(show-code (+ 1 2))\n",
       "expect": {
-        "stdout_equals": "{\"value\":[1,2,3]}\n",
+        "stdout_equals": "(+ 1 2)\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "evaluación de lista anidada entrecomillada",
-      "stdin": "{\"op\":\"eval\",\"source\":\"'(a (b c) d)\"}\n",
+      "key": "when-macro-with-body",
+      "name": "a when macro with a &rest body",
+      "stdin": "(defmacro when (test &rest body) `(if ,test (begin ,@body) #f))\n(when (> 3 1) (display \"yes \") 'done)\n(when (< 3 1) (car '()))\n",
       "expect": {
-        "stdout_equals": "{\"value\":[\"a\",[\"b\",\"c\"],\"d\"]}\n",
+        "stdout_equals": "yes done\n#f\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "macro simple when",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define-macro when (lambda (c x) (list 'if c x '()))) (when #t 99))\"}\n",
+      "key": "macros-are-not-functions",
+      "name": "a macro can skip evaluating an argument; a function cannot",
+      "stdin": "(defmacro m-unless (c x) `(if ,c #f ,x))\n(define (f-unless c x) (if c #f x))\n(m-unless #t (car '()))\n(f-unless #t (car '()))\n",
       "expect": {
-        "stdout_equals": "{\"value\":99}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-07",
-      "name": "macro when cuando la condición es falsa",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define-macro when (lambda (c x) (list 'if c x '()))) (when #f 99))\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":[]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-08",
-      "name": "macro que duplica una expresión",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define-macro double (lambda (x) (list '+ x x))) (double 10))\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":20}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-09",
-      "name": "macro que invierte los operandos de una resta",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define-macro rsub (lambda (a b) (list '- b a))) (rsub 10 30))\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":20}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-10",
-      "name": "macro que expande a una definición",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define-macro defval (lambda (name val) (list 'define name val))) (defval x 42) x)\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":42}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "quote sobre lista vacía",
-      "stdin": "{\"op\":\"eval\",\"source\":\"'()\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":[]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "quote sobre expresión aritmética sin evaluarla",
-      "stdin": "{\"op\":\"eval\",\"source\":\"'(+ 1 2)\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":[\"+\",1,2]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "macro inc que suma 1 a su argumento",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define-macro inc (lambda (x) (list '+ x 1))) (inc 5))\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":6}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "macro que crea una función lambda",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define-macro make-const-fn (lambda (v) (list 'lambda '() v))) ((make-const-fn 100)))\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":100}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "macro que expande a bloque begin",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define-macro do-two (lambda (a b) (list 'begin a b))) (do-two 10 20))\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":20}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "quote de número entero",
-      "stdin": "{\"op\":\"eval\",\"source\":\"'100\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":100}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "quote de booleano",
-      "stdin": "{\"op\":\"eval\",\"source\":\"'#t\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":true}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "macro anidada dentro de otra macro",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define-macro add1 (lambda (x) (list '+ x 1))) (define-macro add2 (lambda (x) (list 'add1 (list 'add1 x)))) (add2 5))\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":7}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza macro malformada sin cuerpo",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(define-macro bad)\"}\n",
-      "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "#f\n",
+        "stderr_contains": "error: car: expected non-empty list, got ()\n",
         "exit_code": 1
       }
     },
     {
-      "key": "case-20",
-      "name": "rechaza quote sin argumento",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(quote)\"}\n",
+      "key": "macroexpand-1-shows-expansion",
+      "name": "macroexpand-1 returns one expansion step",
+      "stdin": "(defmacro swap! (a b) `(let ((tmp ,a)) (set! ,a ,b) (set! ,b tmp)))\n(macroexpand-1 '(swap! x y))\n(macroexpand-1 '(+ 1 2))\n(define p 1)\n(define q 2)\n(swap! p q)\n(list p q)\n",
       "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "(let ((tmp x)) (set! x y) (set! y tmp))\n(+ 1 2)\n(2 1)\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "macro-expanding-to-define",
+      "name": "the expansion runs in the caller's environment",
+      "stdin": "(defmacro defconst (name value) `(define ,name ,value))\n(defconst answer 42)\nanswer\ndefconst\n",
+      "expect": {
+        "stdout_equals": "42\n#<macro:defconst>\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "macros-expand-on-each-evaluation",
+      "name": "the transformer runs every time the form is evaluated",
+      "stdin": "(defmacro noisy (x) (display \"[expand]\") x)\n(define (f) (noisy 1))\n(f)\n(f)\n",
+      "expect": {
+        "stdout_equals": "[expand]1\n[expand]1\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "recursive-macro",
+      "name": "a macro whose expansion uses itself",
+      "stdin": "(defmacro my-and (&rest xs) (if (null? xs) #t (if (null? (cdr xs)) (car xs) `(if ,(car xs) (my-and ,@(cdr xs)) #f))))\n(my-and 1 2 3)\n(my-and 1 #f (car '()))\n(macroexpand-1 '(my-and a b c))\n",
+      "expect": {
+        "stdout_equals": "3\n#f\n(if a (my-and b c) #f)\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "gensym-avoids-capture",
+      "name": "gensym gives fresh names that user code cannot capture",
+      "stdin": "(defmacro my-or2 (a b) (let ((v (gensym))) `(let ((,v ,a)) (if ,v ,v ,b))))\n(define v 'outer)\n(my-or2 #f v)\n(macroexpand-1 '(my-or2 x y))\n",
+      "expect": {
+        "stdout_equals": "outer\n(let ((#:g2 x)) (if #:g2 #:g2 y))\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "macro-in-tail-position",
+      "name": "expansions keep the tail position of the macro call",
+      "stdin": "(defmacro my-if (c a b) `(cond (,c ,a) (else ,b)))\n(define (loop n) (my-if (= n 0) 'done (loop (- n 1))))\n(loop 50000)\n",
+      "expect": {
+        "stdout_equals": "done\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "splice-needs-a-list",
+      "name": ",@ of a non-list is an error",
+      "stdin": "`(1 ,@2)\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error: unquote-splicing: expected list, got 2\n",
         "exit_code": 1
       }
     },
     {
-      "key": "case-21",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"eval\",",
+      "key": "macro-arity-error",
+      "name": "macros check arity like procedures",
+      "stdin": "(defmacro two (a b) a)\n(two 1)\n",
       "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": "error: two: arity mismatch: expected 2, got 1\n",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "malformed-defmacro",
+      "name": "defmacro needs a parameter list",
+      "stdin": "(defmacro m x x)\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error: malformed defmacro\n",
         "exit_code": 1
       }
     }

@@ -1,4 +1,4 @@
 {
   "title": "Leer expresiones",
-  "description": "Tokenizador, lector de expresiones-S y representación de átomos y listas."
+  "description": "Tokenizador, lector con átomos etiquetados y listas, y errores de sintaxis con posición."
 }
