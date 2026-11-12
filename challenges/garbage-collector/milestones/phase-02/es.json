@@ -1,4 +1,4 @@
 {
   "title": "Marcar y barrer",
-  "description": "Raíces, recorrido del grafo de objetos, marcado y liberación."
+  "description": "Raíces en registros y pila, recorrido del grafo de objetos y liberación de lo inalcanzable."
 }

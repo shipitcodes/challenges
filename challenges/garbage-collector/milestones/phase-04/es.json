@@ -1,4 +1,4 @@
 {
   "title": "Como los de verdad",
-  "description": "Generacional con vivero, barreras de escritura y compactación medida."
+  "description": "Recolección generacional con vivero y barrera de escritura, y compactación que reescribe cada referencia."
 }

@@ -1,27 +1,16 @@
 {
   "title": "Marcado del grafo",
-  "summary": "Recorre referencias con una pila de trabajo y tolera ciclos.",
+  "summary": "Recorre el grafo desde las raíces con una lista de trabajo, sigue solo campos puntero y tolera ciclos.",
   "testLabels": {
-    "representative-case": "Prueba representativa de la fase de marcado",
-    "case-02": "Marcado transitivo de grafos de objetos incluyendo ciclos",
-    "case-03": "Marcado transitivo de grafos de objetos incluyendo ciclos",
-    "case-04": "Marcado transitivo de grafos de objetos incluyendo ciclos",
-    "case-05": "Marcado transitivo de grafos de objetos incluyendo ciclos",
-    "case-06": "Marcado transitivo de grafos de objetos incluyendo ciclos",
-    "case-07": "Marcado transitivo de grafos de objetos incluyendo ciclos",
-    "case-08": "Marcado transitivo de grafos de objetos incluyendo ciclos",
-    "case-09": "Marcado transitivo de grafos de objetos incluyendo ciclos",
-    "case-10": "Marcado transitivo de grafos de objetos incluyendo ciclos",
-    "case-11": "Marcado transitivo de grafos de objetos incluyendo ciclos",
-    "case-12": "Marcado transitivo de grafos de objetos incluyendo ciclos",
-    "case-13": "Marcado transitivo de grafos de objetos incluyendo ciclos",
-    "case-14": "Marcado transitivo de grafos de objetos incluyendo ciclos",
-    "case-15": "Marcado transitivo de grafos de objetos incluyendo ciclos",
-    "case-16": "Marcado transitivo de grafos de objetos incluyendo ciclos",
-    "case-17": "Marcado transitivo de grafos de objetos incluyendo ciclos",
-    "case-18": "Marcado transitivo de grafos de objetos incluyendo ciclos",
-    "case-19": "Rechaza solicitud sin arreglo roots",
-    "case-20": "Rechaza solicitud sin arreglo objects",
-    "case-21": "Rechaza sintaxis inválida"
+    "mark-follows-references-transitively": "El marcado sigue campos puntero de forma transitiva y omite la basura",
+    "cycles-are-marked-once": "Un ciclo alcanzable se marca una vez y uno inalcanzable no",
+    "stack-roots-are-traced": "Se recorren los objetos sostenidos solo en la pila",
+    "integer-fields-are-not-followed": "Un campo entero igual a una dirección no se sigue",
+    "shared-object-counted-once": "Un objeto alcanzable por dos caminos se cuenta una vez",
+    "strings-are-marked-as-leaves": "Se marcan las cadenas referidas desde campos",
+    "mark-leaves-heap-unchanged": "mark no libera nada y limpia sus bits de marca",
+    "nothing-reachable": "Sin raíces no se marca nada",
+    "mark-reflects-dropped-roots": "Quitar una raíz reduce el siguiente marcado",
+    "long-list-is-fully-marked": "Una lista de 300 nodos se marca completa"
   }
 }

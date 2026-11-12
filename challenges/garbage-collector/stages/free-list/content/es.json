@@ -1,27 +1,15 @@
 {
   "title": "Lista de libres",
-  "summary": "Divide bloques al asignar y fusiona vecinos al liberar.",
+  "summary": "Reutiliza la memoria liberada con primer ajuste y división, y detecta la fragmentación.",
   "testLabels": {
-    "representative-case": "Prueba representativa de coalescencia de lista libre",
-    "case-02": "Unificación de bloques de memoria contiguos adyacentes",
-    "case-03": "Unificación de bloques de memoria contiguos adyacentes",
-    "case-04": "Unificación de bloques de memoria contiguos adyacentes",
-    "case-05": "Unificación de bloques de memoria contiguos adyacentes",
-    "case-06": "Unificación de bloques de memoria contiguos adyacentes",
-    "case-07": "Unificación de bloques de memoria contiguos adyacentes",
-    "case-08": "Unificación de bloques de memoria contiguos adyacentes",
-    "case-09": "Unificación de bloques de memoria contiguos adyacentes",
-    "case-10": "Unificación de bloques de memoria contiguos adyacentes",
-    "case-11": "Unificación de bloques de memoria contiguos adyacentes",
-    "case-12": "Unificación de bloques de memoria contiguos adyacentes",
-    "case-13": "Unificación de bloques de memoria contiguos adyacentes",
-    "case-14": "Unificación de bloques de memoria contiguos adyacentes",
-    "case-15": "Unificación de bloques de memoria contiguos adyacentes",
-    "case-16": "Unificación de bloques de memoria contiguos adyacentes",
-    "case-17": "Unificación de bloques de memoria contiguos adyacentes",
-    "case-18": "Unificación de bloques de memoria contiguos adyacentes",
-    "case-19": "Rechaza solicitud sin arreglo free",
-    "case-20": "Rechaza tamaño negativo",
-    "case-21": "Rechaza sintaxis inválida"
+    "freed-block-reused-at-same-address": "Un bloque liberado se reutiliza en la misma dirección",
+    "first-fit-takes-lowest-hole": "El primer ajuste toma el hueco de dirección más baja que cabe",
+    "first-fit-skips-small-holes": "El primer ajuste salta los huecos demasiado pequeños",
+    "split-leaves-remainder-after-object": "Asignar en un hueco mayor deja el resto justo después del objeto",
+    "eight-byte-fragment-is-unusable": "Un resto de 8 bytes no puede alojar ningún objeto",
+    "coalesced-hole-fits-larger-object": "Dos huecos fusionados alojan un objeto que ninguno cabría por separado",
+    "fragmentation-causes-out-of-memory": "Bytes libres suficientes sin un bloque bastante grande es falta de memoria",
+    "reuse-across-successive-collections": "La memoria se reutiliza en varias rondas de recolectar y asignar",
+    "free-list-of-fresh-and-full-heap": "Lista de libres de un heap nuevo y de un heap lleno"
   }
 }

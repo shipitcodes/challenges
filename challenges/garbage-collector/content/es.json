@@ -1,21 +1,21 @@
 {
   "title": "Construye tu propio recolector de basura",
-  "summary": "Construye un recolector de basura desde cero. Implementa marcado y barrido, rastrea objetos vivos y recupera memoria como los runtimes que usas a diario.",
+  "summary": "Construye un recolector de basura desde cero. Implementa un heap con cabeceras de objeto, marcado y barrido, reutilización con lista de libres, recolección generacional con barrera de escritura y compactación.",
   "overview": [
-    "Proyecto en preparación: estamos completando y verificando el recorrido de implementación y sus pruebas. Las capacidades descritas son el objetivo del proyecto; todavía no está habilitado para comenzar.",
     "Si programas en un lenguaje con recolector de basura, hay un componente que decide constantemente qué vive y qué muere en tu programa, y nunca lo has visto. Aquí lo escribes tú.",
-    "Construirás un heap propio con su asignador, un recolector mark-and-sweep sobre él y las mejoras que usan los runtimes reales: recolección generacional y compactación. Y medirás las pausas, que es donde está la parte difícil."
+    "Tu programa ejecuta una máquina virtual de juguete: lee un programa de asignaciones, escrituras de campos, valores en la pila y recolecciones, e imprime su heap hasta el último byte. Construirás el heap con su asignador, un recolector mark-and-sweep sobre él y las mejoras que usan los runtimes reales: recolección generacional y compactación. Cada recolección reporta su trabajo en objetos marcados, liberados y movidos, que es de lo que están hechas las pausas."
   ],
-  "whatYouBuild": "Un gestor de memoria completo para una máquina virtual de juguete: asignador propio sobre un heap reservado, recorrido de raíces desde la pila y los registros, marcado y barrido, lista de libres, recolección generacional con vivero y una fase de compactación que elimina la fragmentación.",
+  "whatYouBuild": "Un gestor de memoria completo para una máquina virtual de juguete: un heap de bytes con cabeceras de objeto de 8 bytes y mapas de punteros, un asignador de primer ajuste, recorrido de raíces desde los registros y la pila, marcado y barrido, reutilización con lista de libres y fusión de bloques, recolecciones disparadas por la presión del heap con métricas de trabajo, recolección generacional con vivero, barrera de escritura y conjunto recordado, y una fase de compactación que desliza los objetos vivos y reescribe cada referencia.",
   "whatYouLearn": [
-    "Qué es realmente el heap y cómo un asignador reparte y reutiliza memoria.",
-    "Cómo se identifican las raíces y por qué el GC necesita saber dónde hay punteros.",
-    "El compromiso central del GC: pausas cortas contra throughput, y cómo se mide.",
-    "Por qué la hipótesis generacional funciona y qué es una barrera de escritura."
+    "Qué es realmente el heap: cabeceras de objeto, alineación y cómo un asignador de primer ajuste divide y reutiliza bloques.",
+    "Cómo un recolector preciso encuentra sus raíces y distingue punteros de enteros con los metadatos de cada objeto.",
+    "El compromiso central del GC: memoria contra trabajo de recolección, medido con contadores reales.",
+    "Por qué funciona la hipótesis generacional, qué registra una barrera de escritura y cómo la compactación mueve objetos sin romper ninguna referencia."
   ],
   "whyItMatters": "Es el reto que explica el comportamiento de memoria de todo lo que ejecutas: las pausas de la JVM, el GC de Go, los picos de RSS de Node. Después de escribir uno, ajustar un runtime deja de ser prueba y error.",
   "prerequisites": [
-    "Dominio de punteros y de memoria manual (malloc/free o equivalente).",
+    "Dominio de punteros y de memoria manual (malloc/free o equivalente), además de operaciones de bits sobre enteros de 64 bits.",
+    "Un compilador de C17, uno de C++20 o rustc, en Linux o macOS.",
     "Haber terminado antes al menos un reto avanzado de sistemas.",
     "Es uno de los retos más exigentes del catálogo: no lo elijas como primero."
   ]

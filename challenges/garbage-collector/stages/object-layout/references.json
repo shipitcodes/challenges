@@ -1,0 +1,17 @@
+{
+  "le-bytes": {
+    "c": "https://en.cppreference.com/w/c/language/operator_arithmetic",
+    "cpp": "https://en.cppreference.com/w/cpp/language/operator_arithmetic",
+    "rust": "https://doc.rust-lang.org/std/primitive.u64.html#method.from_le_bytes"
+  },
+  "twos-complement": {
+    "c": "https://en.cppreference.com/w/c/types/integer",
+    "cpp": "https://en.cppreference.com/w/cpp/types/integer",
+    "rust": "https://doc.rust-lang.org/std/primitive.i64.html"
+  },
+  "hex-format": {
+    "c": "https://en.cppreference.com/w/c/io/fprintf",
+    "cpp": "https://en.cppreference.com/w/cpp/utility/format/spec",
+    "rust": "https://doc.rust-lang.org/std/fmt/index.html"
+  }
+}

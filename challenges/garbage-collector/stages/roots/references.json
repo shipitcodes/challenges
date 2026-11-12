@@ -1,0 +1,7 @@
+{
+  "stack-push": {
+    "c": "https://en.cppreference.com/w/c/language/array",
+    "cpp": "https://en.cppreference.com/w/cpp/container/vector/push_back",
+    "rust": "https://doc.rust-lang.org/std/vec/struct.Vec.html#method.push"
+  }
+}

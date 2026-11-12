@@ -3,210 +3,135 @@
   "timeout_ms": 3000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Object layout representative case",
-      "stdin": "{\"op\":\"layout\",\"type\":\"pair\",\"fields\":[\"ref\",\"int\"],\"wordBytes\":8}\n",
+      "key": "record-header-and-initial-fields",
+      "name": "Record header word and nil/zero field words",
+      "stdin": "heap 128\nnew r0 pip\npeek @0\npeek @8\npeek @16\npeek @24\n",
       "expect": {
-        "stdout_equals": "{\"headerBytes\":8,\"payloadBytes\":16,\"pointerOffsets\":[8]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "@0: 0000050301000020\n@8: ffffffffffffffff\n@16: 0000000000000000\n@24: ffffffffffffffff\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "Diseño de objeto con 2 campos y wordBytes=8",
-      "stdin": "{\"op\":\"layout\",\"type\":\"record\",\"fields\":[\"int\",\"int\"],\"wordBytes\":8}\n",
+      "key": "string-header-and-payload-words",
+      "name": "String header word and little-endian payload words with zero padding",
+      "stdin": "heap 64\nstr r0 heap-allocated\npeek @0\npeek @8\npeek @16\nprint r0\n",
       "expect": {
-        "stdout_equals": "{\"headerBytes\":8,\"payloadBytes\":16,\"pointerOffsets\":[]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "@0: 0000000e02000018\n@8: 6c6c612d70616568\n@16: 000064657461636f\nr0 = @0 string 24 \"heap-allocated\"\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "Diseño de objeto con 2 campos y wordBytes=8",
-      "stdin": "{\"op\":\"layout\",\"type\":\"record\",\"fields\":[\"ref\",\"ref\"],\"wordBytes\":8}\n",
+      "key": "pointer-map-follows-layout",
+      "name": "Pointer-map bits follow the layout letters",
+      "stdin": "heap 256\nnew r0 iippipii\nnew r1 pppppppppppppppp\npeek @0\npeek @72\nprint r0\n",
       "expect": {
-        "stdout_equals": "{\"headerBytes\":8,\"payloadBytes\":16,\"pointerOffsets\":[8,16]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "@0: 00002c0801000048\n@72: 00ffff1001000088\nr0 = @0 record 72 [0, 0, nil, nil, 0, nil, 0, 0]\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "Diseño de objeto con 2 campos y wordBytes=8",
-      "stdin": "{\"op\":\"layout\",\"type\":\"record\",\"fields\":[\"int\",\"ref\"],\"wordBytes\":8}\n",
+      "key": "integer-fields-store-and-load",
+      "name": "Integer fields store two's-complement words and load back",
+      "stdin": "heap 64\nnew r0 ii\nstore r0.0 42\nstore r0.1 -1\nprint r0\npeek @8\npeek @16\nmov r1 r0.1\nprint r1\n",
       "expect": {
-        "stdout_equals": "{\"headerBytes\":8,\"payloadBytes\":16,\"pointerOffsets\":[16]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "r0 = @0 record 24 [42, -1]\n@8: 000000000000002a\n@16: ffffffffffffffff\nr1 = -1\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "Diseño de objeto con 3 campos y wordBytes=8",
-      "stdin": "{\"op\":\"layout\",\"type\":\"record\",\"fields\":[\"ref\",\"ref\",\"ref\"],\"wordBytes\":8}\n",
+      "key": "int64-extremes-round-trip",
+      "name": "Minimum and maximum 64-bit integers round-trip",
+      "stdin": "heap 64\nnew r0 ii\nstore r0.0 -9223372036854775808\nstore r0.1 9223372036854775807\nprint r0\npeek @8\npeek @16\n",
       "expect": {
-        "stdout_equals": "{\"headerBytes\":8,\"payloadBytes\":24,\"pointerOffsets\":[8,16,24]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "r0 = @0 record 24 [-9223372036854775808, 9223372036854775807]\n@8: 8000000000000000\n@16: 7fffffffffffffff\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "Diseño de objeto con 1 campos y wordBytes=8",
-      "stdin": "{\"op\":\"layout\",\"type\":\"record\",\"fields\":[\"int\"],\"wordBytes\":8}\n",
+      "key": "reference-fields-hold-addresses",
+      "name": "A pointer field stores the target address and can be followed",
+      "stdin": "heap 128\nnew r0 pi\nstr r1 leaf\nstore r0.0 r1\nstore r0.1 7\nmov r1 nil\nmov r2 r0.0\nprint r0\nprint r2\npeek @8\n",
       "expect": {
-        "stdout_equals": "{\"headerBytes\":8,\"payloadBytes\":8,\"pointerOffsets\":[]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "r0 = @0 record 24 [@24, 7]\nr2 = @24 string 16 \"leaf\"\n@8: 0000000000000018\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "Diseño de objeto con 1 campos y wordBytes=8",
-      "stdin": "{\"op\":\"layout\",\"type\":\"record\",\"fields\":[\"ref\"],\"wordBytes\":8}\n",
+      "key": "storing-nil-clears-a-pointer",
+      "name": "Storing nil writes the all-ones word",
+      "stdin": "heap 64\nnew r0 p\nnew r1 i\nstore r0.0 r1\npeek @8\nstore r0.0 nil\npeek @8\nmov r2 r0.0\nprint r0\nprint r2\n",
       "expect": {
-        "stdout_equals": "{\"headerBytes\":8,\"payloadBytes\":8,\"pointerOffsets\":[8]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "@8: 0000000000000010\n@8: ffffffffffffffff\nr0 = @0 record 16 [nil]\nr2 = nil\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "Diseño de objeto con 0 campos y wordBytes=8",
-      "stdin": "{\"op\":\"layout\",\"type\":\"record\",\"fields\":[],\"wordBytes\":8}\n",
+      "key": "mov-copies-registers-and-literals",
+      "name": "mov copies registers, integers and nil",
+      "stdin": "heap 64\nnew r0 i\nmov r1 r0\nmov r2 -12\nmov r3 nil\nmov r0 r2\nprint r0\nprint r1\nprint r2\nprint r3\n",
       "expect": {
-        "stdout_equals": "{\"headerBytes\":8,\"payloadBytes\":0,\"pointerOffsets\":[]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "r0 = -12\nr1 = @0 record 16 [0]\nr2 = -12\nr3 = nil\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "Diseño de objeto con 4 campos y wordBytes=8",
-      "stdin": "{\"op\":\"layout\",\"type\":\"record\",\"fields\":[\"ref\",\"int\",\"ref\",\"int\"],\"wordBytes\":8}\n",
+      "key": "integer-into-pointer-field-is-type-mismatch",
+      "name": "Storing an integer into a pointer field stops with type mismatch",
+      "stdin": "heap 64\nnew r0 pi\nstore r0.1 5\nprint r0\nmov r1 16\nstore r0.0 r1\nprint r0\n",
       "expect": {
-        "stdout_equals": "{\"headerBytes\":8,\"payloadBytes\":32,\"pointerOffsets\":[8,24]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "r0 = @0 record 24 [nil, 5]\n",
+        "exit_code": 1,
+        "stderr_contains": "error: line 6: type mismatch"
       }
     },
     {
-      "key": "case-10",
-      "name": "Diseño de objeto con 2 campos y wordBytes=4",
-      "stdin": "{\"op\":\"layout\",\"type\":\"record\",\"fields\":[\"ref\",\"ref\"],\"wordBytes\":4}\n",
+      "key": "reference-into-integer-field-is-type-mismatch",
+      "name": "Storing a reference into an integer field stops with type mismatch",
+      "stdin": "heap 64\nnew r0 pi\nnew r1 i\nstore r0.0 r1\nstore r0.1 r1\n",
       "expect": {
-        "stdout_equals": "{\"headerBytes\":4,\"payloadBytes\":8,\"pointerOffsets\":[4,8]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "exit_code": 1,
+        "stderr_contains": "error: line 5: type mismatch"
       }
     },
     {
-      "key": "case-11",
-      "name": "Diseño de objeto con 3 campos y wordBytes=4",
-      "stdin": "{\"op\":\"layout\",\"type\":\"record\",\"fields\":[\"int\",\"ref\",\"int\"],\"wordBytes\":4}\n",
+      "key": "field-index-out-of-range",
+      "name": "Reading past the last field stops with no such field",
+      "stdin": "heap 64\nnew r0 pi\nmov r1 r0.1\nprint r1\nmov r1 r0.2\n",
       "expect": {
-        "stdout_equals": "{\"headerBytes\":4,\"payloadBytes\":12,\"pointerOffsets\":[8]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "r1 = 0\n",
+        "exit_code": 1,
+        "stderr_contains": "error: line 5: no such field"
       }
     },
     {
-      "key": "case-12",
-      "name": "Diseño de objeto con 1 campos y wordBytes=4",
-      "stdin": "{\"op\":\"layout\",\"type\":\"record\",\"fields\":[\"ref\"],\"wordBytes\":4}\n",
+      "key": "strings-have-no-fields",
+      "name": "Field access on a string stops with no such field",
+      "stdin": "heap 64\nstr r0 abc\nmov r1 r0.0\n",
       "expect": {
-        "stdout_equals": "{\"headerBytes\":4,\"payloadBytes\":4,\"pointerOffsets\":[4]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "exit_code": 1,
+        "stderr_contains": "error: line 3: no such field"
       }
     },
     {
-      "key": "case-13",
-      "name": "Diseño de objeto con 4 campos y wordBytes=8",
-      "stdin": "{\"op\":\"layout\",\"type\":\"record\",\"fields\":[\"int\",\"int\",\"int\",\"int\"],\"wordBytes\":8}\n",
+      "key": "field-access-through-nil",
+      "name": "Field access through nil stops with not an object",
+      "stdin": "heap 64\nnew r0 p\nmov r1 r0.0\nprint r1\nmov r2 r1.0\n",
       "expect": {
-        "stdout_equals": "{\"headerBytes\":8,\"payloadBytes\":32,\"pointerOffsets\":[]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "r1 = nil\n",
+        "exit_code": 1,
+        "stderr_contains": "error: line 5: not an object"
       }
     },
     {
-      "key": "case-14",
-      "name": "Diseño de objeto con 5 campos y wordBytes=8",
-      "stdin": "{\"op\":\"layout\",\"type\":\"record\",\"fields\":[\"ref\",\"ref\",\"ref\",\"ref\",\"ref\"],\"wordBytes\":8}\n",
+      "key": "peek-into-free-memory-is-rejected",
+      "name": "peek inside a free block stops with bad address",
+      "stdin": "heap 64\nnew r0 i\npeek @8\npeek @16\n",
       "expect": {
-        "stdout_equals": "{\"headerBytes\":8,\"payloadBytes\":40,\"pointerOffsets\":[8,16,24,32,40]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "Diseño de objeto con 2 campos y wordBytes=4",
-      "stdin": "{\"op\":\"layout\",\"type\":\"record\",\"fields\":[\"int\",\"ref\"],\"wordBytes\":4}\n",
-      "expect": {
-        "stdout_equals": "{\"headerBytes\":4,\"payloadBytes\":8,\"pointerOffsets\":[8]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "Diseño de objeto con 3 campos y wordBytes=4",
-      "stdin": "{\"op\":\"layout\",\"type\":\"record\",\"fields\":[\"ref\",\"int\",\"ref\"],\"wordBytes\":4}\n",
-      "expect": {
-        "stdout_equals": "{\"headerBytes\":4,\"payloadBytes\":12,\"pointerOffsets\":[4,12]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "Diseño de objeto con 2 campos y wordBytes=4",
-      "stdin": "{\"op\":\"layout\",\"type\":\"record\",\"fields\":[\"int\",\"int\"],\"wordBytes\":4}\n",
-      "expect": {
-        "stdout_equals": "{\"headerBytes\":4,\"payloadBytes\":8,\"pointerOffsets\":[]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "Diseño de objeto con 4 campos y wordBytes=4",
-      "stdin": "{\"op\":\"layout\",\"type\":\"record\",\"fields\":[\"ref\",\"ref\",\"ref\",\"ref\"],\"wordBytes\":4}\n",
-      "expect": {
-        "stdout_equals": "{\"headerBytes\":4,\"payloadBytes\":16,\"pointerOffsets\":[4,8,12,16]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza wordBytes negativo",
-      "stdin": "{\"op\":\"layout\",\"type\":\"bad\",\"fields\":[\"ref\"],\"wordBytes\":-1}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza falta de campos",
-      "stdin": "{\"op\":\"layout\",\"type\":\"bad\",\"wordBytes\":8}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"layout\",",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "@8: 0000000000000000\n",
+        "exit_code": 1,
+        "stderr_contains": "error: line 4: bad address"
       }
     }
   ]

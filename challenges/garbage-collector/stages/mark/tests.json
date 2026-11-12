@@ -3,192 +3,93 @@
   "timeout_ms": 3000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Mark phase representative case",
-      "stdin": "{\"op\":\"mark\",\"roots\":[0],\"objects\":[{\"at\":0,\"refs\":[16]},{\"at\":16,\"refs\":[0]},{\"at\":32,\"refs\":[]}]}\n",
+      "key": "mark-follows-references-transitively",
+      "name": "Marking follows pointer fields transitively and skips garbage",
+      "stdin": "heap 256\nnew r0 pi\nnew r1 pi\nstore r0.0 r1\nnew r1 pi\nmov r2 r0.0\nstore r2.0 r1\nnew r1 ii\nmov r1 nil\nmov r2 nil\nroots\nwalk\nmark\n",
       "expect": {
-        "stdout_equals": "{\"marked\":[0,16]}\n",
+        "stdout_equals": "roots: r0=@0\nwalk: used=96/256\n  @0 record 24 [@24, 0]\n  @24 record 24 [@48, 0]\n  @48 record 24 [nil, 0]\n  @72 record 24 [0, 0]\n  @96 free 160\nmark: marked=3/72 @0 @24 @48\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "Recorrido de marcado con 1 raíces y 1 objetos",
-      "stdin": "{\"op\":\"mark\",\"roots\":[0],\"objects\":[{\"at\":0,\"refs\":[]}]}\n",
+      "key": "cycles-are-marked-once",
+      "name": "A reachable cycle is marked once and an unreachable one is not",
+      "stdin": "heap 256\nnew r0 p\nnew r1 p\nstore r0.0 r1\nstore r1.0 r0\nnew r2 p\nnew r3 p\nstore r2.0 r3\nstore r3.0 r2\nmov r1 nil\nmov r2 nil\nmov r3 nil\nroots\nwalk\nmark\n",
       "expect": {
-        "stdout_equals": "{\"marked\":[0]}\n",
+        "stdout_equals": "roots: r0=@0\nwalk: used=64/256\n  @0 record 16 [@16]\n  @16 record 16 [@0]\n  @32 record 16 [@48]\n  @48 record 16 [@32]\n  @64 free 192\nmark: marked=2/32 @0 @16\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "Recorrido de marcado con 0 raíces y 1 objetos",
-      "stdin": "{\"op\":\"mark\",\"roots\":[],\"objects\":[{\"at\":0,\"refs\":[]}]}\n",
+      "key": "stack-roots-are-traced",
+      "name": "Objects held only on the stack are traced",
+      "stdin": "heap 256\nnew r0 p\nnew r1 i\nstore r0.0 r1\npush r0\nnew r0 i\nnew r1 i\npush r1\nmov r0 nil\nmov r1 nil\nroots\nwalk\nmark\n",
       "expect": {
-        "stdout_equals": "{\"marked\":[]}\n",
+        "stdout_equals": "roots: s0=@0 s1=@48\nwalk: used=64/256\n  @0 record 16 [@16]\n  @16 record 16 [0]\n  @32 record 16 [0]\n  @48 record 16 [0]\n  @64 free 192\nmark: marked=3/48 @0 @16 @48\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "Recorrido de marcado con 1 raíces y 2 objetos",
-      "stdin": "{\"op\":\"mark\",\"roots\":[0],\"objects\":[{\"at\":0,\"refs\":[8]},{\"at\":8,\"refs\":[]}]}\n",
+      "key": "integer-fields-are-not-followed",
+      "name": "An integer field equal to an address is not followed",
+      "stdin": "heap 128\nnew r0 ip\nnew r1 i\nstore r0.0 24\nmov r1 nil\nroots\nwalk\nmark\n",
       "expect": {
-        "stdout_equals": "{\"marked\":[0,8]}\n",
+        "stdout_equals": "roots: r0=@0\nwalk: used=40/128\n  @0 record 24 [24, nil]\n  @24 record 16 [0]\n  @40 free 88\nmark: marked=1/24 @0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "Recorrido de marcado con 1 raíces y 3 objetos",
-      "stdin": "{\"op\":\"mark\",\"roots\":[0],\"objects\":[{\"at\":0,\"refs\":[8]},{\"at\":8,\"refs\":[16]},{\"at\":16,\"refs\":[]}]}\n",
+      "key": "shared-object-counted-once",
+      "name": "An object reachable through two paths is counted once",
+      "stdin": "heap 256\nnew r0 pp\nnew r1 pp\nnew r2 pp\nnew r3 i\nstore r0.0 r1\nstore r0.1 r2\nstore r1.0 r3\nstore r2.1 r3\nmov r1 nil\nmov r2 nil\nmov r3 nil\nroots\nwalk\nmark\n",
       "expect": {
-        "stdout_equals": "{\"marked\":[0,8,16]}\n",
+        "stdout_equals": "roots: r0=@0\nwalk: used=88/256\n  @0 record 24 [@24, @48]\n  @24 record 24 [@72, nil]\n  @48 record 24 [nil, @72]\n  @72 record 16 [0]\n  @88 free 168\nmark: marked=4/88 @0 @24 @48 @72\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "Recorrido de marcado con 1 raíces y 2 objetos",
-      "stdin": "{\"op\":\"mark\",\"roots\":[0],\"objects\":[{\"at\":0,\"refs\":[]},{\"at\":8,\"refs\":[]}]}\n",
+      "key": "strings-are-marked-as-leaves",
+      "name": "Strings referenced from fields are marked",
+      "stdin": "heap 256\nnew r0 pp\nstr r1 left\nstr r2 right\nstore r0.0 r1\nstore r0.1 r2\nstr r1 orphan\nmov r1 nil\nmov r2 nil\nroots\nwalk\nmark\n",
       "expect": {
-        "stdout_equals": "{\"marked\":[0]}\n",
+        "stdout_equals": "roots: r0=@0\nwalk: used=72/256\n  @0 record 24 [@24, @40]\n  @24 string 16 \"left\"\n  @40 string 16 \"right\"\n  @56 string 16 \"orphan\"\n  @72 free 184\nmark: marked=3/56 @0 @24 @40\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "Recorrido de marcado con 1 raíces y 2 objetos",
-      "stdin": "{\"op\":\"mark\",\"roots\":[8],\"objects\":[{\"at\":0,\"refs\":[]},{\"at\":8,\"refs\":[]}]}\n",
+      "key": "mark-leaves-heap-unchanged",
+      "name": "mark frees nothing and clears its mark bits",
+      "stdin": "heap 64\nnew r0 p\nnew r1 p\nmov r1 nil\npeek @0\nmark\npeek @0\nwalk\nmark\n",
       "expect": {
-        "stdout_equals": "{\"marked\":[8]}\n",
+        "stdout_equals": "@0: 0000010101000010\nmark: marked=1/16 @0\n@0: 0000010101000010\nwalk: used=32/64\n  @0 record 16 [nil]\n  @16 record 16 [nil]\n  @32 free 32\nmark: marked=1/16 @0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "Recorrido de marcado con 2 raíces y 2 objetos",
-      "stdin": "{\"op\":\"mark\",\"roots\":[0,8],\"objects\":[{\"at\":0,\"refs\":[]},{\"at\":8,\"refs\":[]}]}\n",
+      "key": "nothing-reachable",
+      "name": "Without roots nothing is marked",
+      "stdin": "heap 64\nnew r0 p\nstore r0.0 r0\nmov r0 nil\nmark\n",
       "expect": {
-        "stdout_equals": "{\"marked\":[0,8]}\n",
+        "stdout_equals": "mark: marked=0/0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "Recorrido de marcado con 1 raíces y 3 objetos",
-      "stdin": "{\"op\":\"mark\",\"roots\":[0],\"objects\":[{\"at\":0,\"refs\":[8,16]},{\"at\":8,\"refs\":[]},{\"at\":16,\"refs\":[]}]}\n",
+      "key": "mark-reflects-dropped-roots",
+      "name": "Dropping a root shrinks the next mark",
+      "stdin": "heap 128\nnew r0 p\nnew r1 p\nstore r0.0 r1\nmark\nmov r0 nil\nmark\nmov r1 nil\nmark\n",
       "expect": {
-        "stdout_equals": "{\"marked\":[0,8,16]}\n",
+        "stdout_equals": "mark: marked=2/32 @0 @16\nmark: marked=1/16 @16\nmark: marked=0/0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "Recorrido de marcado con 1 raíces y 2 objetos",
-      "stdin": "{\"op\":\"mark\",\"roots\":[0],\"objects\":[{\"at\":0,\"refs\":[8]},{\"at\":8,\"refs\":[0]}]}\n",
+      "key": "long-list-is-fully-marked",
+      "name": "A 300-node list is fully marked",
+      "stdin": "heap 8192\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nmov r1 nil\nmark\n",
       "expect": {
-        "stdout_equals": "{\"marked\":[0,8]}\n",
+        "stdout_equals": "mark: marked=300/7200 @0 @24 @48 @72 @96 @120 @144 @168 @192 @216 @240 @264 @288 @312 @336 @360 @384 @408 @432 @456 @480 @504 @528 @552 @576 @600 @624 @648 @672 @696 @720 @744 @768 @792 @816 @840 @864 @888 @912 @936 @960 @984 @1008 @1032 @1056 @1080 @1104 @1128 @1152 @1176 @1200 @1224 @1248 @1272 @1296 @1320 @1344 @1368 @1392 @1416 @1440 @1464 @1488 @1512 @1536 @1560 @1584 @1608 @1632 @1656 @1680 @1704 @1728 @1752 @1776 @1800 @1824 @1848 @1872 @1896 @1920 @1944 @1968 @1992 @2016 @2040 @2064 @2088 @2112 @2136 @2160 @2184 @2208 @2232 @2256 @2280 @2304 @2328 @2352 @2376 @2400 @2424 @2448 @2472 @2496 @2520 @2544 @2568 @2592 @2616 @2640 @2664 @2688 @2712 @2736 @2760 @2784 @2808 @2832 @2856 @2880 @2904 @2928 @2952 @2976 @3000 @3024 @3048 @3072 @3096 @3120 @3144 @3168 @3192 @3216 @3240 @3264 @3288 @3312 @3336 @3360 @3384 @3408 @3432 @3456 @3480 @3504 @3528 @3552 @3576 @3600 @3624 @3648 @3672 @3696 @3720 @3744 @3768 @3792 @3816 @3840 @3864 @3888 @3912 @3936 @3960 @3984 @4008 @4032 @4056 @4080 @4104 @4128 @4152 @4176 @4200 @4224 @4248 @4272 @4296 @4320 @4344 @4368 @4392 @4416 @4440 @4464 @4488 @4512 @4536 @4560 @4584 @4608 @4632 @4656 @4680 @4704 @4728 @4752 @4776 @4800 @4824 @4848 @4872 @4896 @4920 @4944 @4968 @4992 @5016 @5040 @5064 @5088 @5112 @5136 @5160 @5184 @5208 @5232 @5256 @5280 @5304 @5328 @5352 @5376 @5400 @5424 @5448 @5472 @5496 @5520 @5544 @5568 @5592 @5616 @5640 @5664 @5688 @5712 @5736 @5760 @5784 @5808 @5832 @5856 @5880 @5904 @5928 @5952 @5976 @6000 @6024 @6048 @6072 @6096 @6120 @6144 @6168 @6192 @6216 @6240 @6264 @6288 @6312 @6336 @6360 @6384 @6408 @6432 @6456 @6480 @6504 @6528 @6552 @6576 @6600 @6624 @6648 @6672 @6696 @6720 @6744 @6768 @6792 @6816 @6840 @6864 @6888 @6912 @6936 @6960 @6984 @7008 @7032 @7056 @7080 @7104 @7128 @7152 @7176\n",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "Recorrido de marcado con 1 raíces y 3 objetos",
-      "stdin": "{\"op\":\"mark\",\"roots\":[0],\"objects\":[{\"at\":0,\"refs\":[8]},{\"at\":8,\"refs\":[16]},{\"at\":16,\"refs\":[0]}]}\n",
-      "expect": {
-        "stdout_equals": "{\"marked\":[0,8,16]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "Recorrido de marcado con 1 raíces y 4 objetos",
-      "stdin": "{\"op\":\"mark\",\"roots\":[0],\"objects\":[{\"at\":0,\"refs\":[8]},{\"at\":8,\"refs\":[]},{\"at\":16,\"refs\":[24]},{\"at\":24,\"refs\":[]}]}\n",
-      "expect": {
-        "stdout_equals": "{\"marked\":[0,8]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "Recorrido de marcado con 1 raíces y 4 objetos",
-      "stdin": "{\"op\":\"mark\",\"roots\":[16],\"objects\":[{\"at\":0,\"refs\":[8]},{\"at\":8,\"refs\":[]},{\"at\":16,\"refs\":[24]},{\"at\":24,\"refs\":[]}]}\n",
-      "expect": {
-        "stdout_equals": "{\"marked\":[16,24]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "Recorrido de marcado con 2 raíces y 4 objetos",
-      "stdin": "{\"op\":\"mark\",\"roots\":[0,16],\"objects\":[{\"at\":0,\"refs\":[8]},{\"at\":8,\"refs\":[]},{\"at\":16,\"refs\":[24]},{\"at\":24,\"refs\":[]}]}\n",
-      "expect": {
-        "stdout_equals": "{\"marked\":[0,8,16,24]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "Recorrido de marcado con 1 raíces y 1 objetos",
-      "stdin": "{\"op\":\"mark\",\"roots\":[0],\"objects\":[{\"at\":0,\"refs\":[100]}]}\n",
-      "expect": {
-        "stdout_equals": "{\"marked\":[0]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "Recorrido de marcado con 1 raíces y 4 objetos",
-      "stdin": "{\"op\":\"mark\",\"roots\":[0],\"objects\":[{\"at\":0,\"refs\":[8]},{\"at\":8,\"refs\":[16]},{\"at\":16,\"refs\":[32]},{\"at\":32,\"refs\":[]}]}\n",
-      "expect": {
-        "stdout_equals": "{\"marked\":[0,8,16,32]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "Recorrido de marcado con 1 raíces y 4 objetos",
-      "stdin": "{\"op\":\"mark\",\"roots\":[32],\"objects\":[{\"at\":0,\"refs\":[8]},{\"at\":8,\"refs\":[16]},{\"at\":16,\"refs\":[32]},{\"at\":32,\"refs\":[]}]}\n",
-      "expect": {
-        "stdout_equals": "{\"marked\":[32]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "Recorrido de marcado con 1 raíces y 2 objetos",
-      "stdin": "{\"op\":\"mark\",\"roots\":[0],\"objects\":[{\"at\":0,\"refs\":[8,8,8]},{\"at\":8,\"refs\":[]}]}\n",
-      "expect": {
-        "stdout_equals": "{\"marked\":[0,8]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza falta de roots",
-      "stdin": "{\"op\":\"mark\",\"objects\":[]}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza falta de objects",
-      "stdin": "{\"op\":\"mark\",\"roots\":[0]}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"mark\",",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]

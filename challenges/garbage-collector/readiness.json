@@ -1,9 +1,0 @@
-{
-  "blockers": [
-    {
-      "key": "artifact-integration",
-      "reason": "Component exercises do not yet establish the advertised integrated artifact.",
-      "exitCriteria": "Integrate allocation, object metadata, roots, marking, sweep and compaction over one heap; demonstrate memory reuse and preservation of reachable objects across successive collections."
-    }
-  ]
-}

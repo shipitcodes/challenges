@@ -169,29 +169,276 @@ test("grep substring expectations include every selected line and binary fixture
   }
 });
 
-test("minor collection never reclaims roots or remembered targets and never promotes unreachable objects", async () => {
-  for (const item of await cases("garbage-collector", "generational")) {
-    if (item.expect.exit_code !== 0) continue;
-    const input = JSON.parse(item.stdin);
-    const output = JSON.parse(item.expect.stdout_equals);
-    const live = new Set([
-      ...input.roots,
-      ...input.oldRefs.map((pair) => pair[1]),
-    ]);
-    assert.ok(
-      output.collected.every((id) => !live.has(id)),
-      item.key,
-    );
-    assert.ok(
-      output.promoted.every((id) => live.has(id)),
-      item.key,
-    );
-    assert.equal(
-      new Set(output.remembered).size,
-      output.remembered.length,
-      item.key,
-    );
+// Garbage collector transcripts: an independent oracle recomputes every
+// snapshotted collection (`roots`, optional `remembered`, `walk`, then
+// `mark`/`gc`/`minor`/`compact`) from the expected output itself.
+const GC_OUTPUT = new Set([
+  "print",
+  "walk",
+  "peek",
+  "roots",
+  "mark",
+  "gc",
+  "free",
+  "stats",
+  "minor",
+  "remembered",
+  "compact",
+]);
+
+function gcEntries(stdout) {
+  const lines = stdout.split("\n");
+  if (lines.at(-1) === "") lines.pop();
+  const entries = [];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (line.startsWith("walk: ")) {
+      const [, used, size] = /^walk: used=(\d+)\/(\d+)$/.exec(line);
+      const blocks = [];
+      while (lines[i + 1]?.startsWith("  ")) blocks.push(gcBlock(lines[++i]));
+      entries.push({ cmd: "walk", used: +used, size: +size, blocks });
+    } else if (/^gc \d+ /.test(line)) {
+      const m =
+        /^gc \d+ (full|minor|compact) (manual|auto): marked=(\d+)\/(\d+) freed=(\d+)\/(\d+)(?: promoted=(\d+))?(?: moved=(\d+)\/(\d+))? used=(\d+)\/\d+$/.exec(
+          line,
+        );
+      assert.ok(m, line);
+      entries.push({
+        cmd: m[1] === "full" ? "gc" : m[1],
+        auto: m[2] === "auto",
+        marked: [+m[3], +m[4]],
+        freed: [+m[5], +m[6]],
+        promoted: m[7] === undefined ? undefined : +m[7],
+        moved: m[8] === undefined ? undefined : [+m[8], +m[9]],
+        used: +m[10],
+      });
+    } else {
+      const cmd = /^(roots|remembered|mark):/.exec(line)?.[1] ?? "other";
+      const refs = [...line.matchAll(/@(\d+)/g)].map((match) => +match[1]);
+      entries.push({ cmd, refs, line });
+    }
   }
+  return entries;
+}
+
+function gcBlock(line) {
+  const m =
+    /^ {2}@(\d+) (record|string|free) (\d+)(?: (.*?))?(?: \((old|age (\d))\))?$/.exec(
+      line,
+    );
+  assert.ok(m, line);
+  const block = { addr: +m[1], kind: m[2], size: +m[3], age: null };
+  if (m[5]) block.age = m[5] === "old" ? "old" : +m[6];
+  if (block.kind === "record")
+    block.fields = m[4] === "[]" ? [] : m[4].slice(1, -1).split(", ");
+  if (block.kind === "string") block.text = JSON.parse(m[4]);
+  return block;
+}
+
+// Pairs each output-producing statement with its entry; `new`/`str` may be
+// preceded by automatic collections.
+function gcStatements(stdin, entries) {
+  const statements = stdin
+    .split("\n")
+    .map((line) => line.trim().split(/[ \t]+/)[0])
+    .filter((word) => word && !word.startsWith("#"));
+  const paired = [];
+  let next = 0;
+  for (const cmd of statements) {
+    if (cmd === "new" || cmd === "str")
+      while (entries[next]?.auto)
+        paired.push({ cmd: "auto", entry: entries[next++] });
+    if (!GC_OUTPUT.has(cmd)) {
+      paired.push({ cmd });
+      continue;
+    }
+    if (next >= entries.length) break;
+    assert.equal(entries[next].cmd === "other" ? cmd : entries[next].cmd, cmd);
+    paired.push({ cmd, entry: entries[next++] });
+  }
+  assert.equal(next, entries.length, "every output line has a statement");
+  return paired;
+}
+
+function gcExpectedAfter(walk, live, kind, promote) {
+  const young = (block) => promote > 0 && block.age !== "old";
+  const survivors = walk.blocks.filter(
+    (block) =>
+      block.kind !== "free" &&
+      (live.has(block.addr) || (kind === "minor" && !young(block))),
+  );
+  let promoted = 0;
+  const moved = [0, 0];
+  const forward = new Map();
+  let cursor = 0;
+  for (const block of survivors) {
+    forward.set(block.addr, kind === "compact" ? cursor : block.addr);
+    if (kind === "compact" && cursor !== block.addr) {
+      moved[0]++;
+      moved[1] += block.size;
+    }
+    cursor += block.size;
+  }
+  const objects = survivors.map((block) => {
+    const copy = { ...block, addr: forward.get(block.addr) };
+    if (copy.fields)
+      copy.fields = copy.fields.map((field) =>
+        field.startsWith("@") ? `@${forward.get(+field.slice(1))}` : field,
+      );
+    if (live.has(block.addr) && young(block)) {
+      copy.age = block.age + 1 === promote ? "old" : block.age + 1;
+      if (copy.age === "old") promoted++;
+    }
+    return copy;
+  });
+  const blocks = [];
+  let end = 0;
+  for (const block of objects) {
+    if (block.addr > end)
+      blocks.push({
+        addr: end,
+        kind: "free",
+        size: block.addr - end,
+        age: null,
+      });
+    blocks.push(block);
+    end = block.addr + block.size;
+  }
+  if (end < walk.size)
+    blocks.push({ addr: end, kind: "free", size: walk.size - end, age: null });
+  return { blocks, promoted, moved, forward, used: cursor };
+}
+
+test("garbage-collector collections keep exactly the reachable objects, honor the remembered set, and age survivors", async () => {
+  const checked = { walk: 0, mark: 0, gc: 0, minor: 0, compact: 0 };
+  for (const stage of await readdir("challenges/garbage-collector/stages")) {
+    for (const item of await cases("garbage-collector", stage)) {
+      const config = /^heap (\d+)(.*)$/m.exec(item.stdin);
+      if (!config || item.expect.stdout_equals === "") continue;
+      const label = `${stage}/${item.key}`;
+      const promote = +(/promote=(\d)/.exec(config[2])?.[1] ?? 0);
+      const entries = gcEntries(item.expect.stdout_equals);
+      for (const walk of entries.filter((entry) => entry.cmd === "walk")) {
+        checked.walk++;
+        let end = 0;
+        let used = 0;
+        const objects = new Set();
+        walk.blocks.forEach((block, index) => {
+          assert.equal(block.addr, end, `${label}: blocks tile the heap`);
+          end += block.size;
+          if (block.kind === "free") {
+            assert.notEqual(
+              walk.blocks[index + 1]?.kind,
+              "free",
+              `${label}: free blocks coalesce`,
+            );
+            return;
+          }
+          used += block.size;
+          objects.add(block.addr);
+          const payload = block.fields
+            ? 8 * block.fields.length
+            : 8 * Math.ceil(block.text.length / 8);
+          assert.equal(block.size, 8 + payload, `${label}: object size`);
+        });
+        assert.equal(end, walk.size, `${label}: walk covers the heap`);
+        assert.equal(used, walk.used, `${label}: used bytes`);
+        for (const block of walk.blocks)
+          for (const field of block.fields ?? [])
+            if (field.startsWith("@"))
+              assert.ok(
+                objects.has(+field.slice(1)),
+                `${label}: no dangling pointer`,
+              );
+      }
+      const paired = gcStatements(item.stdin, entries);
+      paired.forEach(({ cmd, entry }, index) => {
+        if (!["mark", "gc", "minor", "compact"].includes(cmd)) return;
+        const walk = paired[index - 1]?.entry;
+        const hasRemembered = paired[index - 2]?.cmd === "remembered";
+        const roots = paired[index - (hasRemembered ? 3 : 2)]?.entry;
+        if (walk?.cmd !== "walk" || roots?.cmd !== "roots") return;
+        if (cmd === "minor")
+          assert.ok(hasRemembered, `${label}: minor snapshot`);
+        const remembered = hasRemembered ? paired[index - 2].entry.refs : [];
+        const byAddr = new Map(walk.blocks.map((block) => [block.addr, block]));
+        const young = (addr) => promote > 0 && byAddr.get(addr).age !== "old";
+        const follow = cmd === "minor" ? young : () => true;
+        const live = new Set();
+        const pending = roots.refs.filter(follow);
+        for (const addr of remembered)
+          for (const field of byAddr.get(addr).fields ?? [])
+            if (field.startsWith("@") && follow(+field.slice(1)))
+              pending.push(+field.slice(1));
+        while (pending.length > 0) {
+          const addr = pending.pop();
+          if (live.has(addr)) continue;
+          live.add(addr);
+          for (const field of byAddr.get(addr).fields ?? [])
+            if (field.startsWith("@") && follow(+field.slice(1)))
+              pending.push(+field.slice(1));
+        }
+        const liveBytes = [...live].reduce(
+          (sum, addr) => sum + byAddr.get(addr).size,
+          0,
+        );
+        checked[cmd]++;
+        if (cmd === "mark") {
+          assert.deepEqual(
+            entry.refs,
+            [...live].sort((a, b) => a - b),
+            label,
+          );
+          assert.ok(
+            entry.line.startsWith(`mark: marked=${live.size}/${liveBytes}`),
+            label,
+          );
+          return;
+        }
+        assert.deepEqual(
+          entry.marked,
+          [live.size, liveBytes],
+          `${label}: marked`,
+        );
+        const candidates = walk.blocks.filter(
+          (block) =>
+            block.kind !== "free" && (cmd !== "minor" || young(block.addr)),
+        );
+        const dead = candidates.filter((block) => !live.has(block.addr));
+        assert.deepEqual(
+          entry.freed,
+          [dead.length, dead.reduce((sum, block) => sum + block.size, 0)],
+          `${label}: freed`,
+        );
+        const expected = gcExpectedAfter(walk, live, cmd, promote);
+        assert.equal(
+          entry.promoted,
+          promote > 0 ? expected.promoted : undefined,
+          `${label}: promoted`,
+        );
+        if (cmd === "compact")
+          assert.deepEqual(entry.moved, expected.moved, `${label}: moved`);
+        const after = paired[index + 1]?.entry;
+        if (after?.cmd === "walk")
+          assert.deepEqual(
+            after.blocks,
+            expected.blocks,
+            `${label}: heap after ${cmd}`,
+          );
+        const rootsAfter = paired
+          .slice(index + 1)
+          .find((item) => item.cmd !== "walk");
+        if (cmd === "compact" && rootsAfter?.cmd === "roots")
+          assert.deepEqual(
+            rootsAfter.entry.refs,
+            roots.refs.map((addr) => expected.forward.get(addr)),
+            `${label}: roots after compact`,
+          );
+      });
+    }
+  }
+  for (const [kind, count] of Object.entries(checked))
+    assert.ok(count >= 4, `few ${kind} checks: ${count}`);
 });
 
 test("NFA complexity checks use pathological inputs rather than self-declared counters", async () => {

@@ -1,27 +1,15 @@
 {
   "title": "Free list",
-  "summary": "Split blocks on allocation and coalesce neighbours on free.",
+  "summary": "Reuse freed memory with first fit and splitting, and detect fragmentation.",
   "testLabels": {
-    "representative-case": "Free list coalescing representative case",
-    "case-02": "Coalescing adjacent contiguous free memory blocks",
-    "case-03": "Coalescing adjacent contiguous free memory blocks",
-    "case-04": "Coalescing adjacent contiguous free memory blocks",
-    "case-05": "Coalescing adjacent contiguous free memory blocks",
-    "case-06": "Coalescing adjacent contiguous free memory blocks",
-    "case-07": "Coalescing adjacent contiguous free memory blocks",
-    "case-08": "Coalescing adjacent contiguous free memory blocks",
-    "case-09": "Coalescing adjacent contiguous free memory blocks",
-    "case-10": "Coalescing adjacent contiguous free memory blocks",
-    "case-11": "Coalescing adjacent contiguous free memory blocks",
-    "case-12": "Coalescing adjacent contiguous free memory blocks",
-    "case-13": "Coalescing adjacent contiguous free memory blocks",
-    "case-14": "Coalescing adjacent contiguous free memory blocks",
-    "case-15": "Coalescing adjacent contiguous free memory blocks",
-    "case-16": "Coalescing adjacent contiguous free memory blocks",
-    "case-17": "Coalescing adjacent contiguous free memory blocks",
-    "case-18": "Coalescing adjacent contiguous free memory blocks",
-    "case-19": "Rejects request missing free array",
-    "case-20": "Rejects negative block size",
-    "case-21": "Rejects malformed syntax"
+    "freed-block-reused-at-same-address": "A freed block is reused at the same address",
+    "first-fit-takes-lowest-hole": "First fit takes the lowest-address hole that fits",
+    "first-fit-skips-small-holes": "First fit skips holes that are too small",
+    "split-leaves-remainder-after-object": "Allocating into a larger hole leaves the remainder right after the object",
+    "eight-byte-fragment-is-unusable": "An 8-byte remainder cannot hold any object",
+    "coalesced-hole-fits-larger-object": "Two merged holes fit an object neither could hold alone",
+    "fragmentation-causes-out-of-memory": "Enough free bytes but no large-enough block is out of memory",
+    "reuse-across-successive-collections": "Memory is reused across several collect-and-allocate rounds",
+    "free-list-of-fresh-and-full-heap": "Free list of a fresh heap and of a full heap"
   }
 }

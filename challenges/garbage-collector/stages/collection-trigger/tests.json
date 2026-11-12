@@ -3,210 +3,96 @@
   "timeout_ms": 3000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Collection trigger representative case",
-      "stdin": "{\"op\":\"trigger\",\"allocated\":90,\"capacity\":100,\"threshold\":0.8,\"liveAfter\":40}\n",
+      "key": "threshold-triggers-collection-before-allocation",
+      "name": "Crossing the threshold runs a collection before allocating",
+      "stdin": "heap 256 threshold=64\nnew r0 i\nnew r1 ii\nmov r1 nil\nnew r2 ii\nwalk\nnew r3 i\nwalk\n",
       "expect": {
-        "stdout_equals": "{\"collect\":true,\"reclaimed\":50,\"nextThreshold\":0.8}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "walk: used=64/256\n  @0 record 16 [0]\n  @16 record 24 [0, 0]\n  @40 record 24 [0, 0]\n  @64 free 192\ngc 1 full auto: marked=2/40 freed=1/24 used=40/256\nwalk: used=56/256\n  @0 record 16 [0]\n  @16 record 16 [0]\n  @32 free 8\n  @40 record 24 [0, 0]\n  @64 free 192\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "Evaluación de trigger: ocupación 50/100 con umbral 0.8",
-      "stdin": "{\"op\":\"trigger\",\"allocated\":50,\"capacity\":100,\"threshold\":0.8,\"liveAfter\":30}\n",
+      "key": "assigned-register-is-root-during-collection",
+      "name": "The destination register still roots its old object during the triggered collection",
+      "stdin": "heap 256 threshold=48\nnew r0 ii\nnew r0 ii\nnew r0 ii\nprint r0\nwalk\n",
       "expect": {
-        "stdout_equals": "{\"collect\":false,\"reclaimed\":0,\"nextThreshold\":0.8}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "gc 1 full auto: marked=1/24 freed=1/24 used=24/256\nr0 = @0 record 24 [0, 0]\nwalk: used=48/256\n  @0 record 24 [0, 0]\n  @24 record 24 [0, 0]\n  @48 free 208\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "Evaluación de trigger: ocupación 79/100 con umbral 0.8",
-      "stdin": "{\"op\":\"trigger\",\"allocated\":79,\"capacity\":100,\"threshold\":0.8,\"liveAfter\":40}\n",
+      "key": "no-fit-collects-below-threshold",
+      "name": "No fitting block triggers a collection even below the threshold",
+      "stdin": "heap 96 threshold=96\nnew r0 i\nnew r1 i\nnew r2 i\nnew r3 i\nnew r4 i\nnew r5 i\nmov r1 nil\nmov r3 nil\nmov r5 nil\ngc\nfree\nmov r0 nil\nnew r1 ii\nwalk\n",
       "expect": {
-        "stdout_equals": "{\"collect\":false,\"reclaimed\":0,\"nextThreshold\":0.8}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "gc 1 full manual: marked=3/48 freed=3/48 used=48/96\nfree: blocks=3 bytes=48 largest=16 @16:16 @48:16 @80:16\ngc 2 full auto: marked=2/32 freed=1/16 used=32/96\nwalk: used=56/96\n  @0 record 24 [0, 0]\n  @24 free 8\n  @32 record 16 [0]\n  @48 free 16\n  @64 record 16 [0]\n  @80 free 16\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "Evaluación de trigger: ocupación 80/100 con umbral 0.8",
-      "stdin": "{\"op\":\"trigger\",\"allocated\":80,\"capacity\":100,\"threshold\":0.8,\"liveAfter\":30}\n",
+      "key": "out-of-memory-after-automatic-collection",
+      "name": "Out of memory is reported after the automatic collection fails to make room",
+      "stdin": "heap 64 threshold=48\nnew r0 pi\nnew r1 pi\nwalk\nnew r2 ii\nprint r2\n",
       "expect": {
-        "stdout_equals": "{\"collect\":true,\"reclaimed\":50,\"nextThreshold\":0.8}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "walk: used=48/64\n  @0 record 24 [nil, 0]\n  @24 record 24 [nil, 0]\n  @48 free 16\ngc 1 full auto: marked=2/48 freed=0/0 used=48/64\n",
+        "exit_code": 1,
+        "stderr_contains": "error: line 5: out of memory"
+      }
+    },
+    {
+      "key": "live-data-above-threshold-collects-every-time",
+      "name": "When live data exceeds the threshold every allocation collects",
+      "stdin": "heap 256 threshold=32\nnew r0 pi\nnew r1 pi\nnew r2 i\nnew r3 i\nmov r3 nil\nnew r3 i\nstats\n",
+      "expect": {
+        "stdout_equals": "gc 1 full auto: marked=1/24 freed=0/0 used=24/256\ngc 2 full auto: marked=2/48 freed=0/0 used=48/256\ngc 3 full auto: marked=3/64 freed=0/0 used=64/256\ngc 4 full auto: marked=3/64 freed=1/16 used=64/256\nstats: allocated=5/96 collections=4 marked=9/200 freed=1/16 used=80/256\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "Evaluación de trigger: ocupación 100/100 con umbral 0.8",
-      "stdin": "{\"op\":\"trigger\",\"allocated\":100,\"capacity\":100,\"threshold\":0.8,\"liveAfter\":20}\n",
+      "key": "stats-count-allocations-and-collections",
+      "name": "stats accumulates allocations, manual and automatic collections",
+      "stdin": "heap 128 threshold=96\nstats\nnew r0 pi\nnew r1 ii\nmov r1 nil\ngc\nstats\nnew r1 pp\nnew r2 pp\nnew r3 pp\nmov r1 nil\nmov r2 nil\nnew r1 pi\nstats\n",
       "expect": {
-        "stdout_equals": "{\"collect\":true,\"reclaimed\":80,\"nextThreshold\":0.8}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "stats: allocated=0/0 collections=0 marked=0/0 freed=0/0 used=0/128\ngc 1 full manual: marked=1/24 freed=1/24 used=24/128\nstats: allocated=2/48 collections=1 marked=1/24 freed=1/24 used=24/128\ngc 2 full auto: marked=2/48 freed=2/48 used=48/128\nstats: allocated=6/144 collections=2 marked=3/72 freed=3/72 used=72/128\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "Evaluación de trigger: ocupación 95/100 con umbral 0.9",
-      "stdin": "{\"op\":\"trigger\",\"allocated\":95,\"capacity\":100,\"threshold\":0.9,\"liveAfter\":10}\n",
+      "key": "small-threshold-workload",
+      "name": "Workload with a small threshold: many short collections",
+      "stdin": "heap 512 threshold=160\nnew r0 pi\nnew r1 pi\nstore r0.0 r1\nnew r1 pi\nmov r2 r0.0\nstore r2.0 r1\nmov r1 nil\nmov r2 nil\nnew r3 ii\nstore r3.0 0\nnew r4 pp\nstore r4.0 r3\nmov r3 nil\nmov r4 nil\nnew r3 ii\nstore r3.0 1\nnew r4 pp\nstore r4.0 r3\nmov r3 nil\nmov r4 nil\nnew r3 ii\nstore r3.0 2\nnew r4 pp\nstore r4.0 r3\nmov r3 nil\nmov r4 nil\nnew r3 ii\nstore r3.0 3\nnew r4 pp\nstore r4.0 r3\nmov r3 nil\nmov r4 nil\nnew r3 ii\nstore r3.0 4\nnew r4 pp\nstore r4.0 r3\nmov r3 nil\nmov r4 nil\nnew r3 ii\nstore r3.0 5\nnew r4 pp\nstore r4.0 r3\nmov r3 nil\nmov r4 nil\nnew r3 ii\nstore r3.0 6\nnew r4 pp\nstore r4.0 r3\nmov r3 nil\nmov r4 nil\nnew r3 ii\nstore r3.0 7\nnew r4 pp\nstore r4.0 r3\nmov r3 nil\nmov r4 nil\nnew r3 ii\nstore r3.0 8\nnew r4 pp\nstore r4.0 r3\nmov r3 nil\nmov r4 nil\nnew r3 ii\nstore r3.0 9\nnew r4 pp\nstore r4.0 r3\nmov r3 nil\nmov r4 nil\nnew r3 ii\nstore r3.0 10\nnew r4 pp\nstore r4.0 r3\nmov r3 nil\nmov r4 nil\nnew r3 ii\nstore r3.0 11\nnew r4 pp\nstore r4.0 r3\nmov r3 nil\nmov r4 nil\nstats\n",
       "expect": {
-        "stdout_equals": "{\"collect\":true,\"reclaimed\":85,\"nextThreshold\":0.9}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "gc 1 full auto: marked=4/96 freed=2/48 used=96/512\ngc 2 full auto: marked=4/96 freed=2/48 used=96/512\ngc 3 full auto: marked=4/96 freed=2/48 used=96/512\ngc 4 full auto: marked=4/96 freed=2/48 used=96/512\ngc 5 full auto: marked=4/96 freed=2/48 used=96/512\ngc 6 full auto: marked=4/96 freed=2/48 used=96/512\ngc 7 full auto: marked=4/96 freed=2/48 used=96/512\ngc 8 full auto: marked=4/96 freed=2/48 used=96/512\ngc 9 full auto: marked=4/96 freed=2/48 used=96/512\ngc 10 full auto: marked=4/96 freed=2/48 used=96/512\ngc 11 full auto: marked=4/96 freed=2/48 used=96/512\nstats: allocated=27/648 collections=11 marked=44/1056 freed=22/528 used=120/512\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "Evaluación de trigger: ocupación 89/100 con umbral 0.9",
-      "stdin": "{\"op\":\"trigger\",\"allocated\":89,\"capacity\":100,\"threshold\":0.9,\"liveAfter\":10}\n",
+      "key": "large-threshold-workload",
+      "name": "Same workload with a large threshold: fewer collections",
+      "stdin": "heap 512 threshold=480\nnew r0 pi\nnew r1 pi\nstore r0.0 r1\nnew r1 pi\nmov r2 r0.0\nstore r2.0 r1\nmov r1 nil\nmov r2 nil\nnew r3 ii\nstore r3.0 0\nnew r4 pp\nstore r4.0 r3\nmov r3 nil\nmov r4 nil\nnew r3 ii\nstore r3.0 1\nnew r4 pp\nstore r4.0 r3\nmov r3 nil\nmov r4 nil\nnew r3 ii\nstore r3.0 2\nnew r4 pp\nstore r4.0 r3\nmov r3 nil\nmov r4 nil\nnew r3 ii\nstore r3.0 3\nnew r4 pp\nstore r4.0 r3\nmov r3 nil\nmov r4 nil\nnew r3 ii\nstore r3.0 4\nnew r4 pp\nstore r4.0 r3\nmov r3 nil\nmov r4 nil\nnew r3 ii\nstore r3.0 5\nnew r4 pp\nstore r4.0 r3\nmov r3 nil\nmov r4 nil\nnew r3 ii\nstore r3.0 6\nnew r4 pp\nstore r4.0 r3\nmov r3 nil\nmov r4 nil\nnew r3 ii\nstore r3.0 7\nnew r4 pp\nstore r4.0 r3\nmov r3 nil\nmov r4 nil\nnew r3 ii\nstore r3.0 8\nnew r4 pp\nstore r4.0 r3\nmov r3 nil\nmov r4 nil\nnew r3 ii\nstore r3.0 9\nnew r4 pp\nstore r4.0 r3\nmov r3 nil\nmov r4 nil\nnew r3 ii\nstore r3.0 10\nnew r4 pp\nstore r4.0 r3\nmov r3 nil\nmov r4 nil\nnew r3 ii\nstore r3.0 11\nnew r4 pp\nstore r4.0 r3\nmov r3 nil\nmov r4 nil\nstats\n",
       "expect": {
-        "stdout_equals": "{\"collect\":false,\"reclaimed\":0,\"nextThreshold\":0.9}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "gc 1 full auto: marked=4/96 freed=16/384 used=96/512\nstats: allocated=27/648 collections=1 marked=4/96 freed=16/384 used=264/512\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "Evaluación de trigger: ocupación 150/200 con umbral 0.75",
-      "stdin": "{\"op\":\"trigger\",\"allocated\":150,\"capacity\":200,\"threshold\":0.75,\"liveAfter\":50}\n",
+      "key": "no-threshold-means-no-automatic-collection",
+      "name": "Without threshold the heap fills and runs out of memory",
+      "stdin": "heap 64\nnew r0 pi\nnew r0 pi\nwalk\nnew r0 pi\n",
       "expect": {
-        "stdout_equals": "{\"collect\":true,\"reclaimed\":100,\"nextThreshold\":0.75}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "walk: used=48/64\n  @0 record 24 [nil, 0]\n  @24 record 24 [nil, 0]\n  @48 free 16\n",
+        "exit_code": 1,
+        "stderr_contains": "error: line 5: out of memory"
       }
     },
     {
-      "key": "case-09",
-      "name": "Evaluación de trigger: ocupación 140/200 con umbral 0.75",
-      "stdin": "{\"op\":\"trigger\",\"allocated\":140,\"capacity\":200,\"threshold\":0.75,\"liveAfter\":50}\n",
+      "key": "rejects-threshold-above-heap-size",
+      "name": "Rejects a threshold larger than the heap",
+      "stdin": "heap 64 threshold=72\nnew r0 i\n",
       "expect": {
-        "stdout_equals": "{\"collect\":false,\"reclaimed\":0,\"nextThreshold\":0.75}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-10",
-      "name": "Evaluación de trigger: ocupación 500/1000 con umbral 0.5",
-      "stdin": "{\"op\":\"trigger\",\"allocated\":500,\"capacity\":1000,\"threshold\":0.5,\"liveAfter\":100}\n",
-      "expect": {
-        "stdout_equals": "{\"collect\":true,\"reclaimed\":400,\"nextThreshold\":0.5}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "Evaluación de trigger: ocupación 499/1000 con umbral 0.5",
-      "stdin": "{\"op\":\"trigger\",\"allocated\":499,\"capacity\":1000,\"threshold\":0.5,\"liveAfter\":100}\n",
-      "expect": {
-        "stdout_equals": "{\"collect\":false,\"reclaimed\":0,\"nextThreshold\":0.5}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "Evaluación de trigger: ocupación 10/10 con umbral 1",
-      "stdin": "{\"op\":\"trigger\",\"allocated\":10,\"capacity\":10,\"threshold\":1,\"liveAfter\":2}\n",
-      "expect": {
-        "stdout_equals": "{\"collect\":true,\"reclaimed\":8,\"nextThreshold\":1}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "Evaluación de trigger: ocupación 9/10 con umbral 1",
-      "stdin": "{\"op\":\"trigger\",\"allocated\":9,\"capacity\":10,\"threshold\":1,\"liveAfter\":2}\n",
-      "expect": {
-        "stdout_equals": "{\"collect\":false,\"reclaimed\":0,\"nextThreshold\":1}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "Evaluación de trigger: ocupación 0/100 con umbral 0.8",
-      "stdin": "{\"op\":\"trigger\",\"allocated\":0,\"capacity\":100,\"threshold\":0.8,\"liveAfter\":0}\n",
-      "expect": {
-        "stdout_equals": "{\"collect\":false,\"reclaimed\":0,\"nextThreshold\":0.8}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "Evaluación de trigger: ocupación 85/100 con umbral 0.8",
-      "stdin": "{\"op\":\"trigger\",\"allocated\":85,\"capacity\":100,\"threshold\":0.8,\"liveAfter\":85}\n",
-      "expect": {
-        "stdout_equals": "{\"collect\":true,\"reclaimed\":0,\"nextThreshold\":0.8}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "Evaluación de trigger: ocupación 200/250 con umbral 0.8",
-      "stdin": "{\"op\":\"trigger\",\"allocated\":200,\"capacity\":250,\"threshold\":0.8,\"liveAfter\":100}\n",
-      "expect": {
-        "stdout_equals": "{\"collect\":true,\"reclaimed\":100,\"nextThreshold\":0.8}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "Evaluación de trigger: ocupación 60/100 con umbral 0.6",
-      "stdin": "{\"op\":\"trigger\",\"allocated\":60,\"capacity\":100,\"threshold\":0.6,\"liveAfter\":20}\n",
-      "expect": {
-        "stdout_equals": "{\"collect\":true,\"reclaimed\":40,\"nextThreshold\":0.6}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "Evaluación de trigger: ocupación 59/100 con umbral 0.6",
-      "stdin": "{\"op\":\"trigger\",\"allocated\":59,\"capacity\":100,\"threshold\":0.6,\"liveAfter\":20}\n",
-      "expect": {
-        "stdout_equals": "{\"collect\":false,\"reclaimed\":0,\"nextThreshold\":0.6}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza capacidad cero o negativa",
-      "stdin": "{\"op\":\"trigger\",\"allocated\":10,\"capacity\":0,\"threshold\":0.8,\"liveAfter\":5}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza umbral negativo o mayor a 1",
-      "stdin": "{\"op\":\"trigger\",\"allocated\":10,\"capacity\":100,\"threshold\":1.5,\"liveAfter\":5}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"trigger\",",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "",
+        "exit_code": 1,
+        "stderr_contains": "error: line 1:"
       }
     }
   ]

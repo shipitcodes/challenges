@@ -1,21 +1,21 @@
 {
   "title": "Build your own garbage collector",
-  "summary": "Build a garbage collector from scratch. Implement mark and sweep, track live objects and reclaim memory like the runtimes you use every day.",
+  "summary": "Build a garbage collector from scratch. Implement a heap with object headers, mark and sweep, free-list reuse, generational collection with a write barrier, and compaction.",
   "overview": [
-    "Project in preparation: we are completing and verifying the implementation path and its tests. The capabilities below describe the project goal; starting the project is not enabled yet.",
     "If you program in a garbage-collected language, there's a component constantly deciding what lives and what dies in your program, and you've never seen it. Here you write it.",
-    "You'll build your own heap with its allocator, a mark-and-sweep collector on top of it, and the improvements real runtimes use: generational collection and compaction. And you'll measure the pauses, which is where the hard part lives."
+    "Your program runs a toy virtual machine: it reads a program of allocations, field stores, stack pushes and collections, and prints its heap down to the byte. You'll build the heap with its allocator, a mark-and-sweep collector on top of it, and the improvements real runtimes use: generational collection and compaction. Every collection reports its work in objects marked, freed and moved, which is what pauses are made of."
   ],
-  "whatYouBuild": "A complete memory manager for a toy virtual machine: your own allocator over a reserved heap, root scanning from the stack and registers, marking and sweeping, a free list, generational collection with a nursery, and a compaction phase that removes fragmentation.",
+  "whatYouBuild": "A complete memory manager for a toy virtual machine: a single byte heap with 8-byte object headers and pointer maps, a first-fit allocator, root scanning from registers and the stack, marking and sweeping, free-list reuse with coalescing, collections triggered by heap pressure with work metrics, generational collection with a nursery, a write barrier and a remembered set, and a compaction phase that slides live objects and rewrites every reference.",
   "whatYouLearn": [
-    "What the heap really is, and how an allocator hands out and reuses memory.",
-    "How roots are identified, and why the GC needs to know where the pointers are.",
-    "The GC's central trade-off: short pauses versus throughput, and how it's measured.",
-    "Why the generational hypothesis works, and what a write barrier is."
+    "What the heap really is: object headers, alignment, and how a first-fit allocator splits and reuses blocks.",
+    "How a precise collector finds its roots and tells pointers from integers using each object's metadata.",
+    "The GC's central trade-off: memory versus collection work, measured with real counters.",
+    "Why the generational hypothesis works, what a write barrier records, and how compaction moves objects without breaking a single reference."
   ],
   "whyItMatters": "This is the challenge that explains the memory behaviour of everything you run: JVM pauses, Go's GC, Node's RSS spikes. After writing one, tuning a runtime stops being trial and error.",
   "prerequisites": [
-    "A solid grasp of pointers and manual memory (malloc/free or equivalent).",
+    "A solid grasp of pointers and manual memory (malloc/free or equivalent), plus bit operations on 64-bit integers.",
+    "A C17 compiler, a C++20 compiler or rustc, on Linux or macOS.",
     "Having finished at least one advanced systems challenge first.",
     "One of the most demanding challenges in the catalog: don't pick it first."
   ]

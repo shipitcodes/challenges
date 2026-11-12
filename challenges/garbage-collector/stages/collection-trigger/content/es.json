@@ -1,27 +1,16 @@
 {
   "title": "Disparo y métricas",
-  "summary": "Dispara GC por presión del heap y registra pausa, bytes vivos y recuperados.",
+  "summary": "Recolecta automáticamente bajo presión del heap y mide el trabajo de cada recolección.",
   "testLabels": {
-    "representative-case": "Prueba representativa de disparador de recolección",
-    "case-02": "Comprobación de límite de heap para disparo de ciclo GC y cálculo de memoria recuperada",
-    "case-03": "Comprobación de límite de heap para disparo de ciclo GC y cálculo de memoria recuperada",
-    "case-04": "Comprobación de límite de heap para disparo de ciclo GC y cálculo de memoria recuperada",
-    "case-05": "Comprobación de límite de heap para disparo de ciclo GC y cálculo de memoria recuperada",
-    "case-06": "Comprobación de límite de heap para disparo de ciclo GC y cálculo de memoria recuperada",
-    "case-07": "Comprobación de límite de heap para disparo de ciclo GC y cálculo de memoria recuperada",
-    "case-08": "Comprobación de límite de heap para disparo de ciclo GC y cálculo de memoria recuperada",
-    "case-09": "Comprobación de límite de heap para disparo de ciclo GC y cálculo de memoria recuperada",
-    "case-10": "Comprobación de límite de heap para disparo de ciclo GC y cálculo de memoria recuperada",
-    "case-11": "Comprobación de límite de heap para disparo de ciclo GC y cálculo de memoria recuperada",
-    "case-12": "Comprobación de límite de heap para disparo de ciclo GC y cálculo de memoria recuperada",
-    "case-13": "Comprobación de límite de heap para disparo de ciclo GC y cálculo de memoria recuperada",
-    "case-14": "Comprobación de límite de heap para disparo de ciclo GC y cálculo de memoria recuperada",
-    "case-15": "Comprobación de límite de heap para disparo de ciclo GC y cálculo de memoria recuperada",
-    "case-16": "Comprobación de límite de heap para disparo de ciclo GC y cálculo de memoria recuperada",
-    "case-17": "Comprobación de límite de heap para disparo de ciclo GC y cálculo de memoria recuperada",
-    "case-18": "Comprobación de límite de heap para disparo de ciclo GC y cálculo de memoria recuperada",
-    "case-19": "Rechaza capacidad no positiva",
-    "case-20": "Rechaza umbral fuera de rango",
-    "case-21": "Rechaza sintaxis inválida"
+    "threshold-triggers-collection-before-allocation": "Superar el umbral ejecuta una recolección antes de asignar",
+    "assigned-register-is-root-during-collection": "El registro destino aún sostiene su objeto anterior durante la recolección disparada",
+    "no-fit-collects-below-threshold": "Sin un bloque que quepa se recolecta aunque no se supere el umbral",
+    "out-of-memory-after-automatic-collection": "La falta de memoria se reporta después de que la recolección automática no libera espacio",
+    "live-data-above-threshold-collects-every-time": "Si los datos vivos superan el umbral, cada asignación recolecta",
+    "stats-count-allocations-and-collections": "stats acumula asignaciones y recolecciones manuales y automáticas",
+    "small-threshold-workload": "Carga con umbral pequeño: muchas recolecciones cortas",
+    "large-threshold-workload": "La misma carga con umbral grande: menos recolecciones",
+    "no-threshold-means-no-automatic-collection": "Sin umbral el heap se llena y se queda sin memoria",
+    "rejects-threshold-above-heap-size": "Rechaza un umbral mayor que el heap"
   }
 }

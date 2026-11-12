@@ -3,5 +3,6 @@
   "slug": "heap-allocation",
   "position": 1,
   "milestoneKey": "phase-01",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }
