@@ -1,4 +1,4 @@
 {
   "title": "Índice aproximado",
-  "description": "Construye y evalúa un grafo HNSW simplificado para acelerar la recuperación."
+  "description": "Consulta el grafo con búsqueda por haz, mantén borrados y filtros, y mide recall contra la búsqueda exacta."
 }

@@ -1,0 +1,4 @@
+{
+  "title": "Graph construction",
+  "description": "Generate reproducible randomness, insert nodes into a navigable layer, and then into the full HNSW hierarchy."
+}

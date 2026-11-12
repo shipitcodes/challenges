@@ -1,0 +1,12 @@
+{
+  "sqrt": {
+    "python": "https://docs.python.org/3/library/math.html#math.sqrt",
+    "ts": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/sqrt",
+    "go": "https://pkg.go.dev/math#Sqrt"
+  },
+  "fixed-format": {
+    "python": "https://docs.python.org/3/library/string.html#format-specification-mini-language",
+    "ts": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/toFixed",
+    "go": "https://pkg.go.dev/strconv#FormatFloat"
+  }
+}

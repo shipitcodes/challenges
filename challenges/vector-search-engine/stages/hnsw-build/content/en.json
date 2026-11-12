@@ -1,9 +1,16 @@
 {
-  "title": "Build the HNSW graph",
-  "summary": "Assign reproducible levels and connect nearby neighbours per layer.",
+  "title": "Build the layered HNSW graph",
+  "summary": "Assign levels from the seed, descend through upper layers, connect each layer within its cap, and update the entry point.",
   "testLabels": {
-    "build-index": "Builds a reproducible index",
-    "index-stats": "Reports graph statistics",
-    "rebuild-after-change": "Invalidates and rebuilds after changes"
+    "levels-from-seed": "Node levels follow the seed's level sequence",
+    "entry-point-first-highest": "A tie on the top level keeps the first entry point",
+    "entry-point-moves-up": "A node above the top level becomes the entry",
+    "max-level-cap": "maxLevel limits the number of layers",
+    "layer-caps": "Upper layers with M links and layer 0 with 2M",
+    "seed-changes-graph": "Another seed produces another graph",
+    "medium-layered-graph": "Builds a layered graph of 300 vectors",
+    "large-layered-graph": "Builds a layered graph of 1500 vectors",
+    "cosine-layered-graph": "Builds a layered graph with cosine",
+    "deterministic-rebuild": "Rebuilding with the same parameters reproduces the graph"
   }
 }

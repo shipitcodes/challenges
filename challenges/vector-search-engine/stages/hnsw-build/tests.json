@@ -1,34 +1,94 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 30000,
   "tests": [
     {
-      "key": "build-index",
-      "name": "build hnsw",
-      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0,0]}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[1,0]}\n{\"op\":\"build\",\"m\":2,\"seed\":7}\n",
+      "key": "levels-from-seed",
+      "name": "node levels follow the levels sequence of the same seed",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0,0]}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[3,1]}\n{\"op\":\"upsert\",\"id\":\"c\",\"vector\":[6,0]}\n{\"op\":\"upsert\",\"id\":\"d\",\"vector\":[9,1]}\n{\"op\":\"upsert\",\"id\":\"e\",\"vector\":[1,4]}\n{\"op\":\"upsert\",\"id\":\"f\",\"vector\":[4,5]}\n{\"op\":\"upsert\",\"id\":\"g\",\"vector\":[7,4]}\n{\"op\":\"upsert\",\"id\":\"h\",\"vector\":[10,5]}\n{\"op\":\"upsert\",\"id\":\"i\",\"vector\":[0,8]}\n{\"op\":\"upsert\",\"id\":\"j\",\"vector\":[3,9]}\n{\"op\":\"upsert\",\"id\":\"k\",\"vector\":[6,8]}\n{\"op\":\"upsert\",\"id\":\"l\",\"vector\":[9,9]}\n{\"op\":\"levels\",\"seed\":2,\"m\":3,\"count\":12}\n{\"op\":\"build\",\"metric\":\"euclidean\",\"m\":3,\"efConstruction\":6,\"seed\":2}\n{\"op\":\"graph\"}\n",
       "expect": {
-        "stdout_equals": "{\"ok\":true,\"id\":\"a\"}\n{\"ok\":true,\"id\":\"b\"}\n{\"built\":true,\"nodes\":2,\"m\":2,\"seed\":7}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "inserted a\ninserted b\ninserted c\ninserted d\ninserted e\ninserted f\ninserted g\ninserted h\ninserted i\ninserted j\ninserted k\ninserted l\nlevels 0 0 2 1 0 1 0 0 1 0 0 0\nbuilt nodes=12 layers=3 entry=c edges=70\ngraph nodes=12 layers=3 entry=c edges=70\nnode a level=0 L0=b,e,c,d\nnode b level=0 L0=a,c,e,f,d,i\nnode c level=2 L2=- L1=d,f,i L0=b,d,g,f,a,e\nnode d level=1 L1=c,f,i L0=c,g,h,b,a\nnode e level=0 L0=f,b,a,i,j,c\nnode f level=1 L1=i,c,d L0=e,g,k,b,j,i\nnode g level=0 L0=f,h,d,c,k,l\nnode h level=0 L0=g,d,l,f\nnode i level=1 L1=f,c,d L0=j,e,f,b\nnode j level=0 L0=i,k,f,e\nnode k level=0 L0=j,l,f,g\nnode l level=0 L0=k,h,g\n",
         "exit_code": 0
       }
     },
     {
-      "key": "index-stats",
-      "name": "index stats",
-      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0,0]}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[1,0]}\n{\"op\":\"upsert\",\"id\":\"c\",\"vector\":[2,0]}\n{\"op\":\"build\",\"m\":2,\"seed\":1}\n{\"op\":\"stats\"}\n",
+      "key": "entry-point-first-highest",
+      "name": "a later node with the same top level does not replace the entry",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0,0]}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[3,1]}\n{\"op\":\"upsert\",\"id\":\"c\",\"vector\":[6,0]}\n{\"op\":\"upsert\",\"id\":\"d\",\"vector\":[9,1]}\n{\"op\":\"upsert\",\"id\":\"e\",\"vector\":[1,4]}\n{\"op\":\"upsert\",\"id\":\"f\",\"vector\":[4,5]}\n{\"op\":\"upsert\",\"id\":\"g\",\"vector\":[7,4]}\n{\"op\":\"upsert\",\"id\":\"h\",\"vector\":[10,5]}\n{\"op\":\"upsert\",\"id\":\"i\",\"vector\":[0,8]}\n{\"op\":\"upsert\",\"id\":\"j\",\"vector\":[3,9]}\n{\"op\":\"upsert\",\"id\":\"k\",\"vector\":[6,8]}\n{\"op\":\"upsert\",\"id\":\"l\",\"vector\":[9,9]}\n{\"op\":\"levels\",\"seed\":4,\"m\":3,\"count\":12}\n{\"op\":\"build\",\"metric\":\"euclidean\",\"m\":3,\"efConstruction\":6,\"seed\":4}\n{\"op\":\"graph\"}\n",
       "expect": {
-        "stdout_equals": "{\"ok\":true,\"id\":\"a\"}\n{\"ok\":true,\"id\":\"b\"}\n{\"ok\":true,\"id\":\"c\"}\n{\"built\":true,\"nodes\":3,\"m\":2,\"seed\":1}\n{\"nodes\":3,\"dimension\":2,\"indexed\":true,\"m\":2}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "inserted a\ninserted b\ninserted c\ninserted d\ninserted e\ninserted f\ninserted g\ninserted h\ninserted i\ninserted j\ninserted k\ninserted l\nlevels 0 0 2 2 0 0 1 0 0 0 0 1\nbuilt nodes=12 layers=3 entry=c edges=72\ngraph nodes=12 layers=3 entry=c edges=72\nnode a level=0 L0=b,e,c,d\nnode b level=0 L0=a,c,e,f,d,i\nnode c level=2 L2=d L1=d,g,l L0=b,d,g,f,a,e\nnode d level=2 L2=c L1=c,g,l L0=c,g,h,b,a\nnode e level=0 L0=f,b,a,i,j,c\nnode f level=0 L0=e,g,k,b,j,i\nnode g level=1 L1=d,c,l L0=f,h,d,c,k,l\nnode h level=0 L0=g,d,l,f\nnode i level=0 L0=j,e,f,b\nnode j level=0 L0=i,k,f,e\nnode k level=0 L0=j,l,f,g\nnode l level=1 L1=g,d,c L0=k,h,g\n",
         "exit_code": 0
       }
     },
     {
-      "key": "rebuild-after-change",
-      "name": "mutation invalidates index",
-      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0]}\n{\"op\":\"build\",\"m\":2,\"seed\":1}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[1]}\n{\"op\":\"stats\"}\n",
+      "key": "entry-point-moves-up",
+      "name": "a node above the current top becomes the entry",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0,0]}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[3,1]}\n{\"op\":\"upsert\",\"id\":\"c\",\"vector\":[6,0]}\n{\"op\":\"upsert\",\"id\":\"d\",\"vector\":[9,1]}\n{\"op\":\"upsert\",\"id\":\"e\",\"vector\":[1,4]}\n{\"op\":\"upsert\",\"id\":\"f\",\"vector\":[4,5]}\n{\"op\":\"upsert\",\"id\":\"g\",\"vector\":[7,4]}\n{\"op\":\"upsert\",\"id\":\"h\",\"vector\":[10,5]}\n{\"op\":\"upsert\",\"id\":\"i\",\"vector\":[0,8]}\n{\"op\":\"upsert\",\"id\":\"j\",\"vector\":[3,9]}\n{\"op\":\"upsert\",\"id\":\"k\",\"vector\":[6,8]}\n{\"op\":\"upsert\",\"id\":\"l\",\"vector\":[9,9]}\n{\"op\":\"levels\",\"seed\":27,\"m\":3,\"count\":12}\n{\"op\":\"build\",\"metric\":\"euclidean\",\"m\":3,\"efConstruction\":6,\"seed\":27}\n{\"op\":\"graph\"}\n",
       "expect": {
-        "stdout_equals": "{\"ok\":true,\"id\":\"a\"}\n{\"built\":true,\"nodes\":1,\"m\":2,\"seed\":1}\n{\"ok\":true,\"id\":\"b\"}\n{\"nodes\":2,\"dimension\":1,\"indexed\":false,\"m\":null}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "inserted a\ninserted b\ninserted c\ninserted d\ninserted e\ninserted f\ninserted g\ninserted h\ninserted i\ninserted j\ninserted k\ninserted l\nlevels 0 0 0 1 0 0 0 0 0 1 1 2\nbuilt nodes=12 layers=3 entry=l edges=70\ngraph nodes=12 layers=3 entry=l edges=70\nnode a level=0 L0=b,e,c,d\nnode b level=0 L0=a,c,e,f,d,i\nnode c level=0 L0=b,d,g,f,a,e\nnode d level=1 L1=k,l,j L0=c,g,h,b,a\nnode e level=0 L0=f,b,a,i,j,c\nnode f level=0 L0=e,g,k,b,j,i\nnode g level=0 L0=f,h,d,c,k,l\nnode h level=0 L0=g,d,l,f\nnode i level=0 L0=j,e,f,b\nnode j level=1 L1=k,l,d L0=i,k,f,e\nnode k level=1 L1=j,l,d L0=j,l,f,g\nnode l level=2 L2=- L1=k,j,d L0=k,h,g\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "max-level-cap",
+      "name": "maxLevel=1 flattens the upper layers",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0,0]}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[3,1]}\n{\"op\":\"upsert\",\"id\":\"c\",\"vector\":[6,0]}\n{\"op\":\"upsert\",\"id\":\"d\",\"vector\":[9,1]}\n{\"op\":\"upsert\",\"id\":\"e\",\"vector\":[1,4]}\n{\"op\":\"upsert\",\"id\":\"f\",\"vector\":[4,5]}\n{\"op\":\"upsert\",\"id\":\"g\",\"vector\":[7,4]}\n{\"op\":\"upsert\",\"id\":\"h\",\"vector\":[10,5]}\n{\"op\":\"upsert\",\"id\":\"i\",\"vector\":[0,8]}\n{\"op\":\"upsert\",\"id\":\"j\",\"vector\":[3,9]}\n{\"op\":\"upsert\",\"id\":\"k\",\"vector\":[6,8]}\n{\"op\":\"upsert\",\"id\":\"l\",\"vector\":[9,9]}\n{\"op\":\"build\",\"metric\":\"euclidean\",\"m\":3,\"efConstruction\":6,\"seed\":2,\"maxLevel\":1}\n{\"op\":\"graph\"}\n",
+      "expect": {
+        "stdout_equals": "inserted a\ninserted b\ninserted c\ninserted d\ninserted e\ninserted f\ninserted g\ninserted h\ninserted i\ninserted j\ninserted k\ninserted l\nbuilt nodes=12 layers=2 entry=c edges=70\ngraph nodes=12 layers=2 entry=c edges=70\nnode a level=0 L0=b,e,c,d\nnode b level=0 L0=a,c,e,f,d,i\nnode c level=1 L1=d,f,i L0=b,d,g,f,a,e\nnode d level=1 L1=c,f,i L0=c,g,h,b,a\nnode e level=0 L0=f,b,a,i,j,c\nnode f level=1 L1=i,c,d L0=e,g,k,b,j,i\nnode g level=0 L0=f,h,d,c,k,l\nnode h level=0 L0=g,d,l,f\nnode i level=1 L1=f,c,d L0=j,e,f,b\nnode j level=0 L0=i,k,f,e\nnode k level=0 L0=j,l,f,g\nnode l level=0 L0=k,h,g\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "layer-caps",
+      "name": "upper layers keep at most M links, layer 0 at most 2M",
+      "stdin": "{\"op\":\"generate\",\"prefix\":\"p\",\"count\":40,\"dim\":2,\"low\":0,\"high\":30,\"seed\":8}\n{\"op\":\"build\",\"metric\":\"euclidean\",\"m\":2,\"efConstruction\":8,\"seed\":35}\n{\"op\":\"graph\"}\n",
+      "expect": {
+        "stdout_equals": "generated 40\nbuilt nodes=40 layers=7 entry=p0019 edges=186\ngraph nodes=40 layers=7 entry=p0019 edges=186\nnode p0000 level=0 L0=p0031,p0003,p0001,p0007\nnode p0001 level=1 L1=p0025,p0034 L0=p0022,p0025,p0032,p0008\nnode p0002 level=0 L0=p0012,p0037,p0008,p0009\nnode p0003 level=0 L0=p0007,p0020,p0016,p0028\nnode p0004 level=2 L2=p0018,p0036 L1=p0018,p0036 L0=p0011,p0005,p0014,p0001\nnode p0005 level=0 L0=p0011,p0018,p0004,p0015\nnode p0006 level=0 L0=p0002,p0001\nnode p0007 level=0 L0=p0003,p0020,p0016,p0000\nnode p0008 level=1 L1=p0024,p0012 L0=p0002,p0024,p0022,p0001\nnode p0009 level=0 L0=p0027,p0030,p0017,p0013\nnode p0010 level=0 L0=p0033,p0021,p0019,p0009\nnode p0011 level=0 L0=p0004,p0005,p0018,p0014\nnode p0012 level=1 L1=p0013,p0027 L0=p0002,p0013,p0009,p0019\nnode p0013 level=2 L2=p0027,p0030 L1=p0027,p0030 L0=p0017,p0009,p0012,p0023\nnode p0014 level=0 L0=p0036,p0004,p0011,p0032\nnode p0015 level=1 L1=p0039,p0018 L0=p0014,p0005\nnode p0016 level=0 L0=p0007,p0003,p0029\nnode p0017 level=0 L0=p0013,p0027,p0009,p0023\nnode p0018 level=2 L2=p0004,p0032 L1=p0004,p0015 L0=p0005,p0011\nnode p0019 level=6 L6=- L5=- L4=p0036 L3=p0036 L2=p0013,p0004 L1=p0012,p0008 L0=p0021,p0010,p0026,p0012\nnode p0020 level=0 L0=p0003,p0007,p0028\nnode p0021 level=0 L0=p0019,p0010,p0026,p0033\nnode p0022 level=0 L0=p0034,p0025,p0001,p0008\nnode p0023 level=0 L0=p0035,p0038,p0039,p0013\nnode p0024 level=2 L2=p0013,p0027 L1=p0025,p0008 L0=p0037,p0008,p0022\nnode p0025 level=1 L1=p0001,p0034 L0=p0022,p0001,p0034\nnode p0026 level=0 L0=p0021,p0019\nnode p0027 level=2 L2=p0030,p0013 L1=p0030,p0013 L0=p0030,p0009,p0017\nnode p0028 level=1 L1=p0001,p0025 L0=p0020,p0003\nnode p0029 level=1 L1=p0008,p0001 L0=p0003,p0016\nnode p0030 level=2 L2=p0027,p0013 L1=p0027,p0013 L0=p0027,p0009\nnode p0031 level=0 L0=p0000,p0022\nnode p0032 level=2 L2=p0036,p0004 L1=p0036,p0001 L0=p0036,p0001,p0014\nnode p0033 level=0 L0=p0010,p0021\nnode p0034 level=2 L2=p0032,p0004 L1=p0025,p0001 L0=p0022,p0025\nnode p0035 level=0 L0=p0038,p0023,p0039,p0013\nnode p0036 level=4 L4=p0019 L3=p0019 L2=p0032,p0004 L1=p0032,p0004 L0=p0014,p0032\nnode p0037 level=0 L0=p0024,p0002\nnode p0038 level=0 L0=p0035,p0023\nnode p0039 level=1 L1=p0015,p0025 L0=p0023,p0035\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "seed-changes-graph",
+      "name": "a different seed produces a different graph",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0,0]}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[3,1]}\n{\"op\":\"upsert\",\"id\":\"c\",\"vector\":[6,0]}\n{\"op\":\"upsert\",\"id\":\"d\",\"vector\":[9,1]}\n{\"op\":\"upsert\",\"id\":\"e\",\"vector\":[1,4]}\n{\"op\":\"upsert\",\"id\":\"f\",\"vector\":[4,5]}\n{\"op\":\"upsert\",\"id\":\"g\",\"vector\":[7,4]}\n{\"op\":\"upsert\",\"id\":\"h\",\"vector\":[10,5]}\n{\"op\":\"upsert\",\"id\":\"i\",\"vector\":[0,8]}\n{\"op\":\"upsert\",\"id\":\"j\",\"vector\":[3,9]}\n{\"op\":\"upsert\",\"id\":\"k\",\"vector\":[6,8]}\n{\"op\":\"upsert\",\"id\":\"l\",\"vector\":[9,9]}\n{\"op\":\"build\",\"metric\":\"euclidean\",\"m\":3,\"efConstruction\":6,\"seed\":2}\n{\"op\":\"build\",\"metric\":\"euclidean\",\"m\":3,\"efConstruction\":6,\"seed\":3}\n{\"op\":\"graph\"}\n",
+      "expect": {
+        "stdout_equals": "inserted a\ninserted b\ninserted c\ninserted d\ninserted e\ninserted f\ninserted g\ninserted h\ninserted i\ninserted j\ninserted k\ninserted l\nbuilt nodes=12 layers=3 entry=c edges=70\nbuilt nodes=12 layers=3 entry=a edges=88\ngraph nodes=12 layers=3 entry=a edges=88\nnode a level=2 L2=e,k L1=b,e,c L0=b,e,c,d\nnode b level=1 L1=a,c,e L0=a,c,e,f,d,i\nnode c level=1 L1=b,g,a L0=b,d,g,f,a,e\nnode d level=0 L0=c,g,h,b,a\nnode e level=2 L2=a,k L1=b,a,j L0=f,b,a,i,j,c\nnode f level=0 L0=e,g,k,b,j,i\nnode g level=1 L1=c,k,b L0=f,h,d,c,k,l\nnode h level=0 L0=g,d,l,f\nnode i level=0 L0=j,e,f,b\nnode j level=1 L1=k,e,l L0=i,k,f,e\nnode k level=2 L2=e,a L1=j,l,g L0=j,l,f,g\nnode l level=1 L1=k,g,j L0=k,h,g\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "medium-layered-graph",
+      "name": "300 generated vectors with M=4",
+      "stdin": "{\"op\":\"generate\",\"prefix\":\"g\",\"count\":300,\"dim\":6,\"low\":-50,\"high\":50,\"seed\":11}\n{\"op\":\"build\",\"metric\":\"euclidean\",\"m\":4,\"efConstruction\":16,\"seed\":11}\n{\"op\":\"node\",\"id\":\"g0000\"}\n{\"op\":\"node\",\"id\":\"g0150\"}\n{\"op\":\"node\",\"id\":\"g0299\"}\n",
+      "expect": {
+        "stdout_equals": "generated 300\nbuilt nodes=300 layers=5 entry=g0033 edges=2240\nnode g0000 level=0 L0=g0260,g0110,g0225,g0045,g0060,g0214,g0012,g0088\nnode g0150 level=1 L1=g0110,g0222,g0195,g0004 L0=g0012,g0110,g0222,g0065,g0285,g0142,g0186,g0157\nnode g0299 level=0 L0=g0042,g0180,g0135,g0216\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "large-layered-graph",
+      "name": "1500 generated vectors with M=8 and efConstruction=32",
+      "stdin": "{\"op\":\"generate\",\"prefix\":\"v\",\"count\":1500,\"dim\":8,\"low\":-100,\"high\":100,\"seed\":42}\n{\"op\":\"build\",\"metric\":\"euclidean\",\"m\":8,\"efConstruction\":32,\"seed\":7}\n{\"op\":\"node\",\"id\":\"v0372\"}\n{\"op\":\"node\",\"id\":\"v0000\"}\n{\"op\":\"node\",\"id\":\"v1499\"}\n",
+      "expect": {
+        "stdout_equals": "generated 1500\nbuilt nodes=1500 layers=5 entry=v0372 edges=20995\nnode v0372 level=4 L4=- L3=v0353,v1236,v1456,v1377 L2=v0813,v0353,v1236,v0149,v0197,v0929,v1435,v0834 L1=v1421,v0464,v0500,v0813,v1281,v0133,v0501,v0106 L0=v0785,v0116,v1256,v1421,v0723,v0771,v0227,v0079,v0592,v0974,v1074,v0889,v0352,v0464,v0716,v0204\nnode v0000 level=0 L0=v0019,v0052,v1104,v1127,v1197,v0865,v0748,v0322,v0969,v0429,v1489,v0579,v0211,v0401,v1056,v0009\nnode v1499 level=0 L0=v1213,v0472,v1199,v0859,v0493,v1342,v0045,v0943\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "cosine-layered-graph",
+      "name": "layered cosine index over generated vectors",
+      "stdin": "{\"op\":\"generate\",\"prefix\":\"c\",\"count\":200,\"dim\":5,\"low\":-30,\"high\":30,\"seed\":77}\n{\"op\":\"build\",\"metric\":\"cosine\",\"m\":4,\"efConstruction\":12,\"seed\":5}\n{\"op\":\"node\",\"id\":\"c0000\"}\n{\"op\":\"node\",\"id\":\"c0199\"}\n",
+      "expect": {
+        "stdout_equals": "generated 200\nbuilt nodes=200 layers=4 entry=c0080 edges=1477\nnode c0000 level=0 L0=c0145,c0034,c0005,c0131,c0014,c0105,c0019,c0017\nnode c0199 level=0 L0=c0023,c0135,c0154,c0190\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "deterministic-rebuild",
+      "name": "rebuilding with the same parameters reproduces the graph",
+      "stdin": "{\"op\":\"generate\",\"prefix\":\"g\",\"count\":120,\"dim\":3,\"low\":-9,\"high\":9,\"seed\":2}\n{\"op\":\"build\",\"metric\":\"euclidean\",\"m\":3,\"efConstruction\":10,\"seed\":99}\n{\"op\":\"build\",\"metric\":\"euclidean\",\"m\":3,\"efConstruction\":10,\"seed\":99}\n{\"op\":\"node\",\"id\":\"g0007\"}\n",
+      "expect": {
+        "stdout_equals": "generated 120\nbuilt nodes=120 layers=7 entry=g0001 edges=748\nbuilt nodes=120 layers=7 entry=g0001 edges=748\nnode g0007 level=0 L0=g0033,g0087,g0090,g0049,g0034,g0025\n",
         "exit_code": 0
       }
     }

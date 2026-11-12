@@ -1,0 +1,16 @@
+{
+  "title": "Delete and filter on the index",
+  "summary": "Mark deletions as tombstones that still route, and apply filters after the beam search even when fewer than k results remain.",
+  "testLabels": {
+    "delete-marks-tombstone": "A deleted node stays in the graph marked deleted",
+    "tombstones-never-returned": "Searches never return deleted ids",
+    "tombstones-still-route": "The search still traverses a deleted node",
+    "deleted-entry-point-still-enters": "A deleted entry point still starts the search",
+    "post-filter-may-return-fewer": "The filter applies after the beam and may leave fewer than k",
+    "filter-and-tombstones-combined": "Combines tombstones and filters",
+    "all-nodes-deleted": "With every node deleted it returns nothing but still visits",
+    "rebuild-clears-tombstones": "Rebuilding removes the tombstones",
+    "delete-missing-keeps-index": "A failed delete leaves the index unchanged",
+    "large-filtered-search": "A selective filter on 1500 vectors needs a wider beam"
+  }
+}

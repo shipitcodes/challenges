@@ -1,9 +1,19 @@
 {
   "title": "Create the vector store",
-  "summary": "Insert, replace, and delete vectors with consistent dimensions.",
+  "summary": "Process a JSON Lines command session: insert, replace, read, and delete integer vectors with a fixed dimension and per-line errors.",
   "testLabels": {
-    "upsert-vectors": "Inserts and replaces vectors",
-    "delete-vector": "Deletes an existing vector",
-    "dimension-error": "Rejects incompatible dimensions"
+    "insert-and-read": "Inserts vectors, reads them with get, and reports stats",
+    "replace-existing-id": "Replaces the vector of an existing id",
+    "delete-vector": "Deletes a vector and no longer finds it",
+    "delete-missing-id": "Reports not found when deleting an unknown id",
+    "empty-store": "Reports an empty store without a dimension",
+    "dimension-mismatch": "Rejects vectors of another dimension without changing state",
+    "dimension-is-permanent": "Keeps the dimension even after the store becomes empty",
+    "integer-valued-numbers": "Accepts integer-valued JSON numbers and prints them as integers",
+    "invalid-vector": "Rejects invalid components without fixing the dimension",
+    "invalid-id": "Validates the identifier format",
+    "invalid-metadata": "Requires metadata with string values",
+    "malformed-lines-continue": "Reports malformed lines and keeps processing",
+    "validation-order": "Validates fields in the documented order"
   }
 }

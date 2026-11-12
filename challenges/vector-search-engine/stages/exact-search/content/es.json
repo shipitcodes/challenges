@@ -1,9 +1,18 @@
 {
   "title": "Busca vecinos exactos",
-  "summary": "Recorre el almacén, filtra candidatos y devuelve k vecinos estables.",
+  "summary": "Recorre todo el almacén y devuelve los k vecinos más cercanos con desempate por id en orden de bytes.",
   "testLabels": {
-    "euclidean-knn": "Encuentra vecinos euclidianos",
-    "stable-ties": "Ordena empates por id",
-    "metadata-filter": "Filtra por igualdad de metadatos"
+    "euclidean-k-nearest": "Encuentra los k vecinos euclidianos más cercanos",
+    "ties-by-id": "Ordena empates de distancia por id",
+    "byte-order-ids": "Compara ids por bytes, no por idioma",
+    "k-larger-than-store": "Devuelve todo si k supera el número de vectores",
+    "empty-store": "Responde results 0 sin candidatos",
+    "cosine-ranking": "Ordena por ángulo con coseno y por posición con euclidiana",
+    "cosine-skips-zero-vectors": "Excluye vectores cero almacenados en coseno",
+    "cosine-zero-query": "Rechaza una consulta cero con coseno",
+    "query-dimension-mismatch": "Rechaza consultas de otra dimensión",
+    "invalid-search-fields": "Valida vector, k, metric y mode en orden",
+    "search-sees-updates": "Refleja reemplazos y borrados en búsquedas posteriores",
+    "explicit-exact-mode": "Acepta mode exact como valor predeterminado explícito"
   }
 }

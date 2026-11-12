@@ -1,9 +1,0 @@
-{
-  "blockers": [
-    {
-      "key": "deterministic-hnsw",
-      "reason": "Current build exercises can pass without constructing the graph and do not define reproducible levels, neighbors or traversal counts.",
-      "exitCriteria": "Specify seeded level generation, construction/pruning, entry point, traversal and visited semantics; provide structural/behavioral cases distinguishing graph routing from exhaustive scanning, and verify all tracks."
-    }
-  ]
-}

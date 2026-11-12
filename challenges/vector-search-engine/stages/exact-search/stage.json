@@ -3,5 +3,6 @@
   "slug": "exact-search",
   "position": 3,
   "milestoneKey": "query-engine",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }

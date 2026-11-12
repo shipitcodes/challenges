@@ -1,0 +1,20 @@
+{
+  "title": "Conecta un grafo navegable",
+  "summary": "Construye una capa con inserciones sucesivas: búsqueda por haz, M vecinos más cercanos, enlaces en ambos sentidos y poda a 2M.",
+  "testLabels": {
+    "build-empty-store": "Construye un índice vacío",
+    "build-single-node": "El primer nodo se convierte en punto de entrada",
+    "three-points-on-a-line": "Enlaza tres puntos en ambos sentidos",
+    "grid-links": "Construye el grafo de una cuadrícula con M=2",
+    "build-order-is-id-order": "Inserta en orden de id aunque los upserts lleguen al revés",
+    "pruning-keeps-closest": "La poda conserva los 2M enlaces más cercanos",
+    "pruning-ties-by-id": "La poda desempata por id",
+    "ef-construction-limits-candidates": "efConstruction limita candidatos y enlaces",
+    "inspect-generated-graph": "Inspecciona nodos de un grafo de 200 vectores",
+    "cosine-graph": "Ordena enlaces por distancia coseno",
+    "upsert-discards-index": "Un upsert posterior descarta el índice",
+    "graph-errors": "graph y node exigen índice e id existente",
+    "invalid-build-fields": "Valida campos de build y rechaza vectores cero en coseno",
+    "rebuild-replaces-index": "Una segunda construcción reemplaza la primera"
+  }
+}

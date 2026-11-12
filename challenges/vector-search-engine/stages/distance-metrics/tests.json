@@ -1,25 +1,103 @@
 {
   "format_version": 1,
-  "timeout_ms": 2000,
+  "timeout_ms": 5000,
   "tests": [
     {
-      "key": "euclidean-distance",
-      "name": "euclidean distance",
+      "key": "euclidean-integer-result",
+      "name": "3-4-5 triangle",
       "stdin": "{\"op\":\"distance\",\"metric\":\"euclidean\",\"a\":[0,0],\"b\":[3,4]}\n",
-      "expect": { "stdout_equals": "{\"distance\":5}\n", "exit_code": 0 }
-    },
-    {
-      "key": "cosine-distance",
-      "name": "cosine distance",
-      "stdin": "{\"op\":\"distance\",\"metric\":\"cosine\",\"a\":[1,0],\"b\":[1,1]}\n",
-      "expect": { "stdout_equals": "{\"distance\":0.292893}\n", "exit_code": 0 }
-    },
-    {
-      "key": "zero-cosine-error",
-      "name": "zero vector cosine",
-      "stdin": "{\"op\":\"distance\",\"metric\":\"cosine\",\"a\":[0,0],\"b\":[1,0]}\n",
       "expect": {
-        "stdout_equals": "{\"error\":\"cosine distance is undefined for a zero vector\"}\n",
+        "stdout_equals": "distance 5.000000\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "euclidean-irrational",
+      "name": "square root formatted to six decimals",
+      "stdin": "{\"op\":\"distance\",\"metric\":\"euclidean\",\"a\":[1,2,3],\"b\":[4,6,9]}\n{\"op\":\"distance\",\"metric\":\"euclidean\",\"a\":[0,0],\"b\":[1,1]}\n{\"op\":\"distance\",\"metric\":\"euclidean\",\"a\":[-7,3],\"b\":[2,-5]}\n",
+      "expect": {
+        "stdout_equals": "distance 7.810250\ndistance 1.414214\ndistance 12.041595\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "euclidean-identical",
+      "name": "identical vectors are at distance zero",
+      "stdin": "{\"op\":\"distance\",\"metric\":\"euclidean\",\"a\":[5,-5,0],\"b\":[5,-5,0]}\n{\"op\":\"distance\",\"metric\":\"euclidean\",\"a\":[0,0],\"b\":[0,0]}\n",
+      "expect": {
+        "stdout_equals": "distance 0.000000\ndistance 0.000000\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "euclidean-extremes",
+      "name": "64 dimensions at the component limits",
+      "stdin": "{\"op\":\"distance\",\"metric\":\"euclidean\",\"a\":[-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000,-1000],\"b\":[1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000]}\n{\"op\":\"distance\",\"metric\":\"euclidean\",\"a\":[1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,-1000],\"b\":[-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999,-999]}\n",
+      "expect": {
+        "stdout_equals": "distance 16000.000000\ndistance 15866.570644\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "cosine-angles",
+      "name": "cosine distance for 45, 90 and 180 degrees and parallel vectors",
+      "stdin": "{\"op\":\"distance\",\"metric\":\"cosine\",\"a\":[1,0],\"b\":[1,1]}\n{\"op\":\"distance\",\"metric\":\"cosine\",\"a\":[3,0],\"b\":[0,5]}\n{\"op\":\"distance\",\"metric\":\"cosine\",\"a\":[1,2],\"b\":[-2,-4]}\n{\"op\":\"distance\",\"metric\":\"cosine\",\"a\":[2,4],\"b\":[1,2]}\n",
+      "expect": {
+        "stdout_equals": "distance 0.292893\ndistance 1.000000\ndistance 2.000000\ndistance 0.000000\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "cosine-ignores-magnitude",
+      "name": "scaling an operand does not change cosine distance",
+      "stdin": "{\"op\":\"distance\",\"metric\":\"cosine\",\"a\":[1,2,3],\"b\":[2,4,7]}\n{\"op\":\"distance\",\"metric\":\"cosine\",\"a\":[8,16,24],\"b\":[2,4,7]}\n{\"op\":\"distance\",\"metric\":\"euclidean\",\"a\":[1,2,3],\"b\":[2,4,7]}\n{\"op\":\"distance\",\"metric\":\"euclidean\",\"a\":[8,16,24],\"b\":[2,4,7]}\n",
+      "expect": {
+        "stdout_equals": "distance 0.002591\ndistance 0.002591\ndistance 4.582576\ndistance 21.656408\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "cosine-large-magnitudes",
+      "name": "exact dot products near the precision limit",
+      "stdin": "{\"op\":\"distance\",\"metric\":\"cosine\",\"a\":[1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000],\"b\":[999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,-1000]}\n{\"op\":\"distance\",\"metric\":\"cosine\",\"a\":[1000,-1000,1000,-1000,1000,-1000,1000,-1000,1000,-1000,1000,-1000,1000,-1000,1000,-1000,1000,-1000,1000,-1000,1000,-1000,1000,-1000,1000,-1000,1000,-1000,1000,-1000,1000,-1000,1000,-1000,1000,-1000,1000,-1000,1000,-1000,1000,-1000,1000,-1000,1000,-1000,1000,-1000,1000,-1000,1000,-1000,1000,-1000,1000,-1000,1000,-1000,1000,-1000,1000,-1000,1000,-1000],\"b\":[-997,1000,-997,1000,-997,1000,-997,1000,-997,1000,-997,1000,-997,1000,-997,1000,-997,1000,-997,1000,-997,1000,-997,1000,-997,1000,-997,1000,-997,1000,-997,1000,-997,1000,-997,1000,-997,1000,-997,1000,-997,1000,-997,1000,-997,1000,-997,1000,-997,1000,-997,1000,-997,1000,-997,1000,-997,1000,-997,1000,-997,1000,-997,1000]}\n",
+      "expect": {
+        "stdout_equals": "distance 0.031281\ndistance 1.999999\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "cosine-zero-vector",
+      "name": "cosine is undefined for zero vectors",
+      "stdin": "{\"op\":\"distance\",\"metric\":\"cosine\",\"a\":[0,0],\"b\":[1,0]}\n{\"op\":\"distance\",\"metric\":\"cosine\",\"a\":[1,0],\"b\":[0,0]}\n{\"op\":\"distance\",\"metric\":\"euclidean\",\"a\":[0,0],\"b\":[1,0]}\n",
+      "expect": {
+        "stdout_equals": "error zero vector\nerror zero vector\ndistance 1.000000\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "dimension-mismatch",
+      "name": "operands must have the same length",
+      "stdin": "{\"op\":\"distance\",\"metric\":\"euclidean\",\"a\":[1,2],\"b\":[1,2,3]}\n{\"op\":\"distance\",\"metric\":\"cosine\",\"a\":[1,2,3],\"b\":[1]}\n",
+      "expect": {
+        "stdout_equals": "error dimension mismatch: expected 2, got 3\nerror dimension mismatch: expected 3, got 1\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "invalid-operands",
+      "name": "metric, a and b are validated in order",
+      "stdin": "{\"op\":\"distance\",\"metric\":\"manhattan\",\"a\":[1],\"b\":[2]}\n{\"op\":\"distance\",\"a\":[1],\"b\":[2]}\n{\"op\":\"distance\",\"metric\":\"euclidean\",\"a\":[1.5],\"b\":[2]}\n{\"op\":\"distance\",\"metric\":\"cosine\",\"a\":[1],\"b\":[2001]}\n{\"op\":\"distance\",\"metric\":\"euclidean\",\"a\":[1]}\n{\"op\":\"distance\",\"metric\":\"dot\",\"a\":[1.5],\"b\":[2]}\n",
+      "expect": {
+        "stdout_equals": "error invalid metric\nerror invalid metric\nerror invalid a\nerror invalid b\nerror invalid b\nerror invalid metric\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "distance-ignores-store",
+      "name": "distance does not use the store dimension",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[1,2]}\n{\"op\":\"distance\",\"metric\":\"euclidean\",\"a\":[1,2,2],\"b\":[0,0,0]}\n{\"op\":\"stats\"}\n",
+      "expect": {
+        "stdout_equals": "inserted a\ndistance 3.000000\nstats vectors=1 dimension=2\n",
         "exit_code": 0
       }
     }

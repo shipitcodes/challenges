@@ -1,9 +1,16 @@
 {
-  "title": "Construye el grafo HNSW",
-  "summary": "Asigna niveles reproducibles y conecta vecinos cercanos por capa.",
+  "title": "Construye el grafo HNSW por capas",
+  "summary": "Asigna niveles con la semilla, desciende por las capas superiores, conecta cada capa con su límite y actualiza el punto de entrada.",
   "testLabels": {
-    "build-index": "Construye un índice reproducible",
-    "index-stats": "Reporta estadísticas del grafo",
-    "rebuild-after-change": "Invalida y reconstruye tras cambios"
+    "levels-from-seed": "Los niveles de los nodos siguen la secuencia de la semilla",
+    "entry-point-first-highest": "Un empate en el nivel máximo conserva el primer punto de entrada",
+    "entry-point-moves-up": "Un nodo por encima del nivel máximo pasa a ser la entrada",
+    "max-level-cap": "maxLevel limita el número de capas",
+    "layer-caps": "Capas superiores con M enlaces y capa 0 con 2M",
+    "seed-changes-graph": "Otra semilla produce otro grafo",
+    "medium-layered-graph": "Construye un grafo por capas de 300 vectores",
+    "large-layered-graph": "Construye un grafo por capas de 1500 vectores",
+    "cosine-layered-graph": "Construye un grafo por capas con coseno",
+    "deterministic-rebuild": "Reconstruir con los mismos parámetros reproduce el grafo"
   }
 }

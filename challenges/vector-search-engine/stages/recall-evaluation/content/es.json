@@ -1,0 +1,14 @@
+{
+  "title": "Mide recall y trabajo",
+  "summary": "Compara la búsqueda aproximada con la exacta sobre un lote de consultas y reporta aciertos, total, distancias del grafo y del recorrido completo.",
+  "testLabels": {
+    "evaluate-small-index": "Reporta aciertos, total, visited y scanned en un grafo pequeño",
+    "recall-improves-with-ef": "Un haz más amplio aumenta recall y trabajo",
+    "recall-with-filter": "El filtro se aplica a la búsqueda exacta y a la aproximada",
+    "recall-with-tombstones": "Los borrados salen de ambos lados y reducen scanned",
+    "k-larger-than-store": "total cuenta como máximo los vectores elegibles",
+    "evaluate-requires-index": "evaluate exige un índice vigente con la misma métrica",
+    "invalid-evaluate-fields": "Valida queries, k, metric, efSearch y filter antes del índice",
+    "cosine-recall": "Mide el recall de un índice coseno"
+  }
+}

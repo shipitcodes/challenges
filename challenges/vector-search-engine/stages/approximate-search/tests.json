@@ -1,44 +1,112 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 30000,
   "tests": [
     {
-      "key": "approximate-query",
-      "name": "approximate search",
-      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0,0]}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[1,0]}\n{\"op\":\"upsert\",\"id\":\"c\",\"vector\":[2,0]}\n{\"op\":\"build\",\"m\":2,\"seed\":1}\n{\"op\":\"search\",\"vector\":[0.1,0],\"k\":2,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":3}\n",
+      "key": "matches-exact-on-grid",
+      "name": "a wide beam on a small graph returns the exact neighbours",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0,0]}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[2,0]}\n{\"op\":\"upsert\",\"id\":\"c\",\"vector\":[4,0]}\n{\"op\":\"upsert\",\"id\":\"d\",\"vector\":[6,0]}\n{\"op\":\"upsert\",\"id\":\"e\",\"vector\":[0,3]}\n{\"op\":\"upsert\",\"id\":\"f\",\"vector\":[2,3]}\n{\"op\":\"upsert\",\"id\":\"g\",\"vector\":[4,3]}\n{\"op\":\"upsert\",\"id\":\"h\",\"vector\":[6,3]}\n{\"op\":\"build\",\"metric\":\"euclidean\",\"m\":2,\"efConstruction\":4,\"seed\":12}\n{\"op\":\"search\",\"vector\":[5,1],\"k\":3,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":8}\n{\"op\":\"search\",\"vector\":[5,1],\"k\":3,\"metric\":\"euclidean\"}\n",
       "expect": {
-        "stdout_equals": "{\"ok\":true,\"id\":\"a\"}\n{\"ok\":true,\"id\":\"b\"}\n{\"ok\":true,\"id\":\"c\"}\n{\"built\":true,\"nodes\":3,\"m\":2,\"seed\":1}\n{\"results\":[{\"id\":\"a\",\"distance\":0.1},{\"id\":\"b\",\"distance\":0.9}],\"visited\":3}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "inserted a\ninserted b\ninserted c\ninserted d\ninserted e\ninserted f\ninserted g\ninserted h\nbuilt nodes=8 layers=3 entry=f edges=31\nresults 3 c:1.414214 d:1.414214 g:2.236068 visited=12\nresults 3 c:1.414214 d:1.414214 g:2.236068\n",
         "exit_code": 0
       }
     },
     {
-      "key": "exact-mode-preserved",
-      "name": "exact search remains default",
-      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0]}\n{\"op\":\"search\",\"vector\":[1],\"k\":1,\"metric\":\"euclidean\"}\n",
+      "key": "local-minimum-with-small-beam",
+      "name": "efSearch=1 stops at a local minimum; a wider beam escapes it",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0,1]}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[4,5]}\n{\"op\":\"upsert\",\"id\":\"c\",\"vector\":[9,9]}\n{\"op\":\"upsert\",\"id\":\"d\",\"vector\":[8,3]}\n{\"op\":\"upsert\",\"id\":\"e\",\"vector\":[7,8]}\n{\"op\":\"upsert\",\"id\":\"f\",\"vector\":[1,1]}\n{\"op\":\"upsert\",\"id\":\"g\",\"vector\":[3,5]}\n{\"op\":\"upsert\",\"id\":\"h\",\"vector\":[8,6]}\n{\"op\":\"build\",\"metric\":\"euclidean\",\"m\":2,\"efConstruction\":2,\"seed\":1,\"maxLevel\":0}\n{\"op\":\"graph\"}\n{\"op\":\"search\",\"vector\":[6,0],\"k\":1,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":1}\n{\"op\":\"search\",\"vector\":[6,0],\"k\":1,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":3}\n{\"op\":\"search\",\"vector\":[6,0],\"k\":1,\"metric\":\"euclidean\"}\n",
       "expect": {
-        "stdout_equals": "{\"ok\":true,\"id\":\"a\"}\n{\"results\":[{\"id\":\"a\",\"distance\":1}]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "inserted a\ninserted b\ninserted c\ninserted d\ninserted e\ninserted f\ninserted g\ninserted h\nbuilt nodes=8 layers=1 entry=a edges=24\ngraph nodes=8 layers=1 entry=a edges=24\nnode a level=0 L0=f,b,c\nnode b level=0 L0=g,e,d,f\nnode c level=0 L0=e,d,b,a\nnode d level=0 L0=h,b,c\nnode e level=0 L0=c,h,b\nnode f level=0 L0=a,g,b\nnode g level=0 L0=b,f\nnode h level=0 L0=e,d\nresults 1 f:5.099020 visited=5\nresults 1 d:3.605551 visited=8\nresults 1 d:3.605551\n",
         "exit_code": 0
       }
     },
     {
-      "key": "recall-report",
-      "name": "recall evaluation",
-      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0]}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[1]}\n{\"op\":\"build\",\"m\":2,\"seed\":2}\n{\"op\":\"evaluate\",\"queries\":[[0],[1]],\"k\":1,\"metric\":\"euclidean\",\"efSearch\":2}\n",
+      "key": "visited-counts-every-layer",
+      "name": "visited adds the visited set of every layer search",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0,0]}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[3,1]}\n{\"op\":\"upsert\",\"id\":\"c\",\"vector\":[6,0]}\n{\"op\":\"upsert\",\"id\":\"d\",\"vector\":[9,1]}\n{\"op\":\"upsert\",\"id\":\"e\",\"vector\":[1,4]}\n{\"op\":\"upsert\",\"id\":\"f\",\"vector\":[4,5]}\n{\"op\":\"upsert\",\"id\":\"g\",\"vector\":[7,4]}\n{\"op\":\"upsert\",\"id\":\"h\",\"vector\":[10,5]}\n{\"op\":\"upsert\",\"id\":\"i\",\"vector\":[0,8]}\n{\"op\":\"upsert\",\"id\":\"j\",\"vector\":[3,9]}\n{\"op\":\"upsert\",\"id\":\"k\",\"vector\":[6,8]}\n{\"op\":\"upsert\",\"id\":\"l\",\"vector\":[9,9]}\n{\"op\":\"build\",\"metric\":\"euclidean\",\"m\":3,\"efConstruction\":6,\"seed\":2}\n{\"op\":\"search\",\"vector\":[8,8],\"k\":2,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":2}\n{\"op\":\"search\",\"vector\":[0,9],\"k\":1,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":1}\n",
       "expect": {
-        "stdout_equals": "{\"ok\":true,\"id\":\"a\"}\n{\"ok\":true,\"id\":\"b\"}\n{\"built\":true,\"nodes\":2,\"m\":2,\"seed\":2}\n{\"recall\":1,\"queries\":2}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "inserted a\ninserted b\ninserted c\ninserted d\ninserted e\ninserted f\ninserted g\ninserted h\ninserted i\ninserted j\ninserted k\ninserted l\nbuilt nodes=12 layers=3 entry=c edges=70\nresults 2 l:1.414214 k:2.000000 visited=14\nresults 1 i:1.000000 visited=10\n",
         "exit_code": 0
       }
     },
     {
-      "key": "requires-index",
-      "name": "approximate search needs current index",
-      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0]}\n{\"op\":\"search\",\"vector\":[0],\"k\":1,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":1}\n",
+      "key": "beam-width-at-least-k",
+      "name": "layer 0 uses max(efSearch, k)",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0,0]}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[2,0]}\n{\"op\":\"upsert\",\"id\":\"c\",\"vector\":[4,0]}\n{\"op\":\"upsert\",\"id\":\"d\",\"vector\":[6,0]}\n{\"op\":\"upsert\",\"id\":\"e\",\"vector\":[0,3]}\n{\"op\":\"upsert\",\"id\":\"f\",\"vector\":[2,3]}\n{\"op\":\"upsert\",\"id\":\"g\",\"vector\":[4,3]}\n{\"op\":\"upsert\",\"id\":\"h\",\"vector\":[6,3]}\n{\"op\":\"build\",\"metric\":\"euclidean\",\"m\":2,\"efConstruction\":4,\"seed\":12}\n{\"op\":\"search\",\"vector\":[3,2],\"k\":3,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":1}\n{\"op\":\"search\",\"vector\":[3,2],\"k\":3,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":3}\n",
       "expect": {
-        "stdout_equals": "{\"ok\":true,\"id\":\"a\"}\n{\"error\":\"build the index before approximate search\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "inserted a\ninserted b\ninserted c\ninserted d\ninserted e\ninserted f\ninserted g\ninserted h\nbuilt nodes=8 layers=3 entry=f edges=31\nresults 3 f:1.414214 g:1.414214 b:2.236068 visited=11\nresults 3 f:1.414214 g:1.414214 b:2.236068 visited=11\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "k-larger-than-index",
+      "name": "k above the node count returns every reachable node",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0,0]}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[2,0]}\n{\"op\":\"upsert\",\"id\":\"c\",\"vector\":[4,0]}\n{\"op\":\"upsert\",\"id\":\"d\",\"vector\":[6,0]}\n{\"op\":\"upsert\",\"id\":\"e\",\"vector\":[0,3]}\n{\"op\":\"upsert\",\"id\":\"f\",\"vector\":[2,3]}\n{\"op\":\"upsert\",\"id\":\"g\",\"vector\":[4,3]}\n{\"op\":\"upsert\",\"id\":\"h\",\"vector\":[6,3]}\n{\"op\":\"build\",\"metric\":\"euclidean\",\"m\":2,\"efConstruction\":4,\"seed\":12}\n{\"op\":\"search\",\"vector\":[0,0],\"k\":20,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":1}\n",
+      "expect": {
+        "stdout_equals": "inserted a\ninserted b\ninserted c\ninserted d\ninserted e\ninserted f\ninserted g\ninserted h\nbuilt nodes=8 layers=3 entry=f edges=31\nresults 8 a:0.000000 b:2.000000 e:3.000000 f:3.605551 c:4.000000 g:5.000000 d:6.000000 h:6.708204 visited=12\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "empty-index",
+      "name": "an empty index answers results 0 visited=0",
+      "stdin": "{\"op\":\"build\",\"metric\":\"euclidean\",\"m\":2,\"efConstruction\":4,\"seed\":12}\n{\"op\":\"search\",\"vector\":[1,2],\"k\":3,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":4}\n",
+      "expect": {
+        "stdout_equals": "built nodes=0 layers=0 entry=none edges=0\nresults 0 visited=0\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "large-dataset-visits-few-nodes",
+      "name": "on 1500 vectors the graph computes far fewer distances than a scan",
+      "stdin": "{\"op\":\"generate\",\"prefix\":\"v\",\"count\":1500,\"dim\":8,\"low\":-100,\"high\":100,\"seed\":42}\n{\"op\":\"build\",\"metric\":\"euclidean\",\"m\":8,\"efConstruction\":32,\"seed\":7}\n{\"op\":\"search\",\"vector\":[-70,-19,28,31,65,-74,-43,53],\"k\":5,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":16}\n{\"op\":\"search\",\"vector\":[-70,-19,28,31,65,-74,-43,53],\"k\":5,\"metric\":\"euclidean\"}\n{\"op\":\"search\",\"vector\":[59,42,7,100,46,40,87,98],\"k\":5,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":16}\n{\"op\":\"search\",\"vector\":[59,42,7,100,46,40,87,98],\"k\":5,\"metric\":\"euclidean\"}\n{\"op\":\"search\",\"vector\":[96,25,92,97,50,12,-39,-100],\"k\":5,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":16}\n{\"op\":\"search\",\"vector\":[96,25,92,97,50,12,-39,-100],\"k\":5,\"metric\":\"euclidean\"}\n",
+      "expect": {
+        "stdout_equals": "generated 1500\nbuilt nodes=1500 layers=5 entry=v0372 edges=20995\nresults 5 v0845:64.249514 v1257:76.876524 v0813:77.116795 v0099:79.151753 v0065:79.504717 visited=148\nresults 5 v0845:64.249514 v1257:76.876524 v0813:77.116795 v0099:79.151753 v0065:79.504717\nresults 5 v0981:80.572948 v0181:83.671979 v0072:84.160561 v0254:85.029407 v0793:99.679486 visited=165\nresults 5 v0981:80.572948 v0181:83.671979 v0072:84.160561 v0254:85.029407 v0793:99.679486\nresults 5 v1054:106.320271 v0305:111.049538 v0854:114.856432 v1070:115.039124 v0054:115.433964 visited=142\nresults 5 v1054:106.320271 v0305:111.049538 v0854:114.856432 v1070:115.039124 v0054:115.433964\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "small-beam-misses-neighbours",
+      "name": "with efSearch=k some true neighbours are missed",
+      "stdin": "{\"op\":\"generate\",\"prefix\":\"v\",\"count\":1500,\"dim\":8,\"low\":-100,\"high\":100,\"seed\":42}\n{\"op\":\"build\",\"metric\":\"euclidean\",\"m\":8,\"efConstruction\":32,\"seed\":7}\n{\"op\":\"search\",\"vector\":[-4,90,31,63,-81,85,-13,-78],\"k\":10,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":10}\n{\"op\":\"search\",\"vector\":[-4,90,31,63,-81,85,-13,-78],\"k\":10,\"metric\":\"euclidean\"}\n{\"op\":\"search\",\"vector\":[29,92,53,25,1,34,-34,7],\"k\":10,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":10}\n{\"op\":\"search\",\"vector\":[29,92,53,25,1,34,-34,7],\"k\":10,\"metric\":\"euclidean\"}\n{\"op\":\"search\",\"vector\":[-4,90,31,63,-81,85,-13,-78],\"k\":10,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":64}\n",
+      "expect": {
+        "stdout_equals": "generated 1500\nbuilt nodes=1500 layers=5 entry=v0372 edges=20995\nresults 10 v0527:81.841310 v1406:88.904443 v1010:89.760793 v0832:95.477746 v1372:97.061836 v0085:108.554134 v1357:110.145359 v0153:113.841996 v1011:116.537548 v1173:119.000000 visited=98\nresults 10 v0527:81.841310 v0519:84.190261 v1406:88.904443 v1010:89.760793 v0832:95.477746 v1372:97.061836 v0085:108.554134 v1357:110.145359 v1134:112.369925 v0153:113.841996\nresults 10 v0960:71.421285 v1106:82.304313 v1282:84.291162 v1022:88.039764 v0397:91.972822 v0140:93.498663 v0560:94.334511 v1212:95.341491 v1074:95.592887 v0027:96.078093 visited=159\nresults 10 v0960:71.421285 v1106:82.304313 v1282:84.291162 v1022:88.039764 v1182:89.493016 v0397:91.972822 v0140:93.498663 v0560:94.334511 v1212:95.341491 v1074:95.592887\nresults 10 v0527:81.841310 v0519:84.190261 v1406:88.904443 v1010:89.760793 v0832:95.477746 v1372:97.061836 v0085:108.554134 v1357:110.145359 v1134:112.369925 v0153:113.841996 visited=339\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "requires-current-index",
+      "name": "approximate search needs an index that no upsert has discarded",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0,0]}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[2,0]}\n{\"op\":\"upsert\",\"id\":\"c\",\"vector\":[4,0]}\n{\"op\":\"search\",\"vector\":[0,0],\"k\":1,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":1}\n{\"op\":\"build\",\"metric\":\"euclidean\",\"m\":2,\"efConstruction\":2,\"seed\":1}\n{\"op\":\"search\",\"vector\":[0,0],\"k\":1,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":1}\n{\"op\":\"upsert\",\"id\":\"d\",\"vector\":[6,0]}\n{\"op\":\"search\",\"vector\":[0,0],\"k\":1,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":1}\n{\"op\":\"build\",\"metric\":\"euclidean\",\"m\":2,\"efConstruction\":2,\"seed\":1}\n{\"op\":\"search\",\"vector\":[5,0],\"k\":1,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":2}\n{\"op\":\"generate\",\"prefix\":\"x\",\"count\":2,\"dim\":2,\"low\":0,\"high\":9,\"seed\":1}\n{\"op\":\"search\",\"vector\":[5,0],\"k\":1,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":2}\n",
+      "expect": {
+        "stdout_equals": "inserted a\ninserted b\ninserted c\nerror index not built\nbuilt nodes=3 layers=2 entry=c edges=6\nresults 1 a:0.000000 visited=4\ninserted d\nerror index not built\nbuilt nodes=4 layers=2 entry=c edges=10\nresults 1 c:1.000000 visited=5\ngenerated 2\nerror index not built\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "metric-must-match-index",
+      "name": "the query metric must equal the index metric",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0,1]}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[4,5]}\n{\"op\":\"upsert\",\"id\":\"c\",\"vector\":[9,9]}\n{\"op\":\"upsert\",\"id\":\"d\",\"vector\":[8,3]}\n{\"op\":\"upsert\",\"id\":\"e\",\"vector\":[7,8]}\n{\"op\":\"upsert\",\"id\":\"f\",\"vector\":[1,1]}\n{\"op\":\"upsert\",\"id\":\"g\",\"vector\":[3,5]}\n{\"op\":\"upsert\",\"id\":\"h\",\"vector\":[8,6]}\n{\"op\":\"build\",\"metric\":\"euclidean\",\"m\":2,\"efConstruction\":4,\"seed\":12}\n{\"op\":\"search\",\"vector\":[1,1],\"k\":1,\"metric\":\"cosine\",\"mode\":\"approximate\",\"efSearch\":4}\n{\"op\":\"search\",\"vector\":[1,1],\"k\":1,\"metric\":\"cosine\"}\n{\"op\":\"build\",\"metric\":\"cosine\",\"m\":2,\"efConstruction\":4,\"seed\":12}\n{\"op\":\"search\",\"vector\":[1,1],\"k\":1,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":4}\n{\"op\":\"search\",\"vector\":[1,1],\"k\":2,\"metric\":\"cosine\",\"mode\":\"approximate\",\"efSearch\":4}\n",
+      "expect": {
+        "stdout_equals": "inserted a\ninserted b\ninserted c\ninserted d\ninserted e\ninserted f\ninserted g\ninserted h\nbuilt nodes=8 layers=3 entry=f edges=30\nerror metric mismatch: index uses euclidean\nresults 1 c:0.000000\nbuilt nodes=8 layers=3 entry=f edges=29\nerror metric mismatch: index uses cosine\nresults 2 c:0.000000 f:0.000000 visited=11\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "invalid-ef-search",
+      "name": "efSearch is required in approximate mode and ignored in exact mode",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0,0]}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[2,0]}\n{\"op\":\"upsert\",\"id\":\"c\",\"vector\":[4,0]}\n{\"op\":\"upsert\",\"id\":\"d\",\"vector\":[6,0]}\n{\"op\":\"upsert\",\"id\":\"e\",\"vector\":[0,3]}\n{\"op\":\"upsert\",\"id\":\"f\",\"vector\":[2,3]}\n{\"op\":\"upsert\",\"id\":\"g\",\"vector\":[4,3]}\n{\"op\":\"upsert\",\"id\":\"h\",\"vector\":[6,3]}\n{\"op\":\"build\",\"metric\":\"euclidean\",\"m\":2,\"efConstruction\":4,\"seed\":12}\n{\"op\":\"search\",\"vector\":[1,1],\"k\":1,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":0}\n{\"op\":\"search\",\"vector\":[1,1],\"k\":1,\"metric\":\"euclidean\",\"mode\":\"approximate\"}\n{\"op\":\"search\",\"vector\":[1,1],\"k\":1,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":1.5}\n{\"op\":\"search\",\"vector\":[1,1],\"k\":1,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":10001}\n{\"op\":\"search\",\"vector\":[1,1],\"k\":1,\"metric\":\"euclidean\",\"mode\":\"exact\",\"efSearch\":0}\n{\"op\":\"search\",\"vector\":[1,1,1],\"k\":1,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":0}\n",
+      "expect": {
+        "stdout_equals": "inserted a\ninserted b\ninserted c\ninserted d\ninserted e\ninserted f\ninserted g\ninserted h\nbuilt nodes=8 layers=3 entry=f edges=31\nerror invalid efSearch\nerror invalid efSearch\nerror invalid efSearch\nerror invalid efSearch\nresults 1 a:1.414214\nerror invalid efSearch\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "cosine-approximate",
+      "name": "approximate search over a cosine index",
+      "stdin": "{\"op\":\"generate\",\"prefix\":\"c\",\"count\":300,\"dim\":6,\"low\":-40,\"high\":40,\"seed\":19}\n{\"op\":\"build\",\"metric\":\"cosine\",\"m\":4,\"efConstruction\":16,\"seed\":3}\n{\"op\":\"search\",\"vector\":[10,-5,3,0,22,-9],\"k\":4,\"metric\":\"cosine\",\"mode\":\"approximate\",\"efSearch\":8}\n{\"op\":\"search\",\"vector\":[10,-5,3,0,22,-9],\"k\":4,\"metric\":\"cosine\"}\n{\"op\":\"search\",\"vector\":[0,0,0,0,0,0],\"k\":4,\"metric\":\"cosine\",\"mode\":\"approximate\",\"efSearch\":8}\n",
+      "expect": {
+        "stdout_equals": "generated 300\nbuilt nodes=300 layers=6 entry=c0273 edges=2265\nresults 4 c0017:0.091192 c0279:0.176051 c0085:0.198273 c0096:0.206478 visited=66\nresults 4 c0017:0.091192 c0279:0.176051 c0085:0.198273 c0096:0.206478\nerror zero vector\n",
         "exit_code": 0
       }
     }

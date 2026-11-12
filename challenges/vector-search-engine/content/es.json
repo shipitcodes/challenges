@@ -1,22 +1,25 @@
 {
   "title": "Construye tu propio buscador vectorial",
-  "summary": "Construye un buscador vectorial desde cero. Crea un índice con búsqueda exacta, filtros y un grafo HNSW simplificado para búsqueda aproximada.",
+  "summary": "Construye un buscador vectorial desde cero. Guarda vectores con metadatos, busca k vecinos exactos con filtros y crea un grafo HNSW reproducible que responde consultas aproximadas y mide su recall.",
   "overview": [
-    "Proyecto en preparación: estamos completando y verificando el recorrido de implementación y sus pruebas. Las capacidades descritas son el objetivo del proyecto; todavía no está habilitado para comenzar.",
-    "La búsqueda vectorial recupera elementos por cercanía matemática en vez de coincidencia textual. Aquí construirás el motor que hay debajo de muchos sistemas de recuperación semántica.",
-    "El programa recibirá comandos NDJSON, conservará vectores identificados y responderá consultas con orden determinista. Primero establecerás la referencia exacta y después construirás un índice aproximado medible."
+    "La búsqueda vectorial recupera elementos por cercanía matemática en vez de coincidencia textual. Es el mecanismo debajo de la recuperación semántica, las recomendaciones y RAG, y aquí construirás el motor completo.",
+    "Tu programa lee una sesión de comandos JSON Lines y responde cada comando con una línea de texto exacta. Primero estableces la búsqueda exacta, que recorre todo el almacén; después construyes un grafo HNSW por capas a partir de una semilla, lo inspeccionas nodo por nodo y comparas cuántas distancias calcula y cuántos vecinos reales encuentra.",
+    "Todo es reproducible: vectores enteros, distancias con operaciones exactas en cualquier lenguaje y un generador splitmix64 definido con aritmética de 64 bits. Así las pruebas pueden comprobar el grafo que construiste, no solo sus resultados."
   ],
-  "whatYouBuild": "Un motor local que almacena vectores y metadatos, calcula distancias euclidiana y coseno, ejecuta k-NN exacto, aplica filtros y consulta un índice HNSW simplificado con resultados reproducibles.",
+  "whatYouBuild": "Un motor local que procesa una sesión de comandos: guarda vectores enteros con metadatos, calcula distancias euclidiana y coseno, ejecuta k-NN exacto con filtros, construye un índice HNSW determinista con niveles, poda y punto de entrada, responde consultas aproximadas reportando las distancias calculadas, conserva los borrados como lápidas y mide el recall contra la búsqueda exacta.",
   "whatYouLearn": [
-    "A representar vectores y validar su dimensionalidad y valores.",
-    "A implementar k-nearest neighbours y ordenar empates de forma estable.",
-    "A diseñar un índice basado en un grafo navegable por capas.",
-    "A medir el compromiso entre recall, memoria y trabajo de búsqueda."
+    "A validar una sesión de comandos y mantener un almacén con dimensión fija.",
+    "A calcular distancias idénticas en cualquier lenguaje y ordenar empates de forma estable.",
+    "A implementar un generador pseudoaleatorio de 64 bits con semilla y asignar niveles HNSW solo con enteros.",
+    "A construir un grafo navegable por capas: búsqueda por haz, selección de vecinos, poda y punto de entrada.",
+    "A consultar el grafo con descenso y haz, y a explicar por qué puede perder al vecino verdadero.",
+    "A medir cómo los borrados, los filtros y el ancho del haz cambian el recall y el trabajo de búsqueda."
   ],
-  "whyItMatters": "Los índices vectoriales sostienen recuperación semántica, recomendaciones y RAG. Implementar uno revela por qué una consulta aproximada puede ser rápida sin devolver siempre los mismos vecinos que la búsqueda exhaustiva.",
+  "whyItMatters": "Los índices vectoriales sostienen la recuperación semántica, las recomendaciones y RAG. Construir uno revela por qué una consulta aproximada puede ser mucho más rápida que la exhaustiva sin devolver siempre los mismos vecinos, y te da criterio para ajustar efSearch, M o los filtros en un sistema real.",
   "prerequisites": [
-    "Manejo cómodo de listas, mapas, ciclos y archivos o streams.",
+    "Manejo cómodo de mapas, arreglos, ordenamiento y colas de prioridad en tu lenguaje.",
     "Álgebra básica: sumas, cuadrados y raíz cuadrada.",
-    "Familiaridad con grafos, colas de prioridad y análisis de complejidad."
+    "Familiaridad con grafos y análisis de complejidad; no necesitas experiencia previa en aprendizaje automático ni en bases de datos vectoriales.",
+    "Linux o macOS con una terminal y el entorno de tu lenguaje: Node.js 22.18 o posterior, Python 3.10 o posterior, o Go 1.22 o posterior."
   ]
 }

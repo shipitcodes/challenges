@@ -1,4 +1,4 @@
 {
-  "title": "Motor de consultas",
-  "description": "Añade filtros, reemplazos y reglas deterministas de consulta."
+  "title": "Motor de consultas exacto",
+  "description": "Recorre todo el almacén para obtener los k vecinos exactos con desempates estables y filtros de metadatos."
 }

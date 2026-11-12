@@ -1,0 +1,36 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "euclidean-knn",
+      "name": "euclidean knn",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0,0]}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[3,4]}\n{\"op\":\"upsert\",\"id\":\"c\",\"vector\":[1,1]}\n{\"op\":\"search\",\"vector\":[0,1],\"k\":2,\"metric\":\"euclidean\"}\n",
+      "expect": {
+        "stdout_equals": "{\"ok\":true,\"id\":\"a\"}\n{\"ok\":true,\"id\":\"b\"}\n{\"ok\":true,\"id\":\"c\"}\n{\"results\":[{\"id\":\"a\",\"distance\":1},{\"id\":\"c\",\"distance\":1}]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "stable-ties",
+      "name": "stable ties",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"z\",\"vector\":[-1,0]}\n{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[1,0]}\n{\"op\":\"search\",\"vector\":[0,0],\"k\":2,\"metric\":\"euclidean\"}\n",
+      "expect": {
+        "stdout_equals": "{\"ok\":true,\"id\":\"z\"}\n{\"ok\":true,\"id\":\"a\"}\n{\"results\":[{\"id\":\"a\",\"distance\":1},{\"id\":\"z\",\"distance\":1}]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "metadata-filter",
+      "name": "metadata equality filter",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0,0],\"metadata\":{\"kind\":\"note\"}}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[0,1],\"metadata\":{\"kind\":\"code\"}}\n{\"op\":\"search\",\"vector\":[0,0],\"k\":3,\"metric\":\"euclidean\",\"filter\":{\"kind\":\"code\"}}\n",
+      "expect": {
+        "stdout_equals": "{\"ok\":true,\"id\":\"a\"}\n{\"ok\":true,\"id\":\"b\"}\n{\"results\":[{\"id\":\"b\",\"distance\":1}]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    }
+  ]
+}

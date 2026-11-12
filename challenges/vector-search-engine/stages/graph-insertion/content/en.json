@@ -1,0 +1,20 @@
+{
+  "title": "Connect a navigable graph",
+  "summary": "Build one layer by successive insertions: beam search, the M closest neighbours, links in both directions, and pruning to 2M.",
+  "testLabels": {
+    "build-empty-store": "Builds an empty index",
+    "build-single-node": "The first node becomes the entry point",
+    "three-points-on-a-line": "Links three points in both directions",
+    "grid-links": "Builds the graph of a grid with M=2",
+    "build-order-is-id-order": "Inserts in id order even when upserts arrive reversed",
+    "pruning-keeps-closest": "Pruning keeps the 2M closest links",
+    "pruning-ties-by-id": "Pruning breaks ties by id",
+    "ef-construction-limits-candidates": "efConstruction bounds candidates and links",
+    "inspect-generated-graph": "Inspects nodes of a 200-vector graph",
+    "cosine-graph": "Orders links by cosine distance",
+    "upsert-discards-index": "A later upsert discards the index",
+    "graph-errors": "graph and node require an index and an existing id",
+    "invalid-build-fields": "Validates build fields and rejects zero vectors under cosine",
+    "rebuild-replaces-index": "A second build replaces the first"
+  }
+}

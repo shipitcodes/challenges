@@ -1,7 +1,8 @@
 {
   "stableKey": "hnsw-build",
   "slug": "hnsw-build",
-  "position": 4,
-  "milestoneKey": "approximate-index",
-  "optional": false
+  "position": 7,
+  "milestoneKey": "graph-construction",
+  "optional": false,
+  "revisionVersion": 2
 }

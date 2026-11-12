@@ -1,4 +1,4 @@
 {
   "title": "Fundamentos vectoriales",
-  "description": "Define el almacén, las métricas y una búsqueda exhaustiva confiable."
+  "description": "Procesa una sesión de comandos, guarda vectores enteros validados y calcula distancias euclidiana y coseno exactas."
 }

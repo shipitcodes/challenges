@@ -1,4 +1,4 @@
 {
   "title": "Approximate index",
-  "description": "Build and evaluate a simplified HNSW graph to accelerate retrieval."
+  "description": "Query the graph with beam search, handle deletions and filters, and measure recall against exact search."
 }

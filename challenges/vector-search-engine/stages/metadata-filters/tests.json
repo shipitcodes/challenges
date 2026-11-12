@@ -1,0 +1,78 @@
+{
+  "format_version": 1,
+  "timeout_ms": 5000,
+  "tests": [
+    {
+      "key": "single-key-filter",
+      "name": "only vectors whose kind is code",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"n1\",\"vector\":[0,0],\"metadata\":{\"kind\":\"note\",\"lang\":\"es\"}}\n{\"op\":\"upsert\",\"id\":\"c1\",\"vector\":[1,0],\"metadata\":{\"kind\":\"code\",\"lang\":\"go\"}}\n{\"op\":\"upsert\",\"id\":\"c2\",\"vector\":[3,0],\"metadata\":{\"kind\":\"code\",\"lang\":\"ts\"}}\n{\"op\":\"upsert\",\"id\":\"c3\",\"vector\":[0,4],\"metadata\":{\"kind\":\"code\",\"lang\":\"go\"}}\n{\"op\":\"upsert\",\"id\":\"p1\",\"vector\":[1,1]}\n{\"op\":\"search\",\"vector\":[0,0],\"k\":3,\"metric\":\"euclidean\",\"filter\":{\"kind\":\"code\"}}\n{\"op\":\"search\",\"vector\":[0,0],\"k\":3,\"metric\":\"euclidean\"}\n",
+      "expect": {
+        "stdout_equals": "inserted n1\ninserted c1\ninserted c2\ninserted c3\ninserted p1\nresults 3 c1:1.000000 c2:3.000000 c3:4.000000\nresults 3 n1:0.000000 c1:1.000000 p1:1.414214\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "all-keys-must-match",
+      "name": "every filter pair must match",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"n1\",\"vector\":[0,0],\"metadata\":{\"kind\":\"note\",\"lang\":\"es\"}}\n{\"op\":\"upsert\",\"id\":\"c1\",\"vector\":[1,0],\"metadata\":{\"kind\":\"code\",\"lang\":\"go\"}}\n{\"op\":\"upsert\",\"id\":\"c2\",\"vector\":[3,0],\"metadata\":{\"kind\":\"code\",\"lang\":\"ts\"}}\n{\"op\":\"upsert\",\"id\":\"c3\",\"vector\":[0,4],\"metadata\":{\"kind\":\"code\",\"lang\":\"go\"}}\n{\"op\":\"upsert\",\"id\":\"p1\",\"vector\":[1,1]}\n{\"op\":\"search\",\"vector\":[0,0],\"k\":5,\"metric\":\"euclidean\",\"filter\":{\"kind\":\"code\",\"lang\":\"go\"}}\n",
+      "expect": {
+        "stdout_equals": "inserted n1\ninserted c1\ninserted c2\ninserted c3\ninserted p1\nresults 2 c1:1.000000 c3:4.000000\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "missing-key-never-matches",
+      "name": "vectors without the key are excluded",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"n1\",\"vector\":[0,0],\"metadata\":{\"kind\":\"note\",\"lang\":\"es\"}}\n{\"op\":\"upsert\",\"id\":\"c1\",\"vector\":[1,0],\"metadata\":{\"kind\":\"code\",\"lang\":\"go\"}}\n{\"op\":\"upsert\",\"id\":\"c2\",\"vector\":[3,0],\"metadata\":{\"kind\":\"code\",\"lang\":\"ts\"}}\n{\"op\":\"upsert\",\"id\":\"c3\",\"vector\":[0,4],\"metadata\":{\"kind\":\"code\",\"lang\":\"go\"}}\n{\"op\":\"upsert\",\"id\":\"p1\",\"vector\":[1,1]}\n{\"op\":\"search\",\"vector\":[1,1],\"k\":5,\"metric\":\"euclidean\",\"filter\":{\"lang\":\"es\"}}\n{\"op\":\"search\",\"vector\":[1,1],\"k\":5,\"metric\":\"euclidean\",\"filter\":{\"owner\":\"ana\"}}\n",
+      "expect": {
+        "stdout_equals": "inserted n1\ninserted c1\ninserted c2\ninserted c3\ninserted p1\nresults 1 n1:1.414214\nresults 0\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "empty-filter-matches-all",
+      "name": "an empty filter keeps every vector",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"n1\",\"vector\":[0,0],\"metadata\":{\"kind\":\"note\",\"lang\":\"es\"}}\n{\"op\":\"upsert\",\"id\":\"c1\",\"vector\":[1,0],\"metadata\":{\"kind\":\"code\",\"lang\":\"go\"}}\n{\"op\":\"upsert\",\"id\":\"c2\",\"vector\":[3,0],\"metadata\":{\"kind\":\"code\",\"lang\":\"ts\"}}\n{\"op\":\"upsert\",\"id\":\"c3\",\"vector\":[0,4],\"metadata\":{\"kind\":\"code\",\"lang\":\"go\"}}\n{\"op\":\"upsert\",\"id\":\"p1\",\"vector\":[1,1]}\n{\"op\":\"search\",\"vector\":[1,1],\"k\":5,\"metric\":\"euclidean\",\"filter\":{}}\n{\"op\":\"search\",\"vector\":[1,1],\"k\":5,\"metric\":\"euclidean\"}\n",
+      "expect": {
+        "stdout_equals": "inserted n1\ninserted c1\ninserted c2\ninserted c3\ninserted p1\nresults 5 p1:0.000000 c1:1.000000 n1:1.414214 c2:2.236068 c3:3.162278\nresults 5 p1:0.000000 c1:1.000000 n1:1.414214 c2:2.236068 c3:3.162278\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "values-compare-exactly",
+      "name": "values are compared as exact strings",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[1],\"metadata\":{\"tag\":\"Code\"}}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[2],\"metadata\":{\"tag\":\"code\"}}\n{\"op\":\"upsert\",\"id\":\"c\",\"vector\":[3],\"metadata\":{\"tag\":\"code \"}}\n{\"op\":\"upsert\",\"id\":\"d\",\"vector\":[4],\"metadata\":{\"tag\":\"\"}}\n{\"op\":\"search\",\"vector\":[0],\"k\":4,\"metric\":\"euclidean\",\"filter\":{\"tag\":\"code\"}}\n{\"op\":\"search\",\"vector\":[0],\"k\":4,\"metric\":\"euclidean\",\"filter\":{\"tag\":\"\"}}\n{\"op\":\"search\",\"vector\":[0],\"k\":4,\"metric\":\"euclidean\",\"filter\":{\"tag\":\"CODE\"}}\n",
+      "expect": {
+        "stdout_equals": "inserted a\ninserted b\ninserted c\ninserted d\nresults 1 b:2.000000\nresults 1 d:4.000000\nresults 0\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "filter-sees-metadata-updates",
+      "name": "upsert replaces metadata completely",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[1,0],\"metadata\":{\"state\":\"draft\"}}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[2,0],\"metadata\":{\"state\":\"final\"}}\n{\"op\":\"search\",\"vector\":[0,0],\"k\":2,\"metric\":\"euclidean\",\"filter\":{\"state\":\"draft\"}}\n{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[1,0]}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[2,0],\"metadata\":{\"state\":\"draft\"}}\n{\"op\":\"search\",\"vector\":[0,0],\"k\":2,\"metric\":\"euclidean\",\"filter\":{\"state\":\"draft\"}}\n",
+      "expect": {
+        "stdout_equals": "inserted a\ninserted b\nresults 1 a:1.000000\nupdated a\nupdated b\nresults 1 b:2.000000\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "filter-with-cosine",
+      "name": "filter combined with cosine and k above the eligible set",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"z\",\"vector\":[0,0],\"metadata\":{\"g\":\"x\"}}\n{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[3,1],\"metadata\":{\"g\":\"x\"}}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[1,3],\"metadata\":{\"g\":\"x\"}}\n{\"op\":\"upsert\",\"id\":\"c\",\"vector\":[2,2],\"metadata\":{\"g\":\"y\"}}\n{\"op\":\"search\",\"vector\":[1,1],\"k\":10,\"metric\":\"cosine\",\"filter\":{\"g\":\"x\"}}\n",
+      "expect": {
+        "stdout_equals": "inserted z\ninserted a\ninserted b\ninserted c\nresults 2 a:0.105573 b:0.105573\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "invalid-filter",
+      "name": "filter must be an object of strings",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"n1\",\"vector\":[0,0],\"metadata\":{\"kind\":\"note\",\"lang\":\"es\"}}\n{\"op\":\"upsert\",\"id\":\"c1\",\"vector\":[1,0],\"metadata\":{\"kind\":\"code\",\"lang\":\"go\"}}\n{\"op\":\"search\",\"vector\":[0,0],\"k\":1,\"metric\":\"euclidean\",\"filter\":[\"kind\"]}\n{\"op\":\"search\",\"vector\":[0,0],\"k\":1,\"metric\":\"euclidean\",\"filter\":{\"kind\":3}}\n{\"op\":\"search\",\"vector\":[0,0],\"k\":1,\"metric\":\"euclidean\",\"filter\":\"kind=code\"}\n{\"op\":\"search\",\"vector\":[0,0,0],\"k\":1,\"metric\":\"euclidean\",\"filter\":{\"kind\":3}}\n",
+      "expect": {
+        "stdout_equals": "inserted n1\ninserted c1\nerror invalid filter\nerror invalid filter\nerror invalid filter\nerror invalid filter\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

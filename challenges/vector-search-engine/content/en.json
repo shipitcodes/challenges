@@ -1,22 +1,25 @@
 {
   "title": "Build your own vector search engine",
-  "summary": "Build a vector search engine from scratch. Create a vector index with exact search, filters and a simplified HNSW graph for approximate search.",
+  "summary": "Build a vector search engine from scratch. Store vectors with metadata, run exact k-NN with filters, and build a reproducible HNSW graph that answers approximate queries and measures its recall.",
   "overview": [
-    "Project in preparation: we are completing and verifying the implementation path and its tests. The capabilities below describe the project goal; starting the project is not enabled yet.",
-    "Vector search retrieves items by mathematical proximity instead of text matching. Here you will build the engine beneath many semantic retrieval systems.",
-    "The program receives NDJSON commands, keeps identified vectors, and answers queries with deterministic ordering. You will first establish an exact baseline and then build a measurable approximate index."
+    "Vector search retrieves items by mathematical proximity instead of text matching. It is the mechanism beneath semantic retrieval, recommendations, and RAG, and here you will build the complete engine.",
+    "Your program reads a JSON Lines command session and answers each command with an exact line of text. First you establish exact search, which scans the whole store; then you build a layered HNSW graph from a seed, inspect it node by node, and compare how many distances it computes and how many true neighbours it finds.",
+    "Everything is reproducible: integer vectors, distances with operations that are exact in any language, and a splitmix64 generator defined with 64-bit arithmetic. That lets the tests check the graph you built, not only its results."
   ],
-  "whatYouBuild": "A local engine that stores vectors and metadata, computes Euclidean and cosine distance, runs exact k-NN, applies filters, and queries a simplified HNSW index with reproducible results.",
+  "whatYouBuild": "A local engine that processes a command session: it stores integer vectors with metadata, computes Euclidean and cosine distance, runs exact k-NN with filters, builds a deterministic HNSW index with levels, pruning, and an entry point, answers approximate queries reporting the distances computed, keeps deletions as tombstones, and measures recall against exact search.",
   "whatYouLearn": [
-    "How to represent vectors and validate their dimensions and values.",
-    "How to implement k-nearest neighbours with stable tie ordering.",
-    "How to design an index based on a navigable layered graph.",
-    "How to measure the tradeoff between recall, memory, and search work."
+    "How to validate a command session and keep a store with a fixed dimension.",
+    "How to compute identical distances in any language and order ties stably.",
+    "How to implement a seeded 64-bit pseudo-random generator and assign HNSW levels with integers only.",
+    "How to build a layered navigable graph: beam search, neighbour selection, pruning, and the entry point.",
+    "How to query the graph with descent and a beam, and explain why it can miss the true neighbour.",
+    "How to measure the way deletions, filters, and beam width change recall and search work."
   ],
-  "whyItMatters": "Vector indexes power semantic retrieval, recommendations, and RAG. Implementing one reveals why approximate search can be fast without always returning the same neighbours as exhaustive search.",
+  "whyItMatters": "Vector indexes power semantic retrieval, recommendations, and RAG. Building one reveals why an approximate query can be far faster than an exhaustive one without always returning the same neighbours, and gives you judgment for tuning efSearch, M, or filters in a real system.",
   "prerequisites": [
-    "Comfort with lists, maps, loops, and files or streams.",
+    "Comfort with maps, arrays, sorting, and priority queues in your language.",
     "Basic algebra: sums, squares, and square roots.",
-    "Familiarity with graphs, priority queues, and complexity analysis."
+    "Familiarity with graphs and complexity analysis; no prior machine learning or vector database experience is needed.",
+    "Linux or macOS with a terminal and your language's toolchain: Node.js 22.18 or later, Python 3.10 or later, or Go 1.22 or later."
   ]
 }

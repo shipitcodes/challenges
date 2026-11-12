@@ -1,9 +1,17 @@
 {
   "title": "Measure proximity",
-  "summary": "Implement Euclidean and cosine distance with normalized results.",
+  "summary": "Compute Euclidean and cosine distance with exact integer arithmetic and print them with six decimals.",
   "testLabels": {
-    "euclidean-distance": "Computes Euclidean distance",
-    "cosine-distance": "Computes cosine distance",
-    "zero-cosine-error": "Rejects cosine with a zero vector"
+    "euclidean-integer-result": "Computes an integer Euclidean distance",
+    "euclidean-irrational": "Rounds irrational roots to six decimals",
+    "euclidean-identical": "Returns zero for identical vectors",
+    "euclidean-extremes": "Exact sum with 64 dimensions at the limits",
+    "cosine-angles": "Computes cosine distance for several angles",
+    "cosine-ignores-magnitude": "Cosine distance ignores magnitude; Euclidean does not",
+    "cosine-large-magnitudes": "Keeps products exact with large magnitudes",
+    "cosine-zero-vector": "Rejects cosine with a zero vector",
+    "dimension-mismatch": "Rejects operands of different lengths",
+    "invalid-operands": "Validates metric, a, and b in order",
+    "distance-ignores-store": "Computes distances independently of the store"
   }
 }

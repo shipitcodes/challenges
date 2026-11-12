@@ -1,0 +1,14 @@
+{
+  "title": "Filtra por metadatos",
+  "summary": "Restringe la búsqueda exacta a los vectores cuyos metadatos contienen todos los pares del filtro.",
+  "testLabels": {
+    "single-key-filter": "Filtra por una clave de metadatos",
+    "all-keys-must-match": "Exige que coincidan todas las claves del filtro",
+    "missing-key-never-matches": "Excluye vectores que no tienen la clave",
+    "empty-filter-matches-all": "Un filtro vacío no excluye nada",
+    "values-compare-exactly": "Compara valores como cadenas exactas",
+    "filter-sees-metadata-updates": "Usa los metadatos vigentes tras un reemplazo",
+    "filter-with-cosine": "Combina filtro, coseno y k mayor que los elegibles",
+    "invalid-filter": "Rechaza filtros que no son objetos de texto"
+  }
+}

@@ -1,10 +1,18 @@
 {
-  "title": "Query and evaluate the index",
-  "summary": "Navigate the graph with efSearch and compare recall against the exact baseline.",
+  "title": "Query the approximate index",
+  "summary": "Descend through the layers with a beam of 1, explore layer 0 with max(efSearch, k), and report the distances computed as visited.",
   "testLabels": {
-    "approximate-query": "Queries the approximate index",
-    "exact-mode-preserved": "Preserves exact mode",
-    "recall-report": "Measures recall against exact k-NN",
-    "requires-index": "Requires a current index"
+    "matches-exact-on-grid": "With a wide beam it matches exact search",
+    "local-minimum-with-small-beam": "A beam of 1 stops at a local minimum",
+    "visited-counts-every-layer": "visited adds the visited nodes of every layer",
+    "beam-width-at-least-k": "Layer 0 uses max(efSearch, k)",
+    "k-larger-than-index": "With k above the index size it returns every reachable node",
+    "empty-index": "An empty index answers results 0 visited=0",
+    "large-dataset-visits-few-nodes": "On 1500 vectors it computes far fewer distances than a full scan",
+    "small-beam-misses-neighbours": "With efSearch equal to k some true neighbours are missed",
+    "requires-current-index": "Requires a current index",
+    "metric-must-match-index": "The query metric must match the index metric",
+    "invalid-ef-search": "efSearch is required in approximate mode and ignored in exact mode",
+    "cosine-approximate": "Searches approximately in a cosine index"
   }
 }
