@@ -3,209 +3,113 @@
   "timeout_ms": 3000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Futures and errors representative case",
-      "stdin": "{\"op\":\"join\",\"outcomes\":[[0,\"ok\",4],[1,\"error\",\"boom\"]]}\n",
+      "key": "await-delivers-the-value",
+      "name": "await prints the result of that task",
+      "stdin": "pool 2\nsubmit 1 fib=20\nsubmit 2 sleep=100 fib=21\nawait 2\nawait 1\n",
       "expect": {
-        "stdout_equals": "{\"results\":[[0,4]],\"errors\":[[1,\"boom\"]]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "await 2 ok 10946\nawait 1 ok 6765\ntask 1 ok 6765\ntask 2 ok 10946\nsummary ok=2 error=0 panic=0 rejected=0 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "Resolución de futuros con 1 tareas",
-      "stdin": "{\"op\":\"join\",\"outcomes\":[[0,\"ok\",100]]}\n",
+      "key": "error-reaches-its-awaiter",
+      "name": "a failing task reports its message to its own await",
+      "stdin": "pool 2\nsubmit 1 fib=10\nsubmit 2 fail=disk-full\nsubmit 3 fib=11\nawait 2\nawait 1\nawait 3\n",
       "expect": {
-        "stdout_equals": "{\"results\":[[0,100]],\"errors\":[]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "await 2 error disk-full\nawait 1 ok 55\nawait 3 ok 89\ntask 1 ok 55\ntask 2 error disk-full\ntask 3 ok 89\nsummary ok=2 error=1 panic=0 rejected=0 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "Resolución de futuros con 1 tareas",
-      "stdin": "{\"op\":\"join\",\"outcomes\":[[0,\"error\",\"failed\"]]}\n",
+      "key": "panic-is-caught-worker-survives",
+      "name": "one worker panics and keeps running later tasks",
+      "stdin": "pool 1\nsubmit 1 panic=boom\nsubmit 2 fib=12\nawait 1\nawait 2\n",
       "expect": {
-        "stdout_equals": "{\"results\":[],\"errors\":[[0,\"failed\"]]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "await 1 panic boom\nawait 2 ok 144\ntask 1 panic boom\ntask 2 ok 144\nsummary ok=1 error=0 panic=1 rejected=0 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "Resolución de futuros con 2 tareas",
-      "stdin": "{\"op\":\"join\",\"outcomes\":[[0,\"ok\",1],[1,\"ok\",2]]}\n",
+      "key": "panics-keep-every-worker",
+      "name": "after two panics both workers still run concurrently",
+      "stdin": "pool 2\nsubmit 1 panic=first\nsubmit 2 panic=second\nawait 1\nawait 2\nsubmit 3 wait=g fib=3\nsubmit 4 open=g\nawait 3\nawait 4\n",
       "expect": {
-        "stdout_equals": "{\"results\":[[0,1],[1,2]],\"errors\":[]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "await 1 panic first\nawait 2 panic second\nawait 3 ok 2\nawait 4 ok -\ntask 1 panic first\ntask 2 panic second\ntask 3 ok 2\ntask 4 ok -\nsummary ok=2 error=0 panic=2 rejected=0 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "Resolución de futuros con 2 tareas",
-      "stdin": "{\"op\":\"join\",\"outcomes\":[[0,\"error\",\"e1\"],[1,\"error\",\"e2\"]]}\n",
+      "key": "failure-skips-remaining-steps",
+      "name": "steps after fail or panic never run",
+      "stdin": "pool 1\nsubmit 1 fib=5 fail=late sleep=5000\nsubmit 2 panic=early sleep=5000\nsubmit 3 fib=6\nawait 1\nawait 2\nawait 3\n",
       "expect": {
-        "stdout_equals": "{\"results\":[],\"errors\":[[0,\"e1\"],[1,\"e2\"]]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "await 1 error late\nawait 2 panic early\nawait 3 ok 8\ntask 1 error late\ntask 2 panic early\ntask 3 ok 8\nsummary ok=1 error=1 panic=1 rejected=0 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "Resolución de futuros con 3 tareas",
-      "stdin": "{\"op\":\"join\",\"outcomes\":[[0,\"ok\",10],[1,\"ok\",20],[2,\"ok\",30]]}\n",
+      "key": "await-a-rejected-task",
+      "name": "await on a rejected submission returns immediately",
+      "stdin": "pool 1\nqueue 1 reject\nsubmit 1 wait=a\nwait-started 1\nsubmit 2 fib=1\nsubmit 3 fib=2\nawait 3\nopen a\nawait 2\nawait 1\n",
       "expect": {
-        "stdout_equals": "{\"results\":[[0,10],[1,20],[2,30]],\"errors\":[]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "await 3 rejected full\nawait 2 ok 1\nawait 1 ok -\ntask 1 ok -\ntask 2 ok 1\ntask 3 rejected full\nsummary ok=2 error=0 panic=0 rejected=1 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "Resolución de futuros con 3 tareas",
-      "stdin": "{\"op\":\"join\",\"outcomes\":[[0,\"ok\",5],[1,\"error\",\"timeout\"],[2,\"ok\",15]]}\n",
+      "key": "awaits-print-in-script-order",
+      "name": "await lines follow the script, not completion order",
+      "stdin": "pool 3\nsubmit 1 sleep=300 fib=30\nsubmit 2 fib=31\nsubmit 3 fail=late\nawait 1\nawait 3\nawait 2\n",
       "expect": {
-        "stdout_equals": "{\"results\":[[0,5],[2,15]],\"errors\":[[1,\"timeout\"]]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "await 1 ok 832040\nawait 3 error late\nawait 2 ok 1346269\ntask 1 ok 832040\ntask 2 ok 1346269\ntask 3 error late\nsummary ok=2 error=1 panic=0 rejected=0 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "Resolución de futuros con 3 tareas",
-      "stdin": "{\"op\":\"join\",\"outcomes\":[[0,\"error\",\"e1\"],[1,\"ok\",42],[2,\"error\",\"e2\"]]}\n",
+      "key": "summary-counts-each-outcome",
+      "name": "report and summary with ok, error and panic",
+      "stdin": "pool 3\nsubmit 1 fib=40\nsubmit 2 fail=no-input\nsubmit 3 panic=bug\nsubmit 4 sleep=20 fail=timeout\nsubmit 5 sleep=20 panic=overflow\nsubmit 6 fib=41\n",
       "expect": {
-        "stdout_equals": "{\"results\":[[1,42]],\"errors\":[[0,\"e1\"],[2,\"e2\"]]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "task 1 ok 102334155\ntask 2 error no-input\ntask 3 panic bug\ntask 4 error timeout\ntask 5 panic overflow\ntask 6 ok 165580141\nsummary ok=2 error=2 panic=2 rejected=0 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "Resolución de futuros con 4 tareas",
-      "stdin": "{\"op\":\"join\",\"outcomes\":[[0,\"ok\",1],[1,\"ok\",2],[2,\"ok\",3],[3,\"error\",\"bad\"]]}\n",
+      "key": "await-twice",
+      "name": "awaiting the same finished task twice",
+      "stdin": "pool 1\nsubmit 1 fib=9\nawait 1\nawait 1\n",
       "expect": {
-        "stdout_equals": "{\"results\":[[0,1],[1,2],[2,3]],\"errors\":[[3,\"bad\"]]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "await 1 ok 34\nawait 1 ok 34\ntask 1 ok 34\nsummary ok=1 error=0 panic=0 rejected=0 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "Resolución de futuros con 4 tareas",
-      "stdin": "{\"op\":\"join\",\"outcomes\":[[0,\"error\",\"crash\"],[1,\"ok\",100],[2,\"ok\",200],[3,\"ok\",300]]}\n",
+      "key": "error-empty-fail-message",
+      "name": "fail= needs a message",
+      "stdin": "pool 2\nsubmit 1 fail=\n",
       "expect": {
-        "stdout_equals": "{\"results\":[[1,100],[2,200],[3,300]],\"errors\":[[0,\"crash\"]]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "Resolución de futuros con 2 tareas",
-      "stdin": "{\"op\":\"join\",\"outcomes\":[[0,\"ok\",\"str_val\"],[1,\"error\",\"type_err\"]]}\n",
-      "expect": {
-        "stdout_equals": "{\"results\":[[0,\"str_val\"]],\"errors\":[[1,\"type_err\"]]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "Resolución de futuros con 2 tareas",
-      "stdin": "{\"op\":\"join\",\"outcomes\":[[0,\"ok\",null],[1,\"error\",\"null_ref\"]]}\n",
-      "expect": {
-        "stdout_equals": "{\"results\":[[0,null]],\"errors\":[[1,\"null_ref\"]]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "Resolución de futuros con 2 tareas",
-      "stdin": "{\"op\":\"join\",\"outcomes\":[[0,\"ok\",[1,2]],[1,\"ok\",[3,4]]]}\n",
-      "expect": {
-        "stdout_equals": "{\"results\":[[0,[1,2]],[1,[3,4]]],\"errors\":[]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "Resolución de futuros con 3 tareas",
-      "stdin": "{\"op\":\"join\",\"outcomes\":[[0,\"error\",\"errA\"],[1,\"error\",\"errB\"],[2,\"error\",\"errC\"]]}\n",
-      "expect": {
-        "stdout_equals": "{\"results\":[],\"errors\":[[0,\"errA\"],[1,\"errB\"],[2,\"errC\"]]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "Resolución de futuros con 2 tareas",
-      "stdin": "{\"op\":\"join\",\"outcomes\":[[0,\"ok\",true],[1,\"ok\",false]]}\n",
-      "expect": {
-        "stdout_equals": "{\"results\":[[0,true],[1,false]],\"errors\":[]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "Resolución de futuros con 3 tareas",
-      "stdin": "{\"op\":\"join\",\"outcomes\":[[0,\"ok\",1000],[1,\"error\",\"overflow\"],[2,\"ok\",2000]]}\n",
-      "expect": {
-        "stdout_equals": "{\"results\":[[0,1000],[2,2000]],\"errors\":[[1,\"overflow\"]]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "Resolución de futuros con 1 tareas",
-      "stdin": "{\"op\":\"join\",\"outcomes\":[[0,\"ok\",0]]}\n",
-      "expect": {
-        "stdout_equals": "{\"results\":[[0,0]],\"errors\":[]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "Resolución de futuros con 0 tareas",
-      "stdin": "{\"op\":\"join\",\"outcomes\":[]}\n",
-      "expect": {
-        "stdout_equals": "{\"results\":[],\"errors\":[]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza falta de outcomes",
-      "stdin": "{\"op\":\"join\"}\n",
-      "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": "error: line 2:",
         "exit_code": 1
       }
     },
     {
-      "key": "case-20",
-      "name": "rechaza tupla de resultado con longitud errónea",
-      "stdin": "{\"op\":\"join\",\"outcomes\":[[0,\"ok\"]]}\n",
+      "key": "error-await-two-ids",
+      "name": "await takes exactly one id",
+      "stdin": "pool 2\nsubmit 1 fib=1\nsubmit 2 fib=2\nawait 1 2\n",
       "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": "error: line 4:",
         "exit_code": 1
       }
     },
     {
-      "key": "case-21",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"join\",",
+      "key": "error-await-unknown-task",
+      "name": "await of an id that was never submitted",
+      "stdin": "pool 2\nawait 7\n",
       "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": "error: line 2:",
         "exit_code": 1
       }
     }

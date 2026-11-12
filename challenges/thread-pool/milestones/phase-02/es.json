@@ -1,4 +1,4 @@
 {
   "title": "Sincronizar bien",
-  "description": "Mutex, variables de condición y trabajadores que esperan sin consumir CPU."
+  "description": "Mutex, variables de condición y una cola acotada: estado consistente, esperas sin consumir CPU y contrapresión."
 }

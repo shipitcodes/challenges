@@ -3,201 +3,95 @@
   "timeout_ms": 3000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Capacity and backpressure representative case",
-      "stdin": "{\"op\":\"try-submit\",\"capacity\":2,\"queued\":2}\n",
+      "key": "reject-when-queue-full",
+      "name": "reject policy with the only worker blocked",
+      "stdin": "pool 1\nqueue 1 reject\nsubmit 1 wait=a\nwait-started 1\nsubmit 2 fib=5\nsubmit 3 sleep=5000\nstats\nopen a\n",
       "expect": {
-        "stdout_equals": "{\"accepted\":false,\"reason\":\"full\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "stats queued=1 running=1 finished=0\ntask 1 ok -\ntask 2 ok 5\ntask 3 rejected full\nsummary ok=2 error=0 panic=0 rejected=1 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "Envío con capacidad 5 y encolados 0",
-      "stdin": "{\"op\":\"try-submit\",\"capacity\":5,\"queued\":0}\n",
+      "key": "block-until-there-is-room",
+      "name": "block policy waits until a worker takes a task",
+      "stdin": "pool 1\nqueue 1 block\nsubmit 1 sleep=300\nwait-started 1\nsubmit 2 wait=a\nsubmit 3 fib=6\nstats\nopen a\n",
       "expect": {
-        "stdout_equals": "{\"accepted\":true}\n",
+        "stdout_equals": "stats queued=1 running=1 finished=1\ntask 1 ok -\ntask 2 ok -\ntask 3 ok 8\nsummary ok=3 error=0 panic=0 rejected=0 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "Envío con capacidad 5 y encolados 2",
-      "stdin": "{\"op\":\"try-submit\",\"capacity\":5,\"queued\":2}\n",
+      "key": "capacity-counts-waiting-tasks-only",
+      "name": "running tasks do not use capacity",
+      "stdin": "pool 2\nqueue 2 reject\nsubmit 1 wait=a\nsubmit 2 wait=b\nwait-started 1 2\nsubmit 3 fib=1\nsubmit 4 fib=2\nsubmit 5 fib=3\nstats\nopen a\nopen b\n",
       "expect": {
-        "stdout_equals": "{\"accepted\":true}\n",
+        "stdout_equals": "stats queued=2 running=2 finished=0\ntask 1 ok -\ntask 2 ok -\ntask 3 ok 1\ntask 4 ok 1\ntask 5 rejected full\nsummary ok=4 error=0 panic=0 rejected=1 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "Envío con capacidad 5 y encolados 4",
-      "stdin": "{\"op\":\"try-submit\",\"capacity\":5,\"queued\":4}\n",
+      "key": "room-frees-when-task-starts",
+      "name": "a slot frees when a task starts, not when it finishes",
+      "stdin": "pool 1\nqueue 1 reject\nsubmit 1 wait=a\nwait-started 1\nsubmit 2 wait=b\nsubmit 3 fib=4\nopen a\nwait-started 2\nsubmit 4 fib=5\nstats\nopen b\n",
       "expect": {
-        "stdout_equals": "{\"accepted\":true}\n",
+        "stdout_equals": "stats queued=1 running=1 finished=1\ntask 1 ok -\ntask 2 ok -\ntask 3 rejected full\ntask 4 ok 5\nsummary ok=3 error=0 panic=0 rejected=1 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "Envío con capacidad 5 y encolados 5",
-      "stdin": "{\"op\":\"try-submit\",\"capacity\":5,\"queued\":5}\n",
+      "key": "reject-several-in-a-row",
+      "name": "every submission beyond capacity is rejected",
+      "stdin": "pool 1\nqueue 2 reject\nsubmit 1 wait=a\nwait-started 1\nsubmit 2 fib=2\nsubmit 3 fib=3\nsubmit 4 fib=4\nsubmit 5 fib=5\nsubmit 6 fib=6\nopen a\n",
       "expect": {
-        "stdout_equals": "{\"accepted\":false,\"reason\":\"full\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "task 1 ok -\ntask 2 ok 1\ntask 3 ok 2\ntask 4 rejected full\ntask 5 rejected full\ntask 6 rejected full\nsummary ok=3 error=0 panic=0 rejected=3 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "Envío con capacidad 5 y encolados 6",
-      "stdin": "{\"op\":\"try-submit\",\"capacity\":5,\"queued\":6}\n",
+      "key": "block-policy-loses-nothing",
+      "name": "many blocking submissions, all executed",
+      "stdin": "pool 2\nqueue 1 block\nsubmit 1 sleep=50 fib=21\nsubmit 2 sleep=50 fib=22\nsubmit 3 sleep=50 fib=23\nsubmit 4 sleep=50 fib=24\nsubmit 5 sleep=50 fib=25\nsubmit 6 sleep=50 fib=26\nsubmit 7 sleep=50 fib=27\nsubmit 8 sleep=50 fib=28\n",
       "expect": {
-        "stdout_equals": "{\"accepted\":false,\"reason\":\"full\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "task 1 ok 10946\ntask 2 ok 17711\ntask 3 ok 28657\ntask 4 ok 46368\ntask 5 ok 75025\ntask 6 ok 121393\ntask 7 ok 196418\ntask 8 ok 317811\nsummary ok=8 error=0 panic=0 rejected=0 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "Envío con capacidad 10 y encolados 9",
-      "stdin": "{\"op\":\"try-submit\",\"capacity\":10,\"queued\":9}\n",
+      "key": "no-queue-line-means-unbounded",
+      "name": "without a queue line the queue has no limit",
+      "stdin": "pool 1\nsubmit 1 wait=a\nwait-started 1\nsubmit 2 fib=2\nsubmit 3 fib=3\nsubmit 4 fib=4\nsubmit 5 fib=5\nsubmit 6 fib=6\nsubmit 7 fib=7\nsubmit 8 fib=8\nsubmit 9 fib=9\nsubmit 10 fib=10\nsubmit 11 fib=11\nsubmit 12 fib=12\nsubmit 13 fib=13\nsubmit 14 fib=14\nsubmit 15 fib=15\nsubmit 16 fib=16\nsubmit 17 fib=17\nsubmit 18 fib=18\nsubmit 19 fib=19\nsubmit 20 fib=20\nsubmit 21 fib=21\nstats\nopen a\n",
       "expect": {
-        "stdout_equals": "{\"accepted\":true}\n",
+        "stdout_equals": "stats queued=20 running=1 finished=0\ntask 1 ok -\ntask 2 ok 1\ntask 3 ok 2\ntask 4 ok 3\ntask 5 ok 5\ntask 6 ok 8\ntask 7 ok 13\ntask 8 ok 21\ntask 9 ok 34\ntask 10 ok 55\ntask 11 ok 89\ntask 12 ok 144\ntask 13 ok 233\ntask 14 ok 377\ntask 15 ok 610\ntask 16 ok 987\ntask 17 ok 1597\ntask 18 ok 2584\ntask 19 ok 4181\ntask 20 ok 6765\ntask 21 ok 10946\nsummary ok=21 error=0 panic=0 rejected=0 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "Envío con capacidad 10 y encolados 10",
-      "stdin": "{\"op\":\"try-submit\",\"capacity\":10,\"queued\":10}\n",
+      "key": "error-capacity-zero",
+      "name": "capacity must be at least 1",
+      "stdin": "pool 2\nqueue 0 block\n",
       "expect": {
-        "stdout_equals": "{\"accepted\":false,\"reason\":\"full\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-09",
-      "name": "Envío con capacidad 10 y encolados 15",
-      "stdin": "{\"op\":\"try-submit\",\"capacity\":10,\"queued\":15}\n",
-      "expect": {
-        "stdout_equals": "{\"accepted\":false,\"reason\":\"full\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-10",
-      "name": "Envío con capacidad 1 y encolados 0",
-      "stdin": "{\"op\":\"try-submit\",\"capacity\":1,\"queued\":0}\n",
-      "expect": {
-        "stdout_equals": "{\"accepted\":true}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "Envío con capacidad 1 y encolados 1",
-      "stdin": "{\"op\":\"try-submit\",\"capacity\":1,\"queued\":1}\n",
-      "expect": {
-        "stdout_equals": "{\"accepted\":false,\"reason\":\"full\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "Envío con capacidad 100 y encolados 50",
-      "stdin": "{\"op\":\"try-submit\",\"capacity\":100,\"queued\":50}\n",
-      "expect": {
-        "stdout_equals": "{\"accepted\":true}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "Envío con capacidad 100 y encolados 100",
-      "stdin": "{\"op\":\"try-submit\",\"capacity\":100,\"queued\":100}\n",
-      "expect": {
-        "stdout_equals": "{\"accepted\":false,\"reason\":\"full\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "Envío con capacidad 20 y encolados 19",
-      "stdin": "{\"op\":\"try-submit\",\"capacity\":20,\"queued\":19}\n",
-      "expect": {
-        "stdout_equals": "{\"accepted\":true}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "Envío con capacidad 20 y encolados 20",
-      "stdin": "{\"op\":\"try-submit\",\"capacity\":20,\"queued\":20}\n",
-      "expect": {
-        "stdout_equals": "{\"accepted\":false,\"reason\":\"full\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "Envío con capacidad 50 y encolados 49",
-      "stdin": "{\"op\":\"try-submit\",\"capacity\":50,\"queued\":49}\n",
-      "expect": {
-        "stdout_equals": "{\"accepted\":true}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "Envío con capacidad 50 y encolados 50",
-      "stdin": "{\"op\":\"try-submit\",\"capacity\":50,\"queued\":50}\n",
-      "expect": {
-        "stdout_equals": "{\"accepted\":false,\"reason\":\"full\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "Envío con capacidad 0 y encolados 0",
-      "stdin": "{\"op\":\"try-submit\",\"capacity\":0,\"queued\":0}\n",
-      "expect": {
-        "stdout_equals": "{\"accepted\":false,\"reason\":\"full\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza capacidad negativa",
-      "stdin": "{\"op\":\"try-submit\",\"capacity\":-1,\"queued\":0}\n",
-      "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": "error: line 2:",
         "exit_code": 1
       }
     },
     {
-      "key": "case-20",
-      "name": "rechaza encolados negativo",
-      "stdin": "{\"op\":\"try-submit\",\"capacity\":5,\"queued\":-1}\n",
+      "key": "error-unknown-policy",
+      "name": "only block and reject exist",
+      "stdin": "pool 2\nqueue 4 drop\n",
       "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": "error: line 2:",
         "exit_code": 1
       }
     },
     {
-      "key": "case-21",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"try-submit\",",
+      "key": "error-queue-not-after-pool",
+      "name": "queue must be the second command",
+      "stdin": "pool 2\nsubmit 1 fib=1\nqueue 2 block\n",
       "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": "error: line 3:",
         "exit_code": 1
       }
     }

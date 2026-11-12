@@ -1,27 +1,15 @@
 {
   "title": "Variable de condición",
-  "summary": "Duerme workers sin polling y revalida el predicado tras cada despertar.",
+  "summary": "Duerme trabajadores, compuertas y esperas del guion en variables de condición, despierta a todos los interesados y revalida el predicado.",
   "testLabels": {
-    "representative-case": "Prueba representativa de variables de condición",
-    "case-02": "Cálculo de hilos reactivados (0) y restantes (0)",
-    "case-03": "Cálculo de hilos reactivados (0) y restantes (0)",
-    "case-04": "Cálculo de hilos reactivados (0) y restantes (5)",
-    "case-05": "Cálculo de hilos reactivados (1) y restantes (0)",
-    "case-06": "Cálculo de hilos reactivados (1) y restantes (0)",
-    "case-07": "Cálculo de hilos reactivados (1) y restantes (1)",
-    "case-08": "Cálculo de hilos reactivados (5) y restantes (0)",
-    "case-09": "Cálculo de hilos reactivados (3) y restantes (7)",
-    "case-10": "Cálculo de hilos reactivados (3) y restantes (0)",
-    "case-11": "Cálculo de hilos reactivados (4) y restantes (4)",
-    "case-12": "Cálculo de hilos reactivados (4) y restantes (0)",
-    "case-13": "Cálculo de hilos reactivados (7) y restantes (8)",
-    "case-14": "Cálculo de hilos reactivados (20) y restantes (0)",
-    "case-15": "Cálculo de hilos reactivados (10) y restantes (40)",
-    "case-16": "Cálculo de hilos reactivados (12) y restantes (0)",
-    "case-17": "Cálculo de hilos reactivados (25) y restantes (75)",
-    "case-18": "Cálculo de hilos reactivados (0) y restantes (1)",
-    "case-19": "Rechaza waiting negativo",
-    "case-20": "Rechaza solicitud sin enqueued",
-    "case-21": "Rechaza sintaxis inválida"
+    "open-wakes-every-waiter": "Un solo open despierta a las tres tareas que esperan la compuerta",
+    "task-open-wakes-every-waiter": "Una tarea que abre la compuerta despierta a todas las que esperan",
+    "open-releases-only-its-waiters": "Abrir una compuerta no libera a quien espera otra: se revalida el predicado",
+    "idle-workers-wake-for-new-work": "Trabajadores dormidos con la cola vacía despiertan con cada nuevo envío",
+    "snapshots-between-gate-openings": "wait-finished y wait-started dan instantáneas estables entre aperturas",
+    "fifteen-waiters-one-gate": "Quince tareas esperan la misma compuerta y todas despiertan",
+    "ping-pong-wakeups-are-prompt": "200 relevos de compuerta entre dos trabajadores, muy dentro del límite de tiempo",
+    "error-wait-finished-without-ids": "Rechaza wait-finished sin ids",
+    "error-wait-finished-before-submit": "Rechaza wait-finished de una tarea que se envía después"
   }
 }

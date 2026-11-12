@@ -1,0 +1,3 @@
+challenge: {{challenge_slug}}
+build: mkdir -p .shipcode && rustc --edition 2021 -O -o .shipcode/app src/main.rs
+run: ./.shipcode/app

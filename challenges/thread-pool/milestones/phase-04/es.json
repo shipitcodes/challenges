@@ -1,4 +1,4 @@
 {
   "title": "Rendimiento",
-  "description": "Colas locales, robo de trabajo y medición de contención."
+  "description": "Colas locales y robo de trabajo, con un contador de robos que lo demuestra."
 }

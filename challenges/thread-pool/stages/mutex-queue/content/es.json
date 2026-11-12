@@ -1,27 +1,16 @@
 {
   "title": "Cola protegida",
-  "summary": "Protege el estado mínimo con mutex sin ejecutar tareas dentro del candado.",
+  "summary": "Guarda la cola y sus contadores bajo un mismo mutex, publica instantáneas consistentes y nunca ejecutes una tarea con el candado tomado.",
   "testLabels": {
-    "representative-case": "Prueba representativa de secciones críticas con mutex",
-    "case-02": "Identificación invariable de operaciones protegidas por mutex con 10 tareas",
-    "case-03": "Identificación invariable de operaciones protegidas por mutex con 15 tareas",
-    "case-04": "Identificación invariable de operaciones protegidas por mutex con 20 tareas",
-    "case-05": "Identificación invariable de operaciones protegidas por mutex con 25 tareas",
-    "case-06": "Identificación invariable de operaciones protegidas por mutex con 30 tareas",
-    "case-07": "Identificación invariable de operaciones protegidas por mutex con 35 tareas",
-    "case-08": "Identificación invariable de operaciones protegidas por mutex con 40 tareas",
-    "case-09": "Identificación invariable de operaciones protegidas por mutex con 45 tareas",
-    "case-10": "Identificación invariable de operaciones protegidas por mutex con 50 tareas",
-    "case-11": "Identificación invariable de operaciones protegidas por mutex con 55 tareas",
-    "case-12": "Identificación invariable de operaciones protegidas por mutex con 60 tareas",
-    "case-13": "Identificación invariable de operaciones protegidas por mutex con 65 tareas",
-    "case-14": "Identificación invariable de operaciones protegidas por mutex con 70 tareas",
-    "case-15": "Identificación invariable de operaciones protegidas por mutex con 75 tareas",
-    "case-16": "Identificación invariable de operaciones protegidas por mutex con 80 tareas",
-    "case-17": "Identificación invariable de operaciones protegidas por mutex con 85 tareas",
-    "case-18": "Identificación invariable de operaciones protegidas por mutex con 90 tareas",
-    "case-19": "Rechaza número de tareas negativo",
-    "case-20": "Rechaza solicitud sin tasks",
-    "case-21": "Rechaza sintaxis rota"
+    "stats-before-any-task": "stats en un pool sin tareas reporta todo en cero",
+    "stats-with-blocked-workers": "Dos trabajadores bloqueados y dos tareas en cola",
+    "stats-follow-one-worker": "Instantáneas sucesivas mientras un solo trabajador avanza",
+    "finished-counts-completed-tasks": "finished cuenta las tareas que ya terminaron",
+    "wait-started-on-finished-task": "Esperar el inicio de una tarea ya terminada regresa de inmediato",
+    "queue-usable-while-a-task-blocks": "Una tarea bloqueada no retiene el candado: se puede encolar e inspeccionar",
+    "stats-with-eight-workers": "Ocho trabajadores ocupados y cuatro tareas esperando",
+    "error-wait-started-unknown-task": "Rechaza wait-started de una tarea no enviada en una línea anterior",
+    "error-wait-started-without-ids": "Rechaza wait-started sin ids",
+    "error-stats-with-arguments": "Rechaza stats con argumentos"
   }
 }

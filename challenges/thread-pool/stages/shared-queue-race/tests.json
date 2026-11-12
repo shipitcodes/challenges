@@ -3,209 +3,104 @@
   "timeout_ms": 3000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Shared queue and races representative case",
-      "stdin": "{\"op\":\"dequeue\",\"items\":[0,1,2],\"workers\":4}\n",
+      "key": "free-worker-takes-next-task",
+      "name": "round-robin assignment deadlocks; a shared queue does not",
+      "stdin": "pool 2\nsubmit 1 wait=a\nsubmit 2 fib=3\nsubmit 3 open=a\n",
       "expect": {
-        "stdout_equals": "{\"claimed\":[0,1,2],\"duplicates\":[]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "task 1 ok -\ntask 2 ok 2\ntask 3 ok -\nsummary ok=3 error=0 panic=0 rejected=0 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "Desencola 2 elementos entre 4 trabajadores concurrentes",
-      "stdin": "{\"op\":\"dequeue\",\"items\":[0,1],\"workers\":4}\n",
+      "key": "no-fixed-split-of-tasks",
+      "name": "splitting tasks into fixed blocks deadlocks; a shared queue does not",
+      "stdin": "pool 2\nsubmit 1 wait=a\nsubmit 2 open=a\nsubmit 3 fib=4\nsubmit 4 fib=5\n",
       "expect": {
-        "stdout_equals": "{\"claimed\":[0,1],\"duplicates\":[]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "task 1 ok -\ntask 2 ok -\ntask 3 ok 3\ntask 4 ok 5\nsummary ok=4 error=0 panic=0 rejected=0 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "Desencola 3 elementos entre 5 trabajadores concurrentes",
-      "stdin": "{\"op\":\"dequeue\",\"items\":[0,1,2],\"workers\":5}\n",
+      "key": "oldest-task-starts-first",
+      "name": "FIFO: the oldest queued task starts first",
+      "stdin": "pool 1\nsubmit 1 wait=go\nsubmit 2 open=b\nsubmit 3 wait=b fib=21\nopen go\n",
       "expect": {
-        "stdout_equals": "{\"claimed\":[0,1,2],\"duplicates\":[]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "task 1 ok -\ntask 2 ok -\ntask 3 ok 10946\nsummary ok=3 error=0 panic=0 rejected=0 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "Desencola 4 elementos entre 6 trabajadores concurrentes",
-      "stdin": "{\"op\":\"dequeue\",\"items\":[0,1,2,3],\"workers\":6}\n",
+      "key": "all-workers-run-at-once",
+      "name": "4 workers: three wait while the fourth opens the gate",
+      "stdin": "pool 4\nsubmit 1 wait=a fib=1\nsubmit 2 wait=a fib=2\nsubmit 3 wait=a fib=3\nsubmit 4 open=a\n",
       "expect": {
-        "stdout_equals": "{\"claimed\":[0,1,2,3],\"duplicates\":[]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "task 1 ok 1\ntask 2 ok 1\ntask 3 ok 2\ntask 4 ok -\nsummary ok=4 error=0 panic=0 rejected=0 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "Desencola 5 elementos entre 2 trabajadores concurrentes",
-      "stdin": "{\"op\":\"dequeue\",\"items\":[0,1,2,3,4],\"workers\":2}\n",
+      "key": "driver-opens-gate",
+      "name": "the open command releases tasks waiting on the gate",
+      "stdin": "pool 3\nsubmit 1 wait=x fib=7\nsubmit 2 wait=x fib=8\nopen x\n",
       "expect": {
-        "stdout_equals": "{\"claimed\":[0,1,2,3,4],\"duplicates\":[]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "task 1 ok 13\ntask 2 ok 21\nsummary ok=2 error=0 panic=0 rejected=0 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "Desencola 6 elementos entre 3 trabajadores concurrentes",
-      "stdin": "{\"op\":\"dequeue\",\"items\":[0,1,2,3,4,5],\"workers\":3}\n",
+      "key": "gate-stays-open",
+      "name": "an open gate stays open for later waiters",
+      "stdin": "pool 1\nopen early\nsubmit 1 wait=early open=a\nsubmit 2 wait=a\nsubmit 3 wait=a fib=9\n",
       "expect": {
-        "stdout_equals": "{\"claimed\":[0,1,2,3,4,5],\"duplicates\":[]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "task 1 ok -\ntask 2 ok -\ntask 3 ok 34\nsummary ok=3 error=0 panic=0 rejected=0 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "Desencola 7 elementos entre 4 trabajadores concurrentes",
-      "stdin": "{\"op\":\"dequeue\",\"items\":[0,1,2,3,4,5,6],\"workers\":4}\n",
+      "key": "relay-across-workers",
+      "name": "a chain of gates that only a dynamic queue completes",
+      "stdin": "pool 2\nsubmit 1 wait=c open=d\nsubmit 2 open=b\nsubmit 3 wait=b open=c\nsubmit 4 wait=d fib=40\n",
       "expect": {
-        "stdout_equals": "{\"claimed\":[0,1,2,3,4,5,6],\"duplicates\":[]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "task 1 ok -\ntask 2 ok -\ntask 3 ok -\ntask 4 ok 102334155\nsummary ok=4 error=0 panic=0 rejected=0 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "Desencola 8 elementos entre 5 trabajadores concurrentes",
-      "stdin": "{\"op\":\"dequeue\",\"items\":[0,1,2,3,4,5,6,7],\"workers\":5}\n",
+      "key": "exactly-once-under-contention",
+      "name": "200 tiny tasks on 8 workers, none lost or duplicated",
+      "stdin": "pool 8\nsubmit 1 fib=1\nsubmit 2 fib=2\nsubmit 3 fib=3\nsubmit 4 fib=4\nsubmit 5 fib=5\nsubmit 6 fib=6\nsubmit 7 fib=7\nsubmit 8 fib=8\nsubmit 9 fib=9\nsubmit 10 fib=10\nsubmit 11 fib=11\nsubmit 12 fib=12\nsubmit 13 fib=13\nsubmit 14 fib=14\nsubmit 15 fib=15\nsubmit 16 fib=16\nsubmit 17 fib=17\nsubmit 18 fib=18\nsubmit 19 fib=19\nsubmit 20 fib=20\nsubmit 21 fib=21\nsubmit 22 fib=22\nsubmit 23 fib=23\nsubmit 24 fib=24\nsubmit 25 fib=25\nsubmit 26 fib=26\nsubmit 27 fib=27\nsubmit 28 fib=28\nsubmit 29 fib=29\nsubmit 30 fib=30\nsubmit 31 fib=31\nsubmit 32 fib=32\nsubmit 33 fib=33\nsubmit 34 fib=34\nsubmit 35 fib=35\nsubmit 36 fib=36\nsubmit 37 fib=37\nsubmit 38 fib=38\nsubmit 39 fib=39\nsubmit 40 fib=40\nsubmit 41 fib=41\nsubmit 42 fib=42\nsubmit 43 fib=43\nsubmit 44 fib=44\nsubmit 45 fib=45\nsubmit 46 fib=46\nsubmit 47 fib=47\nsubmit 48 fib=48\nsubmit 49 fib=49\nsubmit 50 fib=50\nsubmit 51 fib=51\nsubmit 52 fib=52\nsubmit 53 fib=53\nsubmit 54 fib=54\nsubmit 55 fib=55\nsubmit 56 fib=56\nsubmit 57 fib=57\nsubmit 58 fib=58\nsubmit 59 fib=59\nsubmit 60 fib=60\nsubmit 61 fib=61\nsubmit 62 fib=62\nsubmit 63 fib=63\nsubmit 64 fib=64\nsubmit 65 fib=65\nsubmit 66 fib=66\nsubmit 67 fib=67\nsubmit 68 fib=68\nsubmit 69 fib=69\nsubmit 70 fib=70\nsubmit 71 fib=71\nsubmit 72 fib=72\nsubmit 73 fib=73\nsubmit 74 fib=74\nsubmit 75 fib=75\nsubmit 76 fib=76\nsubmit 77 fib=77\nsubmit 78 fib=78\nsubmit 79 fib=79\nsubmit 80 fib=80\nsubmit 81 fib=81\nsubmit 82 fib=82\nsubmit 83 fib=83\nsubmit 84 fib=84\nsubmit 85 fib=85\nsubmit 86 fib=86\nsubmit 87 fib=87\nsubmit 88 fib=88\nsubmit 89 fib=89\nsubmit 90 fib=90\nsubmit 91 fib=0\nsubmit 92 fib=1\nsubmit 93 fib=2\nsubmit 94 fib=3\nsubmit 95 fib=4\nsubmit 96 fib=5\nsubmit 97 fib=6\nsubmit 98 fib=7\nsubmit 99 fib=8\nsubmit 100 fib=9\nsubmit 101 fib=10\nsubmit 102 fib=11\nsubmit 103 fib=12\nsubmit 104 fib=13\nsubmit 105 fib=14\nsubmit 106 fib=15\nsubmit 107 fib=16\nsubmit 108 fib=17\nsubmit 109 fib=18\nsubmit 110 fib=19\nsubmit 111 fib=20\nsubmit 112 fib=21\nsubmit 113 fib=22\nsubmit 114 fib=23\nsubmit 115 fib=24\nsubmit 116 fib=25\nsubmit 117 fib=26\nsubmit 118 fib=27\nsubmit 119 fib=28\nsubmit 120 fib=29\nsubmit 121 fib=30\nsubmit 122 fib=31\nsubmit 123 fib=32\nsubmit 124 fib=33\nsubmit 125 fib=34\nsubmit 126 fib=35\nsubmit 127 fib=36\nsubmit 128 fib=37\nsubmit 129 fib=38\nsubmit 130 fib=39\nsubmit 131 fib=40\nsubmit 132 fib=41\nsubmit 133 fib=42\nsubmit 134 fib=43\nsubmit 135 fib=44\nsubmit 136 fib=45\nsubmit 137 fib=46\nsubmit 138 fib=47\nsubmit 139 fib=48\nsubmit 140 fib=49\nsubmit 141 fib=50\nsubmit 142 fib=51\nsubmit 143 fib=52\nsubmit 144 fib=53\nsubmit 145 fib=54\nsubmit 146 fib=55\nsubmit 147 fib=56\nsubmit 148 fib=57\nsubmit 149 fib=58\nsubmit 150 fib=59\nsubmit 151 fib=60\nsubmit 152 fib=61\nsubmit 153 fib=62\nsubmit 154 fib=63\nsubmit 155 fib=64\nsubmit 156 fib=65\nsubmit 157 fib=66\nsubmit 158 fib=67\nsubmit 159 fib=68\nsubmit 160 fib=69\nsubmit 161 fib=70\nsubmit 162 fib=71\nsubmit 163 fib=72\nsubmit 164 fib=73\nsubmit 165 fib=74\nsubmit 166 fib=75\nsubmit 167 fib=76\nsubmit 168 fib=77\nsubmit 169 fib=78\nsubmit 170 fib=79\nsubmit 171 fib=80\nsubmit 172 fib=81\nsubmit 173 fib=82\nsubmit 174 fib=83\nsubmit 175 fib=84\nsubmit 176 fib=85\nsubmit 177 fib=86\nsubmit 178 fib=87\nsubmit 179 fib=88\nsubmit 180 fib=89\nsubmit 181 fib=90\nsubmit 182 fib=0\nsubmit 183 fib=1\nsubmit 184 fib=2\nsubmit 185 fib=3\nsubmit 186 fib=4\nsubmit 187 fib=5\nsubmit 188 fib=6\nsubmit 189 fib=7\nsubmit 190 fib=8\nsubmit 191 fib=9\nsubmit 192 fib=10\nsubmit 193 fib=11\nsubmit 194 fib=12\nsubmit 195 fib=13\nsubmit 196 fib=14\nsubmit 197 fib=15\nsubmit 198 fib=16\nsubmit 199 fib=17\nsubmit 200 fib=18\n",
       "expect": {
-        "stdout_equals": "{\"claimed\":[0,1,2,3,4,5,6,7],\"duplicates\":[]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "task 1 ok 1\ntask 2 ok 1\ntask 3 ok 2\ntask 4 ok 3\ntask 5 ok 5\ntask 6 ok 8\ntask 7 ok 13\ntask 8 ok 21\ntask 9 ok 34\ntask 10 ok 55\ntask 11 ok 89\ntask 12 ok 144\ntask 13 ok 233\ntask 14 ok 377\ntask 15 ok 610\ntask 16 ok 987\ntask 17 ok 1597\ntask 18 ok 2584\ntask 19 ok 4181\ntask 20 ok 6765\ntask 21 ok 10946\ntask 22 ok 17711\ntask 23 ok 28657\ntask 24 ok 46368\ntask 25 ok 75025\ntask 26 ok 121393\ntask 27 ok 196418\ntask 28 ok 317811\ntask 29 ok 514229\ntask 30 ok 832040\ntask 31 ok 1346269\ntask 32 ok 2178309\ntask 33 ok 3524578\ntask 34 ok 5702887\ntask 35 ok 9227465\ntask 36 ok 14930352\ntask 37 ok 24157817\ntask 38 ok 39088169\ntask 39 ok 63245986\ntask 40 ok 102334155\ntask 41 ok 165580141\ntask 42 ok 267914296\ntask 43 ok 433494437\ntask 44 ok 701408733\ntask 45 ok 1134903170\ntask 46 ok 1836311903\ntask 47 ok 2971215073\ntask 48 ok 4807526976\ntask 49 ok 7778742049\ntask 50 ok 12586269025\ntask 51 ok 20365011074\ntask 52 ok 32951280099\ntask 53 ok 53316291173\ntask 54 ok 86267571272\ntask 55 ok 139583862445\ntask 56 ok 225851433717\ntask 57 ok 365435296162\ntask 58 ok 591286729879\ntask 59 ok 956722026041\ntask 60 ok 1548008755920\ntask 61 ok 2504730781961\ntask 62 ok 4052739537881\ntask 63 ok 6557470319842\ntask 64 ok 10610209857723\ntask 65 ok 17167680177565\ntask 66 ok 27777890035288\ntask 67 ok 44945570212853\ntask 68 ok 72723460248141\ntask 69 ok 117669030460994\ntask 70 ok 190392490709135\ntask 71 ok 308061521170129\ntask 72 ok 498454011879264\ntask 73 ok 806515533049393\ntask 74 ok 1304969544928657\ntask 75 ok 2111485077978050\ntask 76 ok 3416454622906707\ntask 77 ok 5527939700884757\ntask 78 ok 8944394323791464\ntask 79 ok 14472334024676221\ntask 80 ok 23416728348467685\ntask 81 ok 37889062373143906\ntask 82 ok 61305790721611591\ntask 83 ok 99194853094755497\ntask 84 ok 160500643816367088\ntask 85 ok 259695496911122585\ntask 86 ok 420196140727489673\ntask 87 ok 679891637638612258\ntask 88 ok 1100087778366101931\ntask 89 ok 1779979416004714189\ntask 90 ok 2880067194370816120\ntask 91 ok 0\ntask 92 ok 1\ntask 93 ok 1\ntask 94 ok 2\ntask 95 ok 3\ntask 96 ok 5\ntask 97 ok 8\ntask 98 ok 13\ntask 99 ok 21\ntask 100 ok 34\ntask 101 ok 55\ntask 102 ok 89\ntask 103 ok 144\ntask 104 ok 233\ntask 105 ok 377\ntask 106 ok 610\ntask 107 ok 987\ntask 108 ok 1597\ntask 109 ok 2584\ntask 110 ok 4181\ntask 111 ok 6765\ntask 112 ok 10946\ntask 113 ok 17711\ntask 114 ok 28657\ntask 115 ok 46368\ntask 116 ok 75025\ntask 117 ok 121393\ntask 118 ok 196418\ntask 119 ok 317811\ntask 120 ok 514229\ntask 121 ok 832040\ntask 122 ok 1346269\ntask 123 ok 2178309\ntask 124 ok 3524578\ntask 125 ok 5702887\ntask 126 ok 9227465\ntask 127 ok 14930352\ntask 128 ok 24157817\ntask 129 ok 39088169\ntask 130 ok 63245986\ntask 131 ok 102334155\ntask 132 ok 165580141\ntask 133 ok 267914296\ntask 134 ok 433494437\ntask 135 ok 701408733\ntask 136 ok 1134903170\ntask 137 ok 1836311903\ntask 138 ok 2971215073\ntask 139 ok 4807526976\ntask 140 ok 7778742049\ntask 141 ok 12586269025\ntask 142 ok 20365011074\ntask 143 ok 32951280099\ntask 144 ok 53316291173\ntask 145 ok 86267571272\ntask 146 ok 139583862445\ntask 147 ok 225851433717\ntask 148 ok 365435296162\ntask 149 ok 591286729879\ntask 150 ok 956722026041\ntask 151 ok 1548008755920\ntask 152 ok 2504730781961\ntask 153 ok 4052739537881\ntask 154 ok 6557470319842\ntask 155 ok 10610209857723\ntask 156 ok 17167680177565\ntask 157 ok 27777890035288\ntask 158 ok 44945570212853\ntask 159 ok 72723460248141\ntask 160 ok 117669030460994\ntask 161 ok 190392490709135\ntask 162 ok 308061521170129\ntask 163 ok 498454011879264\ntask 164 ok 806515533049393\ntask 165 ok 1304969544928657\ntask 166 ok 2111485077978050\ntask 167 ok 3416454622906707\ntask 168 ok 5527939700884757\ntask 169 ok 8944394323791464\ntask 170 ok 14472334024676221\ntask 171 ok 23416728348467685\ntask 172 ok 37889062373143906\ntask 173 ok 61305790721611591\ntask 174 ok 99194853094755497\ntask 175 ok 160500643816367088\ntask 176 ok 259695496911122585\ntask 177 ok 420196140727489673\ntask 178 ok 679891637638612258\ntask 179 ok 1100087778366101931\ntask 180 ok 1779979416004714189\ntask 181 ok 2880067194370816120\ntask 182 ok 0\ntask 183 ok 1\ntask 184 ok 1\ntask 185 ok 2\ntask 186 ok 3\ntask 187 ok 5\ntask 188 ok 8\ntask 189 ok 13\ntask 190 ok 21\ntask 191 ok 34\ntask 192 ok 55\ntask 193 ok 89\ntask 194 ok 144\ntask 195 ok 233\ntask 196 ok 377\ntask 197 ok 610\ntask 198 ok 987\ntask 199 ok 1597\ntask 200 ok 2584\nsummary ok=200 error=0 panic=0 rejected=0 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "Desencola 9 elementos entre 6 trabajadores concurrentes",
-      "stdin": "{\"op\":\"dequeue\",\"items\":[0,1,2,3,4,5,6,7,8],\"workers\":6}\n",
+      "key": "error-empty-gate-name",
+      "name": "wait= without a name",
+      "stdin": "pool 2\nsubmit 1 wait=\n",
       "expect": {
-        "stdout_equals": "{\"claimed\":[0,1,2,3,4,5,6,7,8],\"duplicates\":[]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-10",
-      "name": "Desencola 10 elementos entre 2 trabajadores concurrentes",
-      "stdin": "{\"op\":\"dequeue\",\"items\":[0,1,2,3,4,5,6,7,8,9],\"workers\":2}\n",
-      "expect": {
-        "stdout_equals": "{\"claimed\":[0,1,2,3,4,5,6,7,8,9],\"duplicates\":[]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "Desencola 11 elementos entre 3 trabajadores concurrentes",
-      "stdin": "{\"op\":\"dequeue\",\"items\":[0,1,2,3,4,5,6,7,8,9,10],\"workers\":3}\n",
-      "expect": {
-        "stdout_equals": "{\"claimed\":[0,1,2,3,4,5,6,7,8,9,10],\"duplicates\":[]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "Desencola 12 elementos entre 4 trabajadores concurrentes",
-      "stdin": "{\"op\":\"dequeue\",\"items\":[0,1,2,3,4,5,6,7,8,9,10,11],\"workers\":4}\n",
-      "expect": {
-        "stdout_equals": "{\"claimed\":[0,1,2,3,4,5,6,7,8,9,10,11],\"duplicates\":[]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "Desencola 13 elementos entre 5 trabajadores concurrentes",
-      "stdin": "{\"op\":\"dequeue\",\"items\":[0,1,2,3,4,5,6,7,8,9,10,11,12],\"workers\":5}\n",
-      "expect": {
-        "stdout_equals": "{\"claimed\":[0,1,2,3,4,5,6,7,8,9,10,11,12],\"duplicates\":[]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "Desencola 14 elementos entre 6 trabajadores concurrentes",
-      "stdin": "{\"op\":\"dequeue\",\"items\":[0,1,2,3,4,5,6,7,8,9,10,11,12,13],\"workers\":6}\n",
-      "expect": {
-        "stdout_equals": "{\"claimed\":[0,1,2,3,4,5,6,7,8,9,10,11,12,13],\"duplicates\":[]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "Desencola 15 elementos entre 2 trabajadores concurrentes",
-      "stdin": "{\"op\":\"dequeue\",\"items\":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14],\"workers\":2}\n",
-      "expect": {
-        "stdout_equals": "{\"claimed\":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14],\"duplicates\":[]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "Desencola 16 elementos entre 3 trabajadores concurrentes",
-      "stdin": "{\"op\":\"dequeue\",\"items\":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],\"workers\":3}\n",
-      "expect": {
-        "stdout_equals": "{\"claimed\":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],\"duplicates\":[]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "Desencola 17 elementos entre 4 trabajadores concurrentes",
-      "stdin": "{\"op\":\"dequeue\",\"items\":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],\"workers\":4}\n",
-      "expect": {
-        "stdout_equals": "{\"claimed\":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],\"duplicates\":[]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "Desencola 18 elementos entre 5 trabajadores concurrentes",
-      "stdin": "{\"op\":\"dequeue\",\"items\":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17],\"workers\":5}\n",
-      "expect": {
-        "stdout_equals": "{\"claimed\":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17],\"duplicates\":[]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza workers negativo",
-      "stdin": "{\"op\":\"dequeue\",\"items\":[1,2],\"workers\":-1}\n",
-      "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": "error: line 2:",
         "exit_code": 1
       }
     },
     {
-      "key": "case-20",
-      "name": "rechaza falta de items",
-      "stdin": "{\"op\":\"dequeue\",\"workers\":2}\n",
+      "key": "error-invalid-gate-name",
+      "name": "uppercase gate names are invalid",
+      "stdin": "pool 2\nsubmit 1 wait=a\nopen Gate\n",
       "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": "error: line 3:",
         "exit_code": 1
       }
     },
     {
-      "key": "case-21",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"dequeue\",\"items\":",
+      "key": "error-open-without-gate",
+      "name": "open needs exactly one gate",
+      "stdin": "pool 2\nopen\n",
       "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": "error: line 2:",
         "exit_code": 1
       }
     }

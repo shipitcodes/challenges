@@ -1,0 +1,22 @@
+{
+  "data-race": {
+    "rust": "https://doc.rust-lang.org/nomicon/races.html",
+    "cpp": "https://en.cppreference.com/w/cpp/language/multithread.html",
+    "go": "https://go.dev/ref/mem"
+  },
+  "deque": {
+    "rust": "https://doc.rust-lang.org/std/collections/struct.VecDeque.html",
+    "cpp": "https://en.cppreference.com/w/cpp/container/deque.html",
+    "go": "https://go.dev/ref/spec#Slice_types"
+  },
+  "mutex": {
+    "rust": "https://doc.rust-lang.org/std/sync/struct.Mutex.html",
+    "cpp": "https://en.cppreference.com/w/cpp/thread/mutex.html",
+    "go": "https://pkg.go.dev/sync#Mutex"
+  },
+  "race-detector": {
+    "rust": "https://doc.rust-lang.org/book/ch16-04-extensible-concurrency-sync-and-send.html",
+    "cpp": "https://clang.llvm.org/docs/ThreadSanitizer.html",
+    "go": "https://go.dev/doc/articles/race_detector"
+  }
+}

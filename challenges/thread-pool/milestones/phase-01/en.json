@@ -1,4 +1,4 @@
 {
   "title": "Work in parallel",
-  "description": "Spawn threads, hand out tasks through a queue, and watch the first race appear."
+  "description": "Start N workers, hand out tasks from a shared queue and prove they really run at the same time."
 }

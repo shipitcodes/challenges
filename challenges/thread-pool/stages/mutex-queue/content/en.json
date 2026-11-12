@@ -1,27 +1,16 @@
 {
   "title": "Protected queue",
-  "summary": "Protect minimal state with a mutex without executing tasks while holding it.",
+  "summary": "Keep the queue and its counters under one mutex, publish consistent snapshots and never run a task while holding the lock.",
   "testLabels": {
-    "representative-case": "Critical sections and mutex representative case",
-    "case-02": "Invariant identification of mutex-protected operations with 10 tasks",
-    "case-03": "Invariant identification of mutex-protected operations with 15 tasks",
-    "case-04": "Invariant identification of mutex-protected operations with 20 tasks",
-    "case-05": "Invariant identification of mutex-protected operations with 25 tasks",
-    "case-06": "Invariant identification of mutex-protected operations with 30 tasks",
-    "case-07": "Invariant identification of mutex-protected operations with 35 tasks",
-    "case-08": "Invariant identification of mutex-protected operations with 40 tasks",
-    "case-09": "Invariant identification of mutex-protected operations with 45 tasks",
-    "case-10": "Invariant identification of mutex-protected operations with 50 tasks",
-    "case-11": "Invariant identification of mutex-protected operations with 55 tasks",
-    "case-12": "Invariant identification of mutex-protected operations with 60 tasks",
-    "case-13": "Invariant identification of mutex-protected operations with 65 tasks",
-    "case-14": "Invariant identification of mutex-protected operations with 70 tasks",
-    "case-15": "Invariant identification of mutex-protected operations with 75 tasks",
-    "case-16": "Invariant identification of mutex-protected operations with 80 tasks",
-    "case-17": "Invariant identification of mutex-protected operations with 85 tasks",
-    "case-18": "Invariant identification of mutex-protected operations with 90 tasks",
-    "case-19": "Rejects negative task count",
-    "case-20": "Rejects request missing tasks",
-    "case-21": "Rejects broken JSON syntax"
+    "stats-before-any-task": "stats on a pool with no tasks reports all zeros",
+    "stats-with-blocked-workers": "Two blocked workers and two queued tasks",
+    "stats-follow-one-worker": "Successive snapshots while a single worker advances",
+    "finished-counts-completed-tasks": "finished counts the tasks that already completed",
+    "wait-started-on-finished-task": "Waiting for a task that already finished returns at once",
+    "queue-usable-while-a-task-blocks": "A blocked task does not hold the lock: you can still submit and inspect",
+    "stats-with-eight-workers": "Eight busy workers and four waiting tasks",
+    "error-wait-started-unknown-task": "Rejects wait-started for a task not submitted on an earlier line",
+    "error-wait-started-without-ids": "Rejects wait-started without ids",
+    "error-stats-with-arguments": "Rejects stats with arguments"
   }
 }

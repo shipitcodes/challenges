@@ -1,4 +1,4 @@
 {
   "title": "Un pool usable",
-  "description": "Tareas con resultado, errores propagados y apagado ordenado."
+  "description": "Resultados que se esperan, errores y pánicos que llegan a su tarea y un apagado que no pierde trabajo ni deja hilos colgados."
 }

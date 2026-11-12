@@ -1,4 +1,4 @@
 {
   "title": "Performance",
-  "description": "Local queues, work stealing, and measuring contention."
+  "description": "Local queues and work stealing, with a steal counter that proves it."
 }

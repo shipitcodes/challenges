@@ -1,0 +1,213 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Graceful shutdown representative case",
+      "stdin": "{\"op\":\"shutdown\",\"queued\":[1,2],\"running\":[0]}\n",
+      "expect": {
+        "stdout_equals": "{\"order\":[\"stop-accepting\",\"finish:0\",\"finish:1\",\"finish:2\",\"join-workers\"],\"lost\":[]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "Apagado con encolados [] y activos []",
+      "stdin": "{\"op\":\"shutdown\",\"queued\":[],\"running\":[]}\n",
+      "expect": {
+        "stdout_equals": "{\"order\":[\"stop-accepting\",\"join-workers\"],\"lost\":[]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "Apagado con encolados [1] y activos []",
+      "stdin": "{\"op\":\"shutdown\",\"queued\":[1],\"running\":[]}\n",
+      "expect": {
+        "stdout_equals": "{\"order\":[\"stop-accepting\",\"finish:1\",\"join-workers\"],\"lost\":[]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "Apagado con encolados [] y activos [0]",
+      "stdin": "{\"op\":\"shutdown\",\"queued\":[],\"running\":[0]}\n",
+      "expect": {
+        "stdout_equals": "{\"order\":[\"stop-accepting\",\"finish:0\",\"join-workers\"],\"lost\":[]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "Apagado con encolados [2,3] y activos [0,1]",
+      "stdin": "{\"op\":\"shutdown\",\"queued\":[2,3],\"running\":[0,1]}\n",
+      "expect": {
+        "stdout_equals": "{\"order\":[\"stop-accepting\",\"finish:0\",\"finish:1\",\"finish:2\",\"finish:3\",\"join-workers\"],\"lost\":[]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "Apagado con encolados [3,4,5] y activos [1,2]",
+      "stdin": "{\"op\":\"shutdown\",\"queued\":[3,4,5],\"running\":[1,2]}\n",
+      "expect": {
+        "stdout_equals": "{\"order\":[\"stop-accepting\",\"finish:1\",\"finish:2\",\"finish:3\",\"finish:4\",\"finish:5\",\"join-workers\"],\"lost\":[]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "Apagado con encolados [1,2,3,4] y activos []",
+      "stdin": "{\"op\":\"shutdown\",\"queued\":[1,2,3,4],\"running\":[]}\n",
+      "expect": {
+        "stdout_equals": "{\"order\":[\"stop-accepting\",\"finish:1\",\"finish:2\",\"finish:3\",\"finish:4\",\"join-workers\"],\"lost\":[]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "Apagado con encolados [] y activos [0,1,2,3]",
+      "stdin": "{\"op\":\"shutdown\",\"queued\":[],\"running\":[0,1,2,3]}\n",
+      "expect": {
+        "stdout_equals": "{\"order\":[\"stop-accepting\",\"finish:0\",\"finish:1\",\"finish:2\",\"finish:3\",\"join-workers\"],\"lost\":[]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "Apagado con encolados [5,6] y activos [2,3,4]",
+      "stdin": "{\"op\":\"shutdown\",\"queued\":[5,6],\"running\":[2,3,4]}\n",
+      "expect": {
+        "stdout_equals": "{\"order\":[\"stop-accepting\",\"finish:2\",\"finish:3\",\"finish:4\",\"finish:5\",\"finish:6\",\"join-workers\"],\"lost\":[]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "Apagado con encolados [10] y activos [5,6,7]",
+      "stdin": "{\"op\":\"shutdown\",\"queued\":[10],\"running\":[5,6,7]}\n",
+      "expect": {
+        "stdout_equals": "{\"order\":[\"stop-accepting\",\"finish:5\",\"finish:6\",\"finish:7\",\"finish:10\",\"join-workers\"],\"lost\":[]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "Apagado con encolados [4,5,6] y activos [1]",
+      "stdin": "{\"op\":\"shutdown\",\"queued\":[4,5,6],\"running\":[1]}\n",
+      "expect": {
+        "stdout_equals": "{\"order\":[\"stop-accepting\",\"finish:1\",\"finish:4\",\"finish:5\",\"finish:6\",\"join-workers\"],\"lost\":[]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "Apagado con encolados [7,8,9,10] y activos [5,6]",
+      "stdin": "{\"op\":\"shutdown\",\"queued\":[7,8,9,10],\"running\":[5,6]}\n",
+      "expect": {
+        "stdout_equals": "{\"order\":[\"stop-accepting\",\"finish:5\",\"finish:6\",\"finish:7\",\"finish:8\",\"finish:9\",\"finish:10\",\"join-workers\"],\"lost\":[]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "Apagado con encolados [8] y activos [1,2,3,4]",
+      "stdin": "{\"op\":\"shutdown\",\"queued\":[8],\"running\":[1,2,3,4]}\n",
+      "expect": {
+        "stdout_equals": "{\"order\":[\"stop-accepting\",\"finish:1\",\"finish:2\",\"finish:3\",\"finish:4\",\"finish:8\",\"join-workers\"],\"lost\":[]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "Apagado con encolados [11,12] y activos [8,9,10]",
+      "stdin": "{\"op\":\"shutdown\",\"queued\":[11,12],\"running\":[8,9,10]}\n",
+      "expect": {
+        "stdout_equals": "{\"order\":[\"stop-accepting\",\"finish:8\",\"finish:9\",\"finish:10\",\"finish:11\",\"finish:12\",\"join-workers\"],\"lost\":[]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "Apagado con encolados [20] y activos [15]",
+      "stdin": "{\"op\":\"shutdown\",\"queued\":[20],\"running\":[15]}\n",
+      "expect": {
+        "stdout_equals": "{\"order\":[\"stop-accepting\",\"finish:15\",\"finish:20\",\"join-workers\"],\"lost\":[]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "Apagado con encolados [1,2,3] y activos [0]",
+      "stdin": "{\"op\":\"shutdown\",\"queued\":[1,2,3],\"running\":[0]}\n",
+      "expect": {
+        "stdout_equals": "{\"order\":[\"stop-accepting\",\"finish:0\",\"finish:1\",\"finish:2\",\"finish:3\",\"join-workers\"],\"lost\":[]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "Apagado con encolados [4,5] y activos [1,2,3]",
+      "stdin": "{\"op\":\"shutdown\",\"queued\":[4,5],\"running\":[1,2,3]}\n",
+      "expect": {
+        "stdout_equals": "{\"order\":[\"stop-accepting\",\"finish:1\",\"finish:2\",\"finish:3\",\"finish:4\",\"finish:5\",\"join-workers\"],\"lost\":[]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "Apagado con encolados [99] y activos [88]",
+      "stdin": "{\"op\":\"shutdown\",\"queued\":[99],\"running\":[88]}\n",
+      "expect": {
+        "stdout_equals": "{\"order\":[\"stop-accepting\",\"finish:88\",\"finish:99\",\"join-workers\"],\"lost\":[]}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza falta de queued",
+      "stdin": "{\"op\":\"shutdown\",\"running\":[1]}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza falta de running",
+      "stdin": "{\"op\":\"shutdown\",\"queued\":[1]}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza JSON malformado",
+      "stdin": "{\"op\":\"shutdown\",",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}
