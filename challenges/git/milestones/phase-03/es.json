@@ -1,4 +1,4 @@
 {
   "title": "Commits e historial",
-  "description": "Commits con padres, refs, HEAD y un log que recorre el grafo."
+  "description": "Objetos commit con padres e identidades, ramas y HEAD, el comando commit y un log que recorre el grafo."
 }

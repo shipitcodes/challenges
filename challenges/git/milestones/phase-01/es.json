@@ -1,4 +1,4 @@
 {
   "title": "El almacén de objetos",
-  "description": "init, escritura de blobs comprimidos con zlib y lectura por hash."
+  "description": "init, después escribe blobs nombrados por SHA-1 y comprimidos con zlib, y lee cualquier objeto suelto, incluidos los que escribe Git real."
 }

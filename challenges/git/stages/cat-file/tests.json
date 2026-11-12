@@ -1,212 +1,107 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 10000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "Read objects capability contract",
-      "stdin": "{\"op\":\"cat-file\",\"fixture\":\"representative\"}\n",
+      "key": "prints-blob-written-by-git",
+      "name": "cat-file -p of a git-made blob",
+      "stdin": "mygit init\nmkdir -p .git/objects/3b\nprintf 'x\\001K\\312\\311OR04b\\310H\\315\\311\\311W\\050\\317\\057\\312I\\341\\002\\000D\\021\\006\\211' > .git/objects/3b/18e512dba79e4c8300dd08aeb37f8e728b8dad\nmygit cat-file -p 3b18e512dba79e4c8300dd08aeb37f8e728b8dad\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"cat-file\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\nhello world\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "cat-file with minimal fixture",
-      "stdin": "{\"op\":\"cat-file\",\"fixture\":\"minimal\"}\n",
+      "key": "reports-type-and-size",
+      "name": "cat-file -t and -s of a blob",
+      "stdin": "mygit init\nmkdir -p .git/objects/3b\nprintf 'x\\001K\\312\\311OR04b\\310H\\315\\311\\311W\\050\\317\\057\\312I\\341\\002\\000D\\021\\006\\211' > .git/objects/3b/18e512dba79e4c8300dd08aeb37f8e728b8dad\nmygit cat-file -t 3b18e512dba79e4c8300dd08aeb37f8e728b8dad\nmygit cat-file -s 3b18e512dba79e4c8300dd08aeb37f8e728b8dad\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"cat-file\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\nblob\n12\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "cat-file with empty fixture",
-      "stdin": "{\"op\":\"cat-file\",\"fixture\":\"empty\"}\n",
+      "key": "reads-header-of-any-object",
+      "name": "cat-file -t/-s of tree and commit",
+      "stdin": "mygit init\nmkdir -p .git/objects/a6\nprintf 'x\\001\\053\\051JMU041e040031QH\\312L\\327\\053\\251\\050a\\340\\353\\333\\370\\221S\\331\\050\\272\\260k\\345\\135\\207P\\333\\275\\047\\036\\231\\004\\100' > .git/objects/a6/4af005f4a4848ec350986a2cebc587d9702d4b\nprintf '\\225\\244\\044\\226\\044\\352\\045e\\3461p\\353\\372\\034\\274\\315\\261\\337\\366\\136\\301n\\247\\000q\\303b\\311\\367\\265\\007\\240j2Rsr\\362\\301\\006YK\\074\\025\\272\\275\\174\\236' >> .git/objects/a6/4af005f4a4848ec350986a2cebc587d9702d4b\nprintf 'O3\\303\\135\\216u\\233\\353\\373\\212\\272\\173\\327B\\025\\025\\344\\044f\\346\\201\\025e\\336\\016\\2759\\077\\2433\\075\\341i\\216\\302\\374\\275\\021\\312\\267\\136\\366\\245\\001\\000\\2109\\073' >> .git/objects/a6/4af005f4a4848ec350986a2cebc587d9702d4b\nprintf '\\053' >> .git/objects/a6/4af005f4a4848ec350986a2cebc587d9702d4b\nmkdir -p .git/objects/a4\nprintf 'x\\001\\225\\215\\321\\012\\002\\041\\020E\\173\\366\\053\\346\\075\\012\\335tu\\041\\242\\336\\203\\276a\\034G\\332P\\214m\\212\\076\\077\\203\\176\\240\\363t9p9\\324j\\235\\005L0' > .git/objects/a4/46e6f613c7e62edb69313f8fa476d89d8ced7a\nprintf '\\053Y\\230\\001G\\213Yk\\227\\055\\332\\140\\003\\323\\316\\351\\051\\2148\\020Gr\\301\\247\\311\\353\\041\\331\\250\\360\\051\\327\\266\\300\\051\\041\\234\\333\\213\\013\\022\\303\\036\\023\\036\\371\\215\\365' >> .git/objects/a4/46e6f613c7e62edb69313f8fa476d89d8ced7a\nprintf '\\136xK\\255\\036\\300x\\375\\003\\326\\337\\241\\272\\355\\075\\341\\377\\237\\352\\022oL\\362\\200\\334\\263\\204\\262\\311sa\\365\\001\\311r9\\262' >> .git/objects/a4/46e6f613c7e62edb69313f8fa476d89d8ced7a\nmygit cat-file -t a64af005f4a4848ec350986a2cebc587d9702d4b\nmygit cat-file -s a64af005f4a4848ec350986a2cebc587d9702d4b\nmygit cat-file -t a446e6f613c7e62edb69313f8fa476d89d8ced7a\nmygit cat-file -s a446e6f613c7e62edb69313f8fa476d89d8ced7a\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"cat-file\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\ntree\n145\ncommit\n181\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "cat-file with default fixture",
-      "stdin": "{\"op\":\"cat-file\",\"fixture\":\"default\"}\n",
+      "key": "prints-content-verbatim",
+      "name": "no newline is added",
+      "stdin": "mygit init\nmkdir -p .git/objects/69\nprintf 'x\\001K\\312\\311OR0\\264d\\310\\313W\\050\\051J\\314\\314\\311\\314KW\\310K\\055\\007\\322\\251\\000\\1769\\011\\223' > .git/objects/69/db55d99f68896760e56c209fbd5823dae98e66\nmygit cat-file -p 69db55d99f68896760e56c209fbd5823dae98e66\nprintf '|\\n'\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"cat-file\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\nno trailing newline|\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "cat-file with boundary fixture",
-      "stdin": "{\"op\":\"cat-file\",\"fixture\":\"boundary\"}\n",
+      "key": "binary-content-byte-for-byte",
+      "name": "binary blob round trip",
+      "stdin": "mygit init\nmkdir -p .git/objects/0b\nprintf 'x\\001K\\312\\311OR04f\\140\\140d\\372\\377\\217\\227\\213\\301\\3353\\244\\241\\036\\000\\100\\223\\006\\036' > .git/objects/0b/2d4cc1db08bf3dde70bb425017317319ef7dc0\nmygit cat-file -p 0b2d4cc1db08bf3dde70bb425017317319ef7dc0 > out.bin\nprintf '\\000\\001\\002\\377\\376\\015\\012\\000GIT\\200\\177' > expected.bin\nif cmp -s out.bin expected.bin; then echo \"identical\"; else echo \"different\"; fi\nmygit cat-file -s 0b2d4cc1db08bf3dde70bb425017317319ef7dc0\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"cat-file\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\nidentical\n13\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "cat-file with composite fixture",
-      "stdin": "{\"op\":\"cat-file\",\"fixture\":\"composite\"}\n",
+      "key": "inflates-dynamic-huffman",
+      "name": "dynamic Huffman object",
+      "stdin": "mygit init\nmkdir -p .git/objects/0e\nprintf 'x\\001\\215\\327\\073N\\003A\\024DQbV1\\033\\100\\352\\327\\377f76\\036\\221\\040\\133\\262\\235\\260\\173\\220\\310\\231\\023\\226t\\243\\223\\325\\371\\353v\\336j\\051\\371e\\277' > .git/objects/0e/8eb1f10923325b718aa9dd40553dbdc8e23450\nprintf '\\076\\357\\337\\133\\274o\\037\\267\\353\\363w\\274\\235\\056\\227\\373\\376x\\354\\227\\355\\361\\274\\335O\\237\\373\\353\\137\\222\\217\\223r\\234\\324\\343\\244\\035\\047\\3758\\031\\307\\311\\074N\\326q' >> .git/objects/0e/8eb1f10923325b718aa9dd40553dbdc8e23450\nprintf '\\022\\011\\032\\360\\015\\000\\016\\020\\016\\040\\0160\\016\\100\\016P\\016\\140\\016p\\316\\340\\234\\3019\\203s\\006\\347\\014\\316\\031\\23438gp\\316\\340\\234\\301\\271\\200s\\001\\347\\002\\316' >> .git/objects/0e/8eb1f10923325b718aa9dd40553dbdc8e23450\nprintf '\\005\\234\\0138\\027p\\056\\340\\134\\300\\271\\200s\\001\\347\\012\\316\\025\\234\\0538Wp\\256\\340\\134\\301\\271\\202s\\005\\347\\012\\316\\025\\234\\03387pn\\340\\334\\300\\271\\201s\\003' >> .git/objects/0e/8eb1f10923325b718aa9dd40553dbdc8e23450\nprintf '\\347\\006\\316\\015\\234\\03387p\\356\\340\\334\\301\\271\\203s\\007\\347\\016\\316\\035\\234\\0738wp\\356\\340\\334\\301y\\200\\363\\000\\347\\001\\316\\003\\234\\0078\\017p\\036\\340\\074\\300y' >> .git/objects/0e/8eb1f10923325b718aa9dd40553dbdc8e23450\nprintf '\\200\\363\\000\\347\\011\\316\\023\\234\\0478Op\\236\\340\\074\\301y\\202\\363\\004\\347\\011\\316\\023\\234\\0278\\057p\\136\\340\\274\\300y\\201\\363\\002\\347\\005\\316\\013\\234\\0278\\057p\\216\\004' >> .git/objects/0e/8eb1f10923325b718aa9dd40553dbdc8e23450\nprintf '\\320\\221\\100\\072\\022PG\\002\\353H\\200\\035\\011\\264\\043\\001w\\044\\360\\216\\004\\340\\221D\\334\\256\\241\\210\\3239\\244wH\\367\\220\\376\\041\\035Dz\\210t\\021\\345\\043\\306\\377\\047' >> .git/objects/0e/8eb1f10923325b718aa9dd40553dbdc8e23450\nprintf '\\361\\007\\013D\\042\\025' >> .git/objects/0e/8eb1f10923325b718aa9dd40553dbdc8e23450\ni=1\nwhile [ $i -le 120 ]; do\n  printf 'entry %d: content-addressed storage\\n' $i\n  i=$((i + 1))\ndone > expected.txt\nmygit cat-file -p 0e8eb1f10923325b718aa9dd40553dbdc8e23450 > out.txt\nif cmp -s out.txt expected.txt; then echo \"identical\"; else echo \"different\"; fi\nmygit cat-file -s 0e8eb1f10923325b718aa9dd40553dbdc8e23450\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"cat-file\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\nidentical\n4332\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "cat-file with nested fixture",
-      "stdin": "{\"op\":\"cat-file\",\"fixture\":\"nested\"}\n",
+      "key": "inflates-stored-blocks",
+      "name": "uncompressed deflate blocks",
+      "stdin": "mygit init\nmkdir -p .git/objects/9f\nprintf 'x\\001\\001\\043\\000\\334\\377blob\\04027\\000stored\\040without\\040compression\\012\\336\\302\\014\\312' > .git/objects/9f/8bfc2b758b2d6331d2c2ecb992e85c90b396b3\nmygit cat-file -p 9f8bfc2b758b2d6331d2c2ecb992e85c90b396b3\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"cat-file\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\nstored without compression\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "cat-file with sequential fixture",
-      "stdin": "{\"op\":\"cat-file\",\"fixture\":\"sequential\"}\n",
+      "key": "reads-back-own-objects",
+      "name": "round trip of hash-object -w",
+      "stdin": "mygit init\ni=1\nwhile [ $i -le 3000 ]; do\n  printf 'line %d: the quick brown fox jumps over the lazy dog\\n' $i\n  i=$((i + 1))\ndone > big.txt\nid=$(mygit hash-object -w big.txt)\nmygit cat-file -p \"$id\" > copy.txt\nif cmp -s big.txt copy.txt; then echo \"identical\"; else echo \"different\"; fi\nmygit cat-file -t \"$id\"\nmygit cat-file -s \"$id\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"cat-file\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\nidentical\nblob\n163893\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "cat-file with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"cat-file\",\"fixture\":\"concurrency\"}\n",
+      "key": "missing-object-fails",
+      "name": "unknown id fails",
+      "stdin": "mygit init\nmygit cat-file -p 0123456789abcdef0123456789abcdef01234567 || echo \"exit=$?\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"cat-file\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "Initialized empty Git repository in .git/\nexit=1\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
       }
     },
     {
-      "key": "case-10",
-      "name": "cat-file with resilience fixture",
-      "stdin": "{\"op\":\"cat-file\",\"fixture\":\"resilience\"}\n",
+      "key": "corrupt-object-fails",
+      "name": "non-zlib object file fails",
+      "stdin": "mygit init\nmkdir .git/objects/aa\nprintf 'this is not zlib' > .git/objects/aa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\nmygit cat-file -p aabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb || echo \"exit=$?\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"cat-file\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "Initialized empty Git repository in .git/\nexit=1\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
       }
     },
     {
-      "key": "case-11",
-      "name": "cat-file with large payload fixture",
-      "stdin": "{\"op\":\"cat-file\",\"fixture\":\"large-payload\"}\n",
+      "key": "rejects-invalid-arguments",
+      "name": "bad flag or missing id",
+      "stdin": "mygit init\nmkdir -p .git/objects/3b\nprintf 'x\\001K\\312\\311OR04b\\310H\\315\\311\\311W\\050\\317\\057\\312I\\341\\002\\000D\\021\\006\\211' > .git/objects/3b/18e512dba79e4c8300dd08aeb37f8e728b8dad\nmygit cat-file -p || echo \"exit=$?\"\nmygit cat-file -x 3b18e512dba79e4c8300dd08aeb37f8e728b8dad || echo \"exit=$?\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"cat-file\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "cat-file with unicode fixture",
-      "stdin": "{\"op\":\"cat-file\",\"fixture\":\"unicode\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"cat-file\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "cat-file with lower bound fixture",
-      "stdin": "{\"op\":\"cat-file\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"cat-file\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "cat-file with upper bound fixture",
-      "stdin": "{\"op\":\"cat-file\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"cat-file\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "cat-file with idempotent fixture",
-      "stdin": "{\"op\":\"cat-file\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"cat-file\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "cat-file with isolated fixture",
-      "stdin": "{\"op\":\"cat-file\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"cat-file\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "cat-file with warmup fixture",
-      "stdin": "{\"op\":\"cat-file\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"cat-file\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "cat-file with teardown fixture",
-      "stdin": "{\"op\":\"cat-file\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"cat-file\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "cat-file rejects malformed JSON",
-      "stdin": "{\"op\":\"cat-file\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "cat-file rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "cat-file rejects missing fixture",
-      "stdin": "{\"op\":\"cat-file\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "Initialized empty Git repository in .git/\nexit=1\nexit=1\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
       }
     }
   ]

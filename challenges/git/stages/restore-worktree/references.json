@@ -1,0 +1,7 @@
+{
+  "chmod": {
+    "go": "https://pkg.go.dev/os#Chmod",
+    "python": "https://docs.python.org/3/library/os.html#os.chmod",
+    "rust": "https://doc.rust-lang.org/std/fs/fn.set_permissions.html"
+  }
+}

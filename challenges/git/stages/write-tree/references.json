@@ -1,0 +1,12 @@
+{
+  "file-mode": {
+    "go": "https://pkg.go.dev/io/fs#FileMode",
+    "python": "https://docs.python.org/3/library/os.html#os.stat",
+    "rust": "https://doc.rust-lang.org/std/os/unix/fs/trait.PermissionsExt.html"
+  },
+  "read-dir": {
+    "go": "https://pkg.go.dev/os#ReadDir",
+    "python": "https://docs.python.org/3/library/os.html#os.scandir",
+    "rust": "https://doc.rust-lang.org/std/fs/fn.read_dir.html"
+  }
+}

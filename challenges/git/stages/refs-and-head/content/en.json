@@ -1,27 +1,16 @@
 {
   "title": "Refs and HEAD",
-  "summary": "Implement refs and head as one cumulative capability of the project.",
+  "summary": "Move branches with update-ref, read and switch HEAD with symbolic-ref, and resolve names with rev-parse.",
   "testLabels": {
-    "capability-contract": "Validates refs and head",
-    "case-02": "Validates Refs and HEAD with minimal fixture",
-    "case-03": "Validates Refs and HEAD with empty fixture",
-    "case-04": "Validates Refs and HEAD with default fixture",
-    "case-05": "Validates Refs and HEAD with boundary fixture",
-    "case-06": "Validates Refs and HEAD with composite fixture",
-    "case-07": "Validates Refs and HEAD with nested fixture",
-    "case-08": "Validates Refs and HEAD with sequential fixture",
-    "case-09": "Validates Refs and HEAD with concurrency and ordering fixture",
-    "case-10": "Validates Refs and HEAD with resilience fixture",
-    "case-11": "Validates Refs and HEAD with large payload fixture",
-    "case-12": "Validates Refs and HEAD with unicode fixture",
-    "case-13": "Validates Refs and HEAD with lower bound fixture",
-    "case-14": "Validates Refs and HEAD with upper bound fixture",
-    "case-15": "Validates Refs and HEAD with idempotent fixture",
-    "case-16": "Validates Refs and HEAD with isolated fixture",
-    "case-17": "Validates Refs and HEAD with warmup fixture",
-    "case-18": "Validates Refs and HEAD with teardown fixture",
-    "case-19": "Rejects malformed JSON in Refs and HEAD",
-    "case-20": "Rejects unknown operation in Refs and HEAD",
-    "case-21": "Rejects request without fixture in Refs and HEAD"
+    "update-ref-writes-branch-file": "update-ref writes the commit id and a newline to .git/refs/heads/main",
+    "rev-parse-resolves-names": "rev-parse resolves HEAD, a branch name, a full ref name and a full id",
+    "symbolic-ref-reads-head": "symbolic-ref HEAD prints the branch ref HEAD points to",
+    "update-ref-moves-branch": "Updating the branch again moves it; HEAD follows because it points to the branch",
+    "nested-branch-names": "Branch names with '/' create subdirectories under refs/heads",
+    "switch-head-to-unborn-branch": "symbolic-ref HEAD refs/heads/dev rewrites HEAD; rev-parse HEAD then fails (unborn branch)",
+    "detached-head": "A HEAD holding an id resolves directly; symbolic-ref HEAD then fails",
+    "update-ref-rejects-missing-object": "update-ref with an id without an object fails with exit code 1 and creates no ref",
+    "update-ref-rejects-non-commit": "A branch can only point to a commit: a tree id fails with exit code 1",
+    "rev-parse-unknown-name-fails": "rev-parse of an unknown name fails with exit code 1"
   }
 }

@@ -1,4 +1,4 @@
 {
   "title": "Trees",
-  "description": "Represent directories, write the working tree and read it back."
+  "description": "Encode and decode tree objects, then snapshot the whole working directory with write-tree."
 }

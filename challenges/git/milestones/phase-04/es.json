@@ -1,4 +1,4 @@
 {
   "title": "Volver atrás",
-  "description": "Checkout de un commit y reconstrucción del directorio de trabajo."
+  "description": "Restaura archivos desde HEAD y cambia de rama o de commit sin perder cambios locales."
 }

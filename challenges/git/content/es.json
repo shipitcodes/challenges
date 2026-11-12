@@ -1,22 +1,23 @@
 {
   "title": "Construye tu propio Git",
-  "summary": "Construye tu propio Git desde cero. Guarda blobs, trees y commits para entender los objetos direccionados por contenido y el control de versiones.",
+  "summary": "Construye tu propio Git desde cero. Guarda blobs, trees y commits que Git real puede leer, recorre el historial y cambia de rama sin perder trabajo.",
   "overview": [
-    "Proyecto en preparación: estamos completando y verificando el recorrido de implementación y sus pruebas. Las capacidades descritas son el objetivo del proyecto; todavía no está habilitado para comenzar.",
-    "Git tiene fama de complicado, pero su modelo de datos cabe en una pizarra: cuatro tipos de objeto, un hash y un grafo. Todo lo confuso está en la interfaz, no en el fondo.",
-    "En este reto implementas ese fondo. Crearás objetos, los escribirás comprimidos en .git/objects, construirás árboles a partir del directorio de trabajo, harás commits y recorrerás el historial. Y lo mejor: el Git de verdad podrá leer tu repositorio."
+    "Git tiene fama de complicado, pero su modelo de datos cabe en una pizarra: unos cuantos tipos de objeto, un hash y un grafo. Todo lo confuso está en la interfaz, no en el fondo.",
+    "En este reto construyes ese fondo como un programa de línea de comandos real, mygit. Escribirás en .git/objects objetos comprimidos con zlib y nombrados por SHA-1, guardarás fotos de directorios como trees, encadenarás commits en un historial, moverás ramas y HEAD, y reescribirás el directorio de trabajo a cualquier commit sin destruir cambios locales.",
+    "Cada prueba es un escenario corto de shell que ejecuta tu mygit en un directorio temporal y compara su salida byte por byte con lo que produce Git real. Algunos escenarios le entregan a tu programa objetos que comprimió Git real, así que lees los bytes de Git, no solo los tuyos. Y al terminar, git log, cat-file y fsck reales abren los repositorios que creas."
   ],
-  "whatYouBuild": "Una implementación de Git compatible a nivel de formato: init, hash-object, cat-file, write-tree, commit-tree, log y checkout. Escribe objetos comprimidos con zlib e identificados por SHA-1, y produce repositorios que el git oficial puede abrir sin quejarse.",
+  "whatYouBuild": "mygit, un Git de línea de comandos compatible a nivel de formato: init, hash-object, cat-file, mktree, ls-tree, write-tree, commit-tree, update-ref, symbolic-ref, rev-parse, commit, log, restore y checkout. Escribe objetos sueltos con los mismos ids y bytes que Git, así que git log, cat-file y fsck --strict reales abren sus repositorios. Límites deliberados: no hay área de preparación (commit toma la foto de todo el directorio de trabajo), solo se registran archivos normales, ejecutables y directorios, y los packfiles, las etiquetas, los remotos y los algoritmos de merge quedan fuera.",
   "whatYouLearn": [
-    "Qué es un almacén direccionado por contenido y por qué eso hace a Git íntegro por diseño.",
-    "Los cuatro objetos de Git —blob, tree, commit, tag— y su formato binario exacto.",
-    "Cómo el historial es un grafo dirigido acíclico y qué es de verdad una rama (un puntero).",
-    "A leer y escribir formatos binarios documentados, con compresión zlib de por medio."
+    "Qué es un almacén direccionado por contenido y por qué hace que el historial de Git delate cualquier alteración.",
+    "El formato exacto en bytes de blobs, trees y commits: encabezados, ids binarios crudos, el orden de Git y el envoltorio zlib que los rodea.",
+    "Cómo el historial es un grafo dirigido acíclico y qué son de verdad las ramas y HEAD: archivos pequeños que guardan un puntero.",
+    "Cómo guardar y restaurar la foto de un directorio, y cómo decide checkout cuándo cambiar de lugar destruiría trabajo que no está en ningún commit."
   ],
-  "whyItMatters": "Deja de memorizar comandos. Cuando sabes que un commit es un objeto que apunta a un árbol y a sus padres, un rebase, un cherry-pick o un reflog dejan de dar miedo: son movimientos de punteros sobre un grafo que ya tienes en la cabeza.",
+  "whyItMatters": "Deja de memorizar comandos. Cuando sabes que un commit es un objeto que apunta a un tree y a sus padres, y que una rama es un archivo de 41 bytes, un rebase, un cherry-pick o un HEAD separado dejan de dar miedo: son movimientos de punteros sobre un grafo que ya tienes en la cabeza.",
   "prerequisites": [
-    "Haber hecho al menos un reto previo con ficheros binarios o parsing.",
-    "Usar Git a diario como usuario (commit, branch, merge).",
-    "Saber manejar bytes y hexadecimal en tu lenguaje."
+    "Soltura con Go, Python o Rust: archivos, arreglos de bytes, argumentos de línea de comandos y variables de entorno.",
+    "Usar Git a diario como usuario (commit, branch, checkout).",
+    "Manejar bytes y hexadecimal; ayuda haber hecho antes un reto con un formato binario o un parser.",
+    "Linux o macOS con una shell POSIX (sh) para ejecutar el arnés de pruebas en local. Instalar Git es opcional, para comparar tu salida con la del original."
   ]
 }

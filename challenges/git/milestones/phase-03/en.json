@@ -1,4 +1,4 @@
 {
   "title": "Commits and history",
-  "description": "Commits with parents, refs, HEAD, and a log that walks the graph."
+  "description": "Commit objects with parents and identities, branches and HEAD, the commit command, and a log that walks the graph."
 }

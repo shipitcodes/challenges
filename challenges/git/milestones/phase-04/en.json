@@ -1,4 +1,4 @@
 {
   "title": "Going back",
-  "description": "Checking out a commit and rebuilding the working directory."
+  "description": "Restore files from HEAD and switch branches or commits without losing local changes."
 }

@@ -1,27 +1,15 @@
 {
   "title": "Restore the worktree",
-  "summary": "Implement restore the worktree as one cumulative capability of the project.",
+  "summary": "Discard local changes by rewriting files from HEAD's tree with restore <pathspec>.",
   "testLabels": {
-    "capability-contract": "Validates restore the worktree",
-    "case-02": "Validates Restore the worktree with minimal fixture",
-    "case-03": "Validates Restore the worktree with empty fixture",
-    "case-04": "Validates Restore the worktree with default fixture",
-    "case-05": "Validates Restore the worktree with boundary fixture",
-    "case-06": "Validates Restore the worktree with composite fixture",
-    "case-07": "Validates Restore the worktree with nested fixture",
-    "case-08": "Validates Restore the worktree with sequential fixture",
-    "case-09": "Validates Restore the worktree with concurrency and ordering fixture",
-    "case-10": "Validates Restore the worktree with resilience fixture",
-    "case-11": "Validates Restore the worktree with large payload fixture",
-    "case-12": "Validates Restore the worktree with unicode fixture",
-    "case-13": "Validates Restore the worktree with lower bound fixture",
-    "case-14": "Validates Restore the worktree with upper bound fixture",
-    "case-15": "Validates Restore the worktree with idempotent fixture",
-    "case-16": "Validates Restore the worktree with isolated fixture",
-    "case-17": "Validates Restore the worktree with warmup fixture",
-    "case-18": "Validates Restore the worktree with teardown fixture",
-    "case-19": "Rejects malformed JSON in Restore the worktree",
-    "case-20": "Rejects unknown operation in Restore the worktree",
-    "case-21": "Rejects request without fixture in Restore the worktree"
+    "restores-modified-file": "restore <file> puts back the content from HEAD (the latest commit, not the first)",
+    "restores-deleted-file": "restore recreates a deleted file",
+    "restores-directory": "A directory pathspec restores every file below it, recreating subdirectories",
+    "restore-dot-keeps-untracked": "restore . restores every tracked file and leaves untracked files alone",
+    "restores-file-modes": "restore resets the execute bit to what the tree records",
+    "unknown-pathspec-changes-nothing": "If any pathspec matches nothing, restore fails with exit code 1 before touching any file",
+    "pathspec-matches-whole-components": "A pathspec matches whole path components: src/l does not match src/lib",
+    "no-commit-fails": "restore in a repository without commits fails with exit code 1",
+    "pathspec-is-required": "restore without pathspecs fails with exit code 1"
   }
 }

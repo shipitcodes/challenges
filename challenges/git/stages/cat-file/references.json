@@ -1,0 +1,12 @@
+{
+  "binary-stdout": {
+    "go": "https://pkg.go.dev/os#File.Write",
+    "python": "https://docs.python.org/3/library/sys.html#sys.stdout",
+    "rust": "https://doc.rust-lang.org/std/io/trait.Write.html#method.write_all"
+  },
+  "zlib": {
+    "default": "https://www.rfc-editor.org/rfc/rfc1951",
+    "go": "https://pkg.go.dev/compress/zlib#NewReader",
+    "python": "https://docs.python.org/3/library/zlib.html#zlib.decompress"
+  }
+}

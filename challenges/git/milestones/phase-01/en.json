@@ -1,4 +1,4 @@
 {
   "title": "The object store",
-  "description": "init, writing zlib-compressed blobs and reading them back by hash."
+  "description": "init, then write blobs named by SHA-1 and compressed with zlib, and read any loose object back, including objects written by real Git."
 }
