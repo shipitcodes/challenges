@@ -1,212 +1,115 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 10000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "Call frames capability contract",
-      "stdin": "{\"op\":\"call-frames\",\"fixture\":\"representative\"}\n",
+      "key": "function-call",
+      "name": "Calls a function and uses its result",
+      "stdin": "run\nfn add(a: int, b: int) -> int {\n  return a + b;\n}\nprint add(2, 3);\nprint add(add(1, 1), 10);\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"call-frames\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "5\n12\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "call-frames with minimal fixture",
-      "stdin": "{\"op\":\"call-frames\",\"fixture\":\"minimal\"}\n",
+      "key": "recursive-factorial",
+      "name": "Recursion works and fact(13) wraps around",
+      "stdin": "run\nfn fact(n: int) -> int {\n  if n <= 1 {\n    return 1;\n  }\n  return n * fact(n - 1);\n}\nprint fact(10);\nprint fact(12);\nprint fact(13);\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"call-frames\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "3628800\n479001600\n1932053504\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "call-frames with empty fixture",
-      "stdin": "{\"op\":\"call-frames\",\"fixture\":\"empty\"}\n",
+      "key": "recursive-fibonacci",
+      "name": "Runs a doubly recursive function",
+      "stdin": "run\nfn fib(n: int) -> int {\n  if n < 2 {\n    return n;\n  }\n  return fib(n - 1) + fib(n - 2);\n}\nprint fib(20);\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"call-frames\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "6765\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "call-frames with default fixture",
-      "stdin": "{\"op\":\"call-frames\",\"fixture\":\"default\"}\n",
+      "key": "mutual-recursion",
+      "name": "Functions call each other through frames",
+      "stdin": "run\nfn isEven(n: int) -> bool {\n  if n == 0 { return true; }\n  return isOdd(n - 1);\n}\nfn isOdd(n: int) -> bool {\n  if n == 0 { return false; }\n  return isEven(n - 1);\n}\nprint isEven(10);\nprint isOdd(7);\nprint isEven(7);\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"call-frames\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "true\ntrue\nfalse\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "call-frames with boundary fixture",
-      "stdin": "{\"op\":\"call-frames\",\"fixture\":\"boundary\"}\n",
+      "key": "frames-isolate-locals",
+      "name": "Changing a parameter or local does not affect the caller",
+      "stdin": "run\nfn bump(n: int) -> int {\n  let local = n * 10;\n  n = n + 1;\n  return n + local;\n}\nlet n = 1;\nlet local = 5;\nprint bump(n);\nprint n;\nprint local;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"call-frames\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "12\n1\n5\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "call-frames with composite fixture",
-      "stdin": "{\"op\":\"call-frames\",\"fixture\":\"composite\"}\n",
+      "key": "left-to-right-evaluation",
+      "name": "Operands and arguments run left to right",
+      "stdin": "run\nfn trace(n: int) -> int {\n  print n;\n  return n;\n}\nfn sub(a: int, b: int) -> int {\n  return a - b;\n}\nprint trace(1) + trace(2) * trace(3);\nprint sub(trace(4), trace(5));\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"call-frames\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "1\n2\n3\n7\n4\n5\n-1\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "call-frames with nested fixture",
-      "stdin": "{\"op\":\"call-frames\",\"fixture\":\"nested\"}\n",
+      "key": "first-class-functions",
+      "name": "Passes, returns, stores, compares and prints functions",
+      "stdin": "run\nfn inc(n: int) -> int {\n  return n + 1;\n}\nfn dec(n: int) -> int {\n  return n - 1;\n}\nfn pick(up: bool) -> fn(int) -> int {\n  if up {\n    return inc;\n  }\n  return dec;\n}\nfn twice(g: fn(int) -> int, x: int) -> int {\n  return g(g(x));\n}\nlet f = pick(true);\nprint f(10);\nprint twice(pick(false), 10);\nprint f == inc;\nprint f;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"call-frames\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "11\n8\ntrue\n<fn inc>\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "call-frames with sequential fixture",
-      "stdin": "{\"op\":\"call-frames\",\"fixture\":\"sequential\"}\n",
+      "key": "void-functions-and-early-return",
+      "name": "A bare return leaves the loop and the function",
+      "stdin": "run\nfn countdown(n: int) {\n  while true {\n    if n == 0 {\n      return;\n    }\n    print n;\n    n = n - 1;\n  }\n}\ncountdown(3);\nprint 0;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"call-frames\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "3\n2\n1\n0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "call-frames with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"call-frames\",\"fixture\":\"concurrency\"}\n",
+      "key": "short-circuit-skips-call",
+      "name": "Short-circuit operators skip the right-hand call",
+      "stdin": "run\nfn noisy() -> bool {\n  print 99;\n  return true;\n}\nprint false && noisy();\nprint true || noisy();\nprint true && noisy();\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"call-frames\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "false\ntrue\n99\ntrue\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "call-frames with resilience fixture",
-      "stdin": "{\"op\":\"call-frames\",\"fixture\":\"resilience\"}\n",
+      "key": "runtime-error-stack-trace",
+      "name": "A runtime error prints one trace line per active frame",
+      "stdin": "run\nfn divide(a: int, b: int) -> int {\n  return a / b;\n}\nfn average(total: int, count: int) -> int {\n  return divide(total, count);\n}\nprint average(10, 2);\nprint average(10, 0);\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"call-frames\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "5\n",
+        "stderr_contains": "runtime error: division by zero\n  at divide (line 2)\n  at average (line 5)\n  at <main> (line 8)\n",
+        "exit_code": 70
+      }
+    },
+    {
+      "key": "deepest-allowed-recursion",
+      "name": "255 nested calls plus main fit in 256 frames",
+      "stdin": "run\nfn depth(n: int) -> int {\n  if n == 0 {\n    return 0;\n  }\n  return 1 + depth(n - 1);\n}\nprint depth(254);\n",
+      "expect": {
+        "stdout_equals": "254\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-11",
-      "name": "call-frames with large payload fixture",
-      "stdin": "{\"op\":\"call-frames\",\"fixture\":\"large-payload\"}\n",
+      "key": "stack-overflow",
+      "name": "The 257th frame is a stack overflow",
+      "stdin": "run\nfn depth(n: int) -> int {\n  if n == 0 {\n    return 0;\n  }\n  return 1 + depth(n - 1);\n}\nprint 1;\nprint depth(255);\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"call-frames\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "call-frames with unicode fixture",
-      "stdin": "{\"op\":\"call-frames\",\"fixture\":\"unicode\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"call-frames\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "call-frames with lower bound fixture",
-      "stdin": "{\"op\":\"call-frames\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"call-frames\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "call-frames with upper bound fixture",
-      "stdin": "{\"op\":\"call-frames\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"call-frames\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "call-frames with idempotent fixture",
-      "stdin": "{\"op\":\"call-frames\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"call-frames\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "call-frames with isolated fixture",
-      "stdin": "{\"op\":\"call-frames\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"call-frames\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "call-frames with warmup fixture",
-      "stdin": "{\"op\":\"call-frames\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"call-frames\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "call-frames with teardown fixture",
-      "stdin": "{\"op\":\"call-frames\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"call-frames\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "call-frames rejects malformed JSON",
-      "stdin": "{\"op\":\"call-frames\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "call-frames rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "call-frames rejects missing fixture",
-      "stdin": "{\"op\":\"call-frames\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "1\n",
+        "stderr_contains": "runtime error: stack overflow\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at depth (line 5)\n  at <main> (line 8)\n",
+        "exit_code": 70
       }
     }
   ]

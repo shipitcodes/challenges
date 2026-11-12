@@ -1,212 +1,78 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 10000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "Instruction set capability contract",
-      "stdin": "{\"op\":\"instruction-set\",\"fixture\":\"representative\"}\n",
+      "key": "print-literal",
+      "name": "Compiles print with a constant and ends main with HALT",
+      "stdin": "bytecode\nprint 42;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"instruction-set\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "chunk <main> params=0 locals=0 instructions=3 bytes=5\n0000 CONST 0 ; 42\n0003 PRINT\n0004 HALT\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "instruction-set with minimal fixture",
-      "stdin": "{\"op\":\"instruction-set\",\"fixture\":\"minimal\"}\n",
+      "key": "empty-program-halts",
+      "name": "An empty program compiles to HALT",
+      "stdin": "bytecode\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"instruction-set\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "chunk <main> params=0 locals=0 instructions=1 bytes=1\n0000 HALT\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "instruction-set with empty fixture",
-      "stdin": "{\"op\":\"instruction-set\",\"fixture\":\"empty\"}\n",
+      "key": "constant-pool-deduplication",
+      "name": "Reuses the pool index of a repeated constant",
+      "stdin": "bytecode\nprint 7;\nprint 8;\nprint 7;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"instruction-set\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "chunk <main> params=0 locals=0 instructions=7 bytes=13\n0000 CONST 0 ; 7\n0003 PRINT\n0004 CONST 1 ; 8\n0007 PRINT\n0008 CONST 0 ; 7\n0011 PRINT\n0012 HALT\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "instruction-set with default fixture",
-      "stdin": "{\"op\":\"instruction-set\",\"fixture\":\"default\"}\n",
+      "key": "booleans-without-pool",
+      "name": "Booleans use TRUE and FALSE instead of the pool",
+      "stdin": "bytecode\nprint true;\nprint false;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"instruction-set\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "chunk <main> params=0 locals=0 instructions=5 bytes=5\n0000 TRUE\n0001 PRINT\n0002 FALSE\n0003 PRINT\n0004 HALT\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "instruction-set with boundary fixture",
-      "stdin": "{\"op\":\"instruction-set\",\"fixture\":\"boundary\"}\n",
+      "key": "expression-statement-pops",
+      "name": "Expression statements discard their value with POP",
+      "stdin": "bytecode\n5;\ntrue;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"instruction-set\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "chunk <main> params=0 locals=0 instructions=5 bytes=7\n0000 CONST 0 ; 5\n0003 POP\n0004 TRUE\n0005 POP\n0006 HALT\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "instruction-set with composite fixture",
-      "stdin": "{\"op\":\"instruction-set\",\"fixture\":\"composite\"}\n",
+      "key": "extreme-literals",
+      "name": "Stores zero and the largest int in the pool",
+      "stdin": "bytecode\nprint 0;\nprint 2147483647;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"instruction-set\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "chunk <main> params=0 locals=0 instructions=5 bytes=9\n0000 CONST 0 ; 0\n0003 PRINT\n0004 CONST 1 ; 2147483647\n0007 PRINT\n0008 HALT\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "instruction-set with nested fixture",
-      "stdin": "{\"op\":\"instruction-set\",\"fixture\":\"nested\"}\n",
+      "key": "wide-constant-index",
+      "name": "Constant indexes above 255 use the full two-byte operand",
+      "stdin": "bytecode\nprint 1000;\nprint 1001;\nprint 1002;\nprint 1003;\nprint 1004;\nprint 1005;\nprint 1006;\nprint 1007;\nprint 1008;\nprint 1009;\nprint 1010;\nprint 1011;\nprint 1012;\nprint 1013;\nprint 1014;\nprint 1015;\nprint 1016;\nprint 1017;\nprint 1018;\nprint 1019;\nprint 1020;\nprint 1021;\nprint 1022;\nprint 1023;\nprint 1024;\nprint 1025;\nprint 1026;\nprint 1027;\nprint 1028;\nprint 1029;\nprint 1030;\nprint 1031;\nprint 1032;\nprint 1033;\nprint 1034;\nprint 1035;\nprint 1036;\nprint 1037;\nprint 1038;\nprint 1039;\nprint 1040;\nprint 1041;\nprint 1042;\nprint 1043;\nprint 1044;\nprint 1045;\nprint 1046;\nprint 1047;\nprint 1048;\nprint 1049;\nprint 1050;\nprint 1051;\nprint 1052;\nprint 1053;\nprint 1054;\nprint 1055;\nprint 1056;\nprint 1057;\nprint 1058;\nprint 1059;\nprint 1060;\nprint 1061;\nprint 1062;\nprint 1063;\nprint 1064;\nprint 1065;\nprint 1066;\nprint 1067;\nprint 1068;\nprint 1069;\nprint 1070;\nprint 1071;\nprint 1072;\nprint 1073;\nprint 1074;\nprint 1075;\nprint 1076;\nprint 1077;\nprint 1078;\nprint 1079;\nprint 1080;\nprint 1081;\nprint 1082;\nprint 1083;\nprint 1084;\nprint 1085;\nprint 1086;\nprint 1087;\nprint 1088;\nprint 1089;\nprint 1090;\nprint 1091;\nprint 1092;\nprint 1093;\nprint 1094;\nprint 1095;\nprint 1096;\nprint 1097;\nprint 1098;\nprint 1099;\nprint 1100;\nprint 1101;\nprint 1102;\nprint 1103;\nprint 1104;\nprint 1105;\nprint 1106;\nprint 1107;\nprint 1108;\nprint 1109;\nprint 1110;\nprint 1111;\nprint 1112;\nprint 1113;\nprint 1114;\nprint 1115;\nprint 1116;\nprint 1117;\nprint 1118;\nprint 1119;\nprint 1120;\nprint 1121;\nprint 1122;\nprint 1123;\nprint 1124;\nprint 1125;\nprint 1126;\nprint 1127;\nprint 1128;\nprint 1129;\nprint 1130;\nprint 1131;\nprint 1132;\nprint 1133;\nprint 1134;\nprint 1135;\nprint 1136;\nprint 1137;\nprint 1138;\nprint 1139;\nprint 1140;\nprint 1141;\nprint 1142;\nprint 1143;\nprint 1144;\nprint 1145;\nprint 1146;\nprint 1147;\nprint 1148;\nprint 1149;\nprint 1150;\nprint 1151;\nprint 1152;\nprint 1153;\nprint 1154;\nprint 1155;\nprint 1156;\nprint 1157;\nprint 1158;\nprint 1159;\nprint 1160;\nprint 1161;\nprint 1162;\nprint 1163;\nprint 1164;\nprint 1165;\nprint 1166;\nprint 1167;\nprint 1168;\nprint 1169;\nprint 1170;\nprint 1171;\nprint 1172;\nprint 1173;\nprint 1174;\nprint 1175;\nprint 1176;\nprint 1177;\nprint 1178;\nprint 1179;\nprint 1180;\nprint 1181;\nprint 1182;\nprint 1183;\nprint 1184;\nprint 1185;\nprint 1186;\nprint 1187;\nprint 1188;\nprint 1189;\nprint 1190;\nprint 1191;\nprint 1192;\nprint 1193;\nprint 1194;\nprint 1195;\nprint 1196;\nprint 1197;\nprint 1198;\nprint 1199;\nprint 1200;\nprint 1201;\nprint 1202;\nprint 1203;\nprint 1204;\nprint 1205;\nprint 1206;\nprint 1207;\nprint 1208;\nprint 1209;\nprint 1210;\nprint 1211;\nprint 1212;\nprint 1213;\nprint 1214;\nprint 1215;\nprint 1216;\nprint 1217;\nprint 1218;\nprint 1219;\nprint 1220;\nprint 1221;\nprint 1222;\nprint 1223;\nprint 1224;\nprint 1225;\nprint 1226;\nprint 1227;\nprint 1228;\nprint 1229;\nprint 1230;\nprint 1231;\nprint 1232;\nprint 1233;\nprint 1234;\nprint 1235;\nprint 1236;\nprint 1237;\nprint 1238;\nprint 1239;\nprint 1240;\nprint 1241;\nprint 1242;\nprint 1243;\nprint 1244;\nprint 1245;\nprint 1246;\nprint 1247;\nprint 1248;\nprint 1249;\nprint 1250;\nprint 1251;\nprint 1252;\nprint 1253;\nprint 1254;\nprint 1255;\nprint 1256;\nprint 1257;\nprint 1258;\nprint 1259;\nprint 1000;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"instruction-set\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "chunk <main> params=0 locals=0 instructions=523 bytes=1045\n0000 CONST 0 ; 1000\n0003 PRINT\n0004 CONST 1 ; 1001\n0007 PRINT\n0008 CONST 2 ; 1002\n0011 PRINT\n0012 CONST 3 ; 1003\n0015 PRINT\n0016 CONST 4 ; 1004\n0019 PRINT\n0020 CONST 5 ; 1005\n0023 PRINT\n0024 CONST 6 ; 1006\n0027 PRINT\n0028 CONST 7 ; 1007\n0031 PRINT\n0032 CONST 8 ; 1008\n0035 PRINT\n0036 CONST 9 ; 1009\n0039 PRINT\n0040 CONST 10 ; 1010\n0043 PRINT\n0044 CONST 11 ; 1011\n0047 PRINT\n0048 CONST 12 ; 1012\n0051 PRINT\n0052 CONST 13 ; 1013\n0055 PRINT\n0056 CONST 14 ; 1014\n0059 PRINT\n0060 CONST 15 ; 1015\n0063 PRINT\n0064 CONST 16 ; 1016\n0067 PRINT\n0068 CONST 17 ; 1017\n0071 PRINT\n0072 CONST 18 ; 1018\n0075 PRINT\n0076 CONST 19 ; 1019\n0079 PRINT\n0080 CONST 20 ; 1020\n0083 PRINT\n0084 CONST 21 ; 1021\n0087 PRINT\n0088 CONST 22 ; 1022\n0091 PRINT\n0092 CONST 23 ; 1023\n0095 PRINT\n0096 CONST 24 ; 1024\n0099 PRINT\n0100 CONST 25 ; 1025\n0103 PRINT\n0104 CONST 26 ; 1026\n0107 PRINT\n0108 CONST 27 ; 1027\n0111 PRINT\n0112 CONST 28 ; 1028\n0115 PRINT\n0116 CONST 29 ; 1029\n0119 PRINT\n0120 CONST 30 ; 1030\n0123 PRINT\n0124 CONST 31 ; 1031\n0127 PRINT\n0128 CONST 32 ; 1032\n0131 PRINT\n0132 CONST 33 ; 1033\n0135 PRINT\n0136 CONST 34 ; 1034\n0139 PRINT\n0140 CONST 35 ; 1035\n0143 PRINT\n0144 CONST 36 ; 1036\n0147 PRINT\n0148 CONST 37 ; 1037\n0151 PRINT\n0152 CONST 38 ; 1038\n0155 PRINT\n0156 CONST 39 ; 1039\n0159 PRINT\n0160 CONST 40 ; 1040\n0163 PRINT\n0164 CONST 41 ; 1041\n0167 PRINT\n0168 CONST 42 ; 1042\n0171 PRINT\n0172 CONST 43 ; 1043\n0175 PRINT\n0176 CONST 44 ; 1044\n0179 PRINT\n0180 CONST 45 ; 1045\n0183 PRINT\n0184 CONST 46 ; 1046\n0187 PRINT\n0188 CONST 47 ; 1047\n0191 PRINT\n0192 CONST 48 ; 1048\n0195 PRINT\n0196 CONST 49 ; 1049\n0199 PRINT\n0200 CONST 50 ; 1050\n0203 PRINT\n0204 CONST 51 ; 1051\n0207 PRINT\n0208 CONST 52 ; 1052\n0211 PRINT\n0212 CONST 53 ; 1053\n0215 PRINT\n0216 CONST 54 ; 1054\n0219 PRINT\n0220 CONST 55 ; 1055\n0223 PRINT\n0224 CONST 56 ; 1056\n0227 PRINT\n0228 CONST 57 ; 1057\n0231 PRINT\n0232 CONST 58 ; 1058\n0235 PRINT\n0236 CONST 59 ; 1059\n0239 PRINT\n0240 CONST 60 ; 1060\n0243 PRINT\n0244 CONST 61 ; 1061\n0247 PRINT\n0248 CONST 62 ; 1062\n0251 PRINT\n0252 CONST 63 ; 1063\n0255 PRINT\n0256 CONST 64 ; 1064\n0259 PRINT\n0260 CONST 65 ; 1065\n0263 PRINT\n0264 CONST 66 ; 1066\n0267 PRINT\n0268 CONST 67 ; 1067\n0271 PRINT\n0272 CONST 68 ; 1068\n0275 PRINT\n0276 CONST 69 ; 1069\n0279 PRINT\n0280 CONST 70 ; 1070\n0283 PRINT\n0284 CONST 71 ; 1071\n0287 PRINT\n0288 CONST 72 ; 1072\n0291 PRINT\n0292 CONST 73 ; 1073\n0295 PRINT\n0296 CONST 74 ; 1074\n0299 PRINT\n0300 CONST 75 ; 1075\n0303 PRINT\n0304 CONST 76 ; 1076\n0307 PRINT\n0308 CONST 77 ; 1077\n0311 PRINT\n0312 CONST 78 ; 1078\n0315 PRINT\n0316 CONST 79 ; 1079\n0319 PRINT\n0320 CONST 80 ; 1080\n0323 PRINT\n0324 CONST 81 ; 1081\n0327 PRINT\n0328 CONST 82 ; 1082\n0331 PRINT\n0332 CONST 83 ; 1083\n0335 PRINT\n0336 CONST 84 ; 1084\n0339 PRINT\n0340 CONST 85 ; 1085\n0343 PRINT\n0344 CONST 86 ; 1086\n0347 PRINT\n0348 CONST 87 ; 1087\n0351 PRINT\n0352 CONST 88 ; 1088\n0355 PRINT\n0356 CONST 89 ; 1089\n0359 PRINT\n0360 CONST 90 ; 1090\n0363 PRINT\n0364 CONST 91 ; 1091\n0367 PRINT\n0368 CONST 92 ; 1092\n0371 PRINT\n0372 CONST 93 ; 1093\n0375 PRINT\n0376 CONST 94 ; 1094\n0379 PRINT\n0380 CONST 95 ; 1095\n0383 PRINT\n0384 CONST 96 ; 1096\n0387 PRINT\n0388 CONST 97 ; 1097\n0391 PRINT\n0392 CONST 98 ; 1098\n0395 PRINT\n0396 CONST 99 ; 1099\n0399 PRINT\n0400 CONST 100 ; 1100\n0403 PRINT\n0404 CONST 101 ; 1101\n0407 PRINT\n0408 CONST 102 ; 1102\n0411 PRINT\n0412 CONST 103 ; 1103\n0415 PRINT\n0416 CONST 104 ; 1104\n0419 PRINT\n0420 CONST 105 ; 1105\n0423 PRINT\n0424 CONST 106 ; 1106\n0427 PRINT\n0428 CONST 107 ; 1107\n0431 PRINT\n0432 CONST 108 ; 1108\n0435 PRINT\n0436 CONST 109 ; 1109\n0439 PRINT\n0440 CONST 110 ; 1110\n0443 PRINT\n0444 CONST 111 ; 1111\n0447 PRINT\n0448 CONST 112 ; 1112\n0451 PRINT\n0452 CONST 113 ; 1113\n0455 PRINT\n0456 CONST 114 ; 1114\n0459 PRINT\n0460 CONST 115 ; 1115\n0463 PRINT\n0464 CONST 116 ; 1116\n0467 PRINT\n0468 CONST 117 ; 1117\n0471 PRINT\n0472 CONST 118 ; 1118\n0475 PRINT\n0476 CONST 119 ; 1119\n0479 PRINT\n0480 CONST 120 ; 1120\n0483 PRINT\n0484 CONST 121 ; 1121\n0487 PRINT\n0488 CONST 122 ; 1122\n0491 PRINT\n0492 CONST 123 ; 1123\n0495 PRINT\n0496 CONST 124 ; 1124\n0499 PRINT\n0500 CONST 125 ; 1125\n0503 PRINT\n0504 CONST 126 ; 1126\n0507 PRINT\n0508 CONST 127 ; 1127\n0511 PRINT\n0512 CONST 128 ; 1128\n0515 PRINT\n0516 CONST 129 ; 1129\n0519 PRINT\n0520 CONST 130 ; 1130\n0523 PRINT\n0524 CONST 131 ; 1131\n0527 PRINT\n0528 CONST 132 ; 1132\n0531 PRINT\n0532 CONST 133 ; 1133\n0535 PRINT\n0536 CONST 134 ; 1134\n0539 PRINT\n0540 CONST 135 ; 1135\n0543 PRINT\n0544 CONST 136 ; 1136\n0547 PRINT\n0548 CONST 137 ; 1137\n0551 PRINT\n0552 CONST 138 ; 1138\n0555 PRINT\n0556 CONST 139 ; 1139\n0559 PRINT\n0560 CONST 140 ; 1140\n0563 PRINT\n0564 CONST 141 ; 1141\n0567 PRINT\n0568 CONST 142 ; 1142\n0571 PRINT\n0572 CONST 143 ; 1143\n0575 PRINT\n0576 CONST 144 ; 1144\n0579 PRINT\n0580 CONST 145 ; 1145\n0583 PRINT\n0584 CONST 146 ; 1146\n0587 PRINT\n0588 CONST 147 ; 1147\n0591 PRINT\n0592 CONST 148 ; 1148\n0595 PRINT\n0596 CONST 149 ; 1149\n0599 PRINT\n0600 CONST 150 ; 1150\n0603 PRINT\n0604 CONST 151 ; 1151\n0607 PRINT\n0608 CONST 152 ; 1152\n0611 PRINT\n0612 CONST 153 ; 1153\n0615 PRINT\n0616 CONST 154 ; 1154\n0619 PRINT\n0620 CONST 155 ; 1155\n0623 PRINT\n0624 CONST 156 ; 1156\n0627 PRINT\n0628 CONST 157 ; 1157\n0631 PRINT\n0632 CONST 158 ; 1158\n0635 PRINT\n0636 CONST 159 ; 1159\n0639 PRINT\n0640 CONST 160 ; 1160\n0643 PRINT\n0644 CONST 161 ; 1161\n0647 PRINT\n0648 CONST 162 ; 1162\n0651 PRINT\n0652 CONST 163 ; 1163\n0655 PRINT\n0656 CONST 164 ; 1164\n0659 PRINT\n0660 CONST 165 ; 1165\n0663 PRINT\n0664 CONST 166 ; 1166\n0667 PRINT\n0668 CONST 167 ; 1167\n0671 PRINT\n0672 CONST 168 ; 1168\n0675 PRINT\n0676 CONST 169 ; 1169\n0679 PRINT\n0680 CONST 170 ; 1170\n0683 PRINT\n0684 CONST 171 ; 1171\n0687 PRINT\n0688 CONST 172 ; 1172\n0691 PRINT\n0692 CONST 173 ; 1173\n0695 PRINT\n0696 CONST 174 ; 1174\n0699 PRINT\n0700 CONST 175 ; 1175\n0703 PRINT\n0704 CONST 176 ; 1176\n0707 PRINT\n0708 CONST 177 ; 1177\n0711 PRINT\n0712 CONST 178 ; 1178\n0715 PRINT\n0716 CONST 179 ; 1179\n0719 PRINT\n0720 CONST 180 ; 1180\n0723 PRINT\n0724 CONST 181 ; 1181\n0727 PRINT\n0728 CONST 182 ; 1182\n0731 PRINT\n0732 CONST 183 ; 1183\n0735 PRINT\n0736 CONST 184 ; 1184\n0739 PRINT\n0740 CONST 185 ; 1185\n0743 PRINT\n0744 CONST 186 ; 1186\n0747 PRINT\n0748 CONST 187 ; 1187\n0751 PRINT\n0752 CONST 188 ; 1188\n0755 PRINT\n0756 CONST 189 ; 1189\n0759 PRINT\n0760 CONST 190 ; 1190\n0763 PRINT\n0764 CONST 191 ; 1191\n0767 PRINT\n0768 CONST 192 ; 1192\n0771 PRINT\n0772 CONST 193 ; 1193\n0775 PRINT\n0776 CONST 194 ; 1194\n0779 PRINT\n0780 CONST 195 ; 1195\n0783 PRINT\n0784 CONST 196 ; 1196\n0787 PRINT\n0788 CONST 197 ; 1197\n0791 PRINT\n0792 CONST 198 ; 1198\n0795 PRINT\n0796 CONST 199 ; 1199\n0799 PRINT\n0800 CONST 200 ; 1200\n0803 PRINT\n0804 CONST 201 ; 1201\n0807 PRINT\n0808 CONST 202 ; 1202\n0811 PRINT\n0812 CONST 203 ; 1203\n0815 PRINT\n0816 CONST 204 ; 1204\n0819 PRINT\n0820 CONST 205 ; 1205\n0823 PRINT\n0824 CONST 206 ; 1206\n0827 PRINT\n0828 CONST 207 ; 1207\n0831 PRINT\n0832 CONST 208 ; 1208\n0835 PRINT\n0836 CONST 209 ; 1209\n0839 PRINT\n0840 CONST 210 ; 1210\n0843 PRINT\n0844 CONST 211 ; 1211\n0847 PRINT\n0848 CONST 212 ; 1212\n0851 PRINT\n0852 CONST 213 ; 1213\n0855 PRINT\n0856 CONST 214 ; 1214\n0859 PRINT\n0860 CONST 215 ; 1215\n0863 PRINT\n0864 CONST 216 ; 1216\n0867 PRINT\n0868 CONST 217 ; 1217\n0871 PRINT\n0872 CONST 218 ; 1218\n0875 PRINT\n0876 CONST 219 ; 1219\n0879 PRINT\n0880 CONST 220 ; 1220\n0883 PRINT\n0884 CONST 221 ; 1221\n0887 PRINT\n0888 CONST 222 ; 1222\n0891 PRINT\n0892 CONST 223 ; 1223\n0895 PRINT\n0896 CONST 224 ; 1224\n0899 PRINT\n0900 CONST 225 ; 1225\n0903 PRINT\n0904 CONST 226 ; 1226\n0907 PRINT\n0908 CONST 227 ; 1227\n0911 PRINT\n0912 CONST 228 ; 1228\n0915 PRINT\n0916 CONST 229 ; 1229\n0919 PRINT\n0920 CONST 230 ; 1230\n0923 PRINT\n0924 CONST 231 ; 1231\n0927 PRINT\n0928 CONST 232 ; 1232\n0931 PRINT\n0932 CONST 233 ; 1233\n0935 PRINT\n0936 CONST 234 ; 1234\n0939 PRINT\n0940 CONST 235 ; 1235\n0943 PRINT\n0944 CONST 236 ; 1236\n0947 PRINT\n0948 CONST 237 ; 1237\n0951 PRINT\n0952 CONST 238 ; 1238\n0955 PRINT\n0956 CONST 239 ; 1239\n0959 PRINT\n0960 CONST 240 ; 1240\n0963 PRINT\n0964 CONST 241 ; 1241\n0967 PRINT\n0968 CONST 242 ; 1242\n0971 PRINT\n0972 CONST 243 ; 1243\n0975 PRINT\n0976 CONST 244 ; 1244\n0979 PRINT\n0980 CONST 245 ; 1245\n0983 PRINT\n0984 CONST 246 ; 1246\n0987 PRINT\n0988 CONST 247 ; 1247\n0991 PRINT\n0992 CONST 248 ; 1248\n0995 PRINT\n0996 CONST 249 ; 1249\n0999 PRINT\n1000 CONST 250 ; 1250\n1003 PRINT\n1004 CONST 251 ; 1251\n1007 PRINT\n1008 CONST 252 ; 1252\n1011 PRINT\n1012 CONST 253 ; 1253\n1015 PRINT\n1016 CONST 254 ; 1254\n1019 PRINT\n1020 CONST 255 ; 1255\n1023 PRINT\n1024 CONST 256 ; 1256\n1027 PRINT\n1028 CONST 257 ; 1257\n1031 PRINT\n1032 CONST 258 ; 1258\n1035 PRINT\n1036 CONST 259 ; 1259\n1039 PRINT\n1040 CONST 0 ; 1000\n1043 PRINT\n1044 HALT\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "instruction-set with sequential fixture",
-      "stdin": "{\"op\":\"instruction-set\",\"fixture\":\"sequential\"}\n",
+      "key": "errors-prevent-codegen",
+      "name": "Programs with errors produce no bytecode",
+      "stdin": "bytecode\nprint 1;\nprint nope;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"instruction-set\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-09",
-      "name": "instruction-set with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"instruction-set\",\"fixture\":\"concurrency\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"instruction-set\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-10",
-      "name": "instruction-set with resilience fixture",
-      "stdin": "{\"op\":\"instruction-set\",\"fixture\":\"resilience\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"instruction-set\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "instruction-set with large payload fixture",
-      "stdin": "{\"op\":\"instruction-set\",\"fixture\":\"large-payload\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"instruction-set\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "instruction-set with unicode fixture",
-      "stdin": "{\"op\":\"instruction-set\",\"fixture\":\"unicode\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"instruction-set\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "instruction-set with lower bound fixture",
-      "stdin": "{\"op\":\"instruction-set\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"instruction-set\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "instruction-set with upper bound fixture",
-      "stdin": "{\"op\":\"instruction-set\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"instruction-set\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "instruction-set with idempotent fixture",
-      "stdin": "{\"op\":\"instruction-set\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"instruction-set\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "instruction-set with isolated fixture",
-      "stdin": "{\"op\":\"instruction-set\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"instruction-set\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "instruction-set with warmup fixture",
-      "stdin": "{\"op\":\"instruction-set\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"instruction-set\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "instruction-set with teardown fixture",
-      "stdin": "{\"op\":\"instruction-set\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"instruction-set\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "instruction-set rejects malformed JSON",
-      "stdin": "{\"op\":\"instruction-set\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "instruction-set rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "instruction-set rejects missing fixture",
-      "stdin": "{\"op\":\"instruction-set\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "",
+        "stderr_contains": "2:7: error: undefined name 'nope'\n",
+        "exit_code": 65
       }
     }
   ]

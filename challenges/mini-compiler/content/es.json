@@ -2,21 +2,23 @@
   "title": "Construye tu propio compilador",
   "summary": "Construye un compilador desde cero. Transforma código fuente en bytecode con análisis léxico, AST, análisis semántico, generación de código y una máquina virtual.",
   "overview": [
-    "Proyecto en preparación: estamos completando y verificando el recorrido de implementación y sus pruebas. Las capacidades descritas son el objetivo del proyecto; todavía no está habilitado para comenzar.",
-    "Es el reto más largo del catálogo y el que más cosas junta: un lenguaje propio, con su compilador y su máquina virtual, construidos de principio a fin.",
-    "Pasarás del texto a los tokens, de los tokens a un árbol, del árbol a una representación con tipos comprobados, de ahí a bytecode y, finalmente, a una máquina de pila que lo ejecuta. Terminarás corriendo programas escritos en un lenguaje que has diseñado tú."
+    "Es el reto más largo del catálogo y el que más cosas junta: un lenguaje pequeño con tipos estáticos, Mini, con su compilador y su máquina virtual, construidos de principio a fin y sin bibliotecas externas.",
+    "Pasarás del texto a los tokens, de los tokens a un árbol, del árbol a un programa con nombres, tipos y caminos de ejecución comprobados, de ahí a bytecode y, finalmente, a una máquina de pila que lo ejecuta. Cada fase tiene su propio modo de salida, así que las pruebas observan exactamente la capa que estás construyendo.",
+    "Terminarás corriendo programas recursivos y funciones de primera clase en tu propia VM, con errores de compilación que señalan la línea exacta y un optimizador cuyo efecto se mide en instrucciones."
   ],
-  "whatYouBuild": "Un compilador completo y su runtime: lexer, parser con precedencia de operadores, árbol de sintaxis, resolución de nombres y comprobación de tipos, generación de bytecode, una máquina virtual de pila con marcos de llamada, funciones de primera clase y un par de optimizaciones medibles.",
+  "whatYouBuild": "Un compilador completo y su runtime para Mini: lexer con posiciones exactas, parser con precedencia de operadores, árbol de sintaxis, resolución de nombres y comprobación de tipos, análisis de flujo, diagnósticos con contexto, generación de bytecode, una máquina virtual de pila con marcos de llamada, funciones de primera clase y dos optimizaciones medibles: plegado de constantes y eliminación de código y saltos inútiles.",
   "whatYouLearn": [
-    "Las fases de un compilador de verdad y por qué están separadas.",
-    "Cómo se resuelven ámbitos y tipos antes de generar una sola instrucción.",
-    "Diseño de un conjunto de instrucciones y de una máquina de pila que lo ejecuta.",
-    "A dar errores de compilación útiles, que es la mitad del trabajo de un lenguaje."
+    "Las fases de un compilador de verdad, por qué están separadas y cómo se observa cada una.",
+    "Cómo se resuelven ámbitos, tipos y caminos de ejecución antes de generar una sola instrucción.",
+    "Diseño de un conjunto de instrucciones, saltos con parcheo y una máquina de pila con marcos de llamada.",
+    "A dar errores de compilación útiles, que es la mitad del trabajo de un lenguaje.",
+    "Cómo medir una optimización y comprobar que no cambia lo que hace el programa."
   ],
   "whyItMatters": "Es el proyecto que cierra el círculo: después de construir un compilador y su VM, ningún lenguaje vuelve a ser una caja negra. Entiendes qué cuesta cada construcción, por qué existen ciertas restricciones y cómo se comporta tu código antes de ejecutarlo.",
   "prerequisites": [
-    "Haber hecho antes el intérprete de Lisp o un parser no trivial.",
+    "Recomendado: haber hecho antes el intérprete de Lisp o un parser no trivial.",
     "Comodidad con estructuras de árbol, recursión y máquinas de estados.",
+    "Linux o macOS con la herramienta de tu lenguaje: rustc para Rust, un compilador C++20 (c++) para C++ o Node.js 22.18 o posterior para TypeScript. Solo se usa la biblioteca estándar.",
     "Reserva tiempo: son unas 30 horas repartidas en 16 etapas."
   ]
 }

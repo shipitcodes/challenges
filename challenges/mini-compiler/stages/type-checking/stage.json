@@ -3,5 +3,6 @@
   "slug": "type-checking",
   "position": 7,
   "milestoneKey": "phase-02",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }

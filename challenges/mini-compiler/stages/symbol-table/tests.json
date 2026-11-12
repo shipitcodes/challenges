@@ -1,212 +1,140 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 10000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "Symbol table capability contract",
-      "stdin": "{\"op\":\"symbol-table\",\"fixture\":\"representative\"}\n",
+      "key": "uses-and-assignments",
+      "name": "Lists every use, including assignment targets",
+      "stdin": "symbols\nlet total = 0;\nlet step = 2;\ntotal = total + step;\nprint total;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"symbol-table\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "3:1 total -> 1:5 var\n3:9 total -> 1:5 var\n3:17 step -> 2:5 var\n4:7 total -> 1:5 var\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "symbol-table with minimal fixture",
-      "stdin": "{\"op\":\"symbol-table\",\"fixture\":\"minimal\"}\n",
+      "key": "block-shadowing",
+      "name": "Inner declarations shadow outer ones only inside their block",
+      "stdin": "symbols\nlet x = 1;\n{\n  let x = 2;\n  print x;\n}\nprint x;\n{\n  let x = 3;\n  print x;\n}\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"symbol-table\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "4:9 x -> 3:7 var\n6:7 x -> 1:5 var\n9:9 x -> 8:7 var\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "symbol-table with empty fixture",
-      "stdin": "{\"op\":\"symbol-table\",\"fixture\":\"empty\"}\n",
+      "key": "initializer-sees-outer-name",
+      "name": "An initializer still sees the outer variable",
+      "stdin": "symbols\nlet x = 1;\n{\n  let x = x + 1;\n  print x;\n}\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"symbol-table\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "3:11 x -> 1:5 var\n4:9 x -> 3:7 var\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "symbol-table with default fixture",
-      "stdin": "{\"op\":\"symbol-table\",\"fixture\":\"default\"}\n",
+      "key": "functions-are-hoisted",
+      "name": "Functions are visible before their declaration",
+      "stdin": "symbols\nprint isEven(4);\nfn isEven(n: int) -> bool {\n  if n == 0 { return true; }\n  return isOdd(n - 1);\n}\nfn isOdd(n: int) -> bool {\n  if n == 0 { return false; }\n  return isEven(n - 1);\n}\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"symbol-table\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "1:7 isEven -> 2:4 fn\n3:6 n -> 2:11 param\n4:10 isOdd -> 6:4 fn\n4:16 n -> 2:11 param\n7:6 n -> 6:10 param\n8:10 isEven -> 2:4 fn\n8:17 n -> 6:10 param\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "symbol-table with boundary fixture",
-      "stdin": "{\"op\":\"symbol-table\",\"fixture\":\"boundary\"}\n",
+      "key": "params-and-locals",
+      "name": "Parameters and locals resolve inside the function; a local may shadow the function name",
+      "stdin": "symbols\nfn area(w: int, h: int) -> int {\n  let area = w * h;\n  return area;\n}\nprint area(2, 3);\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"symbol-table\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "2:14 w -> 1:9 param\n2:18 h -> 1:17 param\n3:10 area -> 2:7 var\n5:7 area -> 1:4 fn\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "symbol-table with composite fixture",
-      "stdin": "{\"op\":\"symbol-table\",\"fixture\":\"composite\"}\n",
+      "key": "undefined-name",
+      "name": "Reports an undefined name",
+      "stdin": "symbols\nlet a = 1;\nprint a + b;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"symbol-table\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "2:11: error: undefined name 'b'\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-07",
-      "name": "symbol-table with nested fixture",
-      "stdin": "{\"op\":\"symbol-table\",\"fixture\":\"nested\"}\n",
+      "key": "use-before-declaration",
+      "name": "Variables are not visible before their declaration",
+      "stdin": "symbols\nprint n;\nlet n = 1;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"symbol-table\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "1:7: error: undefined name 'n'\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-08",
-      "name": "symbol-table with sequential fixture",
-      "stdin": "{\"op\":\"symbol-table\",\"fixture\":\"sequential\"}\n",
+      "key": "out-of-scope-after-block",
+      "name": "A block variable is gone after the block",
+      "stdin": "symbols\n{\n  let t = 1;\n}\nprint t;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"symbol-table\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "4:7: error: undefined name 't'\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-09",
-      "name": "symbol-table with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"symbol-table\",\"fixture\":\"concurrency\"}\n",
+      "key": "function-cannot-see-main-variables",
+      "name": "Functions do not capture top-level variables",
+      "stdin": "symbols\nlet limit = 10;\nfn over(n: int) -> bool {\n  return n > limit;\n}\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"symbol-table\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "3:14: error: undefined name 'limit'\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-10",
-      "name": "symbol-table with resilience fixture",
-      "stdin": "{\"op\":\"symbol-table\",\"fixture\":\"resilience\"}\n",
+      "key": "duplicate-in-same-scope",
+      "name": "Rejects a second declaration in the same scope",
+      "stdin": "symbols\nlet a = 1;\nlet a = 2;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"symbol-table\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "2:5: error: 'a' is already declared in this scope\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-11",
-      "name": "symbol-table with large payload fixture",
-      "stdin": "{\"op\":\"symbol-table\",\"fixture\":\"large-payload\"}\n",
+      "key": "duplicate-parameter",
+      "name": "Rejects duplicate parameter names",
+      "stdin": "symbols\nfn f(a: int, a: int) {}\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"symbol-table\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "1:14: error: 'a' is already declared in this scope\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-12",
-      "name": "symbol-table with unicode fixture",
-      "stdin": "{\"op\":\"symbol-table\",\"fixture\":\"unicode\"}\n",
+      "key": "parameter-redeclared-in-body",
+      "name": "Parameters share the scope of the function body",
+      "stdin": "symbols\nfn f(a: int) {\n  let a = 2;\n}\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"symbol-table\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "2:7: error: 'a' is already declared in this scope\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-13",
-      "name": "symbol-table with lower bound fixture",
-      "stdin": "{\"op\":\"symbol-table\",\"fixture\":\"edge-min\"}\n",
+      "key": "duplicate-function",
+      "name": "Rejects two functions with the same name",
+      "stdin": "symbols\nfn f() {}\nfn f() {}\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"symbol-table\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "2:4: error: 'f' is already declared in this scope\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-14",
-      "name": "symbol-table with upper bound fixture",
-      "stdin": "{\"op\":\"symbol-table\",\"fixture\":\"edge-max\"}\n",
+      "key": "return-outside-function",
+      "name": "Rejects return at the top level",
+      "stdin": "symbols\nreturn 1;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"symbol-table\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "symbol-table with idempotent fixture",
-      "stdin": "{\"op\":\"symbol-table\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"symbol-table\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "symbol-table with isolated fixture",
-      "stdin": "{\"op\":\"symbol-table\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"symbol-table\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "symbol-table with warmup fixture",
-      "stdin": "{\"op\":\"symbol-table\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"symbol-table\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "symbol-table with teardown fixture",
-      "stdin": "{\"op\":\"symbol-table\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"symbol-table\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "symbol-table rejects malformed JSON",
-      "stdin": "{\"op\":\"symbol-table\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "symbol-table rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "symbol-table rejects missing fixture",
-      "stdin": "{\"op\":\"symbol-table\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "",
+        "stderr_contains": "1:1: error: return outside of a function\n",
+        "exit_code": 65
       }
     }
   ]

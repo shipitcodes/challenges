@@ -1,4 +1,4 @@
 {
   "title": "The frontend",
-  "description": "Lexer, a parser with precedence, and the language's syntax tree."
+  "description": "A lexer with exact positions, a precedence parser, and Mini's complete syntax tree."
 }

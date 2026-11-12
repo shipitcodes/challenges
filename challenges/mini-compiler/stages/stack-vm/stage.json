@@ -3,5 +3,6 @@
   "slug": "stack-vm",
   "position": 14,
   "milestoneKey": "phase-04",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }

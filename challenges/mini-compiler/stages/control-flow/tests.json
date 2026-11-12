@@ -1,212 +1,99 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 10000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "Control flow capability contract",
-      "stdin": "{\"op\":\"control-flow\",\"fixture\":\"representative\"}\n",
+      "key": "if-else",
+      "name": "Prints if with both branches",
+      "stdin": "ast\nif x < 10 {\n  print x;\n} else {\n  print 0;\n}\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"control-flow\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "(if (< x 10)\n  (block\n    (print x))\n  (block\n    (print 0)))\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "control-flow with minimal fixture",
-      "stdin": "{\"op\":\"control-flow\",\"fixture\":\"minimal\"}\n",
+      "key": "if-without-else",
+      "name": "Prints if without an else branch",
+      "stdin": "ast\nif ready { print 1; }\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"control-flow\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "(if ready\n  (block\n    (print 1)))\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "control-flow with empty fixture",
-      "stdin": "{\"op\":\"control-flow\",\"fixture\":\"empty\"}\n",
+      "key": "else-if-chain",
+      "name": "Nests else if as an if inside the else branch",
+      "stdin": "ast\nif n < 0 {\n  print -1;\n} else if n == 0 {\n  print 0;\n} else {\n  print 1;\n}\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"control-flow\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "(if (< n 0)\n  (block\n    (print (- 1)))\n  (if (== n 0)\n    (block\n      (print 0))\n    (block\n      (print 1))))\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "control-flow with default fixture",
-      "stdin": "{\"op\":\"control-flow\",\"fixture\":\"default\"}\n",
+      "key": "while-loop",
+      "name": "Prints a while loop with its body",
+      "stdin": "ast\nlet i = 0;\nwhile i < 3 {\n  i = i + 1;\n}\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"control-flow\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "(let i _ 0)\n(while (< i 3)\n  (block\n    (assign i (+ i 1))))\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "control-flow with boundary fixture",
-      "stdin": "{\"op\":\"control-flow\",\"fixture\":\"boundary\"}\n",
+      "key": "nested-control-flow",
+      "name": "Indents control flow nested inside loops and blocks",
+      "stdin": "ast\nwhile a {\n  if b {\n    a = false;\n  }\n  {\n    print c;\n  }\n}\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"control-flow\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "(while a\n  (block\n    (if b\n      (block\n        (assign a false)))\n    (block\n      (print c))))\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "control-flow with composite fixture",
-      "stdin": "{\"op\":\"control-flow\",\"fixture\":\"composite\"}\n",
+      "key": "parenthesized-condition",
+      "name": "Accepts an optional parenthesized condition",
+      "stdin": "ast\nif (a && b) {}\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"control-flow\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "(if (&& a b)\n  (block))\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "control-flow with nested fixture",
-      "stdin": "{\"op\":\"control-flow\",\"fixture\":\"nested\"}\n",
+      "key": "if-without-braces",
+      "name": "Requires braces around the if body",
+      "stdin": "ast\nif x print x;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"control-flow\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "1:6: error: expected '{', found 'print'\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-08",
-      "name": "control-flow with sequential fixture",
-      "stdin": "{\"op\":\"control-flow\",\"fixture\":\"sequential\"}\n",
+      "key": "else-without-braces",
+      "name": "Requires braces or if after else",
+      "stdin": "ast\nif x {} else print 1;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"control-flow\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "1:14: error: expected '{', found 'print'\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-09",
-      "name": "control-flow with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"control-flow\",\"fixture\":\"concurrency\"}\n",
+      "key": "else-without-if",
+      "name": "Rejects else without a preceding if",
+      "stdin": "ast\nelse {}\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"control-flow\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "1:1: error: expected expression, found 'else'\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-10",
-      "name": "control-flow with resilience fixture",
-      "stdin": "{\"op\":\"control-flow\",\"fixture\":\"resilience\"}\n",
+      "key": "while-missing-condition",
+      "name": "Rejects while without a condition",
+      "stdin": "ast\nwhile {}\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"control-flow\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "control-flow with large payload fixture",
-      "stdin": "{\"op\":\"control-flow\",\"fixture\":\"large-payload\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"control-flow\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "control-flow with unicode fixture",
-      "stdin": "{\"op\":\"control-flow\",\"fixture\":\"unicode\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"control-flow\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "control-flow with lower bound fixture",
-      "stdin": "{\"op\":\"control-flow\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"control-flow\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "control-flow with upper bound fixture",
-      "stdin": "{\"op\":\"control-flow\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"control-flow\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "control-flow with idempotent fixture",
-      "stdin": "{\"op\":\"control-flow\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"control-flow\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "control-flow with isolated fixture",
-      "stdin": "{\"op\":\"control-flow\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"control-flow\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "control-flow with warmup fixture",
-      "stdin": "{\"op\":\"control-flow\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"control-flow\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "control-flow with teardown fixture",
-      "stdin": "{\"op\":\"control-flow\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"control-flow\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "control-flow rejects malformed JSON",
-      "stdin": "{\"op\":\"control-flow\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "control-flow rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "control-flow rejects missing fixture",
-      "stdin": "{\"op\":\"control-flow\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "",
+        "stderr_contains": "1:7: error: expected expression, found '{'\n",
+        "exit_code": 65
       }
     }
   ]

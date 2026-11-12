@@ -1,212 +1,115 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 10000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "Stack VM capability contract",
-      "stdin": "{\"op\":\"stack-vm\",\"fixture\":\"representative\"}\n",
+      "key": "print-arithmetic",
+      "name": "Runs arithmetic and prints results",
+      "stdin": "run\nprint 1 + 2 * 3;\nprint (1 + 2) * 3;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"stack-vm\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "7\n9\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "stack-vm with minimal fixture",
-      "stdin": "{\"op\":\"stack-vm\",\"fixture\":\"minimal\"}\n",
+      "key": "variables-and-assignment",
+      "name": "Reads and writes local slots",
+      "stdin": "run\nlet a = 5;\nlet b: int;\nb = a * 2;\na = a + b;\nprint a;\nprint b;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"stack-vm\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "15\n10\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "stack-vm with empty fixture",
-      "stdin": "{\"op\":\"stack-vm\",\"fixture\":\"empty\"}\n",
+      "key": "division-truncates-toward-zero",
+      "name": "Division truncates toward zero and % takes the sign of the dividend",
+      "stdin": "run\nprint 7 / 2;\nprint -7 / 2;\nprint 7 % -3;\nprint -7 % 3;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"stack-vm\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "3\n-3\n1\n-1\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "stack-vm with default fixture",
-      "stdin": "{\"op\":\"stack-vm\",\"fixture\":\"default\"}\n",
+      "key": "wrapping-overflow",
+      "name": "Integers wrap around as 32-bit two's complement",
+      "stdin": "run\nprint 2147483647 + 1;\nprint -2147483647 - 1 - 1;\nprint 65536 * 65536;\nprint 46341 * 46341;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"stack-vm\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "-2147483648\n2147483647\n0\n-2147479015\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "stack-vm with boundary fixture",
-      "stdin": "{\"op\":\"stack-vm\",\"fixture\":\"boundary\"}\n",
+      "key": "minimum-int-edge-cases",
+      "name": "Dividing the minimum int by -1 wraps instead of failing",
+      "stdin": "run\nlet m = -2147483647 - 1;\nprint m / -1;\nprint m % -1;\nprint -m;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"stack-vm\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "-2147483648\n0\n-2147483648\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "stack-vm with composite fixture",
-      "stdin": "{\"op\":\"stack-vm\",\"fixture\":\"composite\"}\n",
+      "key": "booleans-and-comparisons",
+      "name": "Prints booleans as true and false",
+      "stdin": "run\nlet a = 3;\nprint a == 3;\nprint a != 3;\nprint a < 3;\nprint a <= 3;\nprint !(a > 2) || a >= 4;\nprint true && false;\nprint false == false;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"stack-vm\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "true\nfalse\nfalse\ntrue\nfalse\nfalse\ntrue\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "stack-vm with nested fixture",
-      "stdin": "{\"op\":\"stack-vm\",\"fixture\":\"nested\"}\n",
+      "key": "while-loop-sum",
+      "name": "Runs a loop that adds 1 to 100",
+      "stdin": "run\nlet i = 1;\nlet sum = 0;\nwhile i <= 100 {\n  sum = sum + i;\n  i = i + 1;\n}\nprint sum;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"stack-vm\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "5050\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "stack-vm with sequential fixture",
-      "stdin": "{\"op\":\"stack-vm\",\"fixture\":\"sequential\"}\n",
+      "key": "collatz-steps",
+      "name": "Combines a loop with an if/else",
+      "stdin": "run\nlet n = 27;\nlet steps = 0;\nwhile n != 1 {\n  if n % 2 == 0 {\n    n = n / 2;\n  } else {\n    n = 3 * n + 1;\n  }\n  steps = steps + 1;\n}\nprint steps;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"stack-vm\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "111\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "stack-vm with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"stack-vm\",\"fixture\":\"concurrency\"}\n",
+      "key": "primes-nested-loops",
+      "name": "Runs nested loops with block-scoped variables",
+      "stdin": "run\nlet n = 2;\nwhile n < 30 {\n  let d = 2;\n  let prime = true;\n  while d * d <= n && prime {\n    if n % d == 0 { prime = false; }\n    d = d + 1;\n  }\n  if prime { print n; }\n  n = n + 1;\n}\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"stack-vm\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "2\n3\n5\n7\n11\n13\n17\n19\n23\n29\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "stack-vm with resilience fixture",
-      "stdin": "{\"op\":\"stack-vm\",\"fixture\":\"resilience\"}\n",
+      "key": "shadowing-at-runtime",
+      "name": "An inner variable does not overwrite the outer one",
+      "stdin": "run\nlet x = 1;\n{\n  let x = 10;\n  x = x + 1;\n  print x;\n}\nprint x;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"stack-vm\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "11\n1\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-11",
-      "name": "stack-vm with large payload fixture",
-      "stdin": "{\"op\":\"stack-vm\",\"fixture\":\"large-payload\"}\n",
+      "key": "division-by-zero",
+      "name": "Stops with a runtime error and exit 70 after earlier output",
+      "stdin": "run\nprint 1;\nlet zero = 0;\nprint 10 / zero;\nprint 2;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"stack-vm\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "1\n",
+        "stderr_contains": "runtime error: division by zero\n  at <main> (line 3)\n",
+        "exit_code": 70
       }
     },
     {
-      "key": "case-12",
-      "name": "stack-vm with unicode fixture",
-      "stdin": "{\"op\":\"stack-vm\",\"fixture\":\"unicode\"}\n",
+      "key": "modulo-by-zero",
+      "name": "Modulo by zero is also a division by zero",
+      "stdin": "run\nlet a = 5;\nlet b = a - 5;\nprint a % b;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"stack-vm\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "stack-vm with lower bound fixture",
-      "stdin": "{\"op\":\"stack-vm\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"stack-vm\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "stack-vm with upper bound fixture",
-      "stdin": "{\"op\":\"stack-vm\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"stack-vm\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "stack-vm with idempotent fixture",
-      "stdin": "{\"op\":\"stack-vm\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"stack-vm\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "stack-vm with isolated fixture",
-      "stdin": "{\"op\":\"stack-vm\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"stack-vm\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "stack-vm with warmup fixture",
-      "stdin": "{\"op\":\"stack-vm\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"stack-vm\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "stack-vm with teardown fixture",
-      "stdin": "{\"op\":\"stack-vm\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"stack-vm\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "stack-vm rejects malformed JSON",
-      "stdin": "{\"op\":\"stack-vm\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "stack-vm rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "stack-vm rejects missing fixture",
-      "stdin": "{\"op\":\"stack-vm\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "",
+        "stderr_contains": "runtime error: division by zero\n  at <main> (line 3)\n",
+        "exit_code": 70
       }
     }
   ]

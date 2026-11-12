@@ -2,21 +2,23 @@
   "title": "Build your own compiler",
   "summary": "Build a compiler from scratch. Turn source code into bytecode with lexing, an AST, semantic analysis, code generation and a virtual machine.",
   "overview": [
-    "Project in preparation: we are completing and verifying the implementation path and its tests. The capabilities below describe the project goal; starting the project is not enabled yet.",
-    "This is the longest challenge in the catalog and the one that brings the most together: your own language, with its compiler and its virtual machine, built end to end.",
-    "You'll go from text to tokens, from tokens to a tree, from the tree to a type-checked representation, from there to bytecode and, finally, to a stack machine that executes it. You'll finish running programs written in a language you designed yourself."
+    "This is the longest challenge in the catalog and the one that brings the most together: a small statically typed language, Mini, with its compiler and its virtual machine, built end to end without external libraries.",
+    "You'll go from text to tokens, from tokens to a tree, from the tree to a program whose names, types, and execution paths are checked, from there to bytecode and, finally, to a stack machine that runs it. Each phase has its own output mode, so the tests observe exactly the layer you are building.",
+    "You'll finish running recursive programs and first-class functions on your own VM, with compile errors that point at the exact line and an optimiser whose effect is measured in instructions."
   ],
-  "whatYouBuild": "A complete compiler and its runtime: a lexer, a parser with operator precedence, a syntax tree, name resolution and type checking, bytecode generation, a stack virtual machine with call frames, first-class functions, and a couple of measurable optimisations.",
+  "whatYouBuild": "A complete compiler and runtime for Mini: a lexer with exact positions, a parser with operator precedence, a syntax tree, name resolution and type checking, flow analysis, diagnostics with context, bytecode generation, a stack virtual machine with call frames, first-class functions, and two measurable optimisations: constant folding and removal of dead code and useless jumps.",
   "whatYouLearn": [
-    "The phases of a real compiler, and why they're kept separate.",
-    "How scopes and types are resolved before a single instruction is generated.",
-    "Designing an instruction set and the stack machine that runs it.",
-    "How to produce useful compile errors, which is half the work of a language."
+    "The phases of a real compiler, why they're kept separate, and how to observe each one.",
+    "How scopes, types, and execution paths are resolved before a single instruction is generated.",
+    "Designing an instruction set, patched jumps, and a stack machine with call frames.",
+    "How to produce useful compile errors, which is half the work of a language.",
+    "How to measure an optimisation and check that it doesn't change what the program does."
   ],
   "whyItMatters": "This is the project that closes the loop: after building a compiler and its VM, no language is a black box again. You understand what each construct costs, why certain restrictions exist, and how your code behaves before you run it.",
   "prerequisites": [
-    "Having done the Lisp interpreter or a non-trivial parser first.",
+    "Recommended: having done the Lisp interpreter or a non-trivial parser first.",
     "Comfort with tree structures, recursion and state machines.",
+    "Linux or macOS with your language's toolchain: rustc for Rust, a C++20 compiler (c++) for C++, or Node.js 22.18 or later for TypeScript. Only the standard library is used.",
     "Set aside time: around 30 hours across 16 stages."
   ]
 }

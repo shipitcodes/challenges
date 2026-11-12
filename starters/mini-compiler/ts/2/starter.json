@@ -3,7 +3,7 @@
   "challengeSlug": "mini-compiler",
   "trackSlug": "ts",
   "version": 2,
-  "status": "active",
+  "status": "retired",
   "formatVersion": 1,
   "minCliVersion": "0.1.0",
   "platforms": [

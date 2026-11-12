@@ -1,212 +1,127 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 10000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "Tokens capability contract",
-      "stdin": "{\"op\":\"tokens\",\"fixture\":\"representative\"}\n",
+      "key": "declaration-tokens",
+      "name": "Prints each token of a declaration with its span",
+      "stdin": "tokens\nlet answer: int = 42;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"tokens\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "1:1-1:4 keyword let\n1:5-1:11 identifier answer\n1:11-1:12 symbol :\n1:13-1:16 keyword int\n1:17-1:18 symbol =\n1:19-1:21 integer 42\n1:21-1:22 symbol ;\n2:1-2:1 eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "tokens with minimal fixture",
-      "stdin": "{\"op\":\"tokens\",\"fixture\":\"minimal\"}\n",
+      "key": "every-operator",
+      "name": "Recognizes every operator and punctuation symbol",
+      "stdin": "tokens\na + b - c * d / e % f\n! = == != < <= > >= && ||\n( ) { } , ; : ->\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"tokens\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "1:1-1:2 identifier a\n1:3-1:4 symbol +\n1:5-1:6 identifier b\n1:7-1:8 symbol -\n1:9-1:10 identifier c\n1:11-1:12 symbol *\n1:13-1:14 identifier d\n1:15-1:16 symbol /\n1:17-1:18 identifier e\n1:19-1:20 symbol %\n1:21-1:22 identifier f\n2:1-2:2 symbol !\n2:3-2:4 symbol =\n2:5-2:7 symbol ==\n2:8-2:10 symbol !=\n2:11-2:12 symbol <\n2:13-2:15 symbol <=\n2:16-2:17 symbol >\n2:18-2:20 symbol >=\n2:21-2:23 symbol &&\n2:24-2:26 symbol ||\n3:1-3:2 symbol (\n3:3-3:4 symbol )\n3:5-3:6 symbol {\n3:7-3:8 symbol }\n3:9-3:10 symbol ,\n3:11-3:12 symbol ;\n3:13-3:14 symbol :\n3:15-3:17 symbol ->\n4:1-4:1 eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "tokens with empty fixture",
-      "stdin": "{\"op\":\"tokens\",\"fixture\":\"empty\"}\n",
+      "key": "maximal-munch",
+      "name": "Prefers two-character symbols without spaces",
+      "stdin": "tokens\nx<=y==z!=w->v<-u\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"tokens\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "1:1-1:2 identifier x\n1:2-1:4 symbol <=\n1:4-1:5 identifier y\n1:5-1:7 symbol ==\n1:7-1:8 identifier z\n1:8-1:10 symbol !=\n1:10-1:11 identifier w\n1:11-1:13 symbol ->\n1:13-1:14 identifier v\n1:14-1:15 symbol <\n1:15-1:16 symbol -\n1:16-1:17 identifier u\n2:1-2:1 eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "tokens with default fixture",
-      "stdin": "{\"op\":\"tokens\",\"fixture\":\"default\"}\n",
+      "key": "keywords-and-identifiers",
+      "name": "Separates keywords from identifiers that contain them",
+      "stdin": "tokens\nfn let if else while return print true false int bool\niffy lets _tmp x1 Int print_2\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"tokens\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "1:1-1:3 keyword fn\n1:4-1:7 keyword let\n1:8-1:10 keyword if\n1:11-1:15 keyword else\n1:16-1:21 keyword while\n1:22-1:28 keyword return\n1:29-1:34 keyword print\n1:35-1:39 keyword true\n1:40-1:45 keyword false\n1:46-1:49 keyword int\n1:50-1:54 keyword bool\n2:1-2:5 identifier iffy\n2:6-2:10 identifier lets\n2:11-2:15 identifier _tmp\n2:16-2:18 identifier x1\n2:19-2:22 identifier Int\n2:23-2:30 identifier print_2\n3:1-3:1 eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "tokens with boundary fixture",
-      "stdin": "{\"op\":\"tokens\",\"fixture\":\"boundary\"}\n",
+      "key": "integer-literals",
+      "name": "Reads integer literals and splits 12abc into two tokens",
+      "stdin": "tokens\n0 007 2147483647 12abc\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"tokens\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "1:1-1:2 integer 0\n1:3-1:6 integer 007\n1:7-1:17 integer 2147483647\n1:18-1:20 integer 12\n1:20-1:23 identifier abc\n2:1-2:1 eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "tokens with composite fixture",
-      "stdin": "{\"op\":\"tokens\",\"fixture\":\"composite\"}\n",
+      "key": "comments-tabs-and-lines",
+      "name": "Skips comments and blank lines and counts a tab as one column",
+      "stdin": "tokens\n// encabezado: ñandú\nlet x = 1; // al final\n\n\tprint x;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"tokens\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "2:1-2:4 keyword let\n2:5-2:6 identifier x\n2:7-2:8 symbol =\n2:9-2:10 integer 1\n2:10-2:11 symbol ;\n4:2-4:7 keyword print\n4:8-4:9 identifier x\n4:9-4:10 symbol ;\n5:1-5:1 eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "tokens with nested fixture",
-      "stdin": "{\"op\":\"tokens\",\"fixture\":\"nested\"}\n",
+      "key": "empty-source",
+      "name": "Empty source produces only the eof token at 1:1",
+      "stdin": "tokens\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"tokens\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "1:1-1:1 eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "tokens with sequential fixture",
-      "stdin": "{\"op\":\"tokens\",\"fixture\":\"sequential\"}\n",
+      "key": "eof-without-final-newline",
+      "name": "Places eof right after the last character",
+      "stdin": "tokens\nprint 1;",
       "expect": {
-        "stdout_equals": "{\"capability\":\"tokens\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "1:1-1:6 keyword print\n1:7-1:8 integer 1\n1:8-1:9 symbol ;\n1:9-1:9 eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "tokens with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"tokens\",\"fixture\":\"concurrency\"}\n",
+      "key": "unexpected-character",
+      "name": "Reports an unexpected character with its position",
+      "stdin": "tokens\nlet x = 3 @ 4;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"tokens\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "1:11: error: unexpected character '@'\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-10",
-      "name": "tokens with resilience fixture",
-      "stdin": "{\"op\":\"tokens\",\"fixture\":\"resilience\"}\n",
+      "key": "single-ampersand",
+      "name": "Rejects a lone & because only && exists",
+      "stdin": "tokens\nprint a & b;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"tokens\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "1:9: error: unexpected character '&'\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-11",
-      "name": "tokens with large payload fixture",
-      "stdin": "{\"op\":\"tokens\",\"fixture\":\"large-payload\"}\n",
+      "key": "integer-out-of-range",
+      "name": "Rejects an integer literal larger than 2147483647",
+      "stdin": "tokens\nprint 2147483648;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"tokens\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "1:7: error: integer literal out of range\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-12",
-      "name": "tokens with unicode fixture",
-      "stdin": "{\"op\":\"tokens\",\"fixture\":\"unicode\"}\n",
+      "key": "non-ascii-outside-comment",
+      "name": "Rejects non-ASCII text outside comments",
+      "stdin": "tokens\nlet café = 1;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"tokens\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "1:8: error: invalid character\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-13",
-      "name": "tokens with lower bound fixture",
-      "stdin": "{\"op\":\"tokens\",\"fixture\":\"edge-min\"}\n",
+      "key": "unknown-mode",
+      "name": "Rejects an unknown mode line with exit code 64",
+      "stdin": "compile\nprint 1;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"tokens\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "tokens with upper bound fixture",
-      "stdin": "{\"op\":\"tokens\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"tokens\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "tokens with idempotent fixture",
-      "stdin": "{\"op\":\"tokens\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"tokens\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "tokens with isolated fixture",
-      "stdin": "{\"op\":\"tokens\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"tokens\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "tokens with warmup fixture",
-      "stdin": "{\"op\":\"tokens\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"tokens\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "tokens with teardown fixture",
-      "stdin": "{\"op\":\"tokens\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"tokens\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "tokens rejects malformed JSON",
-      "stdin": "{\"op\":\"tokens\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "tokens rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "tokens rejects missing fixture",
-      "stdin": "{\"op\":\"tokens\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "",
+        "stderr_contains": "error: unknown mode 'compile'\n",
+        "exit_code": 64
       }
     }
   ]

@@ -1,212 +1,86 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 10000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "Compile functions capability contract",
-      "stdin": "{\"op\":\"function-codegen\",\"fixture\":\"representative\"}\n",
+      "key": "function-chunk",
+      "name": "Compiles a function into its own chunk and calls it",
+      "stdin": "bytecode\nfn add(a: int, b: int) -> int {\n  return a + b;\n}\nprint add(1, 2);\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"function-codegen\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "chunk <main> params=0 locals=0 instructions=6 bytes=14\n0000 FUNC 0 ; add\n0003 CONST 0 ; 1\n0006 CONST 1 ; 2\n0009 CALL 2\n0012 PRINT\n0013 HALT\n\nchunk add params=2 locals=2 instructions=4 bytes=8\n0000 GET_LOCAL 0 ; a\n0003 GET_LOCAL 1 ; b\n0006 ADD\n0007 RETURN_VALUE\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "function-codegen with minimal fixture",
-      "stdin": "{\"op\":\"function-codegen\",\"fixture\":\"minimal\"}\n",
+      "key": "chunk-order-and-indexes",
+      "name": "Prints main first and numbers functions in source order",
+      "stdin": "bytecode\nfn one() -> int {\n  return 1;\n}\nfn two() -> int {\n  return one() + one();\n}\nprint two();\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"function-codegen\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "chunk <main> params=0 locals=0 instructions=4 bytes=8\n0000 FUNC 1 ; two\n0003 CALL 0\n0006 PRINT\n0007 HALT\n\nchunk one params=0 locals=0 instructions=2 bytes=4\n0000 CONST 0 ; 1\n0003 RETURN_VALUE\n\nchunk two params=0 locals=0 instructions=6 bytes=14\n0000 FUNC 0 ; one\n0003 CALL 0\n0006 FUNC 0 ; one\n0009 CALL 0\n0012 ADD\n0013 RETURN_VALUE\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "function-codegen with empty fixture",
-      "stdin": "{\"op\":\"function-codegen\",\"fixture\":\"empty\"}\n",
+      "key": "void-function-returns",
+      "name": "Void functions end with an implicit RETURN",
+      "stdin": "bytecode\nfn log(n: int) {\n  if n < 0 {\n    return;\n  }\n  print n;\n}\nlog(5);\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"function-codegen\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "chunk <main> params=0 locals=0 instructions=4 bytes=10\n0000 FUNC 0 ; log\n0003 CONST 0 ; 5\n0006 CALL 1\n0009 HALT\n\nchunk log params=1 locals=1 instructions=8 bytes=16\n0000 GET_LOCAL 0 ; n\n0003 CONST 0 ; 0\n0006 LT\n0007 JUMP_IF_FALSE 0011\n0010 RETURN\n0011 GET_LOCAL 0 ; n\n0014 PRINT\n0015 RETURN\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "function-codegen with default fixture",
-      "stdin": "{\"op\":\"function-codegen\",\"fixture\":\"default\"}\n",
+      "key": "void-call-has-no-pop",
+      "name": "Only calls that return a value are followed by POP",
+      "stdin": "bytecode\nfn log(n: int) {\n  print n;\n}\nfn id(n: int) -> int {\n  return n;\n}\nlog(1);\nid(2);\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"function-codegen\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "chunk <main> params=0 locals=0 instructions=8 bytes=20\n0000 FUNC 0 ; log\n0003 CONST 0 ; 1\n0006 CALL 1\n0009 FUNC 1 ; id\n0012 CONST 1 ; 2\n0015 CALL 1\n0018 POP\n0019 HALT\n\nchunk log params=1 locals=1 instructions=3 bytes=5\n0000 GET_LOCAL 0 ; n\n0003 PRINT\n0004 RETURN\n\nchunk id params=1 locals=1 instructions=2 bytes=4\n0000 GET_LOCAL 0 ; n\n0003 RETURN_VALUE\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "function-codegen with boundary fixture",
-      "stdin": "{\"op\":\"function-codegen\",\"fixture\":\"boundary\"}\n",
+      "key": "function-locals",
+      "name": "Parameters take the first slots and locals follow",
+      "stdin": "bytecode\nfn sum(n: int) -> int {\n  let total = 0;\n  let i = 1;\n  while i <= n {\n    let next = total + i;\n    total = next;\n    i = i + 1;\n  }\n  return total;\n}\nprint sum(4);\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"function-codegen\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "chunk <main> params=0 locals=0 instructions=5 bytes=11\n0000 FUNC 0 ; sum\n0003 CONST 0 ; 4\n0006 CALL 1\n0009 PRINT\n0010 HALT\n\nchunk sum params=1 locals=4 instructions=21 bytes=55\n0000 CONST 0 ; 0\n0003 SET_LOCAL 1 ; total\n0006 CONST 1 ; 1\n0009 SET_LOCAL 2 ; i\n0012 GET_LOCAL 2 ; i\n0015 GET_LOCAL 0 ; n\n0018 LE\n0019 JUMP_IF_FALSE 0051\n0022 GET_LOCAL 1 ; total\n0025 GET_LOCAL 2 ; i\n0028 ADD\n0029 SET_LOCAL 3 ; next\n0032 GET_LOCAL 3 ; next\n0035 SET_LOCAL 1 ; total\n0038 GET_LOCAL 2 ; i\n0041 CONST 1 ; 1\n0044 ADD\n0045 SET_LOCAL 2 ; i\n0048 JUMP 0012\n0051 GET_LOCAL 1 ; total\n0054 RETURN_VALUE\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "function-codegen with composite fixture",
-      "stdin": "{\"op\":\"function-codegen\",\"fixture\":\"composite\"}\n",
+      "key": "function-values",
+      "name": "FUNC pushes a function value that CALL can invoke",
+      "stdin": "bytecode\nfn double(n: int) -> int {\n  return n * 2;\n}\nlet f = double;\nprint f(21);\nprint f;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"function-codegen\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "chunk <main> params=0 locals=1 instructions=9 bytes=21\n0000 FUNC 0 ; double\n0003 SET_LOCAL 0 ; f\n0006 GET_LOCAL 0 ; f\n0009 CONST 0 ; 21\n0012 CALL 1\n0015 PRINT\n0016 GET_LOCAL 0 ; f\n0019 PRINT\n0020 HALT\n\nchunk double params=1 locals=1 instructions=4 bytes=8\n0000 GET_LOCAL 0 ; n\n0003 CONST 0 ; 2\n0006 MUL\n0007 RETURN_VALUE\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "function-codegen with nested fixture",
-      "stdin": "{\"op\":\"function-codegen\",\"fixture\":\"nested\"}\n",
+      "key": "higher-order-call",
+      "name": "Calls a function received as a parameter",
+      "stdin": "bytecode\nfn inc(n: int) -> int {\n  return n + 1;\n}\nfn apply(g: fn(int) -> int, x: int) -> int {\n  return g(x);\n}\nprint apply(inc, 1);\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"function-codegen\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "chunk <main> params=0 locals=0 instructions=6 bytes=14\n0000 FUNC 1 ; apply\n0003 FUNC 0 ; inc\n0006 CONST 0 ; 1\n0009 CALL 2\n0012 PRINT\n0013 HALT\n\nchunk inc params=1 locals=1 instructions=4 bytes=8\n0000 GET_LOCAL 0 ; n\n0003 CONST 0 ; 1\n0006 ADD\n0007 RETURN_VALUE\n\nchunk apply params=2 locals=2 instructions=4 bytes=10\n0000 GET_LOCAL 0 ; g\n0003 GET_LOCAL 1 ; x\n0006 CALL 1\n0009 RETURN_VALUE\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "function-codegen with sequential fixture",
-      "stdin": "{\"op\":\"function-codegen\",\"fixture\":\"sequential\"}\n",
+      "key": "recursive-function",
+      "name": "A function can reference its own index",
+      "stdin": "bytecode\nfn fact(n: int) -> int {\n  if n <= 1 {\n    return 1;\n  }\n  return n * fact(n - 1);\n}\nprint fact(5);\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"function-codegen\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "chunk <main> params=0 locals=0 instructions=5 bytes=11\n0000 FUNC 0 ; fact\n0003 CONST 0 ; 5\n0006 CALL 1\n0009 PRINT\n0010 HALT\n\nchunk fact params=1 locals=1 instructions=14 bytes=32\n0000 GET_LOCAL 0 ; n\n0003 CONST 0 ; 1\n0006 LE\n0007 JUMP_IF_FALSE 0014\n0010 CONST 0 ; 1\n0013 RETURN_VALUE\n0014 GET_LOCAL 0 ; n\n0017 FUNC 0 ; fact\n0020 GET_LOCAL 0 ; n\n0023 CONST 0 ; 1\n0026 SUB\n0027 CALL 1\n0030 MUL\n0031 RETURN_VALUE\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "function-codegen with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"function-codegen\",\"fixture\":\"concurrency\"}\n",
+      "key": "returns-in-both-branches",
+      "name": "Unoptimized code keeps the jump after a returning branch",
+      "stdin": "bytecode\nfn pick(c: bool) -> int {\n  if c {\n    return 1;\n  } else {\n    return 2;\n  }\n}\nprint pick(true);\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"function-codegen\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "chunk <main> params=0 locals=0 instructions=5 bytes=9\n0000 FUNC 0 ; pick\n0003 TRUE\n0004 CALL 1\n0007 PRINT\n0008 HALT\n\nchunk pick params=1 locals=1 instructions=7 bytes=17\n0000 GET_LOCAL 0 ; c\n0003 JUMP_IF_FALSE 0013\n0006 CONST 0 ; 1\n0009 RETURN_VALUE\n0010 JUMP 0017\n0013 CONST 1 ; 2\n0016 RETURN_VALUE\n",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "case-10",
-      "name": "function-codegen with resilience fixture",
-      "stdin": "{\"op\":\"function-codegen\",\"fixture\":\"resilience\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"function-codegen\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "function-codegen with large payload fixture",
-      "stdin": "{\"op\":\"function-codegen\",\"fixture\":\"large-payload\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"function-codegen\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "function-codegen with unicode fixture",
-      "stdin": "{\"op\":\"function-codegen\",\"fixture\":\"unicode\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"function-codegen\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "function-codegen with lower bound fixture",
-      "stdin": "{\"op\":\"function-codegen\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"function-codegen\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "function-codegen with upper bound fixture",
-      "stdin": "{\"op\":\"function-codegen\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"function-codegen\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "function-codegen with idempotent fixture",
-      "stdin": "{\"op\":\"function-codegen\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"function-codegen\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "function-codegen with isolated fixture",
-      "stdin": "{\"op\":\"function-codegen\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"function-codegen\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "function-codegen with warmup fixture",
-      "stdin": "{\"op\":\"function-codegen\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"function-codegen\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "function-codegen with teardown fixture",
-      "stdin": "{\"op\":\"function-codegen\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"function-codegen\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "function-codegen rejects malformed JSON",
-      "stdin": "{\"op\":\"function-codegen\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "function-codegen rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "function-codegen rejects missing fixture",
-      "stdin": "{\"op\":\"function-codegen\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]

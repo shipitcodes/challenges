@@ -5,7 +5,7 @@
   "tags": ["lexer", "ast", "bytecode", "codegen"],
   "languages": ["rust", "cpp", "ts"],
   "estimatedHours": 30,
-  "status": "soon",
+  "status": "beta",
   "publishedAt": "2026-08-29",
   "defaultLocale": "es"
 }

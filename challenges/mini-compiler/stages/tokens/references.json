@@ -1,0 +1,7 @@
+{
+  "read-stdin": {
+    "rust": "https://doc.rust-lang.org/std/io/trait.Read.html#method.read_to_end",
+    "cpp": "https://en.cppreference.com/w/cpp/iterator/istreambuf_iterator",
+    "ts": "https://nodejs.org/api/fs.html#fsreadfilesyncpath-options"
+  }
+}
