@@ -1,4 +1,4 @@
 {
-  "title": "Flags and files",
-  "description": "-i, -v, -n, -c, several files at once, and correct exit codes."
+  "title": "Everyday flags",
+  "description": "Hand-parsed options: -i, -e, --, -v, -n, -c, -l, -H, -h, -q, -s and grouped flags."
 }

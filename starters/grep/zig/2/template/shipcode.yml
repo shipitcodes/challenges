@@ -1,0 +1,3 @@
+challenge: {{challenge_slug}}
+build: mkdir -p .shipcode && zig build-exe src/main.zig --cache-dir .shipcode/zig-cache -femit-bin=.shipcode/mygrep
+run: sh harness/run.sh

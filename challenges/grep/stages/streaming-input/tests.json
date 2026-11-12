@@ -1,0 +1,87 @@
+{
+  "format_version": 1,
+  "timeout_ms": 20000,
+  "tests": [
+    {
+      "key": "large-file-count-and-number",
+      "name": "100001 lines",
+      "stdin": "yes 'linea de relleno' | head -n 50000 > grande.txt\nprintf 'aguja\\n' >> grande.txt\nyes 'linea de relleno' | head -n 50000 >> grande.txt\nmygrep -c relleno grande.txt\nmygrep -n aguja grande.txt\n",
+      "expect": {
+        "stdout_equals": "100000\n50001:aguja\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "very-long-line",
+      "name": "1 MB line",
+      "stdin": "yes 'abcdefghij' | head -n 100000 | tr -d '\\n' > larga.txt\nprintf 'FIN\\ncorta FIN\\n' >> larga.txt\nmygrep -c FIN larga.txt\necho \"bytes=$(( $(mygrep FIN larga.txt | wc -c) ))\"\n",
+      "expect": {
+        "stdout_equals": "2\nbytes=1000014\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "infinite-input-quiet",
+      "name": "yes | mygrep -q",
+      "stdin": "yes 'y' | mygrep -q y && echo \"exit=0\"\n",
+      "expect": {
+        "stdout_equals": "exit=0\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "infinite-input-list",
+      "name": "yes | mygrep -l",
+      "stdin": "yes 'abc' | mygrep -l b\n",
+      "expect": {
+        "stdout_equals": "(standard input)\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "stops-when-reader-closes",
+      "name": "yes | mygrep | head",
+      "stdin": "yes 'abc' | mygrep -n abc | head -n 3\n",
+      "expect": {
+        "stdout_equals": "1:abc\n2:abc\n3:abc\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "large-stdin-to-pipe",
+      "name": "40000 output lines",
+      "stdin": "yes 'dato' | head -n 40000 | mygrep -n dato | tail -n 1\n",
+      "expect": {
+        "stdout_equals": "40000:dato\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "redirected-stdin",
+      "name": "mygrep < file",
+      "stdin": "yes 'x y' | head -n 30000 > a.txt\nmygrep -c y < a.txt\n",
+      "expect": {
+        "stdout_equals": "30000\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "many-empty-lines",
+      "name": "100000 empty lines",
+      "stdin": "yes '' | head -n 100000 | mygrep -c '^$'\n",
+      "expect": {
+        "stdout_equals": "100000\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "chained-filters",
+      "name": "mygrep -v | mygrep | mygrep -c",
+      "stdin": "printf '# servidor\\nport=80\\n#port=8080\\nhost=a\\nport=443\\n' > app.conf\nmygrep -v '^#' app.conf | mygrep port | mygrep -c '='\n",
+      "expect": {
+        "stdout_equals": "2\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

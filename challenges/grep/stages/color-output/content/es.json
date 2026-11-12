@@ -1,0 +1,20 @@
+{
+  "title": "Salida a color",
+  "summary": "Agrega --color=always|never|auto con las secuencias SGR exactas de GNU grep.",
+  "testLabels": {
+    "color-always-highlights-match": "--color=always resalta la coincidencia con SGR exactos",
+    "every-match-in-line": "Resalta todas las coincidencias de la línea",
+    "filename-and-line-number-colors": "Colorea nombre, número de línea y separadores",
+    "never-and-auto-print-plain-text": "never, auto (sin terminal), --color solo y el valor por defecto no colorean",
+    "ignore-case-keeps-original-text": "Con -i resalta el texto original sin cambiar su caja",
+    "inverted-lines-are-not-highlighted": "Con -v las líneas no llevan resaltado",
+    "count-and-list-colors": "-c y -l colorean el nombre y el separador",
+    "anchored-pattern-highlights-once": "^a y a$ resaltan una sola vez",
+    "empty-matches-are-not-highlighted": "Las coincidencias vacías no se resaltan",
+    "leftmost-longest-highlight": "Resalta la coincidencia más a la izquierda y más larga",
+    "non-overlapping-matches": "Las coincidencias resaltadas no se solapan",
+    "multiple-patterns-highlight": "Resalta coincidencias de varios -e",
+    "invalid-color-value": "Un valor de --color desconocido es un error de uso",
+    "color-in-pipelines": "La salida coloreada sigue siendo texto en una tubería; auto no colorea"
+  }
+}

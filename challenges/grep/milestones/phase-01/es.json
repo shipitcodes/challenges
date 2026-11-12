@@ -1,4 +1,4 @@
 {
-  "title": "Filtrar líneas",
-  "description": "Lee stdin, busca una cadena literal e imprime las coincidencias."
+  "title": "Un filtro Unix real",
+  "description": "Lee argumentos, stdin y archivos; imprime las líneas seleccionadas y responde con 0, 1 o 2."
 }

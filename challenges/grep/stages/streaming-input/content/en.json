@@ -1,0 +1,15 @@
+{
+  "title": "Streaming input",
+  "summary": "Handle huge, infinite or 1 MB-line inputs without loading them whole into memory.",
+  "testLabels": {
+    "large-file-count-and-number": "100,001-line file: exact count and line number",
+    "very-long-line": "A 1 MB line is printed whole",
+    "infinite-input-quiet": "-q terminates on infinite input",
+    "infinite-input-list": "-l terminates on infinite input",
+    "stops-when-reader-closes": "Terminates when the next pipeline command closes",
+    "large-stdin-to-pipe": "40,000 stdin lines into a pipe without losing the last one",
+    "redirected-stdin": "Stdin redirected from a large file",
+    "many-empty-lines": "100,000 empty lines",
+    "chained-filters": "Three chained mygrep commands"
+  }
+}

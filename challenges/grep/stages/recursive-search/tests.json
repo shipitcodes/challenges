@@ -1,212 +1,122 @@
 {
   "format_version": 1,
-  "timeout_ms": 2000,
+  "timeout_ms": 8000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Recursive traversal representative case",
-      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"TODO\",\"tree\":{\"b.txt\":\"TODO\\n\",\"a.txt\":\"ok\\nTODO\\n\",\"bin.dat\":\"\\u0000TODO\"}}\n",
+      "key": "recursive-search-names-files",
+      "name": "-r src",
+      "stdin": "mkdir -p src/net\nprintf 'package main\\n// TODO: flags\\n' > src/main.go\nprintf '// TODO: timeouts\\n' > src/net/http.go\nprintf 'nada\\n' > src/util.go\nmygrep -r TODO src\n",
       "expect": {
-        "stdout_equals": "{\"matches\":[\"a.txt:2:TODO\",\"b.txt:1:TODO\"],\"exit\":0}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "src/main.go:// TODO: flags\nsrc/net/http.go:// TODO: timeouts\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "un solo archivo en el árbol",
-      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"fix\",\"tree\":{\"src/main.go\":\"package main\\n// fix: typo\\n\"}}\n",
+      "key": "depth-first-byte-order",
+      "name": "B.txt, a/, a-c.txt, b.txt",
+      "stdin": "mkdir -p t/a\nprintf 'x\\n' > t/a/z.txt\nprintf 'x\\n' > t/a-c.txt\nprintf 'x\\n' > t/B.txt\nprintf 'x\\n' > t/b.txt\nmygrep -rl x t\n",
       "expect": {
-        "stdout_equals": "{\"matches\":[\"src/main.go:2:// fix: typo\"],\"exit\":0}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "t/B.txt\nt/a/z.txt\nt/a-c.txt\nt/b.txt\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "orden lexicográfico estricto de rutas",
-      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"findme\",\"tree\":{\"z/last.txt\":\"findme\\n\",\"a/first.txt\":\"findme\\n\",\"m/mid.txt\":\"findme\\n\"}}\n",
+      "key": "no-operand-searches-current-directory",
+      "name": "-r without operand",
+      "stdin": "mkdir sub\nprintf 'x\\n' > uno.txt\nprintf 'x\\n' > sub/dos.txt\nmygrep -r x\n",
       "expect": {
-        "stdout_equals": "{\"matches\":[\"a/first.txt:1:findme\",\"m/mid.txt:1:findme\",\"z/last.txt:1:findme\"],\"exit\":0}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "sub/dos.txt:x\nuno.txt:x\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "múltiples coincidencias en un mismo archivo",
-      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"match\",\"tree\":{\"test.txt\":\"match 1\\nno\\nmatch 2\\nmatch 3\\n\"}}\n",
+      "key": "dot-operand-keeps-prefix",
+      "name": "-r .",
+      "stdin": "printf 'x\\n' > uno.txt\nmygrep -r x .\n",
       "expect": {
-        "stdout_equals": "{\"matches\":[\"test.txt:1:match 1\",\"test.txt:3:match 2\",\"test.txt:4:match 3\"],\"exit\":0}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "./uno.txt:x\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "árbol sin ninguna coincidencia",
-      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"missing\",\"tree\":{\"a.txt\":\"uno\\n\",\"b.txt\":\"dos\\n\"}}\n",
+      "key": "hidden-files-are-included",
+      "name": "dotfiles",
+      "stdin": "mkdir -p proj/.config\nprintf 'token=1\\n' > proj/.env\nprintf 'token=2\\n' > proj/.config/app\nprintf 'token=3\\n' > proj/app.txt\nmygrep -r token proj\n",
       "expect": {
-        "stdout_equals": "{\"matches\":[],\"exit\":1}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "proj/.config/app:token=2\nproj/.env:token=1\nproj/app.txt:token=3\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "ignora múltiples archivos binarios",
-      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"key\",\"tree\":{\"lib.bin\":\"\\u0000key\",\"image.png\":\"\\u0000key\\u0000\",\"doc.txt\":\"key found\\n\"}}\n",
+      "key": "file-operand-with-r",
+      "name": "-r a.txt",
+      "stdin": "printf 'x\\n' > a.txt\nmygrep -r x a.txt\n",
       "expect": {
-        "stdout_equals": "{\"matches\":[\"doc.txt:1:key found\"],\"exit\":0}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "x\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "árbol con subdirectorios anidados",
-      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"export\",\"tree\":{\"src/app/core/service.ts\":\"export class Service {}\\n\",\"src/index.ts\":\"export * from './app';\\n\"}}\n",
+      "key": "trailing-slash-operand",
+      "name": "-r docs/",
+      "stdin": "mkdir docs\nprintf 'x\\n' > docs/a.txt\nmygrep -r x docs/\n",
       "expect": {
-        "stdout_equals": "{\"matches\":[\"src/app/core/service.ts:1:export class Service {}\",\"src/index.ts:1:export * from './app';\"],\"exit\":0}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "docs/a.txt:x\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "árbol vacío",
-      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"anything\",\"tree\":{}}\n",
+      "key": "recursive-count-and-list",
+      "name": "-rc and -ril",
+      "stdin": "mkdir -p d/sub\nprintf 'foo\\nfoo\\n' > d/a.txt\nprintf 'bar\\n' > d/b.txt\nprintf 'Foo\\n' > d/sub/c.txt\nmygrep -rc foo d\nmygrep -ril foo d\n",
       "expect": {
-        "stdout_equals": "{\"matches\":[],\"exit\":1}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "d/a.txt:2\nd/b.txt:0\nd/sub/c.txt:0\nd/a.txt\nd/sub/c.txt\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "coincidencia en la primera línea",
-      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"license\",\"tree\":{\"pkg/a.js\":\"// license: MIT\\ncode();\\n\",\"pkg/b.js\":\"// license: Apache\\n\"}}\n",
+      "key": "combined-flags-ric",
+      "name": "-ric foo docs",
+      "stdin": "mkdir -p docs/api\nprintf 'Foo\\nfoo bar\\n' > docs/intro.md\nprintf 'nada\\n' > docs/api/ref.md\nmygrep -ric foo docs\n",
       "expect": {
-        "stdout_equals": "{\"matches\":[\"pkg/a.js:1:// license: MIT\",\"pkg/b.js:1:// license: Apache\"],\"exit\":0}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "docs/api/ref.md:0\ndocs/intro.md:2\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "coincidencia en la última línea",
-      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"end\",\"tree\":{\"log.txt\":\"start\\nmiddle\\nend\\n\"}}\n",
+      "key": "recursive-no-filename-and-numbers",
+      "name": "-rh and -rn",
+      "stdin": "mkdir d\nprintf 'x 1\\n' > d/a.txt\nprintf 'y\\nx 2\\n' > d/b.txt\nmygrep -rh x d\nmygrep -rn x d\n",
       "expect": {
-        "stdout_equals": "{\"matches\":[\"log.txt:3:end\"],\"exit\":0}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "x 1\nx 2\nd/a.txt:1:x 1\nd/b.txt:2:x 2\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-11",
-      "name": "archivos con contenido vacío en el árbol",
-      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"target\",\"tree\":{\"empty1.txt\":\"\",\"target.txt\":\"target\\n\",\"empty2.txt\":\"\"}}\n",
+      "key": "missing-operand-with-r",
+      "name": "-r falta d",
+      "stdin": "mkdir d\nprintf 'x\\n' > d/a.txt\nmygrep -r x falta d 2>err.txt || echo \"exit=$?\"\ncat err.txt\n",
       "expect": {
-        "stdout_equals": "{\"matches\":[\"target.txt:1:target\"],\"exit\":0}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "d/a.txt:x\nexit=2\nmygrep: falta: No such file or directory\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-12",
-      "name": "patrón numérico en árbol",
-      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"500\",\"tree\":{\"access.log\":\"200 /ok\\n500 /error\\n\",\"debug.log\":\"500 internal\\n\"}}\n",
+      "key": "empty-directory",
+      "name": "-r on empty dirs",
+      "stdin": "mkdir -p vacio/tambien\nprintf 'x\\n' > lleno.txt\nmygrep -r x vacio lleno.txt\nmygrep -r x vacio || echo \"exit=$?\"\n",
       "expect": {
-        "stdout_equals": "{\"matches\":[\"access.log:2:500 /error\",\"debug.log:1:500 internal\"],\"exit\":0}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "lleno.txt:x\nexit=1\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-13",
-      "name": "archivo sin salto de línea final en el árbol",
-      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"eof\",\"tree\":{\"test.txt\":\"line 1\\neof\"}}\n",
+      "key": "pipeline-with-sort",
+      "name": "-rl . | sort",
+      "stdin": "mkdir -p repo/lib repo/bin\nprintf 'x\\n' > repo/lib/a.c\nprintf 'x\\n' > repo/bin/b.c\nprintf 'y\\n' > repo/README\nmygrep -rl x . | sort\nmygrep -rl x repo | mygrep -c lib\n",
       "expect": {
-        "stdout_equals": "{\"matches\":[\"test.txt:2:eof\"],\"exit\":0}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "./repo/bin/b.c\n./repo/lib/a.c\n1\n",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "búsqueda con caracteres unicode en el árbol",
-      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"español\",\"tree\":{\"i18n/es.json\":\"idioma español\\n\",\"i18n/en.json\":\"english language\\n\"}}\n",
-      "expect": {
-        "stdout_equals": "{\"matches\":[\"i18n/es.json:1:idioma español\"],\"exit\":0}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "múltiples extensiones de archivo",
-      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"shipcode\",\"tree\":{\"README.md\":\"# shipcode\\n\",\"app.js\":\"const name = 'shipcode';\\n\"}}\n",
-      "expect": {
-        "stdout_equals": "{\"matches\":[\"README.md:1:# shipcode\",\"app.js:1:const name = 'shipcode';\"],\"exit\":0}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "preserva números de línea mayores a diez",
-      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"deep\",\"tree\":{\"long.txt\":\"1\\n2\\n3\\n4\\n5\\n6\\n7\\n8\\n9\\n10\\n11\\ndeep match\\n\"}}\n",
-      "expect": {
-        "stdout_equals": "{\"matches\":[\"long.txt:12:deep match\"],\"exit\":0}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "espacios en blanco en líneas coincidentes",
-      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"return\",\"tree\":{\"fn.js\":\"function test() {\\n    return true;\\n}\\n\"}}\n",
-      "expect": {
-        "stdout_equals": "{\"matches\":[\"fn.js:2:    return true;\"],\"exit\":0}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "solo archivos binarios en el árbol",
-      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"data\",\"tree\":{\"a.bin\":\"\\u0000data\",\"b.bin\":\"\\u0000data2\"}}\n",
-      "expect": {
-        "stdout_equals": "{\"matches\":[],\"exit\":1}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza árbol que no es un objeto",
-      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"a\",\"tree\":[\"file.txt\"]}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"search-tree\",\"pattern\":\"test\",",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza falta de patrón en search-tree",
-      "stdin": "{\"op\":\"search-tree\",\"tree\":{\"a.txt\":\"a\\n\"}}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]

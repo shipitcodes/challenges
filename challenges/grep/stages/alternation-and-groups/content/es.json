@@ -1,0 +1,18 @@
+{
+  "title": "Alternancia y grupos",
+  "summary": "Agrega | y paréntesis a -E sin caer en tiempos exponenciales.",
+  "testLabels": {
+    "alternation": "-E: | acepta cualquiera de las alternativas",
+    "alternation-has-lowest-precedence": "| tiene la menor precedencia: ^ab|cd$ son dos alternativas",
+    "groups-with-quantifiers": "Un grupo se repite como una unidad",
+    "alternation-inside-group": "Una alternancia dentro de un grupo",
+    "optional-group": "Un grupo opcional con un cuantificador dentro",
+    "nested-groups": "Grupos anidados y repetidos",
+    "basic-syntax-keeps-them-literal": "Sin -E, | y paréntesis son literales",
+    "escaped-group-characters": "-E: \\(, \\) y \\| son literales",
+    "unbalanced-parenthesis": "-E: un ( sin cerrar es un error con exit 2",
+    "alternation-with-ignore-case-and-anchors": "Alternancia anclada con -i",
+    "several-e-patterns-combine": "Varios -e se combinan con la sintaxis extendida",
+    "no-exponential-blowup": "(a|aa)*c sobre 60 letras responde rápido: sin explosión exponencial"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "is-terminal": {
+    "go": "https://pkg.go.dev/io/fs#ModeCharDevice",
+    "python": "https://docs.python.org/3/library/os.html#os.isatty",
+    "zig": "https://ziglang.org/documentation/0.15.2/std/#std.fs.File.isTty"
+  }
+}

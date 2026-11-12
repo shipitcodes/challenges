@@ -1,4 +1,4 @@
 {
-  "title": "Patterns and recursion",
-  "description": "Character classes, anchors and recursive directory search."
+  "title": "Your own pattern engine",
+  "description": "Your own matcher for basic and extended (-E) syntax: dot, anchors, brackets, repetition, alternation and groups."
 }

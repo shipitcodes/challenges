@@ -1,22 +1,24 @@
 {
   "title": "Construye tu propio grep",
-  "summary": "Construye tu propio grep desde cero. Lee stdin, filtra texto por patrones y maneja códigos de salida mientras aprendes los fundamentos de las herramientas Unix.",
+  "summary": "Construye tu propio grep desde cero. Escribe un comando real con banderas combinables, tu propio motor de expresiones regulares, búsqueda recursiva, detección de binarios, lectura en flujo, color y códigos de salida de Unix.",
   "overview": [
-    "Proyecto en preparación: estamos completando y verificando el recorrido de implementación y sus pruebas. Las capacidades descritas son el objetivo del proyecto; todavía no está habilitado para comenzar.",
     "grep es la herramienta Unix perfecta: hace una cosa, la hace rápido y se combina con todo lo demás. Reconstruirla enseña tanto sobre filosofía de diseño como sobre código.",
-    "Construirás un clon capaz de buscar por patrón en stdin y en ficheros, con las banderas que de verdad usas (-i, -v, -n, -c, -r) y con el comportamiento correcto en lo que nadie mira pero todo el mundo depende: los códigos de salida."
+    "Construirás `mygrep`, un comando que se usa igual que grep: recibe argumentos reales, lee stdin y archivos reales, escribe en stdout y stderr, y responde con 0, 1 o 2. Las pruebas lo ejecutan en escenarios de shell y tuberías, como `printf 'a\\nb\\n' | mygrep -n a`, `mygrep -ric foo docs` o `mygrep -rl TODO . | sort`.",
+    "El recorrido empieza con un filtro muy pequeño y crece etapa por etapa: archivos y errores; las banderas -i, -e, -v, -n, -c, -l, -H, -h, -q y -s; tu propio motor de patrones con sintaxis básica y extendida; búsqueda recursiva determinista; archivos binarios; entradas enormes o infinitas; y salida a color con las mismas secuencias que GNU grep."
   ],
-  "whatYouBuild": "Una herramienta de línea de comandos que filtra líneas por patrón: lectura de stdin y de ficheros, búsqueda literal y con expresiones regulares básicas, banderas de uso común, recursión por directorios, salida coloreada y códigos de salida compatibles con grep.",
+  "whatYouBuild": "`mygrep [OPCIÓN]... PATRÓN [ARCHIVO]...`: una herramienta de línea de comandos que filtra líneas de stdin y de archivos con un motor de expresiones regulares propio (texto literal, `.`, anclas, corchetes y `*`; con -E también `+`, `?`, `|` y grupos), banderas combinables (-i, -v, -n, -c, -l, -H, -h, -e, -E, -F, -q, -s, -r y --color), recorrido recursivo ordenado, detección de archivos binarios, lectura en flujo de entradas enormes o infinitas, color ANSI y los códigos de salida 0, 1 y 2 de grep.",
   "whatYouLearn": [
-    "Cómo se comporta un programa Unix bien educado: stdin, stdout, stderr y códigos de salida.",
-    "A parsear argumentos de línea de comandos a mano, incluidas banderas combinadas.",
-    "Coincidencia de patrones: primero literal, luego un subconjunto de regex implementado por ti.",
-    "A leer ficheros grandes por bloques sin cargarlos enteros en memoria."
+    "Cómo se comporta un programa Unix bien educado: argumentos, stdin, stdout, stderr y códigos de salida que un script puede usar en un if.",
+    "A analizar opciones a mano, incluidas banderas agrupadas como -ric, -e con patrones que empiezan con guion y el separador --.",
+    "A escribir tu propio motor de expresiones regulares con conjuntos de posiciones, sin el motor del lenguaje y sin caer en tiempos exponenciales.",
+    "A recorrer directorios de forma determinista y a distinguir texto de binarios mirando sus bytes.",
+    "A leer en flujo: líneas de cualquier tamaño, entradas infinitas y tuberías que se cierran antes de tiempo.",
+    "Qué son las secuencias SGR de color y cuándo un programa debe usarlas."
   ],
-  "whyItMatters": "Es el reto que enseña a escribir herramientas que se integran con las demás en lugar de vivir aisladas. Después de esto, tus scripts y tus CLIs se comportan como los del sistema: encadenables, silenciosos cuando toca y con el código de salida correcto para un `if` en bash.",
+  "whyItMatters": "Es el proyecto que enseña a escribir herramientas que se integran con las demás en lugar de vivir aisladas. Después de esto, tus scripts y tus CLIs se comportan como los del sistema: encadenables, silenciosos cuando toca, con mensajes en stderr y con el código de salida correcto para un `if` en el shell. Y entenderás por dentro qué hace un motor de expresiones regulares cuando le pides `(a|aa)*c`.",
   "prerequisites": [
-    "Saber leer ficheros y argumentos en tu lenguaje.",
-    "Haber usado grep alguna vez como usuario; no hace falta dominar las regex.",
-    "Buen segundo reto si vienes del parser de JSON."
+    "Programar con soltura en Go, Python o Zig: funciones, ciclos, arreglos y lectura de archivos.",
+    "Usar una terminal en Linux o macOS con un shell POSIX: tuberías, redirecciones y `echo $?`.",
+    "Haber usado grep alguna vez. No necesitas saber expresiones regulares: el proyecto las construye desde cero."
   ]
 }

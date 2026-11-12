@@ -1,0 +1,105 @@
+{
+  "format_version": 1,
+  "timeout_ms": 8000,
+  "tests": [
+    {
+      "key": "binary-match-message",
+      "name": "NUL file with a match",
+      "stdin": "printf 'x\\000TODO\\n' > img.bin\nmygrep TODO img.bin 2>err.txt\ncat err.txt\n",
+      "expect": {
+        "stdout_equals": "mygrep: img.bin: binary file matches\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "binary-without-match",
+      "name": "NUL file without a match",
+      "stdin": "printf 'x\\000y\\n' > img.bin\nmygrep TODO img.bin 2>err.txt || echo \"exit=$?\"\ncat err.txt\n",
+      "expect": {
+        "stdout_equals": "exit=1\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "text-and-binary-files",
+      "name": "text, binary, text",
+      "stdin": "printf 'TODO texto\\n' > a.txt\nprintf '\\000\\001TODO\\n' > b.bin\nprintf 'TODO otro\\n' > c.txt\nmygrep -n TODO a.txt b.bin c.txt 2>err.txt\ncat err.txt\n",
+      "expect": {
+        "stdout_equals": "a.txt:1:TODO texto\nc.txt:1:TODO otro\nmygrep: b.bin: binary file matches\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "nul-after-matching-line",
+      "name": "NUL after the first match",
+      "stdin": "printf 'TODO primero\\n\\000\\nTODO despues\\n' > mixto.dat\nmygrep TODO mixto.dat 2>err.txt\ncat err.txt\n",
+      "expect": {
+        "stdout_equals": "mygrep: mixto.dat: binary file matches\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "window-is-first-8192-bytes",
+      "name": "NUL at byte 8191 vs 8192",
+      "stdin": "yes 'relleno' | head -n 1023 > dentro.log\nprintf 'abcdefg\\000\\nTODO\\n' >> dentro.log\nyes 'relleno' | head -n 1023 > fuera.log\nprintf 'abcdefgh\\000\\nTODO\\n' >> fuera.log\nmygrep TODO dentro.log fuera.log 2>err.txt\ncat err.txt\n",
+      "expect": {
+        "stdout_equals": "fuera.log:TODO\nmygrep: dentro.log: binary file matches\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "count-and-list-ignore-binary-mode",
+      "name": "-c and -l on binary",
+      "stdin": "printf 'a\\000\\nTODO\\nTODO\\n' > b.dat\nmygrep -c TODO b.dat\nmygrep -l TODO b.dat\n",
+      "expect": {
+        "stdout_equals": "2\nb.dat\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "quiet-binary",
+      "name": "-q on binary",
+      "stdin": "printf 'a\\000TODO\\n' > b.dat\nmygrep -q TODO b.dat 2>err.txt && echo \"exit=0\"\ncat err.txt\n",
+      "expect": {
+        "stdout_equals": "exit=0\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "binary-stdin",
+      "name": "NUL on stdin",
+      "stdin": "printf 'a\\000b\\n' | mygrep a 2>err.txt\ncat err.txt\n",
+      "expect": {
+        "stdout_equals": "mygrep: (standard input): binary file matches\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "inverted-binary",
+      "name": "-v on binary",
+      "stdin": "printf 'x\\000\\nx\\n' > b.dat\nmygrep -v y b.dat 2>err.txt\ncat err.txt\n",
+      "expect": {
+        "stdout_equals": "mygrep: b.dat: binary file matches\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "silent-keeps-binary-message",
+      "name": "-s on binary",
+      "stdin": "printf '\\000TODO\\n' > b.dat\nmygrep -s TODO b.dat 2>err.txt\ncat err.txt\n",
+      "expect": {
+        "stdout_equals": "mygrep: b.dat: binary file matches\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "binary-in-recursive-search",
+      "name": "-r with a binary file",
+      "stdin": "mkdir -p repo/assets\nprintf 'version=1\\n' > repo/app.conf\nprintf 'PNG\\000version=9\\n' > repo/assets/logo.png\nmygrep -r version repo 2>err.txt\ncat err.txt\n",
+      "expect": {
+        "stdout_equals": "repo/app.conf:version=1\nmygrep: repo/assets/logo.png: binary file matches\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

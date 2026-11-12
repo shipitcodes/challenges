@@ -1,0 +1,18 @@
+{
+  "title": "Alternation and groups",
+  "summary": "Add | and parentheses to -E without falling into exponential time.",
+  "testLabels": {
+    "alternation": "-E: | accepts any of the alternatives",
+    "alternation-has-lowest-precedence": "| has the lowest precedence: ^ab|cd$ is two alternatives",
+    "groups-with-quantifiers": "A group repeats as one unit",
+    "alternation-inside-group": "An alternation inside a group",
+    "optional-group": "An optional group with a quantifier inside",
+    "nested-groups": "Nested and repeated groups",
+    "basic-syntax-keeps-them-literal": "Without -E, | and parentheses are literal",
+    "escaped-group-characters": "-E: \\(, \\) and \\| are literal",
+    "unbalanced-parenthesis": "-E: an unclosed ( is an error with exit 2",
+    "alternation-with-ignore-case-and-anchors": "Anchored alternation with -i",
+    "several-e-patterns-combine": "Several -e combine with the extended syntax",
+    "no-exponential-blowup": "(a|aa)*c over 60 letters answers fast: no exponential blowup"
+  }
+}

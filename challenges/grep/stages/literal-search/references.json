@@ -1,0 +1,17 @@
+{
+  "program-args": {
+    "go": "https://pkg.go.dev/os#pkg-variables",
+    "python": "https://docs.python.org/3/library/sys.html#sys.argv",
+    "zig": "https://ziglang.org/documentation/0.15.2/std/#std.process.argsAlloc"
+  },
+  "read-lines": {
+    "go": "https://pkg.go.dev/bufio#Reader.ReadBytes",
+    "python": "https://docs.python.org/3/library/io.html#io.BufferedReader",
+    "zig": "https://ziglang.org/documentation/0.15.2/std/#std.Io.Reader.streamDelimiterEnding"
+  },
+  "process-exit": {
+    "go": "https://pkg.go.dev/os#Exit",
+    "python": "https://docs.python.org/3/library/sys.html#sys.exit",
+    "zig": "https://ziglang.org/documentation/0.15.2/std/#std.process.exit"
+  }
+}

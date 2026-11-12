@@ -1,0 +1,15 @@
+{
+  "title": "Lectura en flujo",
+  "summary": "Procesa entradas enormes, infinitas o con líneas de 1 MB sin cargarlas completas en memoria.",
+  "testLabels": {
+    "large-file-count-and-number": "Archivo de 100 001 líneas: conteo y número de línea exactos",
+    "very-long-line": "Una línea de 1 MB se imprime completa",
+    "infinite-input-quiet": "-q termina con una entrada infinita",
+    "infinite-input-list": "-l termina con una entrada infinita",
+    "stops-when-reader-closes": "Termina cuando el siguiente comando de la tubería cierra",
+    "large-stdin-to-pipe": "40 000 líneas de stdin a una tubería sin perder la última",
+    "redirected-stdin": "Stdin redirigido desde un archivo grande",
+    "many-empty-lines": "100 000 líneas vacías",
+    "chained-filters": "Tres mygrep encadenados"
+  }
+}

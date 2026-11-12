@@ -3,5 +3,6 @@
   "slug": "invert-and-number",
   "position": 4,
   "milestoneKey": "phase-02",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }

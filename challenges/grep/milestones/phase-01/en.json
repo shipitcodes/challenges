@@ -1,4 +1,4 @@
 {
-  "title": "Filtering lines",
-  "description": "Read stdin, search for a literal string and print the matches."
+  "title": "A real Unix filter",
+  "description": "Read arguments, stdin and files; print the selected lines and answer with 0, 1 or 2."
 }

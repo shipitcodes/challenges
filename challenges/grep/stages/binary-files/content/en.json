@@ -1,0 +1,17 @@
+{
+  "title": "Binary files",
+  "summary": "Detect a NUL byte in the first 8192 bytes and replace the lines with a notice.",
+  "testLabels": {
+    "binary-match-message": "File with NUL: no lines, exact stderr message and exit 0",
+    "binary-without-match": "Binary file without matches: no message and exit 1",
+    "text-and-binary-files": "Text files print their lines; the binary one only reports",
+    "nul-after-matching-line": "Decided before printing: a later NUL also counts",
+    "window-is-first-8192-bytes": "Only the first 8192 bytes count: NUL at 8191 yes, at 8192 no",
+    "count-and-list-ignore-binary-mode": "-c and -l work the same on binary files",
+    "quiet-binary": "-q on a binary file prints no notice",
+    "binary-stdin": "Binary stdin is reported as (standard input)",
+    "inverted-binary": "-v also uses the binary notice",
+    "silent-keeps-binary-message": "-s does not hide the binary notice",
+    "binary-in-recursive-search": "-r prints text files and reports each binary one"
+  }
+}

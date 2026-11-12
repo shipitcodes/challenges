@@ -1,0 +1,17 @@
+{
+  "title": "Repetition with *, + and ?",
+  "summary": "Add * to the basic syntax and -E with + and ?, which stay literal without -E.",
+  "testLabels": {
+    "star-zero-or-more": "* repeats the previous atom zero or more times",
+    "dot-star": ".* accepts any sequence, the empty one included",
+    "star-needs-backtracking": "Several repetitions require trying more than one split",
+    "star-on-bracket-and-escape": "* applies to brackets and escaped characters",
+    "star-can-match-empty": "A pattern that accepts the empty string selects every line",
+    "plus-and-question-are-literal-in-basic": "Without -E, + and ? are ordinary characters",
+    "extended-plus": "-E: + repeats one or more times",
+    "extended-question": "-E: ? makes the previous atom optional",
+    "extended-escaped-operators": "-E: \\+ and \\? are literal",
+    "extended-with-other-flags": "-E combines with -i, -c, -v and -n",
+    "conflicting-matchers": "-E and -F together are a usage error"
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "format_version": 1,
+  "timeout_ms": 8000,
+  "tests": [
+    {
+      "key": "quiet-match-exit-0",
+      "name": "-q with a match",
+      "stdin": "printf 'listo\\n' > estado.txt\nmygrep -q listo estado.txt && echo \"exit=0\"\n",
+      "expect": {
+        "stdout_equals": "exit=0\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "quiet-no-match-exit-1",
+      "name": "-q without a match",
+      "stdin": "printf 'listo\\n' > estado.txt\nmygrep -q error estado.txt || echo \"exit=$?\"\nmygrep -qv error estado.txt && echo \"exit=0\"\n",
+      "expect": {
+        "stdout_equals": "exit=1\nexit=0\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "quiet-match-beats-earlier-error",
+      "name": "-q: match after an error",
+      "stdin": "printf 'x\\n' > a.txt\nmygrep -q x falta.txt a.txt 2>err.txt && echo \"exit=0\"\ncat err.txt\n",
+      "expect": {
+        "stdout_equals": "exit=0\nmygrep: falta.txt: No such file or directory\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "quiet-stops-at-first-match",
+      "name": "-q never opens later files",
+      "stdin": "printf 'x\\n' > a.txt\nmygrep -q x a.txt falta.txt 2>err.txt && echo \"exit=0\"\ncat err.txt\n",
+      "expect": {
+        "stdout_equals": "exit=0\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "quiet-error-without-match-exits-2",
+      "name": "-q: error and no match",
+      "stdin": "printf 'a\\n' > a.txt\nmygrep -q x a.txt falta.txt 2>err.txt || echo \"exit=$?\"\ncat err.txt\n",
+      "expect": {
+        "stdout_equals": "exit=2\nmygrep: falta.txt: No such file or directory\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "silent-hides-missing-file-message",
+      "name": "-s",
+      "stdin": "mygrep -s x falta.txt 2>err.txt || echo \"exit=$?\"\ncat err.txt\n",
+      "expect": {
+        "stdout_equals": "exit=2\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "silent-keeps-output-and-status",
+      "name": "-s with a match",
+      "stdin": "printf 'x\\n' > a.txt\nmygrep -s x falta.txt a.txt 2>err.txt || echo \"exit=$?\"\ncat err.txt\n",
+      "expect": {
+        "stdout_equals": "a.txt:x\nexit=2\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "silent-hides-directory-message",
+      "name": "-s and a directory",
+      "stdin": "mkdir dir\nmygrep -s x dir 2>err.txt || echo \"exit=$?\"\ncat err.txt\n",
+      "expect": {
+        "stdout_equals": "exit=2\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "silent-does-not-hide-usage-errors",
+      "name": "-s and a bad option",
+      "stdin": "mygrep -s -Y x 2>err.txt || echo \"exit=$?\"\ntest -s err.txt && echo \"stderr: not empty\"\n",
+      "expect": {
+        "stdout_equals": "exit=2\nstderr: not empty\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "quiet-overrides-other-output",
+      "name": "-qc, -ql, -qn",
+      "stdin": "printf 'x\\n' > a.txt\nmygrep -qc x a.txt && echo \"exit=0\"\nmygrep -ql x a.txt && echo \"exit=0\"\nmygrep -qn x a.txt && echo \"exit=0\"\n",
+      "expect": {
+        "stdout_equals": "exit=0\nexit=0\nexit=0\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "quiet-in-shell-condition",
+      "name": "if mygrep -qs",
+      "stdin": "printf 'PermitRootLogin no\\n' > sshd.conf\nif mygrep -qs PermitRootLogin sshd.conf; then echo \"configurado\"; fi\nif mygrep -qs PasswordAuth sshd.conf; then echo \"configurado\"; else echo \"estado=$?\"; fi\nif mygrep -qs PermitRootLogin otro.conf; then echo \"configurado\"; else echo \"estado=$?\"; fi\n",
+      "expect": {
+        "stdout_equals": "configurado\nestado=1\nestado=2\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

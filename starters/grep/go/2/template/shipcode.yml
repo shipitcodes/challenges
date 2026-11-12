@@ -1,0 +1,3 @@
+challenge: {{challenge_slug}}
+build: go build -o .shipcode/mygrep .
+run: sh harness/run.sh

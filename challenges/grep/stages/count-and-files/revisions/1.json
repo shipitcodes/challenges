@@ -1,0 +1,213 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Counting and multiple files representative case",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"a\",\"flags\":[\"c\"],\"files\":[[\"uno.txt\",\"a\\nb\\na\\n\"],[\"dos.txt\",\"b\\n\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"counts\":[[\"uno.txt\",2],[\"dos.txt\",0]],\"exit\":0}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "un solo archivo con conteo positivo",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"log\",\"flags\":[\"c\"],\"files\":[[\"app.log\",\"log 1\\nlog 2\\nlog 3\\n\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"counts\":[[\"app.log\",3]],\"exit\":0}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "un solo archivo con conteo cero",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"error\",\"flags\":[\"c\"],\"files\":[[\"app.log\",\"info 1\\ninfo 2\\n\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"counts\":[[\"app.log\",0]],\"exit\":1}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "múltiples archivos todos con cero coincidencias",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"nada\",\"flags\":[\"c\"],\"files\":[[\"f1.txt\",\"a\\n\"],[\"f2.txt\",\"b\\n\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"counts\":[[\"f1.txt\",0],[\"f2.txt\",0]],\"exit\":1}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "conteo con bandera insensible i",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"ok\",\"flags\":[\"c\",\"i\"],\"files\":[[\"status.txt\",\"OK\\nok\\nOk\\nfail\\n\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"counts\":[[\"status.txt\",3]],\"exit\":0}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "conteo con bandera invertida v",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"omitir\",\"flags\":[\"c\",\"v\"],\"files\":[[\"datos.txt\",\"omitir\\nconservar 1\\nconservar 2\\n\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"counts\":[[\"datos.txt\",2]],\"exit\":0}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "preserva orden de archivos según entrada",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"x\",\"flags\":[\"c\"],\"files\":[[\"z.txt\",\"x\\n\"],[\"a.txt\",\"x\\nx\\n\"],[\"m.txt\",\"no\\n\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"counts\":[[\"z.txt\",1],[\"a.txt\",2],[\"m.txt\",0]],\"exit\":0}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "archivo vacío en la lista",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"x\",\"flags\":[\"c\"],\"files\":[[\"vacio.txt\",\"\"],[\"lleno.txt\",\"x\\n\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"counts\":[[\"vacio.txt\",0],[\"lleno.txt\",1]],\"exit\":0}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "conteo con múltiples líneas idénticas",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"linea\",\"flags\":[\"c\"],\"files\":[[\"rep.txt\",\"linea\\nlinea\\nlinea\\nlinea\\n\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"counts\":[[\"rep.txt\",4]],\"exit\":0}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "archivo sin salto de línea final",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"fin\",\"flags\":[\"c\"],\"files\":[[\"sin_salto.txt\",\"fin\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"counts\":[[\"sin_salto.txt\",1]],\"exit\":0}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "cuatro archivos con conteos variados",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"tag\",\"flags\":[\"c\"],\"files\":[[\"a.txt\",\"tag\\n\"],[\"b.txt\",\"tag\\ntag\\n\"],[\"c.txt\",\"nada\\n\"],[\"d.txt\",\"tag\\ntag\\ntag\\n\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"counts\":[[\"a.txt\",1],[\"b.txt\",2],[\"c.txt\",0],[\"d.txt\",3]],\"exit\":0}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "conteo con subcadenas parciales",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"in\",\"flags\":[\"c\"],\"files\":[[\"words.txt\",\"inside\\nbegin\\nfinish\\nout\\n\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"counts\":[[\"words.txt\",3]],\"exit\":0}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "conteo con banderas c, v e i juntas",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"pass\",\"flags\":[\"c\",\"v\",\"i\"],\"files\":[[\"res.txt\",\"PASS\\nfail\\nPass\\nERROR\\n\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"counts\":[[\"res.txt\",2]],\"exit\":0}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "conteo con caracteres numéricos",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"2.0\",\"flags\":[\"c\"],\"files\":[[\"v.txt\",\"version 2.0\\nversion 1.0\\nversion 2.0.1\\n\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"counts\":[[\"v.txt\",2]],\"exit\":0}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "conteo con nombres de archivo con rutas",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"import\",\"flags\":[\"c\"],\"files\":[[\"src/index.js\",\"import a\\n\"],[\"src/utils.js\",\"export b\\n\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"counts\":[[\"src/index.js\",1],[\"src/utils.js\",0]],\"exit\":0}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "conteo de líneas en blanco",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"txt\",\"flags\":[\"c\"],\"files\":[[\"f.txt\",\"\\n\\ntxt\\n\\n\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"counts\":[[\"f.txt\",1]],\"exit\":0}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "lista de archivos vacía",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"a\",\"flags\":[\"c\"],\"files\":[]}\n",
+      "expect": {
+        "stdout_equals": "{\"counts\":[],\"exit\":1}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "conteo de patrón repetido dos veces en una sola línea",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"test\",\"flags\":[\"c\"],\"files\":[[\"double.txt\",\"test test test\\n\"]]}\n",
+      "expect": {
+        "stdout_equals": "{\"counts\":[[\"double.txt\",1]],\"exit\":0}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza formato de files inválido",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"a\",\"flags\":[\"c\"],\"files\":[\"archivo.txt\"]}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza bandera desconocida junto a c",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"a\",\"flags\":[\"c\",\"xyz\"],\"files\":[[\"a.txt\",\"a\\n\"]]}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza JSON malformado",
+      "stdin": "{\"op\":\"search\",\"pattern\":\"a\",\"flags\":[\"c\"],",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}

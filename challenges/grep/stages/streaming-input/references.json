@@ -1,0 +1,12 @@
+{
+  "buffered-output": {
+    "go": "https://pkg.go.dev/bufio#Writer",
+    "python": "https://docs.python.org/3/library/io.html#io.BufferedWriter",
+    "zig": "https://ziglang.org/documentation/0.15.2/std/#std.fs.File.writer"
+  },
+  "broken-pipe": {
+    "go": "https://pkg.go.dev/os/signal#hdr-SIGPIPE",
+    "python": "https://docs.python.org/3/library/signal.html#note-on-sigpipe",
+    "zig": "https://ziglang.org/documentation/0.15.2/std/#std.Options"
+  }
+}

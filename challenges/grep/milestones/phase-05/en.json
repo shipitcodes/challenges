@@ -1,0 +1,4 @@
+{
+  "title": "Streams and color",
+  "description": "Streaming reads of huge or infinite inputs inside pipelines, and colored output with --color."
+}

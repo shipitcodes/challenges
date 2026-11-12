@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { createHmac } from "node:crypto";
 import {
   cp,
@@ -199,29 +200,191 @@ test("DNS pointer targets and consumed offsets match the decoded names", async (
   }
 });
 
-test("grep substring expectations include every selected line and binary fixtures contain NUL bytes", async () => {
+const GREP_STAGES = [
+  "literal-search",
+  "stdin-exit-status",
+  "ignore-case",
+  "invert-and-number",
+  "count-and-files",
+  "quiet-and-silent",
+  "pattern-syntax",
+  "repetition",
+  "alternation-and-groups",
+  "recursive-search",
+  "binary-files",
+  "streaming-input",
+  "color-output",
+];
+
+// Decodes the printf escapes used by the grep scenarios into real bytes.
+function printfBytes(format) {
+  const bytes = [];
+  for (let index = 0; index < format.length; index++) {
+    if (format[index] !== "\\") {
+      bytes.push(...Buffer.from(format[index], "utf8"));
+      continue;
+    }
+    const escape = format.slice(index + 1).match(/^(n|\\|[0-7]{1,3})/)?.[0];
+    assert.ok(escape, `unexpected printf escape in ${format}`);
+    bytes.push(
+      escape === "n" ? 10 : escape === "\\" ? 92 : Number.parseInt(escape, 8),
+    );
+    index += escape.length;
+  }
+  return Buffer.from(bytes);
+}
+
+async function filesUnder(root) {
+  const found = [];
+  for (const entry of await readdir(root, { withFileTypes: true })) {
+    const path = join(root, entry.name);
+    if (entry.isDirectory()) found.push(...(await filesUnder(path)));
+    else if (entry.isFile()) found.push(path);
+  }
+  return found;
+}
+
+test("grep literal scenarios select exactly the lines that contain the pattern", async () => {
+  let checked = 0;
   for (const item of await cases("grep", "literal-search")) {
-    if (item.expect.exit_code !== 0) continue;
-    const input = JSON.parse(item.stdin);
-    const lines = input.text.split("\n");
-    if (lines.at(-1) === "") lines.pop();
-    assert.deepEqual(
-      JSON.parse(item.expect.stdout_equals).matches,
-      lines.filter((line) => line.includes(input.pattern)),
+    const scenario = /^printf '([^']*)' \| mygrep '?([^'|]*?)'?\n$/.exec(
+      item.stdin,
+    );
+    if (!scenario) continue;
+    const text = printfBytes(scenario[1]);
+    const pattern = Buffer.from(scenario[2], "utf8");
+    const selected = [];
+    for (let start = 0; start < text.length;) {
+      const newline = text.indexOf(10, start);
+      const end = newline < 0 ? text.length : newline;
+      const line = text.subarray(start, end);
+      if (line.includes(pattern)) selected.push(line, Buffer.from("\n"));
+      start = end + 1;
+    }
+    assert.equal(
+      item.expect.stdout_equals,
+      Buffer.concat(selected).toString("utf8"),
       item.key,
     );
+    checked++;
   }
-  const examples = await cases("grep", "recursive-search");
-  for (const key of ["representative-case", "case-06", "case-18"]) {
-    const input = JSON.parse(examples.find((item) => item.key === key).stdin);
-    assert.ok(
-      Object.values(input.tree).some((value) => value.includes("\0")),
-      key,
+  assert.ok(checked >= 6, `only ${checked} literal scenarios were checked`);
+});
+
+test("grep binary fixtures contain real NUL bytes and scenarios embed no raw or escaped NULs", async (context) => {
+  for (const stage of GREP_STAGES) {
+    for (const item of await cases("grep", stage)) {
+      assert.ok(!item.stdin.includes("\0"), `${stage}/${item.key}: raw NUL`);
+      assert.ok(
+        !/\\x|\\u00/.test(item.stdin),
+        `${stage}/${item.key}: non-portable escape`,
+      );
+    }
+  }
+  const root = await mkdtemp(join(tmpdir(), "grep-fixtures-"));
+  context.after(() => rm(root, { recursive: true, force: true }));
+  for (const item of await cases("grep", "binary-files")) {
+    const work = await mkdtemp(join(root, "case-"));
+    await mkdir(join(work, "bin"));
+    // Stand-in that only records what it receives on stdin.
+    await writeFile(
+      join(work, "bin", "mygrep"),
+      '#!/bin/sh\ncat > "$(dirname "$0")/stdin.$$"\n',
+      { mode: 0o755 },
+    );
+    const result = spawnSync("sh", ["-e", "-c", item.stdin], {
+      cwd: work,
+      env: { ...process.env, PATH: `${join(work, "bin")}:${process.env.PATH}` },
+      stdio: ["ignore", "pipe", "pipe"],
+      timeout: 30_000,
+    });
+    assert.equal(result.status, 0, item.key);
+    const contents = await Promise.all(
+      (await filesUnder(work)).map((path) => readFile(path)),
     );
     assert.ok(
-      Object.values(input.tree).every((value) => !value.includes("\\u0000")),
-      key,
+      contents.some((bytes) => bytes.includes(0)),
+      `${item.key}: no fixture holds a NUL byte`,
     );
+    if (item.key === "window-is-first-8192-bytes") {
+      assert.equal((await readFile(join(work, "dentro.log"))).indexOf(0), 8191);
+      assert.equal((await readFile(join(work, "fuera.log"))).indexOf(0), 8192);
+    }
+  }
+});
+
+test("grep expectations agree with GNU grep wherever the contract follows it", async (context) => {
+  const version = spawnSync("grep", ["--version"], { encoding: "utf8" });
+  const found = /GNU grep\)? (\d+)\.(\d+)/.exec(version.stdout ?? "");
+  if (!found || Number(found[1]) * 100 + Number(found[2]) < 305) {
+    context.skip("GNU grep 3.5 or newer is not available");
+    return;
+  }
+  let harness;
+  for (const version of await readdir("starters/grep/go")) {
+    const root = join("starters/grep/go", version);
+    if ((await json(join(root, "starter.json"))).status === "active")
+      harness = join(root, "template/harness/run.sh");
+  }
+  const project = await mkdtemp(join(tmpdir(), "grep-oracle-"));
+  context.after(() => rm(project, { recursive: true, force: true }));
+  await mkdir(join(project, "harness"));
+  await mkdir(join(project, ".shipcode"));
+  await cp(harness, join(project, "harness/run.sh"));
+  // GNU grep behind the real harness, with its messages renamed to mygrep.
+  await writeFile(
+    join(project, ".shipcode/mygrep"),
+    [
+      "#!/bin/sh",
+      "unset GREP_COLOR GREP_COLORS",
+      'err=$(mktemp "${TMPDIR:-/tmp}/grep-oracle.XXXXXX")',
+      'grep "$@" 2>"$err"',
+      "status=$?",
+      "sed 's/^grep: /mygrep: /' \"$err\" >&2",
+      'rm -f "$err"',
+      "exit $status",
+      "",
+    ].join("\n"),
+    { mode: 0o755 },
+  );
+  // Documented differences: GNU walks directories in readdir order (so only
+  // the multiset of lines is compared), inspects a larger binary window and
+  // answers an unknown --color value with --help.
+  const unordered = new Set([
+    "recursive-search/recursive-search-names-files",
+    "recursive-search/depth-first-byte-order",
+    "recursive-search/no-operand-searches-current-directory",
+    "recursive-search/hidden-files-are-included",
+    "recursive-search/recursive-count-and-list",
+    "recursive-search/combined-flags-ric",
+    "recursive-search/recursive-no-filename-and-numbers",
+    "color-output/color-in-pipelines",
+  ]);
+  const divergent = new Set([
+    "binary-files/window-is-first-8192-bytes",
+    "color-output/invalid-color-value",
+  ]);
+  for (const stage of GREP_STAGES) {
+    for (const item of await cases("grep", stage)) {
+      const id = `${stage}/${item.key}`;
+      if (divergent.has(id)) continue;
+      const result = spawnSync("sh", ["harness/run.sh"], {
+        cwd: project,
+        input: item.stdin,
+        timeout: 60_000,
+      });
+      const stdout = result.stdout.toString("utf8");
+      assert.equal(result.status, item.expect.exit_code, id);
+      if (unordered.has(id)) {
+        assert.deepEqual(
+          stdout.split("\n").sort(),
+          item.expect.stdout_equals.split("\n").sort(),
+          id,
+        );
+      } else {
+        assert.equal(stdout, item.expect.stdout_equals, id);
+      }
+    }
   }
 });
 
