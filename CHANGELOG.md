@@ -24,3 +24,21 @@ Individual editorial corrections remain visible in Git history.
   continuing to validate and package the complete local starter history.
 - Stage contracts support explicit revisions, and readiness blockers keep
   incomplete projects out of executable catalog exports.
+- Seventeen projects held in preparation open as `beta` with new contract
+  revisions that observe real behavior (bittorrent, coding-agent, dns-resolver,
+  garbage-collector, git, grep, http-server, json-parser, key-value-db,
+  lisp-interpreter, mini-compiler, raytracer, redis, shell, sqlite-reader,
+  thread-pool, vector-search-engine). container-runtime is rebuilt but stays
+  `soon` until the sandbox capability blocker is verified. See
+  [the beta readiness report](docs/BETA_READINESS.md).
+- New stages: coding-agent `chat-completions`; grep `quiet-and-silent`,
+  `repetition`, `alternation-and-groups`, `binary-files`, `streaming-input`,
+  `color-output`; redis `concurrent-clients`, `background-save`;
+  vector-search-engine `metadata-filters`, `seeded-levels`, `graph-insertion`,
+  `index-maintenance`, `recall-evaluation`.
+- New active starter versions for every track of the 18 rebuilt projects; the
+  former versions are retired unchanged. Several starters now ship test
+  harnesses under `harness/` and declare the tools they need (`sh`, `mktemp`,
+  `mkfifo`, `unshare`).
+- `test/content-readiness.test.mjs` replaces the grep, DNS, and
+  garbage-collector checks with independent oracles for the new contracts.
