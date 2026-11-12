@@ -1,27 +1,16 @@
 {
   "title": "Recuperación del WAL",
-  "summary": "Reproduce registros completos e ignora una cola truncada.",
+  "summary": "Sobrevive a escrituras rotas: reproduce hasta el primer registro inválido y recorta el resto.",
   "testLabels": {
-    "capability-contract": "Valida recuperación del wal",
-    "case-02": "Valida Recuperación del WAL con fixture mínimo",
-    "case-03": "Valida Recuperación del WAL con fixture vacío",
-    "case-04": "Valida Recuperación del WAL con fixture por defecto",
-    "case-05": "Valida Recuperación del WAL con fixture de valores límite",
-    "case-06": "Valida Recuperación del WAL con fixture compuesto",
-    "case-07": "Valida Recuperación del WAL con fixture anidado",
-    "case-08": "Valida Recuperación del WAL con fixture secuencial",
-    "case-09": "Valida Recuperación del WAL con fixture de concurrencia y orden",
-    "case-10": "Valida Recuperación del WAL con fixture de resiliencia",
-    "case-11": "Valida Recuperación del WAL con fixture de gran volumen",
-    "case-12": "Valida Recuperación del WAL con fixture unicode e internacionalización",
-    "case-13": "Valida Recuperación del WAL con fixture de límite inferior",
-    "case-14": "Valida Recuperación del WAL con fixture de límite superior",
-    "case-15": "Valida Recuperación del WAL con fixture de idempotencia",
-    "case-16": "Valida Recuperación del WAL con fixture en aislamiento",
-    "case-17": "Valida Recuperación del WAL con fixture de calentamiento",
-    "case-18": "Valida Recuperación del WAL con fixture de cierre y limpieza",
-    "case-19": "Rechaza JSON malformado en Recuperación del WAL",
-    "case-20": "Rechaza operación desconocida en Recuperación del WAL",
-    "case-21": "Rechaza solicitud sin fixture en Recuperación del WAL"
+    "torn-tail-ignored": "Un registro al que le falta su último byte se descarta y el WAL se recorta",
+    "torn-header-ignored": "Una cabecera de registro incompleta se descarta",
+    "checksum-mismatch-last-record": "Un registro completo con checksum incorrecto se descarta",
+    "corrupt-middle-record-stops-replay": "La reproducción se detiene en el primer registro inválido aunque los siguientes estén intactos",
+    "appends-after-recovery-survive": "Las escrituras posteriores a la recuperación no quedan ocultas tras los bytes descartados",
+    "garbage-only-wal": "Un WAL sin registros válidos recupera una base vacía",
+    "huge-length-field": "Una longitud imposible se trata como registro incompleto",
+    "unknown-kind-stops-replay": "Un registro con checksum válido pero tipo desconocido detiene la reproducción",
+    "torn-delete-not-applied": "Un delete incompleto deja el valor anterior",
+    "recovery-is-idempotent": "Las sesiones de solo lectura tras recuperar conservan el mismo estado"
   }
 }

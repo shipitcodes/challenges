@@ -1,27 +1,16 @@
 {
   "title": "Write-ahead log",
-  "summary": "Implement write-ahead log as one cumulative capability of the project.",
+  "summary": "Append every mutation to wal.log with a checksum before acknowledging it, and replay it at startup.",
   "testLabels": {
-    "capability-contract": "Validates write-ahead log",
-    "case-02": "Validates Write-ahead log with minimal fixture",
-    "case-03": "Validates Write-ahead log with empty fixture",
-    "case-04": "Validates Write-ahead log with default fixture",
-    "case-05": "Validates Write-ahead log with boundary fixture",
-    "case-06": "Validates Write-ahead log with composite fixture",
-    "case-07": "Validates Write-ahead log with nested fixture",
-    "case-08": "Validates Write-ahead log with sequential fixture",
-    "case-09": "Validates Write-ahead log with concurrency and ordering fixture",
-    "case-10": "Validates Write-ahead log with resilience fixture",
-    "case-11": "Validates Write-ahead log with large payload fixture",
-    "case-12": "Validates Write-ahead log with unicode fixture",
-    "case-13": "Validates Write-ahead log with lower bound fixture",
-    "case-14": "Validates Write-ahead log with upper bound fixture",
-    "case-15": "Validates Write-ahead log with idempotent fixture",
-    "case-16": "Validates Write-ahead log with isolated fixture",
-    "case-17": "Validates Write-ahead log with warmup fixture",
-    "case-18": "Validates Write-ahead log with teardown fixture",
-    "case-19": "Rejects malformed JSON in Write-ahead log",
-    "case-20": "Rejects unknown operation in Write-ahead log",
-    "case-21": "Rejects request without fixture in Write-ahead log"
+    "value-survives-restart": "A put is visible from a new process",
+    "creates-directory-and-wal": "The first session creates the directory and an empty wal.log",
+    "put-record-bytes": "A put appends one exact checksummed record",
+    "delete-record-bytes": "A delete appends a kind 2 record without a value",
+    "wal-grows-per-mutation": "Every mutation appends 13 + key + value bytes, overwrites included",
+    "overwrite-survives-restart": "Replay applies records in order, so the last put wins",
+    "delete-survives-restart": "A delete is replayed after restart",
+    "reads-and-errors-not-logged": "get and rejected commands write nothing to the WAL",
+    "empty-value-survives-restart": "An empty value is logged with length 0 and replayed",
+    "sessions-append": "Each session appends to the same log"
   }
 }

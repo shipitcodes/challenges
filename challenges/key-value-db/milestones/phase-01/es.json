@@ -1,4 +1,4 @@
 {
   "title": "Guardar y recuperar",
-  "description": "API en memoria, write-ahead log y recuperación reproduciendo el log al arrancar."
+  "description": "Una sesión de comandos con put, get y delete, un write-ahead log con checksums y una recuperación que reproduce el log tras escrituras rotas."
 }

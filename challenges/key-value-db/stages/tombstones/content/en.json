@@ -1,27 +1,14 @@
 {
   "title": "Persistent deletes",
-  "summary": "Implement persistent deletes as one cumulative capability of the project.",
+  "summary": "Keep tombstones while older data lies below and purge them at the bottom level.",
   "testLabels": {
-    "capability-contract": "Validates persistent deletes",
-    "case-02": "Validates Persistent deletes with minimal fixture",
-    "case-03": "Validates Persistent deletes with empty fixture",
-    "case-04": "Validates Persistent deletes with default fixture",
-    "case-05": "Validates Persistent deletes with boundary fixture",
-    "case-06": "Validates Persistent deletes with composite fixture",
-    "case-07": "Validates Persistent deletes with nested fixture",
-    "case-08": "Validates Persistent deletes with sequential fixture",
-    "case-09": "Validates Persistent deletes with concurrency and ordering fixture",
-    "case-10": "Validates Persistent deletes with resilience fixture",
-    "case-11": "Validates Persistent deletes with large payload fixture",
-    "case-12": "Validates Persistent deletes with unicode fixture",
-    "case-13": "Validates Persistent deletes with lower bound fixture",
-    "case-14": "Validates Persistent deletes with upper bound fixture",
-    "case-15": "Validates Persistent deletes with idempotent fixture",
-    "case-16": "Validates Persistent deletes with isolated fixture",
-    "case-17": "Validates Persistent deletes with warmup fixture",
-    "case-18": "Validates Persistent deletes with teardown fixture",
-    "case-19": "Rejects malformed JSON in Persistent deletes",
-    "case-20": "Rejects unknown operation in Persistent deletes",
-    "case-21": "Rejects request without fixture in Persistent deletes"
+    "tombstone-dropped-at-bottom": "A tombstone merged into the deepest level is dropped with the value it hides",
+    "tombstone-kept-above-data": "A tombstone is kept while an older level may still hold the key",
+    "tombstone-purged-on-reaching-bottom": "The kept tombstone disappears once it is merged into the bottom level",
+    "deleting-everything-reclaims-disk": "Deleting every key and compacting leaves no table on disk",
+    "blind-deletes-purged": "Tombstones for keys that never existed are purged at the bottom",
+    "tombstone-in-l0-shadows-l1": "A tombstone in L0 hides a value already compacted into L1",
+    "reput-after-purge": "A key written again after its purge is readable",
+    "newer-put-beats-tombstone-in-merge": "A put newer than a tombstone survives the merge"
   }
 }

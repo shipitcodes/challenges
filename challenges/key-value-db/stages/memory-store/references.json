@@ -1,0 +1,10 @@
+{
+  "line-reader": {
+    "go": "https://pkg.go.dev/bufio#Reader.ReadBytes",
+    "rust": "https://doc.rust-lang.org/std/io/trait.BufRead.html#method.read_until"
+  },
+  "map": {
+    "go": "https://go.dev/ref/spec#Map_types",
+    "rust": "https://doc.rust-lang.org/std/collections/struct.HashMap.html"
+  }
+}

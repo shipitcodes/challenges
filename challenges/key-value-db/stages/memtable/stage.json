@@ -3,5 +3,6 @@
   "slug": "memtable",
   "position": 5,
   "milestoneKey": "phase-02",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }

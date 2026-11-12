@@ -1,4 +1,4 @@
 {
   "title": "Leer rápido",
-  "description": "Índice disperso, filtros de Bloom y escaneos por rango."
+  "description": "Un índice disperso que lee un bloque por búsqueda, filtros de Bloom que saltan tablas y escaneos por rango que combinan todas las fuentes."
 }

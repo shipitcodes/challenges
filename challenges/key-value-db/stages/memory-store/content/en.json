@@ -1,27 +1,15 @@
 {
   "title": "In-memory store",
-  "summary": "Implement in-memory store as one cumulative capability of the project.",
+  "summary": "Serve put, get and delete in a command session read from stdin.",
   "testLabels": {
-    "capability-contract": "Validates in-memory store",
-    "case-02": "Validates In-memory store with minimal fixture",
-    "case-03": "Validates In-memory store with empty fixture",
-    "case-04": "Validates In-memory store with default fixture",
-    "case-05": "Validates In-memory store with boundary fixture",
-    "case-06": "Validates In-memory store with composite fixture",
-    "case-07": "Validates In-memory store with nested fixture",
-    "case-08": "Validates In-memory store with sequential fixture",
-    "case-09": "Validates In-memory store with concurrency and ordering fixture",
-    "case-10": "Validates In-memory store with resilience fixture",
-    "case-11": "Validates In-memory store with large payload fixture",
-    "case-12": "Validates In-memory store with unicode fixture",
-    "case-13": "Validates In-memory store with lower bound fixture",
-    "case-14": "Validates In-memory store with upper bound fixture",
-    "case-15": "Validates In-memory store with idempotent fixture",
-    "case-16": "Validates In-memory store with isolated fixture",
-    "case-17": "Validates In-memory store with warmup fixture",
-    "case-18": "Validates In-memory store with teardown fixture",
-    "case-19": "Rejects malformed JSON in In-memory store",
-    "case-20": "Rejects unknown operation in In-memory store",
-    "case-21": "Rejects request without fixture in In-memory store"
+    "put-then-get": "put stores a value and get returns it",
+    "get-missing-key": "get of an absent key answers not_found",
+    "get-before-put": "A key is absent before its put and present after it",
+    "overwrite-returns-latest": "A second put replaces the value",
+    "delete-removes-key": "delete makes the key absent",
+    "delete-missing-key": "Deleting an absent key still answers ok",
+    "put-after-delete": "A key can be written again after being deleted",
+    "keys-are-case-sensitive": "Keys are case-sensitive",
+    "many-independent-keys": "Ten keys coexist and read back correctly"
   }
 }

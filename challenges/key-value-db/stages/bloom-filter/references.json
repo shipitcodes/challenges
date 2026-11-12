@@ -1,0 +1,6 @@
+{
+  "wrapping-mul": {
+    "go": "https://go.dev/ref/spec#Integer_overflow",
+    "rust": "https://doc.rust-lang.org/std/primitive.u64.html#method.wrapping_mul"
+  }
+}

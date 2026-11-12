@@ -1,212 +1,95 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 20000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "Range scans capability contract",
-      "stdin": "{\"op\":\"range-scan\",\"fixture\":\"representative\"}\n",
+      "key": "scan-everything",
+      "name": "scan without arguments lists every live key in order",
+      "stdin": "kv data <<'EOF'\nput c 3\nput a 1\nput b 2\nscan\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"range-scan\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\na 1\nb 2\nc 3\nend 3\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "range-scan with minimal fixture",
-      "stdin": "{\"op\":\"range-scan\",\"fixture\":\"minimal\"}\n",
+      "key": "half-open-range",
+      "name": "scan start end includes start and excludes end",
+      "stdin": "kv data <<'EOF'\nput a 1\nput b 2\nput c 3\nEOF\nkv data <<'EOF'\nput d 4\nput e 5\nscan b d\nscan aa c\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"range-scan\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nok\nb 2\nc 3\nend 2\nb 2\nend 1\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "range-scan with empty fixture",
-      "stdin": "{\"op\":\"range-scan\",\"fixture\":\"empty\"}\n",
+      "key": "scan-from-start",
+      "name": "scan with one key lists from that key to the end",
+      "stdin": "kv data <<'EOF'\nput a 1\nput b 2\nput c 3\nput d 4\nput e 5\nscan c\nscan bb\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"range-scan\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nok\nc 3\nd 4\ne 5\nend 3\nc 3\nd 4\ne 5\nend 3\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "range-scan with default fixture",
-      "stdin": "{\"op\":\"range-scan\",\"fixture\":\"default\"}\n",
+      "key": "scan-merges-sources",
+      "name": "scan merges the memtable and every table in key order",
+      "stdin": "kv data <<'EOF'\nput a 1\nput d 4\nput g 7\nput j 10\nEOF\nkv data <<'EOF'\nput b 2\nput e 5\nput h 8\nput k 11\nEOF\nkv data <<'EOF'\nput c 3\nput f 6\nscan\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"range-scan\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nok\nok\nok\nok\nok\nok\na 1\nb 2\nc 3\nd 4\ne 5\nf 6\ng 7\nh 8\nj 10\nk 11\nend 10\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "range-scan with boundary fixture",
-      "stdin": "{\"op\":\"range-scan\",\"fixture\":\"boundary\"}\n",
+      "key": "newest-version-wins",
+      "name": "scan shows only the newest version of each key",
+      "stdin": "kv data <<'EOF'\nput a old\nput b old\nput c old\nput d old\nEOF\nkv data <<'EOF'\nput b mid\nput c mid\nput e mid\nput f mid\nEOF\nkv data <<'EOF'\nput c new\nscan\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"range-scan\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nok\nok\nok\nok\nok\na old\nb mid\nc new\nd old\ne mid\nf mid\nend 6\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "range-scan with composite fixture",
-      "stdin": "{\"op\":\"range-scan\",\"fixture\":\"composite\"}\n",
+      "key": "tombstones-hidden",
+      "name": "deleted keys are hidden whether the tombstone is in the memtable or a table",
+      "stdin": "kv data <<'EOF'\nput a 1\nput b 2\nput c 3\nput d 4\nEOF\nkv data <<'EOF'\ndelete b\nput e 5\nput f 6\nput g 7\nEOF\nkv data <<'EOF'\ndelete e\ndelete zz\nscan\nscan a c\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"range-scan\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nok\nok\nok\nok\nok\nok\na 1\nc 3\nd 4\nf 6\ng 7\nend 5\na 1\nend 1\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "range-scan with nested fixture",
-      "stdin": "{\"op\":\"range-scan\",\"fixture\":\"nested\"}\n",
+      "key": "empty-results",
+      "name": "empty databases, inverted and out-of-range scans print end 0",
+      "stdin": "kv data <<'EOF'\nscan\nput m 1\nscan n\nscan d b\nscan a m\nscan m m\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"range-scan\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "end 0\nok\nend 0\nend 0\nend 0\nend 0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "range-scan with sequential fixture",
-      "stdin": "{\"op\":\"range-scan\",\"fixture\":\"sequential\"}\n",
+      "key": "byte-order-scan",
+      "name": "scan order is unsigned byte order",
+      "stdin": "kv data <<'EOF'\nput éclair 1\nput apple 2\nput Zebra 3\nput apple2 4\nput Apple 5\nscan\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"range-scan\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nok\nApple 5\nZebra 3\napple 2\napple2 4\néclair 1\nend 5\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "range-scan with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"range-scan\",\"fixture\":\"concurrency\"}\n",
+      "key": "scan-arguments-rejected",
+      "name": "scan accepts at most two non-empty keys",
+      "stdin": "printf 'put a 1\\nscan a b c\\nscan a \\nscan a\\n' | kv data\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"range-scan\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nerror bad arguments\nerror bad arguments\na 1\nend 1\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "range-scan with resilience fixture",
-      "stdin": "{\"op\":\"range-scan\",\"fixture\":\"resilience\"}\n",
+      "key": "scan-after-restart",
+      "name": "a new process scans the same live keys",
+      "stdin": "kv data <<'EOF'\nput k1 value 1\nput k2 value 2\nput k3 value 3\nput k4 value 4\nput k5 value 5\nput k6 value 6\ndelete k2\nEOF\nkv data <<'EOF'\nscan\nscan k3 k5\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"range-scan\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nok\nok\nok\nk1 value 1\nk3 value 3\nk4 value 4\nk5 value 5\nk6 value 6\nend 5\nk3 value 3\nk4 value 4\nend 2\n",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "range-scan with large payload fixture",
-      "stdin": "{\"op\":\"range-scan\",\"fixture\":\"large-payload\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"range-scan\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "range-scan with unicode fixture",
-      "stdin": "{\"op\":\"range-scan\",\"fixture\":\"unicode\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"range-scan\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "range-scan with lower bound fixture",
-      "stdin": "{\"op\":\"range-scan\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"range-scan\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "range-scan with upper bound fixture",
-      "stdin": "{\"op\":\"range-scan\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"range-scan\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "range-scan with idempotent fixture",
-      "stdin": "{\"op\":\"range-scan\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"range-scan\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "range-scan with isolated fixture",
-      "stdin": "{\"op\":\"range-scan\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"range-scan\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "range-scan with warmup fixture",
-      "stdin": "{\"op\":\"range-scan\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"range-scan\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "range-scan with teardown fixture",
-      "stdin": "{\"op\":\"range-scan\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"range-scan\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "range-scan rejects malformed JSON",
-      "stdin": "{\"op\":\"range-scan\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "range-scan rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "range-scan rejects missing fixture",
-      "stdin": "{\"op\":\"range-scan\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]

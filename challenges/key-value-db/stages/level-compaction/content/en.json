@@ -1,27 +1,15 @@
 {
   "title": "Levelled compaction",
-  "summary": "Implement levelled compaction as one cumulative capability of the project.",
+  "summary": "Merge L0 into L1 and cascade down when a level exceeds its capacity.",
   "testLabels": {
-    "capability-contract": "Validates levelled compaction",
-    "case-02": "Validates Levelled compaction with minimal fixture",
-    "case-03": "Validates Levelled compaction with empty fixture",
-    "case-04": "Validates Levelled compaction with default fixture",
-    "case-05": "Validates Levelled compaction with boundary fixture",
-    "case-06": "Validates Levelled compaction with composite fixture",
-    "case-07": "Validates Levelled compaction with nested fixture",
-    "case-08": "Validates Levelled compaction with sequential fixture",
-    "case-09": "Validates Levelled compaction with concurrency and ordering fixture",
-    "case-10": "Validates Levelled compaction with resilience fixture",
-    "case-11": "Validates Levelled compaction with large payload fixture",
-    "case-12": "Validates Levelled compaction with unicode fixture",
-    "case-13": "Validates Levelled compaction with lower bound fixture",
-    "case-14": "Validates Levelled compaction with upper bound fixture",
-    "case-15": "Validates Levelled compaction with idempotent fixture",
-    "case-16": "Validates Levelled compaction with isolated fixture",
-    "case-17": "Validates Levelled compaction with warmup fixture",
-    "case-18": "Validates Levelled compaction with teardown fixture",
-    "case-19": "Rejects malformed JSON in Levelled compaction",
-    "case-20": "Rejects unknown operation in Levelled compaction",
-    "case-21": "Rejects request without fixture in Levelled compaction"
+    "fourth-l0-table-compacts": "The fourth L0 table triggers a merge into one L1 table and deletes the inputs",
+    "three-l0-tables-wait": "Three L0 tables do not trigger compaction",
+    "compaction-keeps-newest": "Duplicate keys keep only their newest version",
+    "reads-after-compaction": "Every key is still readable after compaction and a restart",
+    "l0-newer-than-l1": "A new L0 table wins over the compacted L1 table",
+    "cascade-to-l2": "An L1 table above 16 entries is merged into L2",
+    "l1-refills-above-l2": "After a cascade, the next compaction fills L1 again",
+    "l2-capacity-64": "L2 holds up to 64 entries before cascading to L3",
+    "levels-survive-restart": "Levels are read back from the table footers"
   }
 }

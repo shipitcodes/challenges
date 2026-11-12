@@ -4,8 +4,8 @@
   "difficulty": "advanced",
   "tags": ["wal", "indexes", "compaction", "persistence"],
   "languages": ["go", "rust"],
-  "estimatedHours": 22,
-  "status": "soon",
+  "estimatedHours": 30,
+  "status": "beta",
   "publishedAt": "2026-08-05",
   "defaultLocale": "es"
 }

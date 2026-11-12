@@ -1,0 +1,6 @@
+{
+  "heap": {
+    "go": "https://pkg.go.dev/container/heap",
+    "rust": "https://doc.rust-lang.org/std/collections/struct.BinaryHeap.html"
+  }
+}

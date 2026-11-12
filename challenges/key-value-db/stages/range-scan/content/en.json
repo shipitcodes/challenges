@@ -1,27 +1,16 @@
 {
   "title": "Range scans",
-  "summary": "Implement range scans as one cumulative capability of the project.",
+  "summary": "Merge the memtable and tables in key order, hiding old and deleted versions.",
   "testLabels": {
-    "capability-contract": "Validates range scans",
-    "case-02": "Validates Range scans with minimal fixture",
-    "case-03": "Validates Range scans with empty fixture",
-    "case-04": "Validates Range scans with default fixture",
-    "case-05": "Validates Range scans with boundary fixture",
-    "case-06": "Validates Range scans with composite fixture",
-    "case-07": "Validates Range scans with nested fixture",
-    "case-08": "Validates Range scans with sequential fixture",
-    "case-09": "Validates Range scans with concurrency and ordering fixture",
-    "case-10": "Validates Range scans with resilience fixture",
-    "case-11": "Validates Range scans with large payload fixture",
-    "case-12": "Validates Range scans with unicode fixture",
-    "case-13": "Validates Range scans with lower bound fixture",
-    "case-14": "Validates Range scans with upper bound fixture",
-    "case-15": "Validates Range scans with idempotent fixture",
-    "case-16": "Validates Range scans with isolated fixture",
-    "case-17": "Validates Range scans with warmup fixture",
-    "case-18": "Validates Range scans with teardown fixture",
-    "case-19": "Rejects malformed JSON in Range scans",
-    "case-20": "Rejects unknown operation in Range scans",
-    "case-21": "Rejects request without fixture in Range scans"
+    "scan-everything": "scan without arguments lists every live key in order",
+    "half-open-range": "scan start end includes start and excludes end",
+    "scan-from-start": "scan with one key lists from that key to the end",
+    "scan-merges-sources": "scan merges the memtable and every table in key order",
+    "newest-version-wins": "scan shows only the newest version of each key",
+    "tombstones-hidden": "Deleted keys are hidden whether the tombstone is in the memtable or a table",
+    "empty-results": "Empty databases, inverted and out-of-range scans print end 0",
+    "byte-order-scan": "Scan order is unsigned byte order",
+    "scan-arguments-rejected": "scan accepts at most two non-empty keys",
+    "scan-after-restart": "A new process scans the same live keys"
   }
 }

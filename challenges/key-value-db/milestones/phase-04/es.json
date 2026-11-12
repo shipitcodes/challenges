@@ -1,4 +1,4 @@
 {
   "title": "No crecer para siempre",
-  "description": "Compactación por niveles, borrados con tombstones y medición del coste."
+  "description": "Compactación por niveles automática, purga segura de tombstones y medición de la amplificación de escritura."
 }

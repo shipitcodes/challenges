@@ -1,4 +1,4 @@
 {
   "title": "Store and retrieve",
-  "description": "In-memory API, write-ahead log, and recovery by replaying the log at startup."
+  "description": "A command session with put, get and delete, a checksummed write-ahead log, and recovery that replays the log after torn writes."
 }

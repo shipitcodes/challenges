@@ -1,0 +1,213 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "capability-contract",
+      "name": "Command protocol capability contract",
+      "stdin": "{\"op\":\"command-protocol\",\"fixture\":\"representative\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"command-protocol\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "command-protocol with minimal fixture",
+      "stdin": "{\"op\":\"command-protocol\",\"fixture\":\"minimal\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"command-protocol\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "command-protocol with empty fixture",
+      "stdin": "{\"op\":\"command-protocol\",\"fixture\":\"empty\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"command-protocol\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "command-protocol with default fixture",
+      "stdin": "{\"op\":\"command-protocol\",\"fixture\":\"default\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"command-protocol\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "command-protocol with boundary fixture",
+      "stdin": "{\"op\":\"command-protocol\",\"fixture\":\"boundary\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"command-protocol\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "command-protocol with composite fixture",
+      "stdin": "{\"op\":\"command-protocol\",\"fixture\":\"composite\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"command-protocol\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "command-protocol with nested fixture",
+      "stdin": "{\"op\":\"command-protocol\",\"fixture\":\"nested\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"command-protocol\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "command-protocol with sequential fixture",
+      "stdin": "{\"op\":\"command-protocol\",\"fixture\":\"sequential\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"command-protocol\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "command-protocol with concurrency and ordering fixture",
+      "stdin": "{\"op\":\"command-protocol\",\"fixture\":\"concurrency\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"command-protocol\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "command-protocol with resilience fixture",
+      "stdin": "{\"op\":\"command-protocol\",\"fixture\":\"resilience\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"command-protocol\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "command-protocol with large payload fixture",
+      "stdin": "{\"op\":\"command-protocol\",\"fixture\":\"large-payload\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"command-protocol\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "command-protocol with unicode fixture",
+      "stdin": "{\"op\":\"command-protocol\",\"fixture\":\"unicode\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"command-protocol\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "command-protocol with lower bound fixture",
+      "stdin": "{\"op\":\"command-protocol\",\"fixture\":\"edge-min\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"command-protocol\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "command-protocol with upper bound fixture",
+      "stdin": "{\"op\":\"command-protocol\",\"fixture\":\"edge-max\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"command-protocol\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "command-protocol with idempotent fixture",
+      "stdin": "{\"op\":\"command-protocol\",\"fixture\":\"idempotent\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"command-protocol\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "command-protocol with isolated fixture",
+      "stdin": "{\"op\":\"command-protocol\",\"fixture\":\"isolated\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"command-protocol\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "command-protocol with warmup fixture",
+      "stdin": "{\"op\":\"command-protocol\",\"fixture\":\"warmup\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"command-protocol\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "command-protocol with teardown fixture",
+      "stdin": "{\"op\":\"command-protocol\",\"fixture\":\"teardown\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"command-protocol\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "command-protocol rejects malformed JSON",
+      "stdin": "{\"op\":\"command-protocol\",\"fixture\":\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "command-protocol rejects unknown op",
+      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "command-protocol rejects missing fixture",
+      "stdin": "{\"op\":\"command-protocol\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "binary-search": {
+    "go": "https://pkg.go.dev/sort#Search",
+    "rust": "https://doc.rust-lang.org/std/primitive.slice.html#method.partition_point"
+  }
+}

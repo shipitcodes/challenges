@@ -1,27 +1,14 @@
 {
   "title": "Borrados persistentes",
-  "summary": "Propaga tombstones hasta que sea seguro retirarlas.",
+  "summary": "Conserva los tombstones mientras haya datos debajo y púrgalos en el nivel inferior.",
   "testLabels": {
-    "capability-contract": "Valida borrados persistentes",
-    "case-02": "Valida Borrados persistentes con fixture mínimo",
-    "case-03": "Valida Borrados persistentes con fixture vacío",
-    "case-04": "Valida Borrados persistentes con fixture por defecto",
-    "case-05": "Valida Borrados persistentes con fixture de valores límite",
-    "case-06": "Valida Borrados persistentes con fixture compuesto",
-    "case-07": "Valida Borrados persistentes con fixture anidado",
-    "case-08": "Valida Borrados persistentes con fixture secuencial",
-    "case-09": "Valida Borrados persistentes con fixture de concurrencia y orden",
-    "case-10": "Valida Borrados persistentes con fixture de resiliencia",
-    "case-11": "Valida Borrados persistentes con fixture de gran volumen",
-    "case-12": "Valida Borrados persistentes con fixture unicode e internacionalización",
-    "case-13": "Valida Borrados persistentes con fixture de límite inferior",
-    "case-14": "Valida Borrados persistentes con fixture de límite superior",
-    "case-15": "Valida Borrados persistentes con fixture de idempotencia",
-    "case-16": "Valida Borrados persistentes con fixture en aislamiento",
-    "case-17": "Valida Borrados persistentes con fixture de calentamiento",
-    "case-18": "Valida Borrados persistentes con fixture de cierre y limpieza",
-    "case-19": "Rechaza JSON malformado en Borrados persistentes",
-    "case-20": "Rechaza operación desconocida en Borrados persistentes",
-    "case-21": "Rechaza solicitud sin fixture en Borrados persistentes"
+    "tombstone-dropped-at-bottom": "Un tombstone que llega al nivel más profundo se elimina junto con el valor que oculta",
+    "tombstone-kept-above-data": "Un tombstone se conserva mientras un nivel más antiguo pueda tener la clave",
+    "tombstone-purged-on-reaching-bottom": "El tombstone conservado desaparece al fusionarse en el nivel inferior",
+    "deleting-everything-reclaims-disk": "Borrar todas las claves y compactar no deja tablas en disco",
+    "blind-deletes-purged": "Los tombstones de claves que nunca existieron se purgan abajo",
+    "tombstone-in-l0-shadows-l1": "Un tombstone en L0 oculta un valor ya compactado en L1",
+    "reput-after-purge": "Una clave escrita de nuevo después de purgarse se puede leer",
+    "newer-put-beats-tombstone-in-merge": "Un put más reciente que un tombstone sobrevive a la fusión"
   }
 }

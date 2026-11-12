@@ -1,212 +1,77 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 30000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "Persistent deletes capability contract",
-      "stdin": "{\"op\":\"tombstones\",\"fixture\":\"representative\"}\n",
+      "key": "tombstone-dropped-at-bottom",
+      "name": "a tombstone merged into the deepest level is dropped with the value it hides",
+      "stdin": "i=1\nwhile [ $i -le 15 ]; do printf 'put k%02d v%02d\\n' $i $i; i=$((i+1)); done > load\nprintf 'delete k01\\n' >> load\nprintf 'tables\\n' >> load\nprintf 'get k01\\n' >> load\nprintf 'scan k01 k03\\n' >> load\nkv data < load | grep -v '^ok$'\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"tombstones\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "L1 000005.sst 14\nend 1\nnot_found\nk02 v02\nend 1\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "tombstones with minimal fixture",
-      "stdin": "{\"op\":\"tombstones\",\"fixture\":\"minimal\"}\n",
+      "key": "tombstone-kept-above-data",
+      "name": "a tombstone is kept while an older level may still hold the key",
+      "stdin": "i=1\nwhile [ $i -le 32 ]; do printf 'put k%02d v%02d\\n' $i $i; i=$((i+1)); done > load\nprintf 'delete k01\\n' >> load\ni=33\nwhile [ $i -le 47 ]; do printf 'put k%02d v%02d\\n' $i $i; i=$((i+1)); done >> load\nprintf 'tables\\n' >> load\nprintf 'get k01\\n' >> load\nprintf 'get k02\\n' >> load\nkv data < load | grep -v '^ok$'\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"tombstones\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "L1 000016.sst 16\nL2 000011.sst 32\nend 2\nnot_found\nvalue v02\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "tombstones with empty fixture",
-      "stdin": "{\"op\":\"tombstones\",\"fixture\":\"empty\"}\n",
+      "key": "tombstone-purged-on-reaching-bottom",
+      "name": "the kept tombstone disappears once it is merged into the bottom level",
+      "stdin": "i=1\nwhile [ $i -le 32 ]; do printf 'put k%02d v%02d\\n' $i $i; i=$((i+1)); done > load\nprintf 'delete k01\\n' >> load\ni=33\nwhile [ $i -le 63 ]; do printf 'put k%02d v%02d\\n' $i $i; i=$((i+1)); done >> load\nprintf 'tables\\n' >> load\nprintf 'get k01\\n' >> load\nprintf 'scan k01 k03\\n' >> load\nkv data < load | grep -v '^ok$'\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"tombstones\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "L2 000022.sst 62\nend 1\nnot_found\nk02 v02\nend 1\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "tombstones with default fixture",
-      "stdin": "{\"op\":\"tombstones\",\"fixture\":\"default\"}\n",
+      "key": "deleting-everything-reclaims-disk",
+      "name": "deleting every key and compacting leaves no table on disk",
+      "stdin": "i=1\nwhile [ $i -le 8 ]; do printf 'put k%02d v%02d\\n' $i $i; i=$((i+1)); done > load\ni=1\nwhile [ $i -le 8 ]; do printf 'delete k%02d\\n' $i; i=$((i+1)); done >> load\nprintf 'tables\\n' >> load\nprintf 'scan\\n' >> load\nkv data < load | grep -v '^ok$'\nls data\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"tombstones\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "end 0\nend 0\nwal.log\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "tombstones with boundary fixture",
-      "stdin": "{\"op\":\"tombstones\",\"fixture\":\"boundary\"}\n",
+      "key": "blind-deletes-purged",
+      "name": "tombstones for keys that never existed are purged at the bottom",
+      "stdin": "i=1\nwhile [ $i -le 12 ]; do printf 'put k%02d v%02d\\n' $i $i; i=$((i+1)); done > load\ni=1\nwhile [ $i -le 4 ]; do printf 'delete ghost%d\\n' $i; i=$((i+1)); done >> load\nprintf 'tables\\n' >> load\nkv data < load | grep -v '^ok$'\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"tombstones\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "L1 000005.sst 12\nend 1\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "tombstones with composite fixture",
-      "stdin": "{\"op\":\"tombstones\",\"fixture\":\"composite\"}\n",
+      "key": "tombstone-in-l0-shadows-l1",
+      "name": "a tombstone in L0 hides a value already compacted into L1",
+      "stdin": "i=1\nwhile [ $i -le 16 ]; do printf 'put k%02d v%02d\\n' $i $i; i=$((i+1)); done > load\nprintf 'delete k05\\n' >> load\nprintf 'put x1 1\\n' >> load\nprintf 'put x2 2\\n' >> load\nprintf 'put x3 3\\n' >> load\nprintf 'tables\\n' >> load\nprintf 'get k05\\n' >> load\nkv data < load | grep -v '^ok$'\nkv data <<'EOF'\nget k05\nscan k04 k07\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"tombstones\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "L0 000006.sst 4\nL1 000005.sst 16\nend 2\nnot_found\nnot_found\nk04 v04\nk06 v06\nend 2\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "tombstones with nested fixture",
-      "stdin": "{\"op\":\"tombstones\",\"fixture\":\"nested\"}\n",
+      "key": "reput-after-purge",
+      "name": "a key written again after its purge is readable",
+      "stdin": "i=1\nwhile [ $i -le 15 ]; do printf 'put k%02d v%02d\\n' $i $i; i=$((i+1)); done > load\nprintf 'delete k01\\n' >> load\nprintf 'put k01 again\\n' >> load\nprintf 'get k01\\n' >> load\nprintf 'tables\\n' >> load\nkv data < load | grep -v '^ok$'\nkv data <<'EOF'\nget k01\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"tombstones\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "value again\nL1 000005.sst 14\nend 1\nvalue again\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "tombstones with sequential fixture",
-      "stdin": "{\"op\":\"tombstones\",\"fixture\":\"sequential\"}\n",
+      "key": "newer-put-beats-tombstone-in-merge",
+      "name": "a put newer than a tombstone survives the merge",
+      "stdin": "i=1\nwhile [ $i -le 3 ]; do printf 'put k%02d v%02d\\n' $i $i; i=$((i+1)); done > load\nprintf 'delete k01\\n' >> load\ni=4\nwhile [ $i -le 6 ]; do printf 'put k%02d v%02d\\n' $i $i; i=$((i+1)); done >> load\nprintf 'put k01 back\\n' >> load\ni=7\nwhile [ $i -le 15 ]; do printf 'put k%02d v%02d\\n' $i $i; i=$((i+1)); done >> load\nprintf 'tables\\n' >> load\nprintf 'get k01\\n' >> load\nkv data < load | grep -v '^ok$'\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"tombstones\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "L1 000005.sst 15\nend 1\nvalue back\n",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "case-09",
-      "name": "tombstones with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"tombstones\",\"fixture\":\"concurrency\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"tombstones\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-10",
-      "name": "tombstones with resilience fixture",
-      "stdin": "{\"op\":\"tombstones\",\"fixture\":\"resilience\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"tombstones\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "tombstones with large payload fixture",
-      "stdin": "{\"op\":\"tombstones\",\"fixture\":\"large-payload\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"tombstones\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "tombstones with unicode fixture",
-      "stdin": "{\"op\":\"tombstones\",\"fixture\":\"unicode\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"tombstones\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "tombstones with lower bound fixture",
-      "stdin": "{\"op\":\"tombstones\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"tombstones\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "tombstones with upper bound fixture",
-      "stdin": "{\"op\":\"tombstones\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"tombstones\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "tombstones with idempotent fixture",
-      "stdin": "{\"op\":\"tombstones\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"tombstones\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "tombstones with isolated fixture",
-      "stdin": "{\"op\":\"tombstones\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"tombstones\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "tombstones with warmup fixture",
-      "stdin": "{\"op\":\"tombstones\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"tombstones\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "tombstones with teardown fixture",
-      "stdin": "{\"op\":\"tombstones\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"tombstones\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "tombstones rejects malformed JSON",
-      "stdin": "{\"op\":\"tombstones\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "tombstones rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "tombstones rejects missing fixture",
-      "stdin": "{\"op\":\"tombstones\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]

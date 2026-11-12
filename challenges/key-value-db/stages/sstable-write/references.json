@@ -1,0 +1,10 @@
+{
+  "fsync": {
+    "go": "https://pkg.go.dev/os#File.Sync",
+    "rust": "https://doc.rust-lang.org/std/fs/struct.File.html#method.sync_all"
+  },
+  "rename": {
+    "go": "https://pkg.go.dev/os#Rename",
+    "rust": "https://doc.rust-lang.org/std/fs/fn.rename.html"
+  }
+}

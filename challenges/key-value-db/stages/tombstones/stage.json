@@ -1,7 +1,8 @@
 {
   "stableKey": "tombstones",
   "slug": "tombstones",
-  "position": 12,
+  "position": 13,
   "milestoneKey": "phase-04",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }

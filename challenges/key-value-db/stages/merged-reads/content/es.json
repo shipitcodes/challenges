@@ -1,27 +1,15 @@
 {
   "title": "Lectura entre niveles",
-  "summary": "Elige la versión visible más reciente.",
+  "summary": "Elige la versión visible más reciente entre la memtable y todas las tablas.",
   "testLabels": {
-    "capability-contract": "Valida lectura entre niveles",
-    "case-02": "Valida Lectura entre niveles con fixture mínimo",
-    "case-03": "Valida Lectura entre niveles con fixture vacío",
-    "case-04": "Valida Lectura entre niveles con fixture por defecto",
-    "case-05": "Valida Lectura entre niveles con fixture de valores límite",
-    "case-06": "Valida Lectura entre niveles con fixture compuesto",
-    "case-07": "Valida Lectura entre niveles con fixture anidado",
-    "case-08": "Valida Lectura entre niveles con fixture secuencial",
-    "case-09": "Valida Lectura entre niveles con fixture de concurrencia y orden",
-    "case-10": "Valida Lectura entre niveles con fixture de resiliencia",
-    "case-11": "Valida Lectura entre niveles con fixture de gran volumen",
-    "case-12": "Valida Lectura entre niveles con fixture unicode e internacionalización",
-    "case-13": "Valida Lectura entre niveles con fixture de límite inferior",
-    "case-14": "Valida Lectura entre niveles con fixture de límite superior",
-    "case-15": "Valida Lectura entre niveles con fixture de idempotencia",
-    "case-16": "Valida Lectura entre niveles con fixture en aislamiento",
-    "case-17": "Valida Lectura entre niveles con fixture de calentamiento",
-    "case-18": "Valida Lectura entre niveles con fixture de cierre y limpieza",
-    "case-19": "Rechaza JSON malformado en Lectura entre niveles",
-    "case-20": "Rechaza operación desconocida en Lectura entre niveles",
-    "case-21": "Rechaza solicitud sin fixture en Lectura entre niveles"
+    "memtable-shadows-table": "Un valor más nuevo en la memtable oculta el de la tabla",
+    "newer-table-shadows-older": "La tabla más reciente gana sobre las anteriores",
+    "memtable-tombstone-hides-table": "Un tombstone en la memtable oculta un valor ya volcado",
+    "table-tombstone-hides-older": "Un tombstone en una tabla nueva oculta el valor de una tabla anterior",
+    "value-after-tombstone": "Un valor en una tabla nueva gana sobre un tombstone anterior",
+    "memtable-value-over-table-tombstone": "Un put en la memtable gana sobre un tombstone volcado",
+    "oldest-table-still-searched": "Una clave que solo existe en la tabla más antigua se encuentra",
+    "missing-everywhere": "Una clave ausente de todas las fuentes no se encuentra",
+    "version-history-after-restart": "Cada paso del historial de una clave entre tablas y memtable se respeta"
   }
 }

@@ -1,212 +1,86 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 20000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "Reads across levels capability contract",
-      "stdin": "{\"op\":\"merged-reads\",\"fixture\":\"representative\"}\n",
+      "key": "memtable-shadows-table",
+      "name": "a newer value in the memtable hides the table value",
+      "stdin": "kv data <<'EOF'\nput a old\nput b 2\nput c 3\nput d 4\nEOF\nkv data <<'EOF'\nput a new\nget a\nEOF\nkv data <<'EOF'\nget a\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"merged-reads\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nok\nvalue new\nvalue new\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "merged-reads with minimal fixture",
-      "stdin": "{\"op\":\"merged-reads\",\"fixture\":\"minimal\"}\n",
+      "key": "newer-table-shadows-older",
+      "name": "the newest table wins over older tables",
+      "stdin": "kv data <<'EOF'\nput a v1\nput b 1\nput c 1\nput d 1\nEOF\nkv data <<'EOF'\nput a v2\nput e 2\nput f 2\nput g 2\nEOF\nkv data <<'EOF'\ntables\nget a\nget b\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"merged-reads\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nok\nok\nok\nok\nL0 000002.sst 4\nL0 000001.sst 4\nend 2\nvalue v2\nvalue 1\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "merged-reads with empty fixture",
-      "stdin": "{\"op\":\"merged-reads\",\"fixture\":\"empty\"}\n",
+      "key": "memtable-tombstone-hides-table",
+      "name": "a tombstone in the memtable hides a flushed value",
+      "stdin": "kv data <<'EOF'\nput a 1\nput b 2\nput c 3\nput d 4\nEOF\nkv data <<'EOF'\ndelete a\nget a\nget b\nEOF\nkv data <<'EOF'\nget a\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"merged-reads\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nok\nnot_found\nvalue 2\nnot_found\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "merged-reads with default fixture",
-      "stdin": "{\"op\":\"merged-reads\",\"fixture\":\"default\"}\n",
+      "key": "table-tombstone-hides-older",
+      "name": "a tombstone in a newer table hides an older table value",
+      "stdin": "kv data <<'EOF'\nput a 1\nput b 2\nput c 3\nput d 4\nEOF\nkv data <<'EOF'\ndelete a\nput e 5\nput f 6\nput g 7\nEOF\nkv data <<'EOF'\nget a\nget e\nmemtable\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"merged-reads\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nok\nok\nok\nok\nnot_found\nvalue 5\nend 0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "merged-reads with boundary fixture",
-      "stdin": "{\"op\":\"merged-reads\",\"fixture\":\"boundary\"}\n",
+      "key": "value-after-tombstone",
+      "name": "a value in a newer table wins over an older tombstone",
+      "stdin": "kv data <<'EOF'\ndelete a\nput b 2\nput c 3\nput d 4\nEOF\nkv data <<'EOF'\nput a back\nput e 5\nput f 6\nput g 7\nEOF\nkv data <<'EOF'\nget a\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"merged-reads\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nok\nok\nok\nok\nvalue back\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "merged-reads with composite fixture",
-      "stdin": "{\"op\":\"merged-reads\",\"fixture\":\"composite\"}\n",
+      "key": "memtable-value-over-table-tombstone",
+      "name": "a memtable put wins over a flushed tombstone",
+      "stdin": "kv data <<'EOF'\ndelete a\nput b 2\nput c 3\nput d 4\nEOF\nkv data <<'EOF'\nput a 3\nget a\nEOF\nkv data <<'EOF'\nget a\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"merged-reads\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nok\nvalue 3\nvalue 3\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "merged-reads with nested fixture",
-      "stdin": "{\"op\":\"merged-reads\",\"fixture\":\"nested\"}\n",
+      "key": "oldest-table-still-searched",
+      "name": "a key that only exists in the oldest table is found",
+      "stdin": "kv data <<'EOF'\nput k1 first\nput k2 2\nput k3 3\nput k4 4\nEOF\nkv data <<'EOF'\nput k5 5\nput k6 6\nput k7 7\nput k8 8\nEOF\nkv data <<'EOF'\nput k9 9\nput ka a\nput kb b\nput kc c\nEOF\nkv data <<'EOF'\ntables\nget k1\nget kc\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"merged-reads\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nok\nok\nok\nok\nok\nok\nok\nok\nL0 000003.sst 4\nL0 000002.sst 4\nL0 000001.sst 4\nend 3\nvalue first\nvalue c\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "merged-reads with sequential fixture",
-      "stdin": "{\"op\":\"merged-reads\",\"fixture\":\"sequential\"}\n",
+      "key": "missing-everywhere",
+      "name": "a key absent from every source is not found",
+      "stdin": "kv data <<'EOF'\nput a 1\nput c 3\nput e 5\nput g 7\nEOF\nkv data <<'EOF'\nput b 2\nput d 4\nput f 6\nput h 8\nEOF\nkv data <<'EOF'\nput z 26\nget x\nget 0\nget zz\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"merged-reads\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nok\nok\nok\nok\nok\nnot_found\nnot_found\nnot_found\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "merged-reads with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"merged-reads\",\"fixture\":\"concurrency\"}\n",
+      "key": "version-history-after-restart",
+      "name": "each step of a key history across tables and memtable is honored",
+      "stdin": "kv data <<'EOF'\nput x 1\nput p 1\nput q 1\nput r 1\nEOF\nkv data <<'EOF'\nget x\nEOF\nkv data <<'EOF'\ndelete x\nput s 2\nput t 2\nput u 2\nEOF\nkv data <<'EOF'\nget x\nEOF\nkv data <<'EOF'\nput x 3\nput v 3\nput w 3\nput y 3\nEOF\nkv data <<'EOF'\nget x\ndelete x\nget x\nEOF\nkv data <<'EOF'\ntables\nmemtable\nget x\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"merged-reads\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nvalue 1\nok\nok\nok\nok\nnot_found\nok\nok\nok\nok\nvalue 3\nok\nnot_found\nL0 000003.sst 4\nL0 000002.sst 4\nL0 000001.sst 4\nend 3\ntombstone x\nend 1\nnot_found\n",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "case-10",
-      "name": "merged-reads with resilience fixture",
-      "stdin": "{\"op\":\"merged-reads\",\"fixture\":\"resilience\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"merged-reads\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "merged-reads with large payload fixture",
-      "stdin": "{\"op\":\"merged-reads\",\"fixture\":\"large-payload\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"merged-reads\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "merged-reads with unicode fixture",
-      "stdin": "{\"op\":\"merged-reads\",\"fixture\":\"unicode\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"merged-reads\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "merged-reads with lower bound fixture",
-      "stdin": "{\"op\":\"merged-reads\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"merged-reads\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "merged-reads with upper bound fixture",
-      "stdin": "{\"op\":\"merged-reads\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"merged-reads\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "merged-reads with idempotent fixture",
-      "stdin": "{\"op\":\"merged-reads\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"merged-reads\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "merged-reads with isolated fixture",
-      "stdin": "{\"op\":\"merged-reads\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"merged-reads\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "merged-reads with warmup fixture",
-      "stdin": "{\"op\":\"merged-reads\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"merged-reads\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "merged-reads with teardown fixture",
-      "stdin": "{\"op\":\"merged-reads\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"merged-reads\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "merged-reads rejects malformed JSON",
-      "stdin": "{\"op\":\"merged-reads\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "merged-reads rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "merged-reads rejects missing fixture",
-      "stdin": "{\"op\":\"merged-reads\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]

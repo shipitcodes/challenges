@@ -1,212 +1,104 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 20000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "Write SSTables capability contract",
-      "stdin": "{\"op\":\"sstable-write\",\"fixture\":\"representative\"}\n",
+      "key": "fourth-key-flushes",
+      "name": "the fourth memtable entry flushes it to 000001.sst and empties the WAL",
+      "stdin": "kv data <<'EOF'\nput a 1\nput b 2\nput c 3\ntables\nput d 4\ntables\nmemtable\nEOF\nls data\necho \"wal.log=$(( $(wc -c < data/wal.log) ))\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"sstable-write\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nend 0\nok\nL0 000001.sst 4\nend 1\nend 0\n000001.sst\nwal.log\nwal.log=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "sstable-write with minimal fixture",
-      "stdin": "{\"op\":\"sstable-write\",\"fixture\":\"minimal\"}\n",
+      "key": "overwrites-do-not-fill",
+      "name": "overwriting keys does not grow the memtable",
+      "stdin": "kv data <<'EOF'\nput a 1\nput a 2\nput b 1\nput b 2\nput c 1\ntables\nmemtable\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"sstable-write\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nok\nend 0\nvalue a 2\nvalue b 2\nvalue c 1\nend 3\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "sstable-write with empty fixture",
-      "stdin": "{\"op\":\"sstable-write\",\"fixture\":\"empty\"}\n",
+      "key": "tombstone-counts-as-entry",
+      "name": "a tombstone occupies a memtable slot and is flushed",
+      "stdin": "kv data <<'EOF'\nput a 1\nput b 2\nput c 3\ndelete d\ntables\nget d\nget a\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"sstable-write\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nL0 000001.sst 4\nend 1\nnot_found\nvalue 1\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "sstable-write with default fixture",
-      "stdin": "{\"op\":\"sstable-write\",\"fixture\":\"default\"}\n",
+      "key": "data-block-bytes",
+      "name": "a flush writes sorted entries in one checksummed block",
+      "stdin": "kv data <<'EOF'\nput d 4\nput b 2\ndelete c\nput a 1\nEOF\ndd if=data/000001.sst of=got bs=1 count=51 2>/dev/null\nprintf '\\053\\000\\000\\000\\001\\001\\000\\000\\000\\001\\000\\000\\000a1\\001\\001\\000\\000\\000\\001\\000\\000\\000b2\\002\\001\\000\\000\\000\\000\\000\\000\\000c\\001\\001\\000\\000\\000\\001\\000\\000\\000d4\\251\\052\\251\\202' > want\ncmp -s got want && echo \"data blocks same\" || echo \"data blocks different\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"sstable-write\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\ndata blocks same\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "sstable-write with boundary fixture",
-      "stdin": "{\"op\":\"sstable-write\",\"fixture\":\"boundary\"}\n",
+      "key": "blocks-close-at-64-bytes",
+      "name": "a block closes once its payload reaches 64 bytes",
+      "stdin": "kv data <<'EOF'\nput a AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nput b BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\nput c 1\nput d 2\nEOF\ndd if=data/000001.sst of=got bs=1 count=173 2>/dev/null\nprintf '\\100\\000\\000\\000\\001\\001\\000\\000\\0006\\000\\000\\000aAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\\324\\052wTJ\\000\\000\\000\\001\\001\\000\\000\\0005\\000\\000\\000bBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\\001\\001\\000\\000\\000\\001\\000\\000\\000c1s\\015U\\325\\013\\000\\000\\000\\001\\001\\000\\000\\000\\001\\000\\000\\000d2\\224\\051\\321G' > want\ncmp -s got want && echo \"data blocks same\" || echo \"data blocks different\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"sstable-write\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\ndata blocks same\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "sstable-write with composite fixture",
-      "stdin": "{\"op\":\"sstable-write\",\"fixture\":\"composite\"}\n",
+      "key": "flushed-keys-readable",
+      "name": "flushed keys are still found by get in the same session",
+      "stdin": "kv data <<'EOF'\nput a 1\nput b 2\nput c 3\nput d 4\nget a\nget d\nget e\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"sstable-write\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nvalue 1\nvalue 4\nnot_found\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "sstable-write with nested fixture",
-      "stdin": "{\"op\":\"sstable-write\",\"fixture\":\"nested\"}\n",
+      "key": "flushed-keys-after-restart",
+      "name": "a new process reads flushed keys from the table",
+      "stdin": "kv data <<'EOF'\nput a 1\nput b 2\nput c 3\nput d 4\nEOF\nkv data <<'EOF'\nmemtable\nget a\nget b\nget c\nget d\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"sstable-write\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nend 0\nvalue 1\nvalue 2\nvalue 3\nvalue 4\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "sstable-write with sequential fixture",
-      "stdin": "{\"op\":\"sstable-write\",\"fixture\":\"sequential\"}\n",
+      "key": "second-flush-new-table",
+      "name": "each flush creates a new L0 table listed newest first",
+      "stdin": "kv data <<'EOF'\nput k1 v1\nput k2 v2\nput k3 v3\nput k4 v4\nput k5 v5\nput k6 v6\nput k7 v7\nput k8 v8\ntables\nget k1\nget k8\nEOF\nls data\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"sstable-write\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nok\nok\nok\nok\nL0 000002.sst 4\nL0 000001.sst 4\nend 2\nvalue v1\nvalue v8\n000001.sst\n000002.sst\nwal.log\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "sstable-write with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"sstable-write\",\"fixture\":\"concurrency\"}\n",
+      "key": "ids-continue-across-sessions",
+      "name": "table ids continue after a restart",
+      "stdin": "kv data <<'EOF'\nput a 1\nput b 2\nput c 3\nput d 4\nEOF\nkv data <<'EOF'\nput e 5\nput f 6\nput g 7\nput h 8\ntables\nEOF\nls data\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"sstable-write\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nok\nok\nok\nok\nL0 000002.sst 4\nL0 000001.sst 4\nend 2\n000001.sst\n000002.sst\nwal.log\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "sstable-write with resilience fixture",
-      "stdin": "{\"op\":\"sstable-write\",\"fixture\":\"resilience\"}\n",
+      "key": "memtable-after-flush",
+      "name": "writes after a flush go to a fresh memtable and WAL",
+      "stdin": "kv data <<'EOF'\nput a 1\nput b 2\nput c 3\nput d 4\nput e 5\nmemtable\ntables\nEOF\necho \"wal.log=$(( $(wc -c < data/wal.log) ))\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"sstable-write\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nok\nvalue e 5\nend 1\nL0 000001.sst 4\nend 1\nwal.log=15\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-11",
-      "name": "sstable-write with large payload fixture",
-      "stdin": "{\"op\":\"sstable-write\",\"fixture\":\"large-payload\"}\n",
+      "key": "flush-after-replay",
+      "name": "entries replayed from the WAL count toward the flush",
+      "stdin": "kv data <<'EOF'\nput a 1\nput b 2\nput c 3\nEOF\nkv data <<'EOF'\ntables\nput d 4\ntables\nget a\nEOF\necho \"wal.log=$(( $(wc -c < data/wal.log) ))\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"sstable-write\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nend 0\nok\nL0 000001.sst 4\nend 1\nvalue 1\nwal.log=0\n",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "sstable-write with unicode fixture",
-      "stdin": "{\"op\":\"sstable-write\",\"fixture\":\"unicode\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"sstable-write\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "sstable-write with lower bound fixture",
-      "stdin": "{\"op\":\"sstable-write\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"sstable-write\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "sstable-write with upper bound fixture",
-      "stdin": "{\"op\":\"sstable-write\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"sstable-write\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "sstable-write with idempotent fixture",
-      "stdin": "{\"op\":\"sstable-write\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"sstable-write\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "sstable-write with isolated fixture",
-      "stdin": "{\"op\":\"sstable-write\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"sstable-write\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "sstable-write with warmup fixture",
-      "stdin": "{\"op\":\"sstable-write\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"sstable-write\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "sstable-write with teardown fixture",
-      "stdin": "{\"op\":\"sstable-write\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"sstable-write\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "sstable-write rejects malformed JSON",
-      "stdin": "{\"op\":\"sstable-write\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "sstable-write rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "sstable-write rejects missing fixture",
-      "stdin": "{\"op\":\"sstable-write\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]

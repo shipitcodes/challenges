@@ -1,4 +1,4 @@
 {
   "title": "Down to disk",
-  "description": "Memtable, flushes to immutable sorted files, and merged reads."
+  "description": "A sorted memtable, flushes to immutable block-based SSTables, verified reads, and merged reads across the memtable and every table."
 }

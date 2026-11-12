@@ -1,0 +1,10 @@
+{
+  "compare-bytes": {
+    "go": "https://pkg.go.dev/bytes#Compare",
+    "rust": "https://doc.rust-lang.org/std/cmp/trait.Ord.html"
+  },
+  "ordered-map": {
+    "go": "https://pkg.go.dev/slices#BinarySearchFunc",
+    "rust": "https://doc.rust-lang.org/std/collections/struct.BTreeMap.html"
+  }
+}

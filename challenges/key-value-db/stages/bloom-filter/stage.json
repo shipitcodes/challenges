@@ -3,5 +3,6 @@
   "slug": "bloom-filter",
   "position": 10,
   "milestoneKey": "phase-03",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }

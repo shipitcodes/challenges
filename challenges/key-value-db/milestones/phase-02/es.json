@@ -1,4 +1,4 @@
 {
   "title": "Bajar a disco",
-  "description": "Memtable, volcado a ficheros ordenados inmutables y lectura combinada."
+  "description": "Memtable ordenada, volcados a SSTables inmutables por bloques, lecturas verificadas y lectura combinada entre la memtable y todas las tablas."
 }

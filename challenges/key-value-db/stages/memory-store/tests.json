@@ -1,212 +1,86 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 20000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "In-memory store capability contract",
-      "stdin": "{\"op\":\"memory-store\",\"fixture\":\"representative\"}\n",
+      "key": "put-then-get",
+      "name": "put stores a value that get returns",
+      "stdin": "kv data <<'EOF'\nput language go\nget language\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"memory-store\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nvalue go\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "memory-store with minimal fixture",
-      "stdin": "{\"op\":\"memory-store\",\"fixture\":\"minimal\"}\n",
+      "key": "get-missing-key",
+      "name": "get of an absent key prints not_found",
+      "stdin": "kv data <<'EOF'\nput a 1\nget b\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"memory-store\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nnot_found\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "memory-store with empty fixture",
-      "stdin": "{\"op\":\"memory-store\",\"fixture\":\"empty\"}\n",
+      "key": "get-before-put",
+      "name": "a key is absent before its put and present after",
+      "stdin": "kv data <<'EOF'\nget name\nput name ada\nget name\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"memory-store\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "not_found\nok\nvalue ada\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "memory-store with default fixture",
-      "stdin": "{\"op\":\"memory-store\",\"fixture\":\"default\"}\n",
+      "key": "overwrite-returns-latest",
+      "name": "a second put replaces the value",
+      "stdin": "kv data <<'EOF'\nput color red\nput color blue\nget color\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"memory-store\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nvalue blue\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "memory-store with boundary fixture",
-      "stdin": "{\"op\":\"memory-store\",\"fixture\":\"boundary\"}\n",
+      "key": "delete-removes-key",
+      "name": "delete makes the key absent",
+      "stdin": "kv data <<'EOF'\nput a 1\ndelete a\nget a\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"memory-store\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nnot_found\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "memory-store with composite fixture",
-      "stdin": "{\"op\":\"memory-store\",\"fixture\":\"composite\"}\n",
+      "key": "delete-missing-key",
+      "name": "deleting an absent key still answers ok",
+      "stdin": "kv data <<'EOF'\ndelete ghost\nget ghost\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"memory-store\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nnot_found\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "memory-store with nested fixture",
-      "stdin": "{\"op\":\"memory-store\",\"fixture\":\"nested\"}\n",
+      "key": "put-after-delete",
+      "name": "a key can be written again after delete",
+      "stdin": "kv data <<'EOF'\nput a 1\ndelete a\nput a 2\nget a\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"memory-store\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nvalue 2\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "memory-store with sequential fixture",
-      "stdin": "{\"op\":\"memory-store\",\"fixture\":\"sequential\"}\n",
+      "key": "keys-are-case-sensitive",
+      "name": "keys compare byte by byte",
+      "stdin": "kv data <<'EOF'\nput Key upper\nput key lower\nget Key\nget key\nget KEY\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"memory-store\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nvalue upper\nvalue lower\nnot_found\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "memory-store with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"memory-store\",\"fixture\":\"concurrency\"}\n",
+      "key": "many-independent-keys",
+      "name": "ten keys coexist and are read back",
+      "stdin": "kv data <<'EOF'\nput user:1 name1\nput user:2 name2\nput user:3 name3\nput user:4 name4\nput user:5 name5\nput user:6 name6\nput user:7 name7\nput user:8 name8\nput user:9 name9\nput user:10 name10\nget user:1\nget user:7\nget user:10\nget user:11\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"memory-store\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nok\nok\nok\nok\nok\nok\nvalue name1\nvalue name7\nvalue name10\nnot_found\n",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "case-10",
-      "name": "memory-store with resilience fixture",
-      "stdin": "{\"op\":\"memory-store\",\"fixture\":\"resilience\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"memory-store\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "memory-store with large payload fixture",
-      "stdin": "{\"op\":\"memory-store\",\"fixture\":\"large-payload\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"memory-store\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "memory-store with unicode fixture",
-      "stdin": "{\"op\":\"memory-store\",\"fixture\":\"unicode\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"memory-store\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "memory-store with lower bound fixture",
-      "stdin": "{\"op\":\"memory-store\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"memory-store\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "memory-store with upper bound fixture",
-      "stdin": "{\"op\":\"memory-store\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"memory-store\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "memory-store with idempotent fixture",
-      "stdin": "{\"op\":\"memory-store\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"memory-store\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "memory-store with isolated fixture",
-      "stdin": "{\"op\":\"memory-store\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"memory-store\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "memory-store with warmup fixture",
-      "stdin": "{\"op\":\"memory-store\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"memory-store\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "memory-store with teardown fixture",
-      "stdin": "{\"op\":\"memory-store\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"memory-store\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "memory-store rejects malformed JSON",
-      "stdin": "{\"op\":\"memory-store\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "memory-store rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "memory-store rejects missing fixture",
-      "stdin": "{\"op\":\"memory-store\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]
