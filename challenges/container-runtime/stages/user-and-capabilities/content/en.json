@@ -1,27 +1,15 @@
 {
   "title": "Users and capabilities",
-  "summary": "Map an unprivileged user and retain only required capabilities.",
+  "summary": "Reduce capabilities to Docker's default set, enable no_new_privs, protect /proc/sys and confirm that root inside is you outside.",
   "testLabels": {
-    "representative-case": "Security plan and capabilities representative case",
-    "case-02": "User namespace UID mapping and capability dropping",
-    "case-03": "User namespace UID mapping and capability dropping",
-    "case-04": "User namespace UID mapping and capability dropping",
-    "case-05": "User namespace UID mapping and capability dropping",
-    "case-06": "User namespace UID mapping and capability dropping",
-    "case-07": "User namespace UID mapping and capability dropping",
-    "case-08": "User namespace UID mapping and capability dropping",
-    "case-09": "User namespace UID mapping and capability dropping",
-    "case-10": "User namespace UID mapping and capability dropping",
-    "case-11": "User namespace UID mapping and capability dropping",
-    "case-12": "User namespace UID mapping and capability dropping",
-    "case-13": "User namespace UID mapping and capability dropping",
-    "case-14": "User namespace UID mapping and capability dropping",
-    "case-15": "User namespace UID mapping and capability dropping",
-    "case-16": "User namespace UID mapping and capability dropping",
-    "case-17": "User namespace UID mapping and capability dropping",
-    "case-18": "User namespace UID mapping and capability dropping",
-    "case-19": "Rejects negative UID",
-    "case-20": "Rejects request missing keep",
-    "case-21": "Rejects malformed syntax"
+    "default-capabilities": "By default the container keeps 14 capabilities and sets NoNewPrivs",
+    "cap-add-and-drop": "--cap-add and --cap-drop adjust the set, including ALL",
+    "dac-override-enforced": "Without CAP_DAC_OVERRIDE, root can't read a mode 000 file",
+    "sys-admin-not-granted": "Mounting inside needs --cap-add SYS_ADMIN",
+    "proc-sys-read-only": "/proc/sys is read-only even with every capability",
+    "root-inside-is-you-outside": "Your files are root's inside; root's files are yours outside",
+    "init-keeps-reduced-capabilities": "The command started by --init gets the same reduced set",
+    "rejects-unknown-capability": "Unknown capability names exit with 125",
+    "integrated-container": "All features together in one container"
   }
 }

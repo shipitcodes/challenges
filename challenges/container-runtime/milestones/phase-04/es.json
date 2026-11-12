@@ -1,4 +1,4 @@
 {
   "title": "Red y privilegios",
-  "description": "Namespace de red, user namespaces y reducción de capabilities."
+  "description": "Namespace de red con loopback, capabilities reducidas y no_new_privs."
 }

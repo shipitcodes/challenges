@@ -1,22 +1,23 @@
 {
   "title": "Construye tu propio runtime de contenedores",
-  "summary": "Construye un runtime de contenedores desde cero. Aísla procesos con namespaces, cgroups y chroot para entender cómo Docker inicia una imagen.",
+  "summary": "Construye un runtime de contenedores desde cero. Aísla procesos con namespaces, pivot_root, cgroups v2 y capabilities para entender cómo Docker inicia una imagen.",
   "overview": [
     "Proyecto en preparación: estamos completando y verificando el recorrido de implementación y sus pruebas. Las capacidades descritas son el objetivo del proyecto; todavía no está habilitado para comenzar.",
     "Un contenedor no es una máquina virtual ni una tecnología nueva: es un proceso normal de Linux al que el kernel le ha mentido sobre lo que puede ver. Este reto te enseña a contar esas mentiras.",
-    "Vas a aislar un proceso a mano con namespaces, cambiarle la raíz del sistema de ficheros, limitarle CPU y memoria con cgroups y quitarle privilegios. Al final tendrás un `run` propio capaz de arrancar el sistema de ficheros de una imagen real."
+    "Vas a escribir `mycontainer run`, un CLI que lanza un proceso real en namespaces nuevos, le arma una raíz propia con capas de imagen y volúmenes, le pone límites de memoria, procesos y CPU con cgroups v2 y le quita capabilities. Las pruebas no leen planes ni JSON: arrancan contenedores de verdad y observan, desde dentro y desde fuera, qué ve el proceso y qué le pasa al llegar a un límite."
   ],
-  "whatYouBuild": "Un runtime de contenedores mínimo para Linux: creación de namespaces (PID, mount, UTS, network, user), pivot_root sobre un rootfs extraído, montaje de /proc, límites de CPU y memoria con cgroups v2, reducción de capabilities y una interfaz de línea de comandos estilo `run`.",
+  "whatYouBuild": "`mycontainer`, un runtime de contenedores para Linux con una interfaz estilo `docker run`: `mycontainer run [--hostname] [--init] [--layer DIR]... [--volume HOST:RUTA[:ro]]... [--memory] [--pids] [--cpu] [--net none|loopback|host] [--cap-add|--cap-drop] -- COMANDO`. Crea namespaces de user (con root mapeado a tu usuario), PID, mount, UTS, IPC, cgroup y red; arma la raíz en tmpfs con capas y whiteouts, monta /proc, /dev y /tmp y hace pivot_root; aplica memory.max, pids.max y cpu.max en un cgroup v2 propio; reduce las capabilities, activa no_new_privs y propaga el código de salida del comando.",
   "whatYouLearn": [
-    "Qué aísla exactamente cada namespace de Linux y qué sigue siendo compartido.",
-    "Cómo se construye un sistema de ficheros de contenedor a partir de capas.",
-    "Cómo los cgroups v2 limitan y contabilizan recursos, y qué ocurre al llegar al límite.",
-    "El modelo de seguridad real: capabilities, usuarios sin privilegios y por qué root dentro no es root fuera."
+    "Qué aísla cada namespace (user, PID, mount, UTS, IPC, cgroup y red), en qué orden se crean y qué sigue compartido con el host.",
+    "Por qué el PID 1 ignora señales y adopta zombis, y cómo un init mínimo reenvía señales y recolecta procesos.",
+    "Cómo se arma el sistema de ficheros de un contenedor: tmpfs, bind mounts de solo lectura, capas con whiteouts, volúmenes y pivot_root.",
+    "Cómo los cgroups v2 limitan memoria, procesos y CPU, y qué pasa al llegar al límite: OOM killer, fork rechazado o throttling.",
+    "El modelo de seguridad real: mapeo de UID, capabilities, no_new_privs y por qué root dentro no es root fuera."
   ],
-  "whyItMatters": "Docker y Kubernetes dejan de ser magia. Sabrás por qué un contenedor ve ese uso de memoria, qué implica montar un volumen, por qué el PID 1 se comporta distinto y dónde están de verdad los límites de aislamiento.",
+  "whyItMatters": "Docker y Kubernetes dejan de ser magia. Sabrás por qué un contenedor muere con código 137, qué implica montar un volumen, por qué el PID 1 no responde a SIGTERM, cómo un límite de CPU frena sin matar y dónde están de verdad los límites de aislamiento.",
   "prerequisites": [
-    "Linux y experiencia previa con procesos y syscalls (el reto del shell es la base ideal).",
-    "Acceso a una máquina Linux: los namespaces y cgroups no existen en macOS ni Windows.",
+    "Experiencia con procesos y llamadas al sistema en C, Go o Rust: fork y exec, señales, descriptores de archivo y códigos de salida (el reto del shell es la base ideal).",
+    "Linux con root o con user namespaces sin privilegios, y un cgroup v2 delegado con memory, pids y cpu. En macOS, Windows o un Ubuntu con la restricción de AppArmor, usa Docker con --privileged o una VM; el README del starter explica cada opción.",
     "Nivel experto: conviene haber terminado antes dos o tres retos de sistemas."
   ]
 }

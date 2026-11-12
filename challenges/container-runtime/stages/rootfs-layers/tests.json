@@ -1,210 +1,105 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 10000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Rootfs layers merge representative case",
-      "stdin": "{\"op\":\"merge-layers\",\"layers\":[{\"a\":\"1\",\"x\":\"old\"},{\".wh.x\":\"\",\"b\":\"2\"}]}\n",
+      "key": "single-layer",
+      "name": "a layer's files appear in the container",
+      "stdin": "mkdir -p base/etc base/app\nprintf 'NAME=demo\\n' > base/etc/os-release\nprintf '#!/bin/sh\\necho \"hello from the image\"\\n' > base/app/hello\nchmod 755 base/app/hello\nmycontainer run --layer base -- sh -c 'cat /etc/os-release; /app/hello; ls /app'\n",
       "expect": {
-        "stdout_equals": "{\"files\":{\"a\":\"1\",\"b\":\"2\"}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "NAME=demo\nhello from the image\nhello\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "Fusión de 1 capas OCI",
-      "stdin": "{\"op\":\"merge-layers\",\"layers\":[[{\"a\":\"1\"}]]}\n",
+      "key": "layers-in-order",
+      "name": "later layers override earlier ones and contents merge",
+      "stdin": "mkdir -p l1/etc l2/etc\nprintf 'v1\\n' > l1/etc/version\nprintf 'only in l1\\n' > l1/etc/a\nprintf 'v2\\n' > l2/etc/version\nprintf 'only in l2\\n' > l2/etc/b\nmycontainer run --layer l1 --layer l2 -- sh -c 'cat /etc/version; ls /etc'\nmycontainer run --layer l2 --layer l1 -- cat /etc/version\n",
       "expect": {
-        "stdout_equals": "{\"files\":{\"0\":{\"a\":\"1\"}}}\n",
+        "stdout_equals": "v2\na\nb\nversion\nv1\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "Fusión de 1 capas OCI",
-      "stdin": "{\"op\":\"merge-layers\",\"layers\":[[{\"a\":\"1\"},{\"b\":\"2\"}]]}\n",
+      "key": "whiteout-file",
+      "name": ".wh.NAME deletes NAME from lower layers and is not copied",
+      "stdin": "mkdir -p l1/etc l2/etc\nprintf '1\\n' > l1/etc/a\nprintf '2\\n' > l1/etc/b\n: > l2/etc/.wh.a\nmycontainer run --layer l1 --layer l2 -- ls -a /etc\nmycontainer run --layer l2 -- ls -a /etc\n",
       "expect": {
-        "stdout_equals": "{\"files\":{\"0\":{\"a\":\"1\"},\"1\":{\"b\":\"2\"}}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ".\n..\nb\n.\n..\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "Fusión de 1 capas OCI",
-      "stdin": "{\"op\":\"merge-layers\",\"layers\":[[{\"a\":\"1\"},{\"a\":\"2\"}]]}\n",
+      "key": "whiteout-directory",
+      "name": "a whiteout removes a whole directory; a later layer can recreate it",
+      "stdin": "mkdir -p l1/opt/tool l2 l3/opt\nprintf 'x\\n' > l1/opt/tool/x\nprintf 'y\\n' > l1/opt/tool/y\n: > l2/.wh.opt\nprintf 'n\\n' > l3/opt/new\nmycontainer run --layer l1 --layer l2 -- sh -c 'if [ -e /opt ]; then echo \"/opt exists\"; else echo \"/opt removed\"; fi'\nmycontainer run --layer l1 --layer l2 --layer l3 -- find /opt > found\nsort found\n",
       "expect": {
-        "stdout_equals": "{\"files\":{\"0\":{\"a\":\"1\"},\"1\":{\"a\":\"2\"}}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "/opt removed\n/opt\n/opt/new\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "Fusión de 1 capas OCI",
-      "stdin": "{\"op\":\"merge-layers\",\"layers\":[[{\"a\":\"1\",\"b\":\"2\"},{\".wh.a\":\"\"}]]}\n",
+      "key": "opaque-directory",
+      "name": ".wh..wh..opq hides lower contents of its directory",
+      "stdin": "mkdir -p l1/srv/www l2/srv/www\nprintf 'old\\n' > l1/srv/www/old.html\nprintf 'keep\\n' > l1/srv/keep\n: > l2/srv/www/.wh..wh..opq\nprintf 'new\\n' > l2/srv/www/index.html\nmycontainer run --layer l1 --layer l2 -- find /srv > found\nsort found\n",
       "expect": {
-        "stdout_equals": "{\"files\":{\"0\":{\"a\":\"1\",\"b\":\"2\"},\"1\":{\".wh.a\":\"\"}}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "/srv\n/srv/keep\n/srv/www\n/srv/www/index.html\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "Fusión de 1 capas OCI",
-      "stdin": "{\"op\":\"merge-layers\",\"layers\":[[{\"a\":\"1\"},{\".wh.a\":\"\"},{\"a\":\"new\"}]]}\n",
+      "key": "type-replacement",
+      "name": "an upper entry replaces a lower entry of another type",
+      "stdin": "mkdir -p l1/data/conf l2/data/item\nprintf 'file\\n' > l1/data/item\nprintf 'x\\n' > l1/data/conf/x\nprintf 'child\\n' > l2/data/item/child\nln -s item l2/data/conf\nmycontainer run --layer l1 --layer l2 -- sh -c 'cat /data/item/child; cat /data/conf/child; find /data' > found\nsort found\n",
       "expect": {
-        "stdout_equals": "{\"files\":{\"0\":{\"a\":\"1\"},\"1\":{\".wh.a\":\"\"},\"2\":{\"a\":\"new\"}}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "/data\n/data/conf\n/data/item\n/data/item/child\nchild\nchild\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "Fusión de 1 capas OCI",
-      "stdin": "{\"op\":\"merge-layers\",\"layers\":[[{\"x\":\"10\",\"y\":\"20\"},{\"y\":\"25\",\"z\":\"30\"},{\".wh.x\":\"\"}]]}\n",
+      "key": "modes-and-symlinks",
+      "name": "permission bits and symlinks are preserved",
+      "stdin": "mkdir -p l/app\nprintf '#!/bin/sh\\necho run\\n' > l/app/run\nchmod 755 l/app/run\nprintf 'data\\n' > l/app/data\nchmod 600 l/app/data\nln -s run l/app/start\nmycontainer run --layer l -- sh -c 'ls -l /app | grep -v \"^total\" | cut -c1-10; /app/start'\n",
       "expect": {
-        "stdout_equals": "{\"files\":{\"0\":{\"x\":\"10\",\"y\":\"20\"},\"1\":{\"y\":\"25\",\"z\":\"30\"},\"2\":{\".wh.x\":\"\"}}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "-rw-------\n-rwxr-xr-x\nlrwxrwxrwx\nrun\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "Fusión de 1 capas OCI",
-      "stdin": "{\"op\":\"merge-layers\",\"layers\":[[{\"f1\":\"v1\",\"f2\":\"v2\"},{\"f3\":\"v3\"},{\"f4\":\"v4\"}]]}\n",
+      "key": "layers-are-copied",
+      "name": "changes inside the container never modify the layer directory",
+      "stdin": "mkdir -p l/etc\nprintf 'orig\\n' > l/etc/conf\nmycontainer run --layer l -- sh -c 'echo changed > /etc/conf; cat /etc/conf; echo new > /etc/extra'\ncat l/etc/conf\nls l/etc\n",
       "expect": {
-        "stdout_equals": "{\"files\":{\"0\":{\"f1\":\"v1\",\"f2\":\"v2\"},\"1\":{\"f3\":\"v3\"},\"2\":{\"f4\":\"v4\"}}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "changed\norig\nconf\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "Fusión de 1 capas OCI",
-      "stdin": "{\"op\":\"merge-layers\",\"layers\":[[{\"a\":\"1\"},{\"b\":\"2\"},{\".wh.b\":\"\"},{\"c\":\"3\"}]]}\n",
+      "key": "volume-read-write",
+      "name": "--volume binds a host directory read-write",
+      "stdin": "mkdir data\nprintf 'from host\\n' > data/in.txt\nmycontainer run --volume \"$PWD/data:/data\" -- sh -c 'cat /data/in.txt; echo \"from container\" > /data/out.txt'\ncat data/out.txt\nmycontainer run --volume data:/mnt/shared -- ls /mnt/shared\n",
       "expect": {
-        "stdout_equals": "{\"files\":{\"0\":{\"a\":\"1\"},\"1\":{\"b\":\"2\"},\"2\":{\".wh.b\":\"\"},\"3\":{\"c\":\"3\"}}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "from host\nfrom container\nin.txt\nout.txt\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "Fusión de 1 capas OCI",
-      "stdin": "{\"op\":\"merge-layers\",\"layers\":[[{\"file\":\"content\"},{\".wh.file\":\"\"}]]}\n",
+      "key": "volume-read-only-over-layer",
+      "name": "a :ro volume is read-only and hides layer content at its path",
+      "stdin": "mkdir -p ro l/data\nprintf 'host\\n' > ro/file\nprintf 'layer\\n' > l/data/hidden\nmycontainer run --layer l --volume \"$PWD/ro:/data:ro\" -- sh -c 'ls /data; if echo x > /data/new 2>/dev/null; then echo writable; else echo read-only; fi'\nls ro\n",
       "expect": {
-        "stdout_equals": "{\"files\":{\"0\":{\"file\":\"content\"},\"1\":{\".wh.file\":\"\"}}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "file\nread-only\nfile\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-11",
-      "name": "Fusión de 1 capas OCI",
-      "stdin": "{\"op\":\"merge-layers\",\"layers\":[[{\"a\":\"1\",\"b\":\"2\",\"c\":\"3\"},{\".wh.a\":\"\",\".wh.b\":\"\"}]]}\n",
+      "key": "rejects-bad-layers-and-volumes",
+      "name": "invalid layers and volumes exit 125",
+      "stdin": "mycontainer run --layer missing -- true || echo \"missing layer: exit=$?\"\nmkdir -p bad/usr/local\nprintf 'x\\n' > bad/usr/local/x\nmycontainer run --layer bad -- true || echo \"reserved path: exit=$?\"\nmkdir fifo-layer\nmkfifo fifo-layer/pipe\nmycontainer run --layer fifo-layer -- true || echo \"unsupported type: exit=$?\"\nmkdir v\nmycontainer run --volume missing:/data -- true || echo \"missing source: exit=$?\"\nmycontainer run --volume \"$PWD/v:data\" -- true || echo \"relative destination: exit=$?\"\nmycontainer run --volume \"$PWD/v:/proc/x\" -- true || echo \"reserved destination: exit=$?\"\nmycontainer run --volume \"$PWD/v\" -- true || echo \"no destination: exit=$?\"\nmycontainer run --volume \"$PWD/v:/data:rw\" -- true || echo \"bad mode: exit=$?\"\n",
       "expect": {
-        "stdout_equals": "{\"files\":{\"0\":{\"a\":\"1\",\"b\":\"2\",\"c\":\"3\"},\"1\":{\".wh.a\":\"\",\".wh.b\":\"\"}}}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "Fusión de 1 capas OCI",
-      "stdin": "{\"op\":\"merge-layers\",\"layers\":[[{},{\"a\":\"1\"},{}]]}\n",
-      "expect": {
-        "stdout_equals": "{\"files\":{\"0\":{},\"1\":{\"a\":\"1\"},\"2\":{}}}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "Fusión de 1 capas OCI",
-      "stdin": "{\"op\":\"merge-layers\",\"layers\":[[{\"a\":\"base\"},{\"b\":\"mid\"},{\"a\":\"override\"}]]}\n",
-      "expect": {
-        "stdout_equals": "{\"files\":{\"0\":{\"a\":\"base\"},\"1\":{\"b\":\"mid\"},\"2\":{\"a\":\"override\"}}}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "Fusión de 1 capas OCI",
-      "stdin": "{\"op\":\"merge-layers\",\"layers\":[[{\"a\":\"1\"},{\".wh.nonexistent\":\"\"}]]}\n",
-      "expect": {
-        "stdout_equals": "{\"files\":{\"0\":{\"a\":\"1\"},\"1\":{\".wh.nonexistent\":\"\"}}}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "Fusión de 1 capas OCI",
-      "stdin": "{\"op\":\"merge-layers\",\"layers\":[[{\"bin\":\"true\"},{\"etc\":\"config\"},{\"var\":\"logs\"}]]}\n",
-      "expect": {
-        "stdout_equals": "{\"files\":{\"0\":{\"bin\":\"true\"},\"1\":{\"etc\":\"config\"},\"2\":{\"var\":\"logs\"}}}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "Fusión de 1 capas OCI",
-      "stdin": "{\"op\":\"merge-layers\",\"layers\":[[{\"k1\":\"v1\"},{\"k2\":\"v2\"},{\"k1\":\"v1_mod\",\".wh.k2\":\"\"}]]}\n",
-      "expect": {
-        "stdout_equals": "{\"files\":{\"0\":{\"k1\":\"v1\"},\"1\":{\"k2\":\"v2\"},\"2\":{\"k1\":\"v1_mod\",\".wh.k2\":\"\"}}}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "Fusión de 1 capas OCI",
-      "stdin": "{\"op\":\"merge-layers\",\"layers\":[[{\"a\":\"1\"},{\".wh.a\":\"\"},{\".wh.a\":\"\"}]]}\n",
-      "expect": {
-        "stdout_equals": "{\"files\":{\"0\":{\"a\":\"1\"},\"1\":{\".wh.a\":\"\"},\"2\":{\".wh.a\":\"\"}}}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "Fusión de 1 capas OCI",
-      "stdin": "{\"op\":\"merge-layers\",\"layers\":[[]]}\n",
-      "expect": {
-        "stdout_equals": "{\"files\":{}}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza falta de layers",
-      "stdin": "{\"op\":\"merge-layers\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza layers no arreglo",
-      "stdin": "{\"op\":\"merge-layers\",\"layers\":\"invalid\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"merge-layers\",",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "missing layer: exit=125\nreserved path: exit=125\nunsupported type: exit=125\nmissing source: exit=125\nrelative destination: exit=125\nreserved destination: exit=125\nno destination: exit=125\nbad mode: exit=125\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
       }
     }
   ]

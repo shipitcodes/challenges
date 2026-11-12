@@ -1,27 +1,15 @@
 {
   "title": "Usuarios y capabilities",
-  "summary": "Mapea un usuario sin privilegios y conserva solo las capabilities requeridas.",
+  "summary": "Reduce las capabilities al conjunto de Docker, activa no_new_privs, protege /proc/sys y comprueba que root dentro eres tú fuera.",
   "testLabels": {
-    "representative-case": "Prueba representativa de plan de seguridad y capacidades",
-    "case-02": "Configuración de mapeo de namespaces de usuario y revocación de privilegios",
-    "case-03": "Configuración de mapeo de namespaces de usuario y revocación de privilegios",
-    "case-04": "Configuración de mapeo de namespaces de usuario y revocación de privilegios",
-    "case-05": "Configuración de mapeo de namespaces de usuario y revocación de privilegios",
-    "case-06": "Configuración de mapeo de namespaces de usuario y revocación de privilegios",
-    "case-07": "Configuración de mapeo de namespaces de usuario y revocación de privilegios",
-    "case-08": "Configuración de mapeo de namespaces de usuario y revocación de privilegios",
-    "case-09": "Configuración de mapeo de namespaces de usuario y revocación de privilegios",
-    "case-10": "Configuración de mapeo de namespaces de usuario y revocación de privilegios",
-    "case-11": "Configuración de mapeo de namespaces de usuario y revocación de privilegios",
-    "case-12": "Configuración de mapeo de namespaces de usuario y revocación de privilegios",
-    "case-13": "Configuración de mapeo de namespaces de usuario y revocación de privilegios",
-    "case-14": "Configuración de mapeo de namespaces de usuario y revocación de privilegios",
-    "case-15": "Configuración de mapeo de namespaces de usuario y revocación de privilegios",
-    "case-16": "Configuración de mapeo de namespaces de usuario y revocación de privilegios",
-    "case-17": "Configuración de mapeo de namespaces de usuario y revocación de privilegios",
-    "case-18": "Configuración de mapeo de namespaces de usuario y revocación de privilegios",
-    "case-19": "Rechaza UID negativo",
-    "case-20": "Rechaza solicitud sin arreglo keep",
-    "case-21": "Rechaza sintaxis inválida"
+    "default-capabilities": "Por omisión el contenedor conserva 14 capabilities y activa NoNewPrivs",
+    "cap-add-and-drop": "--cap-add y --cap-drop ajustan el conjunto, incluido ALL",
+    "dac-override-enforced": "Sin CAP_DAC_OVERRIDE, root no puede leer un archivo con modo 000",
+    "sys-admin-not-granted": "Montar dentro requiere --cap-add SYS_ADMIN",
+    "proc-sys-read-only": "/proc/sys es de solo lectura incluso con todas las capabilities",
+    "root-inside-is-you-outside": "Tus archivos son de root dentro; los de root son tuyos fuera",
+    "init-keeps-reduced-capabilities": "El comando que inicia --init recibe el mismo conjunto reducido",
+    "rejects-unknown-capability": "Nombres de capability desconocidos terminan con 125",
+    "integrated-container": "Todas las funciones juntas en un mismo contenedor"
   }
 }

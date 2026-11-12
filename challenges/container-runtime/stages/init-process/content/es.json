@@ -1,27 +1,14 @@
 {
   "title": "Proceso init del contenedor",
-  "summary": "Prepara hostname, propagación privada y recolección de hijos.",
+  "summary": "Descubre por qué el PID 1 es especial y añade --init: reenvío de señales, recolección de zombis y propagación del código de salida.",
   "testLabels": {
-    "representative-case": "Prueba representativa del proceso de inicialización (PID 1)",
-    "case-02": "Secuencia de preparación: fijación de hostname, aislamiento de monturas y adopción de huérfanos",
-    "case-03": "Secuencia de preparación: fijación de hostname, aislamiento de monturas y adopción de huérfanos",
-    "case-04": "Secuencia de preparación: fijación de hostname, aislamiento de monturas y adopción de huérfanos",
-    "case-05": "Secuencia de preparación: fijación de hostname, aislamiento de monturas y adopción de huérfanos",
-    "case-06": "Secuencia de preparación: fijación de hostname, aislamiento de monturas y adopción de huérfanos",
-    "case-07": "Secuencia de preparación: fijación de hostname, aislamiento de monturas y adopción de huérfanos",
-    "case-08": "Secuencia de preparación: fijación de hostname, aislamiento de monturas y adopción de huérfanos",
-    "case-09": "Secuencia de preparación: fijación de hostname, aislamiento de monturas y adopción de huérfanos",
-    "case-10": "Secuencia de preparación: fijación de hostname, aislamiento de monturas y adopción de huérfanos",
-    "case-11": "Secuencia de preparación: fijación de hostname, aislamiento de monturas y adopción de huérfanos",
-    "case-12": "Secuencia de preparación: fijación de hostname, aislamiento de monturas y adopción de huérfanos",
-    "case-13": "Secuencia de preparación: fijación de hostname, aislamiento de monturas y adopción de huérfanos",
-    "case-14": "Secuencia de preparación: fijación de hostname, aislamiento de monturas y adopción de huérfanos",
-    "case-15": "Secuencia de preparación: fijación de hostname, aislamiento de monturas y adopción de huérfanos",
-    "case-16": "Secuencia de preparación: fijación de hostname, aislamiento de monturas y adopción de huérfanos",
-    "case-17": "Secuencia de preparación: fijación de hostname, aislamiento de monturas y adopción de huérfanos",
-    "case-18": "Secuencia de preparación: fijación de hostname, aislamiento de monturas y adopción de huérfanos",
-    "case-19": "Rechaza hostname vacío",
-    "case-20": "Rechaza solicitud sin hostname",
-    "case-21": "Rechaza sintaxis inválida"
+    "pid-one-ignores-unhandled-signals": "El PID 1 sobrevive a un SIGTERM que no maneja",
+    "forwarded-sigterm-without-init": "Sin --init, un SIGTERM reenviado no detiene a sleep",
+    "init-forwards-sigterm": "Con --init, SIGTERM llega al comando y lo detiene",
+    "init-runs-command-as-child": "Con --init, el comando es hijo del PID 1",
+    "zombie-without-init": "Sin --init, un huérfano queda zombi bajo un PID 1 que nunca espera",
+    "init-reaps-zombies": "--init recolecta a los huérfanos que adopta",
+    "init-exit-status": "--init termina con el código del comando, o 128 + señal",
+    "init-exits-with-command": "--init regresa en cuanto termina el comando, aunque queden procesos en segundo plano"
   }
 }

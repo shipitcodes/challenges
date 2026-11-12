@@ -4,7 +4,7 @@
   "difficulty": "expert",
   "tags": ["namespaces", "cgroups", "processes"],
   "languages": ["go", "c", "rust"],
-  "estimatedHours": 16,
+  "estimatedHours": 28,
   "status": "soon",
   "publishedAt": "2026-08-28",
   "defaultLocale": "es"

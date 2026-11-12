@@ -1,0 +1,3 @@
+challenge: {{challenge_slug}}
+build: mkdir -p .shipcode && cc -std=c17 -O2 -Wall -Wextra -Wno-format-truncation -ffp-contract=off -o .shipcode/app *.c
+run: sh harness/run.sh

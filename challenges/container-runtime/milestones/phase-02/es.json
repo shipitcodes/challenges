@@ -1,4 +1,4 @@
 {
   "title": "Su propio sistema de ficheros",
-  "description": "rootfs extraído, pivot_root y montaje de /proc."
+  "description": "Una raíz en tmpfs con pivot_root, /proc, /dev y /tmp; después, capas de imagen con whiteouts y volúmenes."
 }

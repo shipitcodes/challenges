@@ -1,4 +1,4 @@
 {
   "title": "Networking and privileges",
-  "description": "Network namespace, user namespaces, and capability dropping."
+  "description": "A network namespace with loopback, reduced capabilities and no_new_privs."
 }

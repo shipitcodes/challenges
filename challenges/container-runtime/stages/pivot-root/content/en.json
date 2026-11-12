@@ -1,27 +1,14 @@
 {
   "title": "pivot_root and proc",
-  "summary": "Change root, unmount the old root, and mount proc inside the namespace.",
+  "summary": "Build a fresh tmpfs root with read-only system directories, /proc, /dev and /tmp; switch into it and unmount the old root.",
   "testLabels": {
-    "representative-case": "Pivot root representative case",
-    "case-02": "Bind mount, pivot_root exchange, unmounting old root, and proc mounting",
-    "case-03": "Bind mount, pivot_root exchange, unmounting old root, and proc mounting",
-    "case-04": "Bind mount, pivot_root exchange, unmounting old root, and proc mounting",
-    "case-05": "Bind mount, pivot_root exchange, unmounting old root, and proc mounting",
-    "case-06": "Bind mount, pivot_root exchange, unmounting old root, and proc mounting",
-    "case-07": "Bind mount, pivot_root exchange, unmounting old root, and proc mounting",
-    "case-08": "Bind mount, pivot_root exchange, unmounting old root, and proc mounting",
-    "case-09": "Bind mount, pivot_root exchange, unmounting old root, and proc mounting",
-    "case-10": "Bind mount, pivot_root exchange, unmounting old root, and proc mounting",
-    "case-11": "Bind mount, pivot_root exchange, unmounting old root, and proc mounting",
-    "case-12": "Bind mount, pivot_root exchange, unmounting old root, and proc mounting",
-    "case-13": "Bind mount, pivot_root exchange, unmounting old root, and proc mounting",
-    "case-14": "Bind mount, pivot_root exchange, unmounting old root, and proc mounting",
-    "case-15": "Bind mount, pivot_root exchange, unmounting old root, and proc mounting",
-    "case-16": "Bind mount, pivot_root exchange, unmounting old root, and proc mounting",
-    "case-17": "Bind mount, pivot_root exchange, unmounting old root, and proc mounting",
-    "case-18": "Bind mount, pivot_root exchange, unmounting old root, and proc mounting",
-    "case-19": "Rejects relative path in rootfs",
-    "case-20": "Rejects request missing rootfs",
-    "case-21": "Rejects malformed syntax"
+    "root-layout": "/ contains dev, etc, proc, root, sys, tmp and the system directories",
+    "host-files-hidden": "The workspace and other host files aren't reachable",
+    "system-dirs-read-only": "System directories from the host are read-only",
+    "root-is-ephemeral": "/ and /tmp are writable and disappear with the container",
+    "skeleton-permissions": "/etc is 0755, /root is 0700 and /tmp is 1777",
+    "minimal-dev": "/dev has full, null, random, urandom, zero and the fd links",
+    "proc-and-working-directory": "/proc is mounted in the new root and the working directory is /",
+    "old-root-unmounted": "After pivot_root only the container's mounts remain"
   }
 }

@@ -1,194 +1,116 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 10000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Clone namespaces representative case",
-      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[\"pid\",\"uts\",\"mount\"]}\n",
+      "key": "runs-command-as-pid-one",
+      "name": "the command runs as PID 1 of a new PID namespace",
+      "stdin": "mycontainer run -- /bin/sh -c 'echo \"pid=$$\"'\n",
       "expect": {
-        "stdout_equals": "{\"flags\":[\"CLONE_NEWPID\",\"CLONE_NEWUTS\",\"CLONE_NEWNS\"]}\n",
+        "stdout_equals": "pid=1\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "Flags para namespaces [pid]",
-      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[\"pid\"]}\n",
+      "key": "sets-hostname",
+      "name": "--hostname sets the UTS hostname without touching the host",
+      "stdin": "before=$(uname -n)\nmycontainer run --hostname box -- uname -n\nmycontainer run --hostname web-01.local -- cat /proc/sys/kernel/hostname\nif [ \"$(uname -n)\" = \"$before\" ]; then echo \"host hostname unchanged\"; fi\n",
       "expect": {
-        "stdout_equals": "{\"flags\":[\"CLONE_NEWPID\"]}\n",
+        "stdout_equals": "box\nweb-01.local\nhost hostname unchanged\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "Flags para namespaces [uts]",
-      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[\"uts\"]}\n",
+      "key": "default-hostname",
+      "name": "the default hostname is container",
+      "stdin": "mycontainer run -- uname -n\n",
       "expect": {
-        "stdout_equals": "{\"flags\":[\"CLONE_NEWUTS\"]}\n",
+        "stdout_equals": "container\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "Flags para namespaces [mount]",
-      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[\"mount\"]}\n",
+      "key": "maps-root-to-invoking-user",
+      "name": "uid/gid 0 inside map to the invoking user; setgroups is denied",
+      "stdin": "mycontainer run -- id -u\nmycontainer run -- id -g\nmycontainer run -- cat /proc/self/uid_map > uid_map\nmycontainer run -- cat /proc/self/gid_map > gid_map\nmycontainer run -- cat /proc/self/setgroups\nif [ \"$(tr -s ' ' < uid_map)\" = \" 0 $(id -u) 1\" ]; then echo \"uid_map: 0 -> your uid\"; else echo \"unexpected uid_map: $(cat uid_map)\"; fi\nif [ \"$(tr -s ' ' < gid_map)\" = \" 0 $(id -g) 1\" ]; then echo \"gid_map: 0 -> your gid\"; else echo \"unexpected gid_map: $(cat gid_map)\"; fi\n",
       "expect": {
-        "stdout_equals": "{\"flags\":[\"CLONE_NEWNS\"]}\n",
+        "stdout_equals": "0\n0\ndeny\nuid_map: 0 -> your uid\ngid_map: 0 -> your gid\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "Flags para namespaces [net]",
-      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[\"net\"]}\n",
+      "key": "creates-new-namespaces",
+      "name": "ipc, mnt, pid, user and uts namespaces differ from the host's",
+      "stdin": "mycontainer run -- sh -c 'for ns in ipc mnt pid user uts; do ls -l /proc/self/ns/$ns; done' > raw\ncut -d'>' -f2 raw > inside\nfor ns in ipc mnt pid user uts; do\n  host=$(ls -l /proc/self/ns/$ns | cut -d'>' -f2)\n  if grep -qxF -e \"$host\" inside; then echo \"$ns: shared with host\"; else echo \"$ns: new\"; fi\ndone\n",
       "expect": {
-        "stdout_equals": "{\"flags\":[\"CLONE_NEWNET\"]}\n",
+        "stdout_equals": "ipc: new\nmnt: new\npid: new\nuser: new\nuts: new\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "Flags para namespaces [ipc]",
-      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[\"ipc\"]}\n",
+      "key": "mounts-fresh-proc",
+      "name": "/proc inside shows only the container's processes",
+      "stdin": "mycontainer run -- sh -c 'echo \"pid 1: $(cat /proc/1/comm)\"; n=$(ls /proc | grep -c \"^[0-9]\"); if [ \"$n\" -le 4 ]; then echo \"only container processes\"; else echo \"host processes visible: $n\"; fi'\n",
       "expect": {
-        "stdout_equals": "{\"flags\":[\"CLONE_NEWIPC\"]}\n",
+        "stdout_equals": "pid 1: sh\nonly container processes\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "Flags para namespaces [user]",
-      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[\"user\"]}\n",
+      "key": "propagates-exit-status",
+      "name": "mycontainer exits with the command's status",
+      "stdin": "mycontainer run -- sh -c 'exit 7' || echo \"exit=$?\"\nmycontainer run -- true && echo \"exit=0\"\nmycontainer run -- sh -c 'exit 255' || echo \"exit=$?\"\n",
       "expect": {
-        "stdout_equals": "{\"flags\":[\"CLONE_NEWUSER\"]}\n",
+        "stdout_equals": "exit=7\nexit=0\nexit=255\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "Flags para namespaces [cgroup]",
-      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[\"cgroup\"]}\n",
+      "key": "command-not-found",
+      "name": "a missing command exits 127 with error: on stderr",
+      "stdin": "mycontainer run -- no-such-command || echo \"exit=$?\"\nmycontainer run -- /no/such/program || echo \"exit=$?\"\n",
       "expect": {
-        "stdout_equals": "{\"flags\":[\"CLONE_NEWCGROUP\"]}\n",
+        "stdout_equals": "exit=127\nexit=127\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
+      }
+    },
+    {
+      "key": "command-not-executable",
+      "name": "a file that cannot be executed exits 126",
+      "stdin": "mycontainer run -- /proc/version || echo \"exit=$?\"\n",
+      "expect": {
+        "stdout_equals": "exit=126\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
+      }
+    },
+    {
+      "key": "passes-arguments-and-stdio",
+      "name": "argv, stdin, stdout and stderr pass through unchanged",
+      "stdin": "printf 'from stdin\\n' | mycontainer run -- sh -c 'read line; printf \"%s|%s|%s\\n\" \"$line\" \"$1\" \"$2\"; echo \"to stderr\" >&2' sh 'two words' '*' 2> err\ncat err\nmycontainer run --hostname box uname -n\nmycontainer run -- sh -c 'echo \"$1\"' sh --hostname\n",
+      "expect": {
+        "stdout_equals": "from stdin|two words|*\nto stderr\nbox\n--hostname\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "Flags para namespaces [pid,net]",
-      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[\"pid\",\"net\"]}\n",
+      "key": "clean-environment",
+      "name": "the command gets exactly PATH, HOME and HOSTNAME",
+      "stdin": "mycontainer run --hostname box -- env > env.txt\nsort env.txt\n",
       "expect": {
-        "stdout_equals": "{\"flags\":[\"CLONE_NEWPID\",\"CLONE_NEWNET\"]}\n",
+        "stdout_equals": "HOME=/root\nHOSTNAME=box\nPATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "Flags para namespaces [pid,mount]",
-      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[\"pid\",\"mount\"]}\n",
+      "key": "rejects-bad-usage",
+      "name": "usage errors exit 125 with error: on stderr",
+      "stdin": "mycontainer || echo \"no subcommand: exit=$?\"\nmycontainer start -- true || echo \"unknown subcommand: exit=$?\"\nmycontainer run || echo \"no command: exit=$?\"\nmycontainer run -- || echo \"empty command: exit=$?\"\nmycontainer run --bogus -- true || echo \"unknown option: exit=$?\"\nmycontainer run --hostname || echo \"missing value: exit=$?\"\nmycontainer run --hostname 'bad name' -- true || echo \"invalid hostname: exit=$?\"\nmycontainer run --hostname -box -- true || echo \"invalid hostname: exit=$?\"\n",
       "expect": {
-        "stdout_equals": "{\"flags\":[\"CLONE_NEWPID\",\"CLONE_NEWNS\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "Flags para namespaces [uts,net]",
-      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[\"uts\",\"net\"]}\n",
-      "expect": {
-        "stdout_equals": "{\"flags\":[\"CLONE_NEWUTS\",\"CLONE_NEWNET\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "Flags para namespaces [pid,uts,net]",
-      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[\"pid\",\"uts\",\"net\"]}\n",
-      "expect": {
-        "stdout_equals": "{\"flags\":[\"CLONE_NEWPID\",\"CLONE_NEWUTS\",\"CLONE_NEWNET\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "Flags para namespaces [pid,uts,mount,net]",
-      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[\"pid\",\"uts\",\"mount\",\"net\"]}\n",
-      "expect": {
-        "stdout_equals": "{\"flags\":[\"CLONE_NEWPID\",\"CLONE_NEWUTS\",\"CLONE_NEWNS\",\"CLONE_NEWNET\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "Flags para namespaces [pid,uts,mount,net,ipc]",
-      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[\"pid\",\"uts\",\"mount\",\"net\",\"ipc\"]}\n",
-      "expect": {
-        "stdout_equals": "{\"flags\":[\"CLONE_NEWPID\",\"CLONE_NEWUTS\",\"CLONE_NEWNS\",\"CLONE_NEWNET\",\"CLONE_NEWIPC\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "Flags para namespaces [pid,uts,mount,net,ipc,user]",
-      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[\"pid\",\"uts\",\"mount\",\"net\",\"ipc\",\"user\"]}\n",
-      "expect": {
-        "stdout_equals": "{\"flags\":[\"CLONE_NEWPID\",\"CLONE_NEWUTS\",\"CLONE_NEWNS\",\"CLONE_NEWNET\",\"CLONE_NEWIPC\",\"CLONE_NEWUSER\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "Flags para namespaces [pid,uts,mount,net,ipc,user,cgroup]",
-      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[\"pid\",\"uts\",\"mount\",\"net\",\"ipc\",\"user\",\"cgroup\"]}\n",
-      "expect": {
-        "stdout_equals": "{\"flags\":[\"CLONE_NEWPID\",\"CLONE_NEWUTS\",\"CLONE_NEWNS\",\"CLONE_NEWNET\",\"CLONE_NEWIPC\",\"CLONE_NEWUSER\",\"CLONE_NEWCGROUP\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "Flags para namespaces [user,pid]",
-      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[\"user\",\"pid\"]}\n",
-      "expect": {
-        "stdout_equals": "{\"flags\":[\"CLONE_NEWUSER\",\"CLONE_NEWPID\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "Flags para namespaces []",
-      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[]}\n",
-      "expect": {
-        "stdout_equals": "{\"flags\":[]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza namespace desconocido",
-      "stdin": "{\"op\":\"clone-flags\",\"namespaces\":[\"invalid-ns\"]}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza falta de namespaces",
-      "stdin": "{\"op\":\"clone-flags\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"clone-flags\",",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "no subcommand: exit=125\nunknown subcommand: exit=125\nno command: exit=125\nempty command: exit=125\nunknown option: exit=125\nmissing value: exit=125\ninvalid hostname: exit=125\ninvalid hostname: exit=125\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
       }
     }
   ]

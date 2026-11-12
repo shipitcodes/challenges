@@ -1,9 +1,9 @@
 {
   "blockers": [
     {
-      "key": "artifact-integration",
-      "reason": "Component exercises do not yet establish the advertised integrated artifact.",
-      "exitCriteria": "Run a real Linux child with namespaces, pivot_root, proc, user mapping, network setup and cgroups; independently observe isolation and resource limits."
+      "key": "sandbox-container-capabilities",
+      "reason": "Every test starts real containers through harness/run.sh. It has not been verified that the Shipcode cloud sandbox lets a test create user, PID, mount, UTS, IPC, network and cgroup namespaces, mount a fresh procfs and use a delegated cgroup v2 subtree with the memory, pids and cpu controllers. In a sandbox without those capabilities every test fails with explicit `error: harness:` lines on stderr.",
+      "exitCriteria": "Quick check with no solution: one cloud `shipcode test` of an unfinished active starter must show only the starter's `error: implementa ...` on stderr and no `error: harness:` line (the harness pre-check passed). Full check: one cloud run of a complete reference solution (C, Go and Rust references pass all 74 tests locally) placed in an active starter passes all eight stages with no `error: harness:` line. The sandbox must provide: Linux with cgroup v2 mounted at /sys/fs/cgroup (verified on kernel 6.8); root with CAP_SYS_ADMIN or unprivileged user namespaces, with no seccomp or AppArmor rule blocking clone/unshare with CLONE_NEW* flags, mount, umount2, pivot_root, sethostname, capset or prctl; a /proc without masked paths; a cgroupfs where the harness can create child cgroups with memory, pids and cpu enabled (or MYCONTAINER_CGROUP_PARENT pointing at such a delegated cgroup); util-linux `unshare` and `mount`; and /dev/null, zero, full, random and urandom. Locally equivalent and verified: `docker run --privileged`, or `docker run --cap-add SYS_ADMIN --security-opt seccomp=unconfined --security-opt apparmor=unconfined --security-opt systempaths=unconfined --security-opt writable-cgroups=true`. After that run: delete readiness.json, set status to beta and remove the 'in preparation' paragraph from both landing locales."
     }
   ]
 }

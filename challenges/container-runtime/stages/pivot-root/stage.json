@@ -1,7 +1,8 @@
 {
   "stableKey": "pivot-root",
   "slug": "pivot-root",
-  "position": 4,
+  "position": 3,
   "milestoneKey": "phase-02",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }

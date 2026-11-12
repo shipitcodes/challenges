@@ -1,4 +1,4 @@
 {
   "title": "Setting limits",
-  "description": "cgroups v2 for CPU and memory, and behaviour when they're reached."
+  "description": "cgroups v2 for memory, processes and CPU, and what happens when they're reached."
 }

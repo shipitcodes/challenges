@@ -1,4 +1,4 @@
 {
   "title": "Its own filesystem",
-  "description": "An extracted rootfs, pivot_root, and mounting /proc."
+  "description": "A tmpfs root with pivot_root, /proc, /dev and /tmp; then image layers with whiteouts, and volumes."
 }
