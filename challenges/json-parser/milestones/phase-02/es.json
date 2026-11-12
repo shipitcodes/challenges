@@ -1,4 +1,4 @@
 {
-  "title": "Del token al árbol",
-  "description": "Parser recursivo descendente para objetos, arrays y valores anidados."
+  "title": "Del valor al árbol",
+  "description": "Parser recursivo descendente para arrays y objetos anidados, con claves repetidas y ordenadas por bytes."
 }

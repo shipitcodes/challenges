@@ -1,0 +1,14 @@
+{
+  "hex-conversion": {
+    "python": "https://docs.python.org/3/library/functions.html#int",
+    "go": "https://pkg.go.dev/strconv#ParseUint",
+    "java": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Integer.html#parseInt(java.lang.String,int)",
+    "ts": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/parseInt"
+  },
+  "code-point-text": {
+    "python": "https://docs.python.org/3/library/functions.html#chr",
+    "go": "https://pkg.go.dev/strings#Builder.WriteRune",
+    "java": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/StringBuilder.html#appendCodePoint(int)",
+    "ts": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/fromCodePoint"
+  }
+}

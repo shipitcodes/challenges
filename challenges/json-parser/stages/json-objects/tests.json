@@ -1,47 +1,10 @@
 {
   "format_version": 1,
-  "timeout_ms": 1000,
+  "timeout_ms": 5000,
   "tests": [
     {
-      "key": "case-01",
-      "name": "objeto completo",
-      "stdin": "{ \"ok\": true, \"items\": [1, 2] }",
-      "expect": {
-        "stdout_equals": "{\"ok\":true,\"items\":[1,2]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-02",
-      "name": "objeto anidado",
-      "stdin": "{\"a\":{\"b\":null}}",
-      "expect": {
-        "stdout_equals": "{\"a\":{\"b\":null}}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-03",
-      "name": "rechaza clave sin comillas",
-      "stdin": "{a:1}",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-04",
-      "name": "rechaza dos puntos ausentes",
-      "stdin": "{\"a\" 1}",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-05",
-      "name": "objeto vacío",
+      "key": "empty-object",
+      "name": "empty object",
       "stdin": "{}",
       "expect": {
         "stdout_equals": "{}\n",
@@ -49,152 +12,134 @@
       }
     },
     {
-      "key": "case-06",
-      "name": "objeto con una sola propiedad",
-      "stdin": "{\"x\": 1}",
+      "key": "single-member",
+      "name": "one member with spaces",
+      "stdin": "{\"a\": 1}",
       "expect": {
-        "stdout_equals": "{\"x\":1}\n",
+        "stdout_equals": "{\"a\":1}\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "objeto con dos propiedades cadena y número",
-      "stdin": "{\"name\": \"Alice\", \"age\": 30}",
+      "key": "sorted-keys",
+      "name": "keys are sorted",
+      "stdin": "{\"b\": 1, \"a\": 2, \"c\": 3}",
       "expect": {
-        "stdout_equals": "{\"name\":\"Alice\",\"age\":30}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "{\"a\":2,\"b\":1,\"c\":3}\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "objeto con tres propiedades simples",
-      "stdin": "{\"a\": 1, \"b\": 2, \"c\": 3}",
+      "key": "byte-order-ascii",
+      "name": "empty key, uppercase and prefixes",
+      "stdin": "{\"b\":1,\"a\":2,\"B\":3,\"ab\":4,\"\":5}",
       "expect": {
-        "stdout_equals": "{\"a\":1,\"b\":2,\"c\":3}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "{\"\":5,\"B\":3,\"a\":2,\"ab\":4,\"b\":1}\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "normalización de espacios alrededor de dos puntos y llaves",
-      "stdin": "   {   \"key\"   :   \"value\"   }   ",
+      "key": "byte-order-unicode",
+      "name": "non-ASCII keys including U+1F600",
+      "stdin": "{\"😀\": 1, \"Ａ\": 2, \"é\": 3, \"z\": 4}",
+      "expect": {
+        "stdout_equals": "{\"z\":4,\"é\":3,\"Ａ\":2,\"😀\":1}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "duplicate-keys",
+      "name": "repeated key, also when escaped",
+      "stdin": "{\"a\": 1, \"b\": 2, \"\\u0061\": 3}",
+      "expect": {
+        "stdout_equals": "{\"a\":3,\"b\":2}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "nested-document",
+      "name": "objects and arrays together",
+      "stdin": "{\"user\": {\"name\": \"Ana\", \"roles\": [\"admin\", \"dev\"], \"active\": true}, \"id\": 7}",
+      "expect": {
+        "stdout_equals": "{\"id\":7,\"user\":{\"active\":true,\"name\":\"Ana\",\"roles\":[\"admin\",\"dev\"]}}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "escaped-keys",
+      "name": "keys with escapes",
+      "stdin": "{\"quote\\\"\": \"\\u00e9\", \"line\\nbreak\": \"tab\\there\"}",
+      "expect": {
+        "stdout_equals": "{\"line\\nbreak\":\"tab\\there\",\"quote\\\"\":\"é\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "object-whitespace",
+      "name": "whitespace around every token",
+      "stdin": "\n{\n  \"key\" :\t\"value\"\r\n}\n",
       "expect": {
         "stdout_equals": "{\"key\":\"value\"}\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "objeto con subobjeto vacío",
-      "stdin": "{\"nested\": {}}",
+      "key": "unquoted-key",
+      "name": "key without quotes",
+      "stdin": "{a: 1}",
       "expect": {
-        "stdout_equals": "{\"nested\":{}}\n",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": ": expected a string key, found 'a'\n",
+        "exit_code": 1
       }
     },
     {
-      "key": "case-11",
-      "name": "objeto con array vacío como valor",
-      "stdin": "{\"list\": []}",
+      "key": "missing-colon",
+      "name": "key without colon",
+      "stdin": "{\"a\" 1}",
       "expect": {
-        "stdout_equals": "{\"list\":[]}\n",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": ": expected ':', found '1'\n",
+        "exit_code": 1
       }
     },
     {
-      "key": "case-12",
-      "name": "objeto con booleano y número",
-      "stdin": "{\"flag\": true, \"counter\": 0}",
+      "key": "missing-value",
+      "name": "colon without value",
+      "stdin": "{\"a\":}",
       "expect": {
-        "stdout_equals": "{\"flag\":true,\"counter\":0}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": ": expected a value, found '}'\n",
+        "exit_code": 1
       }
     },
     {
-      "key": "case-13",
-      "name": "objeto con propiedad nula",
-      "stdin": "{\"empty\": null}",
-      "expect": {
-        "stdout_equals": "{\"empty\":null}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "tres niveles de objetos anidados",
-      "stdin": "{\"a\": {\"b\": {\"c\": 1}}}",
-      "expect": {
-        "stdout_equals": "{\"a\":{\"b\":{\"c\":1}}}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "objeto con clave de cadena vacía",
-      "stdin": "{\"\": \"empty key\"}",
-      "expect": {
-        "stdout_equals": "{\"\":\"empty key\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "objeto con booleanos falsos e id",
-      "stdin": "{\"id\": 100, \"active\": false}",
-      "expect": {
-        "stdout_equals": "{\"id\":100,\"active\":false}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "objeto mixto con array y objeto",
-      "stdin": "{\"data\": [1, 2], \"meta\": {\"count\": 2}}",
-      "expect": {
-        "stdout_equals": "{\"data\":[1,2],\"meta\":{\"count\":2}}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "objeto con enteros positivo y negativo",
-      "stdin": "{\"x\": -50, \"y\": 50}",
-      "expect": {
-        "stdout_equals": "{\"x\":-50,\"y\":50}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza coma final en objeto",
+      "key": "trailing-comma",
+      "name": "comma before the closing brace",
       "stdin": "{\"a\": 1,}",
       "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": ": expected a string key, found '}'\n",
         "exit_code": 1
       }
     },
     {
-      "key": "case-20",
-      "name": "rechaza objeto sin llave de cierre",
+      "key": "missing-comma",
+      "name": "two members without a comma",
+      "stdin": "{\"a\": 1 \"b\": 2}",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": ": expected ',' or '}', found '\"'\n",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "unclosed-object",
+      "name": "object without its closing brace",
       "stdin": "{\"a\": 1",
       "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza dos puntos sin clave previa",
-      "stdin": "{: 1}",
-      "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": ": expected ',' or '}', found end of input\n",
         "exit_code": 1
       }
     }

@@ -1,46 +1,10 @@
 {
   "format_version": 1,
-  "timeout_ms": 1000,
+  "timeout_ms": 5000,
   "tests": [
     {
-      "key": "case-01",
-      "name": "cadena con escapes",
-      "stdin": "\"línea\\nsegunda\"",
-      "expect": {
-        "stdout_equals": "\"línea\\nsegunda\"\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-02",
-      "name": "unicode escapado",
-      "stdin": "\"\\u0048ola\"",
-      "expect": {
-        "stdout_equals": "\"Hola\"\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-03",
-      "name": "rechaza escape desconocido",
-      "stdin": "\"\\x20\"",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-04",
-      "name": "rechaza cadena abierta",
-      "stdin": "\"sin cierre",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-05",
-      "name": "cadena vacía",
+      "key": "empty-string",
+      "name": "empty string",
       "stdin": "\"\"",
       "expect": {
         "stdout_equals": "\"\"\n",
@@ -48,146 +12,127 @@
       }
     },
     {
-      "key": "case-06",
-      "name": "cadena ascii simple",
-      "stdin": "\"hello\"",
+      "key": "direct-unicode",
+      "name": "raw UTF-8 characters",
+      "stdin": "\"Hola, señor ñandú 🚀\"",
       "expect": {
-        "stdout_equals": "\"hello\"\n",
+        "stdout_equals": "\"Hola, señor ñandú 🚀\"\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "escapes estándar de barra y comilla",
-      "stdin": "\"quote: \\\" backslash: \\\\\"",
+      "key": "short-escapes",
+      "name": "the eight short escapes",
+      "stdin": "\"q\\\"b\\\\s\\/b\\bf\\fn\\nr\\rt\\t\"",
       "expect": {
-        "stdout_equals": "\"quote: \\\" backslash: \\\\\"\n",
+        "stdout_equals": "\"q\\\"b\\\\s/b\\bf\\fn\\nr\\rt\\t\"\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "escape unicode de espacio",
-      "stdin": "\"unicode: \\u0020space\"",
+      "key": "unicode-escapes",
+      "name": "four-digit unicode escapes",
+      "stdin": "\"\\u0048ola \\u00f1 \\u20AC\"",
       "expect": {
-        "stdout_equals": "\"unicode:  space\"\n",
+        "stdout_equals": "\"Hola ñ €\"\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "escape unicode menor y mayor que",
-      "stdin": "\"tag: \\u003cdiv\\u003e\"",
+      "key": "control-characters",
+      "name": "control characters are re-escaped",
+      "stdin": "\"\\u0000\\u001F\\u000a\"",
       "expect": {
-        "stdout_equals": "\"tag: <div>\"\n",
+        "stdout_equals": "\"\\u0000\\u001f\\n\"\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "cadena utf8 con tildes",
-      "stdin": "\"español: áéíóú ñ\"",
+      "key": "surrogate-pairs",
+      "name": "surrogate pairs in both cases",
+      "stdin": "\"\\ud83d\\ude80 \\uD834\\uDD1E\"",
       "expect": {
-        "stdout_equals": "\"español: áéíóú ñ\"\n",
+        "stdout_equals": "\"🚀 𝄞\"\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-11",
-      "name": "cadena de dígitos",
-      "stdin": "\"12345\"",
+      "key": "unterminated",
+      "name": "missing closing quote",
+      "stdin": "\"abc",
       "expect": {
-        "stdout_equals": "\"12345\"\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "cadena con espacios internos",
-      "stdin": "\"   espacios   \"",
-      "expect": {
-        "stdout_equals": "\"   espacios   \"\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "escape de barra inclinada",
-      "stdin": "\"path: a\\/b\"",
-      "expect": {
-        "stdout_equals": "\"path: a/b\"\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "comilla escapada aislada",
-      "stdin": "\"\\\"\"",
-      "expect": {
-        "stdout_equals": "\"\\\"\"\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "escape de tabulación",
-      "stdin": "\"col1\\tcol2\"",
-      "expect": {
-        "stdout_equals": "\"col1\\tcol2\"\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "escape de retorno de carro",
-      "stdin": "\"linea\\r\"",
-      "expect": {
-        "stdout_equals": "\"linea\\r\"\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "emojis utf8 válidos",
-      "stdin": "\"cohete 🚀\"",
-      "expect": {
-        "stdout_equals": "\"cohete 🚀\"\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "signos de puntuación variados",
-      "stdin": "\"!@#$%^&*()_+\"",
-      "expect": {
-        "stdout_equals": "\"!@#$%^&*()_+\"\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza escape desconocido \\a",
-      "stdin": "\"invalido: \\a\"",
-      "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": ": unterminated string\n",
         "exit_code": 1
       }
     },
     {
-      "key": "case-20",
-      "name": "rechaza unicode con menos de 4 dígitos",
-      "stdin": "\"unicode corto: \\u12\"",
+      "key": "raw-tab",
+      "name": "raw tab inside a string",
+      "stdin": "\"a\tb\"",
       "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": ": unescaped control character U+0009 in string\n",
         "exit_code": 1
       }
     },
     {
-      "key": "case-21",
-      "name": "rechaza unicode con caracteres no hex",
-      "stdin": "\"unicode no hex: \\u123g\"",
+      "key": "invalid-escape",
+      "name": "unknown escape \\x",
+      "stdin": "\"\\x41\"",
       "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": ": invalid escape sequence\n",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "non-hex-unicode",
+      "name": "non-hex digit in \\u escape",
+      "stdin": "\"\\u00g1\"",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": ": invalid unicode escape\n",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "signed-unicode",
+      "name": "sign inside \\u escape",
+      "stdin": "\"\\u+041\"",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": ": invalid unicode escape\n",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "lone-high-surrogate",
+      "name": "high surrogate without its pair",
+      "stdin": "\"\\ud83d\"",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": ": invalid surrogate pair\n",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "lone-low-surrogate",
+      "name": "low surrogate on its own",
+      "stdin": "\"\\ude80x\"",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": ": invalid surrogate pair\n",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "single-quotes",
+      "name": "single-quoted string",
+      "stdin": "'hola'",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": ": expected a value, found '''\n",
         "exit_code": 1
       }
     }

@@ -1,46 +1,103 @@
-## The project contract
+## What you have and what comes next
 
-Your program must read **one JSON document from standard input**. If it is valid, write that same value to standard output serialized as compact JSON and exit with code 0. If it is not valid, write nothing to stdout, explain the error on stderr and exit with a code other than 0.
-
-The tester runs, from the project root, the commands you declare in `shipcode.yml`:
-
-```yaml
-challenge: json-parser
-build: your-build-command # optional
-run: your-run-command
-```
-
-Do not use your standard library's JSON parser, nor an equivalent dependency. You may use its data types and a serializer at the end: what you are building is the lexical and syntactic analysis.
-
-## Your goal
-
-Add arrays. After `[` there may come `]` or a sequence of values separated by commas. Each element calls your general parse function again: that is where the recursion holding up the whole document shows up.
-
-## Avoid the permissive comma
-
-Model the states "I expect a value" and "I expect a comma or a closing bracket" explicitly. That way you will naturally reject `[1,]`, `[,1]` and `[1 2]`. Skip whitespace at every boundary, not inside tokens such as numbers.
-
-Define a reasonable maximum depth too, or turn the overflow into a controlled error. The input comes from outside and should not be able to take the process down.
+You can already read every simple value: literals, exact numbers and strings. Now comes the first structure that contains other values: the [array](https://www.rfc-editor.org/rfc/rfc8259#section-5 "RFC 8259, section 5: arrays"). After `[` there may come `]` or a sequence of values separated by commas.
 
 ## Recursion appears here
 
-An array calls the same operation that already reads “one JSON value.” That operation can choose a literal, number, string, or another array. This is **recursive descent**: functions follow the shape of the grammar.
+An array does not need a different function for each kind of element. It calls the same operation that already reads “one JSON value”, and that function decides whether the next element is a literal, a number, a string or **another array**. This is called **recursive descent**: the structure of your functions follows the structure of the grammar.
 
-Consume `[`, handle the empty array first, otherwise require a value, and then require either a comma or `]`. After a comma, require another value; this naturally rejects `[1,]`.
+```mermaid
+---
+title: Walking through an array
+---
+flowchart LR
+  open["consume the opening bracket"] --> empty{"does a closing bracket follow?"}
+  empty -- "yes" --> done["empty array"]
+  empty -- "no" --> value["require a value"]
+  value --> separator{"comma or close?"}
+  separator -- "comma" --> value
+  separator -- "close" --> complete["complete array"]
+  separator -- "other" --> error["error"]
+```
 
-Keep the states “expecting a value” and “expecting a separator or close” clear. Skip whitespace only between tokens. Add a reasonable nesting limit so hostile input becomes a controlled error instead of a process crash.
+Notice the word “require”. After a comma you cannot accept the closing bracket right away; that is why `[1,]` fails naturally. Think in two states: “expecting a value” and “expecting a comma or the close”.
 
-Never split the text on commas: nested structures contain commas too.
+## Whitespace and separators
 
-## Before the tests
+Whitespace may appear between tokens: after `[`, around every value, next to a comma and before `]`. It never appears inside a number or a literal. Use your skip-whitespace operation at those boundaries and nowhere else.
 
-Try `[]`, `[1]`, mixed values, nested arrays, `[1,]`, `[,1]`, `[1 2]`, and `[1}`.
+Do not split the text on commas: a comma can be inside a string, as in `["a,b"]`, or inside a nested array.
+
+## The canonical form of an array
+
+The printer writes `[`, the elements **in their original order** separated by `,`, and `]`, with no spaces. Each element uses its own canonical form. Arrays are not sorted and keep repeated elements:
+
+```text
+input:  [ null , true,false , -1.50 , "x" ]
+output: [null,true,false,-1.5,"x"]
+```
+
+## This stage's error messages
+
+| Situation                                        | Message                          | Where it is detected |
+| ------------------------------------------------ | -------------------------------- | -------------------- |
+| No value follows `[` or a comma                  | `expected a value, found <c>`    | at that character    |
+| Neither a comma nor the close follows an element | `expected ',' or ']', found <c>` | at that character    |
+
+`<c>` can be `end of input`, for example in `[1, 2`. A leftover closing bracket at the end of the document is already covered by the first stage's rule: `[1]]` fails with `expected end of input, found ']'`.
+
+## Depth
+
+Every nested array adds a pending recursive call. In the last stage you will limit the depth so that hostile input with thousands of `[` cannot bring your program down. For now it is enough for recursion to work for a few levels.
+
+## Build one piece at a time
+
+1. Send `[` from your value function to a new array function.
+2. Handle the empty array first: it avoids many conditionals.
+3. Read an element with your general value function and store it only once it was read successfully.
+4. Require a comma or the close; after a comma, require another value.
+5. Write the part of `canonical` that prints arrays by calling itself for each element.
+
+## Common mistakes
+
+- Accepting a trailing comma or a leading comma.
+- Forgetting the empty array.
+- Skipping whitespace inside the number function and accepting `[1 2]` as one number.
+- Sorting or deduplicating: arrays keep their order.
+
+## How to test on your computer
+
+Replace `python3 main.py` with your track's `run` command:
+
+```sh
+printf '%s' '[ [], [1, [2, [3]]], [[]] ]' | python3 main.py
+printf '%s' '["a,b", "]"]' | python3 main.py
+printf '%s' '[1 2]' | python3 main.py; echo "exit=$?"
+```
+
+The expected outputs are `[[],[1,[2,[3]]],[[]]]`, `["a,b","]"]`, and the error `expected ',' or ']', found '2'` with `exit=1`. Then run `shipcode test`.
+
+## How to debug it
+
+Draw the tree of `[1,[true,null]]`: a root array with two elements; the second one is another array with two elements. If something fails, write the depth, the cursor and the expected state to stderr whenever you enter and leave your array function.
+
+- **`trailing-comma` passes as valid**: after the comma you accept the close.
+- **`delimiters-inside-strings` fails**: you are searching the text for commas or brackets instead of using the string parser.
+- **`multiline-whitespace` fails**: you are not skipping whitespace at some boundary.
 
 ## Acceptance criteria
 
-- Accepts the empty array, mixed values and nesting.
-- Allows whitespace around values, commas and brackets.
-- Rejects trailing commas, missing elements and wrong closers.
-- Preserves the order of the elements.
+- `[]` produces `[]`.
+- An array with every earlier value is written without spaces and with canonical numbers.
+- Arrays nested several levels deep are preserved.
+- Whitespace and line breaks between tokens are ignored.
+- Order and repeated elements are preserved.
+- Commas and brackets inside strings are not mistaken for separators.
+- `[1,]` fails with `expected a value, found ']'`.
+- `[,1]` fails with `expected a value, found ','`.
+- `[1 2]` fails with `expected ',' or ']', found '2'`.
+- `[1, 2` fails with `expected ',' or ']', found end of input`.
+- `[1}` fails with `expected ',' or ']', found '}'`.
+- `[1]]` fails with `expected end of input, found ']'`.
 
-Run `shipcode test --stage 04-arrays`.
+In every error stdout stays empty and the exit code is 1. The earlier stages' tests must keep passing.

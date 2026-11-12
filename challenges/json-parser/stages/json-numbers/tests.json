@@ -1,46 +1,10 @@
 {
   "format_version": 1,
-  "timeout_ms": 1000,
+  "timeout_ms": 5000,
   "tests": [
     {
-      "key": "case-01",
-      "name": "entero negativo",
-      "stdin": "-42",
-      "expect": {
-        "stdout_equals": "-42\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-02",
-      "name": "fracción y exponente",
-      "stdin": "6.02e23",
-      "expect": {
-        "stdout_equals": "6.02e+23\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-03",
-      "name": "rechaza cero inicial",
-      "stdin": "01",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-04",
-      "name": "rechaza fracción incompleta",
-      "stdin": "1.",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-05",
-      "name": "cero exacto",
+      "key": "zero",
+      "name": "zero",
       "stdin": "0",
       "expect": {
         "stdout_equals": "0\n",
@@ -48,146 +12,179 @@
       }
     },
     {
-      "key": "case-06",
-      "name": "entero positivo 42",
-      "stdin": "42",
+      "key": "negative-integer",
+      "name": "negative integer",
+      "stdin": "-42",
       "expect": {
-        "stdout_equals": "42\n",
+        "stdout_equals": "-42\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "entero 100",
-      "stdin": "100",
+      "key": "negative-zero",
+      "name": "negative zero with fraction",
+      "stdin": "-0.0",
       "expect": {
-        "stdout_equals": "100\n",
+        "stdout_equals": "0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "entero negativo -100",
-      "stdin": "-100",
+      "key": "trailing-zeros",
+      "name": "trailing fraction zeros",
+      "stdin": "1.500",
       "expect": {
-        "stdout_equals": "-100\n",
+        "stdout_equals": "1.5\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "decimal simple pi",
-      "stdin": "3.14159",
-      "expect": {
-        "stdout_equals": "3.14159\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-10",
-      "name": "decimal negativo -0.5",
-      "stdin": "-0.5",
-      "expect": {
-        "stdout_equals": "-0.5\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "decimal 0.1234",
-      "stdin": "0.1234",
-      "expect": {
-        "stdout_equals": "0.1234\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "exponente positivo 1e3",
-      "stdin": "1e3",
+      "key": "exponent-to-integer",
+      "name": "exponent that yields an integer",
+      "stdin": "1E3",
       "expect": {
         "stdout_equals": "1000\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-13",
-      "name": "entero grande un millón",
-      "stdin": "1000000",
+      "key": "exponent-to-fraction",
+      "name": "negative exponent that yields a fraction",
+      "stdin": "25e-1",
       "expect": {
-        "stdout_equals": "1000000\n",
+        "stdout_equals": "2.5\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-14",
-      "name": "entero negativo -999",
-      "stdin": "-999",
+      "key": "small-plain",
+      "name": "smallest plain magnitude",
+      "stdin": "0.000001",
       "expect": {
-        "stdout_equals": "-999\n",
+        "stdout_equals": "0.000001\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-15",
-      "name": "decimal con parte entera grande",
-      "stdin": "123.456",
+      "key": "small-exponent",
+      "name": "first small magnitude in exponent notation",
+      "stdin": "0.0000001",
       "expect": {
-        "stdout_equals": "123.456\n",
+        "stdout_equals": "1e-7\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-16",
-      "name": "decimal negativo con parte entera grande",
-      "stdin": "-123.456",
+      "key": "large-plain",
+      "name": "21-digit integer stays plain",
+      "stdin": "100000000000000000000",
       "expect": {
-        "stdout_equals": "-123.456\n",
+        "stdout_equals": "100000000000000000000\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-17",
-      "name": "exponente con signo positivo 1e+5",
-      "stdin": "1e+5",
+      "key": "large-exponent",
+      "name": "22-digit integer uses exponent notation",
+      "stdin": "1000000000000000000000",
       "expect": {
-        "stdout_equals": "100000\n",
+        "stdout_equals": "1e+21\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-18",
-      "name": "exponente con signo negativo 1e-2",
-      "stdin": "1e-2",
+      "key": "scientific-fraction",
+      "name": "fraction in exponent notation",
+      "stdin": "6.02e23",
       "expect": {
-        "stdout_equals": "0.01\n",
+        "stdout_equals": "6.02e+23\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-19",
-      "name": "rechaza signo más inicial",
-      "stdin": "+42",
+      "key": "exact-integer",
+      "name": "integer beyond 64-bit floating point precision",
+      "stdin": "12345678901234567890",
       "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "12345678901234567890\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "exact-fraction",
+      "name": "fraction beyond floating point precision",
+      "stdin": "0.1000000000000000055511151231257827",
+      "expect": {
+        "stdout_equals": "0.1000000000000000055511151231257827\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "exponent-at-limit",
+      "name": "exponent 9999 with leading zeros",
+      "stdin": "-2E-09999",
+      "expect": {
+        "stdout_equals": "-2e-9999\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "exponent-over-limit",
+      "name": "exponent 10000",
+      "stdin": "1e10000",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": ": exponent out of range\n",
         "exit_code": 1
       }
     },
     {
-      "key": "case-20",
-      "name": "rechaza punto decimal sin entero previo",
-      "stdin": ".5",
+      "key": "leading-zero",
+      "name": "integer with a leading zero",
+      "stdin": "012",
       "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": ": leading zeros are not allowed\n",
         "exit_code": 1
       }
     },
     {
-      "key": "case-21",
-      "name": "rechaza exponente incompleto",
-      "stdin": "1e",
+      "key": "minus-alone",
+      "name": "minus sign without digits",
+      "stdin": "-",
       "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": ": expected a digit, found end of input\n",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "point-without-digit",
+      "name": "decimal point without digits",
+      "stdin": "1.e5",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": ": expected a digit, found 'e'\n",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "plus-sign",
+      "name": "leading plus sign",
+      "stdin": "+1",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": ": expected a value, found '+'\n",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "non-ascii-digit",
+      "name": "Arabic-Indic digit after minus",
+      "stdin": "-٣",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": ": expected a digit, found '٣'\n",
         "exit_code": 1
       }
     }

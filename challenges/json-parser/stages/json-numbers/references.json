@@ -1,0 +1,8 @@
+{
+  "int-conversion": {
+    "python": "https://docs.python.org/3/library/functions.html#int",
+    "go": "https://pkg.go.dev/strconv#Atoi",
+    "java": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Integer.html#parseInt(java.lang.String)",
+    "ts": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/parseInt"
+  }
+}

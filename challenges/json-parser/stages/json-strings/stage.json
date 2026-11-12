@@ -2,6 +2,7 @@
   "stableKey": "json-strings",
   "slug": "03-cadenas",
   "position": 4,
-  "milestoneKey": "phase-02",
-  "optional": false
+  "milestoneKey": "phase-01",
+  "optional": false,
+  "revisionVersion": 2
 }
