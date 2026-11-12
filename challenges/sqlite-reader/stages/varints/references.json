@@ -1,0 +1,7 @@
+{
+  "int64": {
+    "go": "https://go.dev/ref/spec#Conversions",
+    "python": "https://docs.python.org/3/library/stdtypes.html#int.from_bytes",
+    "java": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.2.1"
+  }
+}

@@ -1,4 +1,4 @@
 {
-  "title": "Abrir el fichero",
-  "description": "Cabecera, tamaño de página, esquema y listado de tablas."
+  "title": "Abrir el archivo",
+  "description": "Valida la cabecera de 100 bytes, muestra sus campos con .dbinfo y localiza y decodifica cualquier página de B-tree con .page."
 }

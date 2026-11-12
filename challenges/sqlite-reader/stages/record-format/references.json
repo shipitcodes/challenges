@@ -1,0 +1,17 @@
+{
+  "format-float": {
+    "go": "https://pkg.go.dev/strconv#FormatFloat",
+    "python": "https://docs.python.org/3/library/stdtypes.html#printf-style-string-formatting",
+    "java": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/BigDecimal.html#round(java.math.MathContext)"
+  },
+  "decode-float": {
+    "go": "https://pkg.go.dev/math#Float64frombits",
+    "python": "https://docs.python.org/3/library/struct.html#struct.unpack_from",
+    "java": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Double.html#longBitsToDouble(long)"
+  },
+  "hex": {
+    "go": "https://pkg.go.dev/encoding/hex#EncodeToString",
+    "python": "https://docs.python.org/3/library/stdtypes.html#bytes.hex",
+    "java": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HexFormat.html"
+  }
+}

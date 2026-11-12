@@ -1,4 +1,4 @@
 {
-  "title": "Querying",
-  "description": "A SELECT parser, WHERE filters and column projection."
+  "title": "Query tables",
+  "description": "Walk multi-page B-trees and overflow chains, and answer SELECT COUNT(*), column projections and WHERE filters."
 }

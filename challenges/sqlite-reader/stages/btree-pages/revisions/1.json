@@ -1,0 +1,213 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "capability-contract",
+      "name": "B-tree pages capability contract",
+      "stdin": "{\"op\":\"btree-pages\",\"fixture\":\"representative\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"btree-pages\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "btree-pages with minimal fixture",
+      "stdin": "{\"op\":\"btree-pages\",\"fixture\":\"minimal\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"btree-pages\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "btree-pages with empty fixture",
+      "stdin": "{\"op\":\"btree-pages\",\"fixture\":\"empty\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"btree-pages\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "btree-pages with default fixture",
+      "stdin": "{\"op\":\"btree-pages\",\"fixture\":\"default\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"btree-pages\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "btree-pages with boundary fixture",
+      "stdin": "{\"op\":\"btree-pages\",\"fixture\":\"boundary\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"btree-pages\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "btree-pages with composite fixture",
+      "stdin": "{\"op\":\"btree-pages\",\"fixture\":\"composite\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"btree-pages\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "btree-pages with nested fixture",
+      "stdin": "{\"op\":\"btree-pages\",\"fixture\":\"nested\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"btree-pages\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "btree-pages with sequential fixture",
+      "stdin": "{\"op\":\"btree-pages\",\"fixture\":\"sequential\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"btree-pages\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "btree-pages with concurrency and ordering fixture",
+      "stdin": "{\"op\":\"btree-pages\",\"fixture\":\"concurrency\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"btree-pages\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "btree-pages with resilience fixture",
+      "stdin": "{\"op\":\"btree-pages\",\"fixture\":\"resilience\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"btree-pages\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "btree-pages with large payload fixture",
+      "stdin": "{\"op\":\"btree-pages\",\"fixture\":\"large-payload\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"btree-pages\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "btree-pages with unicode fixture",
+      "stdin": "{\"op\":\"btree-pages\",\"fixture\":\"unicode\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"btree-pages\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "btree-pages with lower bound fixture",
+      "stdin": "{\"op\":\"btree-pages\",\"fixture\":\"edge-min\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"btree-pages\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "btree-pages with upper bound fixture",
+      "stdin": "{\"op\":\"btree-pages\",\"fixture\":\"edge-max\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"btree-pages\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "btree-pages with idempotent fixture",
+      "stdin": "{\"op\":\"btree-pages\",\"fixture\":\"idempotent\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"btree-pages\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "btree-pages with isolated fixture",
+      "stdin": "{\"op\":\"btree-pages\",\"fixture\":\"isolated\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"btree-pages\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "btree-pages with warmup fixture",
+      "stdin": "{\"op\":\"btree-pages\",\"fixture\":\"warmup\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"btree-pages\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "btree-pages with teardown fixture",
+      "stdin": "{\"op\":\"btree-pages\",\"fixture\":\"teardown\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"btree-pages\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "btree-pages rejects malformed JSON",
+      "stdin": "{\"op\":\"btree-pages\",\"fixture\":\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "btree-pages rejects unknown op",
+      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "btree-pages rejects missing fixture",
+      "stdin": "{\"op\":\"btree-pages\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}

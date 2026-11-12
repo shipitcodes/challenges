@@ -1,27 +1,14 @@
 {
   "title": "B-tree de índice",
-  "summary": "Busca claves y obtiene rowids candidatos.",
+  "summary": "Si un índice empieza por la columna del WHERE, busca en su B-tree las entradas iguales al literal y lee solo esas filas por rowid.",
   "testLabels": {
-    "capability-contract": "Valida b-tree de índice",
-    "case-02": "Valida B-tree de índice con fixture mínimo",
-    "case-03": "Valida B-tree de índice con fixture vacío",
-    "case-04": "Valida B-tree de índice con fixture por defecto",
-    "case-05": "Valida B-tree de índice con fixture de valores límite",
-    "case-06": "Valida B-tree de índice con fixture compuesto",
-    "case-07": "Valida B-tree de índice con fixture anidado",
-    "case-08": "Valida B-tree de índice con fixture secuencial",
-    "case-09": "Valida B-tree de índice con fixture de concurrencia y orden",
-    "case-10": "Valida B-tree de índice con fixture de resiliencia",
-    "case-11": "Valida B-tree de índice con fixture de gran volumen",
-    "case-12": "Valida B-tree de índice con fixture unicode e internacionalización",
-    "case-13": "Valida B-tree de índice con fixture de límite inferior",
-    "case-14": "Valida B-tree de índice con fixture de límite superior",
-    "case-15": "Valida B-tree de índice con fixture de idempotencia",
-    "case-16": "Valida B-tree de índice con fixture en aislamiento",
-    "case-17": "Valida B-tree de índice con fixture de calentamiento",
-    "case-18": "Valida B-tree de índice con fixture de cierre y limpieza",
-    "case-19": "Rechaza JSON malformado en B-tree de índice",
-    "case-20": "Rechaza operación desconocida en B-tree de índice",
-    "case-21": "Rechaza solicitud sin fixture en B-tree de índice"
+    "index-search-not-scan": "Responde con el índice: no ve la fila que solo un escaneo encontraría",
+    "index-key-in-interior-cell": "Encuentra entradas en una hoja, en una celda interior y en la hoja siguiente",
+    "index-key-after-separator": "Encuentra una clave que solo está en la hoja derecha",
+    "index-first-key-after-nulls": "Salta las claves NULL, que van antes que cualquier texto",
+    "index-missing-key": "No devuelve filas para una clave ausente entre dos existentes",
+    "index-multicolumn-integer-key": "Usa la primera columna de un índice de dos columnas y respeta el orden del índice",
+    "index-count": "Cuenta con el índice, no con un escaneo",
+    "index-of-another-table": "No usa el índice de otra tabla con una columna del mismo nombre"
   }
 }

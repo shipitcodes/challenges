@@ -1,7 +1,8 @@
 {
   "stableKey": "varints",
   "slug": "varints",
-  "position": 4,
+  "position": 3,
   "milestoneKey": "phase-02",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }

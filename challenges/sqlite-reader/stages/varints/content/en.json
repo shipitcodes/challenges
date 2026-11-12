@@ -1,27 +1,15 @@
 {
-  "title": "Varints",
-  "summary": "Implement varints as one cumulative capability of the project.",
+  "title": "Varints and cells",
+  "summary": ".cells N: decode each cell's variable-length integers: child pointer, rowid, payload size and the record's serial types.",
   "testLabels": {
-    "capability-contract": "Validates varints",
-    "case-02": "Validates Varints with minimal fixture",
-    "case-03": "Validates Varints with empty fixture",
-    "case-04": "Validates Varints with default fixture",
-    "case-05": "Validates Varints with boundary fixture",
-    "case-06": "Validates Varints with composite fixture",
-    "case-07": "Validates Varints with nested fixture",
-    "case-08": "Validates Varints with sequential fixture",
-    "case-09": "Validates Varints with concurrency and ordering fixture",
-    "case-10": "Validates Varints with resilience fixture",
-    "case-11": "Validates Varints with large payload fixture",
-    "case-12": "Validates Varints with unicode fixture",
-    "case-13": "Validates Varints with lower bound fixture",
-    "case-14": "Validates Varints with upper bound fixture",
-    "case-15": "Validates Varints with idempotent fixture",
-    "case-16": "Validates Varints with isolated fixture",
-    "case-17": "Validates Varints with warmup fixture",
-    "case-18": "Validates Varints with teardown fixture",
-    "case-19": "Rejects malformed JSON in Varints",
-    "case-20": "Rejects unknown operation in Varints",
-    "case-21": "Rejects request without fixture in Varints"
+    "cells-table-leaf": "Decodes rowid, payload and types of a table leaf",
+    "cells-varint-lengths": "Decodes rowids of 1 to 9 bytes, including negatives",
+    "cells-two-byte-varints": "Decodes a two-byte payload size and serial type",
+    "cells-schema-leaf": "Decodes the schema cells on page 1",
+    "cells-table-interior": "Decodes left children and 9-byte rowid keys on an interior page",
+    "cells-index-leaf": "Decodes index leaf cells, which have no rowid varint",
+    "cells-index-interior": "Decodes index interior cells: child plus key payload",
+    "cells-empty-page": "Prints nothing for a page without cells",
+    "cells-rejects-freelist-page": "Rejects .cells on a freelist page"
   }
 }

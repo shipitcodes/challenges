@@ -1,7 +1,8 @@
 {
   "stableKey": "record-format",
   "slug": "record-format",
-  "position": 6,
+  "position": 4,
   "milestoneKey": "phase-02",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }

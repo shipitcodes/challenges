@@ -1,7 +1,8 @@
 {
   "stableKey": "schema-table",
   "slug": "schema-table",
-  "position": 3,
-  "milestoneKey": "phase-01",
-  "optional": false
+  "position": 5,
+  "milestoneKey": "phase-02",
+  "optional": false,
+  "revisionVersion": 2
 }

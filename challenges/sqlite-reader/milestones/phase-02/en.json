@@ -1,4 +1,4 @@
 {
-  "title": "Reading rows",
-  "description": "B-tree traversal, varints and record decoding."
+  "title": "Cells and records",
+  "description": "Decode varints, cells and records with .cells and .records, and read the schema on page 1 with .tables and .schema."
 }

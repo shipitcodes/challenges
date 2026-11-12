@@ -1,212 +1,68 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 10000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "sqlite_schema table capability contract",
-      "stdin": "{\"op\":\"schema-table\",\"fixture\":\"representative\"}\n",
+      "key": "tables-one-table",
+      "name": "single user table",
+      "stdin": "z() { dd if=/dev/zero bs=\"$1\" count=1 2>/dev/null; }\n# notes.db: 2 pages of 4096 bytes, made with Python's sqlite3 (SQLite 3.45.1)\n#   notes(id INTEGER PRIMARY KEY, title TEXT NOT NULL, body TEXT): 3 rows\n{\nprintf 'SQLite format 3\\000\\020\\000\\001\\001\\000@  \\000\\000\\000\\004\\000\\000\\000'\nprintf '\\002\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\001\\000\\000\\000\\004\\000'\nprintf '\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\001'\nz 35\nprintf '\\004\\000.v\\211\\015\\000\\000\\000\\001\\017\\235\\000\\017\\235'\nz 3887\nprintf 'a\\001\\007\\027\\027\\027\\001\\201!tablenotesnotes\\002CREATE TABLE notes(id I'\nprintf 'NTEGER PRIMARY KEY, title TEXT NOT NULL, body TEXT)\\015\\000\\000\\000\\003'\nprintf '\\017\\313\\000\\017\\350\\017\\335\\017\\313'\nz 4029\nprintf '\\020\\003\\004\\000\\025\\035todocall Ana\\011\\002\\004\\000\\027\\000ideas\\026'\nprintf '\\001\\004\\000\\035!shoppingmilk, eggs'\n} > notes.db\nmysqlite notes.db .tables\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"schema-table\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "notes\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "schema-table with minimal fixture",
-      "stdin": "{\"op\":\"schema-table\",\"fixture\":\"minimal\"}\n",
+      "key": "tables-sorted-tables-only",
+      "name": "tables sorted, indexes and triggers skipped",
+      "stdin": "z() { dd if=/dev/zero bs=\"$1\" count=1 2>/dev/null; }\n# garden.db: 4 pages of 512 bytes, made with Python's sqlite3 (SQLite 3.45.1)\n#   WAL mode, user_version 7, application_id 1196573252\n#   plants(name TEXT, bed INTEGER): 4 rows; beds(id INTEGER PRIMARY KEY, sun TEXT): 2 rows\n#   index idx_plants_bed ON plants(bed); trigger plants_need_bed\n{\nprintf 'SQLite format 3\\000\\002\\000\\002\\002\\000@  \\000\\000\\000\\002\\000\\000\\000'\nprintf '\\004\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\004\\000\\000\\000\\004\\000'\nprintf '\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\001\\000\\000\\000\\007\\000\\000\\000'\nprintf '\\000GRBD'\nz 23\nprintf '\\002\\000.v\\211\\015\\000\\000\\000\\004\\000\\210\\000\\001\\265\\001l\\001 \\000\\210'\nz 20\nprintf '\\201\\025\\004\\007\\033+\\031\\010\\201qtriggerplants_need_bedplantsCREATE TRI'\nprintf 'GGER plants_need_bed BEFORE INSERT ON plants WHEN NEW.bed IS NULL BEGIN '\nprintf 'SELECT RAISE(ABORT, \\047bed?\\047); ENDJ\\003\\006\\027)\\031\\001aindexidx_pl'\nprintf 'ants_bedplants\\004CREATE INDEX idx_plants_bed ON plants(bed)G\\002\\006'\nprintf '\\027\\025\\025\\001stablebedsbeds\\003CREATE TABLE beds(id INTEGER PRIMARY K'\nprintf 'EY, sun TEXT)I\\001\\006\\027\\031\\031\\001otableplantsplants\\002CREATE TABLE'\nprintf ' plants(\\012  name TEXT,\\012  bed INTEGER\\012)\\015\\000\\000\\000\\004\\001'\nprintf '\\326\\000\\001\\365\\001\\353\\001\\341\\001\\326'\nz 454\nprintf '\\011\\004\\003\\027\\001chili\\002\\010\\003\\003\\025\\001mint\\002\\010\\002\\003'\nprintf '\\027\\011basil\\011\\001\\003\\031\\011tomato\\015\\000\\000\\000\\002\\001\\356\\000'\nprintf '\\001\\367\\001\\356'\nz 482\nprintf '\\007\\002\\003\\000\\025half\\007\\001\\003\\000\\025full\\012\\000\\000\\000\\004\\001'\nprintf '\\353\\000\\001\\374\\001\\367\\001\\361\\001\\353'\nz 475\nprintf '\\005\\003\\001\\001\\002\\004\\005\\003\\001\\001\\002\\003\\004\\003\\011\\001\\002\\003'\nprintf '\\003\\011\\011'\n} > garden.db\nmysqlite garden.db .tables\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"schema-table\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "beds\nplants\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "schema-table with empty fixture",
-      "stdin": "{\"op\":\"schema-table\",\"fixture\":\"empty\"}\n",
+      "key": "tables-hide-internal",
+      "name": "byte order and no sqlite_ tables",
+      "stdin": "z() { dd if=/dev/zero bs=\"$1\" count=1 2>/dev/null; }\n# tasks.db: 6 pages of 1024 bytes, made with Python's sqlite3 (SQLite 3.45.1)\n#   tasks(id INTEGER PRIMARY KEY AUTOINCREMENT, what TEXT); Tags(name TEXT UNIQUE);\n#   archive(task_id INTEGER, done_on TEXT)\n{\nprintf 'SQLite format 3\\000\\004\\000\\001\\001\\000@  \\000\\000\\000\\006\\000\\000\\000'\nprintf '\\006\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\003\\000\\000\\000\\004\\000'\nprintf '\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\001'\nz 35\nprintf '\\006\\000.v\\211\\015\\003J\\000\\005\\002\\231\\000\\003\\244\\003R\\002\\350\\003!'\nprintf '\\002\\231'\nz 547\nprintf 'M\\005\\006\\027\\033\\033\\001stablearchivearchive\\006CREATE TABLE archive(ta'\nprintf 'sk_id INTEGER, done_on TEXT)7\\003\\006\\027\\025\\025\\001StableTagsTags\\004C'\nprintf 'REATE TABLE Tags(name TEXT UNIQUE)\\047\\004\\006\\027;\\025\\001\\000indexsqli'\nprintf 'te_autoindex_Tags_1Tags\\005\\000\\000\\000\\010\\000\\000\\000\\000P\\002\\006\\027'\nprintf '++\\001Ytablesqlite_sequencesqlite_sequence\\003CREATE TABLE sqlite_sequen'\nprintf 'ce(name,seq)Z\\001\\007\\027\\027\\027\\001\\201\\023tabletaskstasks\\002CREATE T'\nprintf 'ABLE tasks(id INTEGER PRIMARY KEY AUTOINCREMENT, what TEXT)\\015\\000\\000'\nprintf '\\000\\002\\003\\355\\000\\003\\366\\003\\355'\nz 993\nprintf '\\007\\002\\003\\000\\025test\\010\\001\\003\\000\\027write\\015\\000\\000\\000\\001'\nprintf '\\003\\365\\000\\003\\365'\nz 1003\nprintf '\\011\\001\\003\\027\\001tasks\\002\\015\\000\\000\\000\\001\\003\\370\\000\\003\\370'\nz 1006\nprintf '\\006\\001\\002\\025home\\012\\000\\000\\000\\001\\003\\370\\000\\003\\370'\nz 1006\nprintf '\\007\\003\\025\\011home\\015\\000\\000\\000\\000\\004'\nz 1018\n} > tasks.db\nmysqlite tasks.db .tables\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"schema-table\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Tags\narchive\ntasks\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "schema-table with default fixture",
-      "stdin": "{\"op\":\"schema-table\",\"fixture\":\"default\"}\n",
+      "key": "schema-one-table",
+      "name": "CREATE statement followed by a semicolon",
+      "stdin": "z() { dd if=/dev/zero bs=\"$1\" count=1 2>/dev/null; }\n# notes.db: 2 pages of 4096 bytes, made with Python's sqlite3 (SQLite 3.45.1)\n#   notes(id INTEGER PRIMARY KEY, title TEXT NOT NULL, body TEXT): 3 rows\n{\nprintf 'SQLite format 3\\000\\020\\000\\001\\001\\000@  \\000\\000\\000\\004\\000\\000\\000'\nprintf '\\002\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\001\\000\\000\\000\\004\\000'\nprintf '\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\001'\nz 35\nprintf '\\004\\000.v\\211\\015\\000\\000\\000\\001\\017\\235\\000\\017\\235'\nz 3887\nprintf 'a\\001\\007\\027\\027\\027\\001\\201!tablenotesnotes\\002CREATE TABLE notes(id I'\nprintf 'NTEGER PRIMARY KEY, title TEXT NOT NULL, body TEXT)\\015\\000\\000\\000\\003'\nprintf '\\017\\313\\000\\017\\350\\017\\335\\017\\313'\nz 4029\nprintf '\\020\\003\\004\\000\\025\\035todocall Ana\\011\\002\\004\\000\\027\\000ideas\\026'\nprintf '\\001\\004\\000\\035!shoppingmilk, eggs'\n} > notes.db\nmysqlite notes.db .schema\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"schema-table\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "CREATE TABLE notes(id INTEGER PRIMARY KEY, title TEXT NOT NULL, body TEXT);\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "schema-table with boundary fixture",
-      "stdin": "{\"op\":\"schema-table\",\"fixture\":\"boundary\"}\n",
+      "key": "schema-all-objects-in-order",
+      "name": "tables, index and trigger in schema order, multi-line SQL kept",
+      "stdin": "z() { dd if=/dev/zero bs=\"$1\" count=1 2>/dev/null; }\n# garden.db: 4 pages of 512 bytes, made with Python's sqlite3 (SQLite 3.45.1)\n#   WAL mode, user_version 7, application_id 1196573252\n#   plants(name TEXT, bed INTEGER): 4 rows; beds(id INTEGER PRIMARY KEY, sun TEXT): 2 rows\n#   index idx_plants_bed ON plants(bed); trigger plants_need_bed\n{\nprintf 'SQLite format 3\\000\\002\\000\\002\\002\\000@  \\000\\000\\000\\002\\000\\000\\000'\nprintf '\\004\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\004\\000\\000\\000\\004\\000'\nprintf '\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\001\\000\\000\\000\\007\\000\\000\\000'\nprintf '\\000GRBD'\nz 23\nprintf '\\002\\000.v\\211\\015\\000\\000\\000\\004\\000\\210\\000\\001\\265\\001l\\001 \\000\\210'\nz 20\nprintf '\\201\\025\\004\\007\\033+\\031\\010\\201qtriggerplants_need_bedplantsCREATE TRI'\nprintf 'GGER plants_need_bed BEFORE INSERT ON plants WHEN NEW.bed IS NULL BEGIN '\nprintf 'SELECT RAISE(ABORT, \\047bed?\\047); ENDJ\\003\\006\\027)\\031\\001aindexidx_pl'\nprintf 'ants_bedplants\\004CREATE INDEX idx_plants_bed ON plants(bed)G\\002\\006'\nprintf '\\027\\025\\025\\001stablebedsbeds\\003CREATE TABLE beds(id INTEGER PRIMARY K'\nprintf 'EY, sun TEXT)I\\001\\006\\027\\031\\031\\001otableplantsplants\\002CREATE TABLE'\nprintf ' plants(\\012  name TEXT,\\012  bed INTEGER\\012)\\015\\000\\000\\000\\004\\001'\nprintf '\\326\\000\\001\\365\\001\\353\\001\\341\\001\\326'\nz 454\nprintf '\\011\\004\\003\\027\\001chili\\002\\010\\003\\003\\025\\001mint\\002\\010\\002\\003'\nprintf '\\027\\011basil\\011\\001\\003\\031\\011tomato\\015\\000\\000\\000\\002\\001\\356\\000'\nprintf '\\001\\367\\001\\356'\nz 482\nprintf '\\007\\002\\003\\000\\025half\\007\\001\\003\\000\\025full\\012\\000\\000\\000\\004\\001'\nprintf '\\353\\000\\001\\374\\001\\367\\001\\361\\001\\353'\nz 475\nprintf '\\005\\003\\001\\001\\002\\004\\005\\003\\001\\001\\002\\003\\004\\003\\011\\001\\002\\003'\nprintf '\\003\\011\\011'\n} > garden.db\nmysqlite garden.db .schema\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"schema-table\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "CREATE TABLE plants(\n  name TEXT,\n  bed INTEGER\n);\nCREATE TABLE beds(id INTEGER PRIMARY KEY, sun TEXT);\nCREATE INDEX idx_plants_bed ON plants(bed);\nCREATE TRIGGER plants_need_bed BEFORE INSERT ON plants WHEN NEW.bed IS NULL BEGIN SELECT RAISE(ABORT, 'bed?'); END;\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "schema-table with composite fixture",
-      "stdin": "{\"op\":\"schema-table\",\"fixture\":\"composite\"}\n",
+      "key": "schema-skips-null-sql",
+      "name": "automatic indexes have NULL sql",
+      "stdin": "z() { dd if=/dev/zero bs=\"$1\" count=1 2>/dev/null; }\n# tasks.db: 6 pages of 1024 bytes, made with Python's sqlite3 (SQLite 3.45.1)\n#   tasks(id INTEGER PRIMARY KEY AUTOINCREMENT, what TEXT); Tags(name TEXT UNIQUE);\n#   archive(task_id INTEGER, done_on TEXT)\n{\nprintf 'SQLite format 3\\000\\004\\000\\001\\001\\000@  \\000\\000\\000\\006\\000\\000\\000'\nprintf '\\006\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\003\\000\\000\\000\\004\\000'\nprintf '\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\001'\nz 35\nprintf '\\006\\000.v\\211\\015\\003J\\000\\005\\002\\231\\000\\003\\244\\003R\\002\\350\\003!'\nprintf '\\002\\231'\nz 547\nprintf 'M\\005\\006\\027\\033\\033\\001stablearchivearchive\\006CREATE TABLE archive(ta'\nprintf 'sk_id INTEGER, done_on TEXT)7\\003\\006\\027\\025\\025\\001StableTagsTags\\004C'\nprintf 'REATE TABLE Tags(name TEXT UNIQUE)\\047\\004\\006\\027;\\025\\001\\000indexsqli'\nprintf 'te_autoindex_Tags_1Tags\\005\\000\\000\\000\\010\\000\\000\\000\\000P\\002\\006\\027'\nprintf '++\\001Ytablesqlite_sequencesqlite_sequence\\003CREATE TABLE sqlite_sequen'\nprintf 'ce(name,seq)Z\\001\\007\\027\\027\\027\\001\\201\\023tabletaskstasks\\002CREATE T'\nprintf 'ABLE tasks(id INTEGER PRIMARY KEY AUTOINCREMENT, what TEXT)\\015\\000\\000'\nprintf '\\000\\002\\003\\355\\000\\003\\366\\003\\355'\nz 993\nprintf '\\007\\002\\003\\000\\025test\\010\\001\\003\\000\\027write\\015\\000\\000\\000\\001'\nprintf '\\003\\365\\000\\003\\365'\nz 1003\nprintf '\\011\\001\\003\\027\\001tasks\\002\\015\\000\\000\\000\\001\\003\\370\\000\\003\\370'\nz 1006\nprintf '\\006\\001\\002\\025home\\012\\000\\000\\000\\001\\003\\370\\000\\003\\370'\nz 1006\nprintf '\\007\\003\\025\\011home\\015\\000\\000\\000\\000\\004'\nz 1018\n} > tasks.db\nmysqlite tasks.db .schema\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"schema-table\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "CREATE TABLE tasks(id INTEGER PRIMARY KEY AUTOINCREMENT, what TEXT);\nCREATE TABLE sqlite_sequence(name,seq);\nCREATE TABLE Tags(name TEXT UNIQUE);\nCREATE TABLE archive(task_id INTEGER, done_on TEXT);\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "schema-table with nested fixture",
-      "stdin": "{\"op\":\"schema-table\",\"fixture\":\"nested\"}\n",
+      "key": "empty-schema",
+      "name": "database without tables",
+      "stdin": "z() { dd if=/dev/zero bs=\"$1\" count=1 2>/dev/null; }\n# empty.db: 1 page of 512 bytes, made with Python's sqlite3 (SQLite 3.45.1)\n#   a database without tables (only user_version = 1)\n{\nprintf 'SQLite format 3\\000\\002\\000\\001\\001\\000@  \\000\\000\\000\\001\\000\\000\\000'\nprintf '\\001'\nz 31\nprintf '\\001'\nz 31\nprintf '\\001\\000.v\\211\\015\\000\\000\\000\\000\\002'\nz 406\n} > empty.db\nmysqlite empty.db .tables\nmysqlite empty.db .schema\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"schema-table\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "case-08",
-      "name": "schema-table with sequential fixture",
-      "stdin": "{\"op\":\"schema-table\",\"fixture\":\"sequential\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"schema-table\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-09",
-      "name": "schema-table with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"schema-table\",\"fixture\":\"concurrency\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"schema-table\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-10",
-      "name": "schema-table with resilience fixture",
-      "stdin": "{\"op\":\"schema-table\",\"fixture\":\"resilience\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"schema-table\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "schema-table with large payload fixture",
-      "stdin": "{\"op\":\"schema-table\",\"fixture\":\"large-payload\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"schema-table\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "schema-table with unicode fixture",
-      "stdin": "{\"op\":\"schema-table\",\"fixture\":\"unicode\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"schema-table\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "schema-table with lower bound fixture",
-      "stdin": "{\"op\":\"schema-table\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"schema-table\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "schema-table with upper bound fixture",
-      "stdin": "{\"op\":\"schema-table\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"schema-table\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "schema-table with idempotent fixture",
-      "stdin": "{\"op\":\"schema-table\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"schema-table\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "schema-table with isolated fixture",
-      "stdin": "{\"op\":\"schema-table\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"schema-table\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "schema-table with warmup fixture",
-      "stdin": "{\"op\":\"schema-table\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"schema-table\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "schema-table with teardown fixture",
-      "stdin": "{\"op\":\"schema-table\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"schema-table\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "schema-table rejects malformed JSON",
-      "stdin": "{\"op\":\"schema-table\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "schema-table rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "schema-table rejects missing fixture",
-      "stdin": "{\"op\":\"schema-table\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]

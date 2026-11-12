@@ -4,8 +4,8 @@
   "difficulty": "advanced",
   "tags": ["binary-format", "btree", "sql"],
   "languages": ["go", "python", "java"],
-  "estimatedHours": 15,
-  "status": "soon",
+  "estimatedHours": 20,
+  "status": "beta",
   "publishedAt": "2026-08-24",
   "defaultLocale": "es"
 }

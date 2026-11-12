@@ -3,5 +3,6 @@
   "slug": "query-plan",
   "position": 10,
   "milestoneKey": "phase-04",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }
