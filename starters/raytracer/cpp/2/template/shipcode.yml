@@ -1,0 +1,3 @@
+challenge: {{challenge_slug}}
+build: mkdir -p .shipcode && c++ -std=c++20 -O2 -ffp-contract=off -Wall -Wextra -o .shipcode/app main.cpp
+run: ./.shipcode/app

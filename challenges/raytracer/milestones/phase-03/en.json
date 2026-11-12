@@ -1,4 +1,4 @@
 {
-  "title": "Materials",
-  "description": "Diffuse, metals, glass with refraction, and shadows."
+  "title": "Materials and light",
+  "description": "Diffuse and metal bounces, glass with refraction, point lights and shadows."
 }

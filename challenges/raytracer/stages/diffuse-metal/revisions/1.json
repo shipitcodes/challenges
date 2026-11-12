@@ -1,0 +1,213 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "capability-contract",
+      "name": "Diffuse and metal capability contract",
+      "stdin": "{\"op\":\"diffuse-metal\",\"fixture\":\"representative\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"diffuse-metal\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "diffuse-metal with minimal fixture",
+      "stdin": "{\"op\":\"diffuse-metal\",\"fixture\":\"minimal\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"diffuse-metal\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "diffuse-metal with empty fixture",
+      "stdin": "{\"op\":\"diffuse-metal\",\"fixture\":\"empty\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"diffuse-metal\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "diffuse-metal with default fixture",
+      "stdin": "{\"op\":\"diffuse-metal\",\"fixture\":\"default\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"diffuse-metal\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "diffuse-metal with boundary fixture",
+      "stdin": "{\"op\":\"diffuse-metal\",\"fixture\":\"boundary\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"diffuse-metal\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "diffuse-metal with composite fixture",
+      "stdin": "{\"op\":\"diffuse-metal\",\"fixture\":\"composite\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"diffuse-metal\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "diffuse-metal with nested fixture",
+      "stdin": "{\"op\":\"diffuse-metal\",\"fixture\":\"nested\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"diffuse-metal\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "diffuse-metal with sequential fixture",
+      "stdin": "{\"op\":\"diffuse-metal\",\"fixture\":\"sequential\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"diffuse-metal\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "diffuse-metal with concurrency and ordering fixture",
+      "stdin": "{\"op\":\"diffuse-metal\",\"fixture\":\"concurrency\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"diffuse-metal\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "diffuse-metal with resilience fixture",
+      "stdin": "{\"op\":\"diffuse-metal\",\"fixture\":\"resilience\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"diffuse-metal\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "diffuse-metal with large payload fixture",
+      "stdin": "{\"op\":\"diffuse-metal\",\"fixture\":\"large-payload\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"diffuse-metal\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "diffuse-metal with unicode fixture",
+      "stdin": "{\"op\":\"diffuse-metal\",\"fixture\":\"unicode\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"diffuse-metal\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "diffuse-metal with lower bound fixture",
+      "stdin": "{\"op\":\"diffuse-metal\",\"fixture\":\"edge-min\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"diffuse-metal\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "diffuse-metal with upper bound fixture",
+      "stdin": "{\"op\":\"diffuse-metal\",\"fixture\":\"edge-max\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"diffuse-metal\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "diffuse-metal with idempotent fixture",
+      "stdin": "{\"op\":\"diffuse-metal\",\"fixture\":\"idempotent\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"diffuse-metal\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "diffuse-metal with isolated fixture",
+      "stdin": "{\"op\":\"diffuse-metal\",\"fixture\":\"isolated\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"diffuse-metal\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "diffuse-metal with warmup fixture",
+      "stdin": "{\"op\":\"diffuse-metal\",\"fixture\":\"warmup\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"diffuse-metal\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "diffuse-metal with teardown fixture",
+      "stdin": "{\"op\":\"diffuse-metal\",\"fixture\":\"teardown\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"diffuse-metal\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "diffuse-metal rejects malformed JSON",
+      "stdin": "{\"op\":\"diffuse-metal\",\"fixture\":\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "diffuse-metal rejects unknown op",
+      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "diffuse-metal rejects missing fixture",
+      "stdin": "{\"op\":\"diffuse-metal\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}

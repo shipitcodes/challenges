@@ -1,7 +1,8 @@
 {
   "stableKey": "antialiasing",
   "slug": "antialiasing",
-  "position": 8,
-  "milestoneKey": "phase-04",
-  "optional": false
+  "position": 6,
+  "milestoneKey": "phase-02",
+  "optional": false,
+  "revisionVersion": 2
 }

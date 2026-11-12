@@ -1,22 +1,24 @@
 {
   "title": "Build your own ray tracer",
-  "summary": "Build a ray tracer from scratch. Calculate vectors, intersections and materials, then write a PPM image to render a scene pixel by pixel.",
+  "summary": "Build a ray tracer from scratch. Write vectors, a camera, sphere and plane intersections, diffuse, metal and glass materials, shadows, antialiasing and depth of field, and render scenes as PPM images.",
   "overview": [
-    "Project in preparation: we are completing and verifying the implementation path and its tests. The capabilities below describe the project goal; starting the project is not enabled yet.",
-    "This is the most visual challenge in the catalog: every stage ends in an image you can open and look at. The payoff is immediate and addictive.",
-    "Starting from vectors you write yourself, you'll cast rays through a virtual camera, compute intersections with spheres and planes, and add materials, shadows and reflections until you get a scene that looks like it came out of a serious renderer. Because it did."
+    "This is the most visual challenge in the catalog: from the second stage on, your program prints images you can open and look at, and every stage makes them better.",
+    "Your renderer reads a scene written in a small text language (camera, spheres, planes, materials, lights) and prints numbers or PPM images. Starting from vectors you write yourself, you will cast rays through a virtual camera, intersect them with spheres and planes, and add bouncing light, mirrors, glass, point lights with shadows, antialiasing and a lens with depth of field.",
+    "The tests compare small images byte for byte, in C++, Rust and TypeScript alike. You will learn why that is possible: a fully specified seeded random generator and arithmetic limited to operations that round identically everywhere. Once the tests pass, render the same scenes at full size on your own machine."
   ],
-  "whatYouBuild": "A ray tracing renderer that writes PPM images: your own vector algebra, a configurable camera, sphere and plane intersection, diffuse, metal and glass materials with refraction, shadows, antialiasing by sampling, and depth of field.",
+  "whatYouBuild": "A command-line ray tracer that reads a text scene from standard input and writes P3 PPM images: your own vector algebra, a positionable camera, sphere and plane intersection with face normals, a seeded per-pixel random generator, antialiasing, diffuse, metal and glass materials with refraction and Schlick reflectance, point lights with shadow rays, a bounce limit, and a thin lens with depth of field.",
   "whatYouLearn": [
-    "Applied vector algebra: dot products, normals, and why it all comes down to geometry.",
-    "The physical model of light renderers use: bounces, absorption and refraction.",
-    "How to write an image format by hand, and how to reason in colour space.",
-    "Optimisation with a profiler in hand: the inner loop runs millions of times."
+    "Applied vector algebra: dot and cross products, normals, reflection, refraction, and why rendering comes down to geometry.",
+    "The light model renderers use: bounces, absorption, refraction, Fresnel reflectance, direct light and shadows.",
+    "How to write an image format by hand and how to go from linear color to bytes with gamma.",
+    "How to make floating-point and random results reproducible across languages, down to the last bit.",
+    "How to measure and speed up an inner loop that runs millions of times."
   ],
-  "whyItMatters": "Besides being enormous fun, it's the challenge that best teaches you to turn mathematics into correct, fast code. And it leaves you with an intuition for how any 3D image you see is generated, from a video game to a film.",
+  "whyItMatters": "Besides being enormous fun, it is the challenge that best teaches you to turn mathematics into correct, fast code. It leaves you with an intuition for how any 3D image you see is made, from a video game to a film, and with a practical lesson in numerical determinism that applies to simulations, tests and distributed systems.",
   "prerequisites": [
-    "High-school mathematics: vectors and quadratic equations.",
-    "A fast language helps, but TypeScript is fine for learning.",
-    "No graphics or OpenGL background needed."
+    "High-school mathematics: vectors, square roots and quadratic equations.",
+    "Comfort with C++, Rust or TypeScript: reading standard input, structs or classes, and functions.",
+    "A C++20 compiler (`c++`), Rust 1.88 or newer, or Node.js 22.18 or newer, on Linux or macOS.",
+    "An image viewer that opens PPM files, such as GIMP or macOS Preview. No graphics or OpenGL background needed."
   ]
 }

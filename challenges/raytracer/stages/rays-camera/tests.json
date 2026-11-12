@@ -1,211 +1,126 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 5000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "Rays and camera capability contract",
-      "stdin": "{\"op\":\"rays-camera\",\"fixture\":\"representative\"}\n",
+      "key": "default-camera-pixel-rays",
+      "name": "default camera, 2x2 image",
+      "stdin": "image 2 2\nray 0 0\nray 1 0\nray 0 1\nray 1 1\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"rays-camera\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "0.000000 0.000000 0.000000 -0.500000 0.500000 -1.000000\n0.000000 0.000000 0.000000 0.500000 0.500000 -1.000000\n0.000000 0.000000 0.000000 -0.500000 -0.500000 -1.000000\n0.000000 0.000000 0.000000 0.500000 -0.500000 -1.000000\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "rays-camera with minimal fixture",
-      "stdin": "{\"op\":\"rays-camera\",\"fixture\":\"minimal\"}\n",
+      "key": "pixel-centers-across-image",
+      "name": "rays at corners and middle of a 4x3 image",
+      "stdin": "image 4 3\nray 0 0\nray 3 0\nray 1 1\nray 0 2\nray 3 2\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"rays-camera\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "0.000000 0.000000 0.000000 -1.000000 0.666667 -1.000000\n0.000000 0.000000 0.000000 1.000000 0.666667 -1.000000\n0.000000 0.000000 0.000000 -0.333333 0.000000 -1.000000\n0.000000 0.000000 0.000000 -1.000000 -0.666667 -1.000000\n0.000000 0.000000 0.000000 1.000000 -0.666667 -1.000000\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "rays-camera with empty fixture",
-      "stdin": "{\"op\":\"rays-camera\",\"fixture\":\"empty\"}\n",
+      "key": "viewport-height-sets-zoom",
+      "name": "viewport changes the field of view",
+      "stdin": "viewport 1\nimage 4 2\nray 0 0\nray 3 1\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"rays-camera\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "0.000000 0.000000 0.000000 -0.750000 0.250000 -1.000000\n0.000000 0.000000 0.000000 0.750000 -0.250000 -1.000000\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "rays-camera with default fixture",
-      "stdin": "{\"op\":\"rays-camera\",\"fixture\":\"default\"}\n",
+      "key": "positioned-camera-basis",
+      "name": "camera from/at/up",
+      "stdin": "camera -2 2 1 0 0 -1 0 1 0\nimage 6 4\nray 0 0\nray 5 3\nray 2 1\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"rays-camera\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "-2.000000 2.000000 1.000000 -0.000347 0.035022 -1.767420\n-2.000000 2.000000 1.000000 1.155048 -1.189723 0.612719\n-2.000000 2.000000 1.000000 0.502636 -0.373226 -0.856189\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "rays-camera with boundary fixture",
-      "stdin": "{\"op\":\"rays-camera\",\"fixture\":\"boundary\"}\n",
+      "key": "default-sky-render",
+      "name": "render the default sky",
+      "stdin": "image 8 6\nrender\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"rays-camera\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "P3\n8 6\n255\n203 225 255\n200 224 255\n198 223 255\n196 222 255\n196 222 255\n198 223 255\n200 224 255\n203 225 255\n209 229 255\n208 228 255\n206 227 255\n204 226 255\n204 226 255\n206 227 255\n208 228 255\n209 229 255\n217 233 255\n216 233 255\n216 232 255\n215 232 255\n215 232 255\n216 232 255\n216 233 255\n217 233 255\n225 238 255\n226 238 255\n227 239 255\n227 239 255\n227 239 255\n227 239 255\n226 238 255\n225 238 255\n232 242 255\n234 243 255\n236 244 255\n237 245 255\n237 245 255\n236 244 255\n234 243 255\n232 242 255\n238 245 255\n240 246 255\n242 248 255\n244 248 255\n244 248 255\n242 248 255\n240 246 255\n238 245 255\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "rays-camera with composite fixture",
-      "stdin": "{\"op\":\"rays-camera\",\"fixture\":\"composite\"}\n",
+      "key": "custom-sky-colors",
+      "name": "render a custom sky gradient",
+      "stdin": "sky 0.9 0.6 0.3 0.1 0.2 0.5\nimage 10 6\nrender\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"rays-camera\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "P3\n10 6\n255\n147 143 170\n142 141 171\n136 138 172\n130 135 173\n126 133 174\n126 133 174\n130 135 173\n136 138 172\n142 141 171\n147 143 170\n160 150 167\n157 148 168\n152 146 169\n148 144 169\n145 142 170\n145 142 170\n148 144 169\n152 146 169\n157 148 168\n160 150 167\n174 158 163\n173 157 164\n171 156 164\n170 155 164\n168 155 165\n168 155 165\n170 155 164\n171 156 164\n173 157 164\n174 158 163\n187 165 160\n188 166 159\n189 166 159\n191 167 158\n192 168 158\n192 168 158\n191 167 158\n189 166 159\n188 166 159\n187 165 160\n199 172 156\n202 173 155\n205 175 154\n208 177 153\n210 178 152\n210 178 152\n208 177 153\n205 175 154\n202 173 155\n199 172 156\n209 178 153\n212 180 151\n216 182 150\n220 184 149\n222 185 148\n222 185 148\n220 184 149\n216 182 150\n212 180 151\n209 178 153\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "rays-camera with nested fixture",
-      "stdin": "{\"op\":\"rays-camera\",\"fixture\":\"nested\"}\n",
+      "key": "camera-roll-tilts-horizon",
+      "name": "up vector rolls the image",
+      "stdin": "camera 0 0 0 0 0.3 -1 1 1 0\nimage 12 8\nrender\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"rays-camera\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "P3\n12 8\n255\n183 215 255\n183 215 255\n184 215 255\n186 216 255\n189 218 255\n193 220 255\n198 223 255\n204 226 255\n210 229 255\n215 232 255\n219 234 255\n223 236 255\n184 216 255\n185 216 255\n185 216 255\n187 217 255\n190 219 255\n195 221 255\n201 224 255\n208 228 255\n214 231 255\n219 234 255\n223 236 255\n226 238 255\n187 217 255\n187 217 255\n188 218 255\n190 219 255\n194 220 255\n199 223 255\n205 227 255\n212 230 255\n218 234 255\n223 237 255\n227 239 255\n230 240 255\n190 219 255\n191 219 255\n192 220 255\n195 221 255\n198 223 255\n204 226 255\n211 230 255\n217 233 255\n223 237 255\n228 239 255\n231 241 255\n233 243 255\n195 221 255\n196 222 255\n198 223 255\n200 224 255\n205 226 255\n210 229 255\n217 233 255\n223 237 255\n228 239 255\n232 242 255\n235 243 255\n237 244 255\n199 223 255\n201 224 255\n203 226 255\n207 227 255\n211 230 255\n217 233 255\n223 236 255\n228 240 255\n233 242 255\n236 244 255\n238 245 255\n240 246 255\n204 226 255\n206 227 255\n209 229 255\n213 231 255\n217 233 255\n222 236 255\n228 239 255\n232 242 255\n236 244 255\n239 246 255\n241 247 255\n242 248 255\n208 228 255\n211 230 255\n214 231 255\n218 234 255\n222 236 255\n227 239 255\n231 241 255\n236 244 255\n239 246 255\n241 247 255\n243 248 255\n244 249 255\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "rays-camera with sequential fixture",
-      "stdin": "{\"op\":\"rays-camera\",\"fixture\":\"sequential\"}\n",
+      "key": "wide-image-aspect-ratio",
+      "name": "16x4 image keeps square pixels",
+      "stdin": "viewport 1.5\nimage 16 4\nray 15 0\nrender\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"rays-camera\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "0.000000 0.000000 0.000000 2.812500 0.562500 -1.000000\nP3\n16 4\n255\n214 232 255\n213 231 255\n212 231 255\n211 230 255\n209 229 255\n207 227 255\n204 226 255\n203 225 255\n203 225 255\n204 226 255\n207 227 255\n209 229 255\n211 230 255\n212 231 255\n213 231 255\n214 232 255\n219 234 255\n219 234 255\n218 234 255\n218 234 255\n217 233 255\n216 233 255\n215 232 255\n214 232 255\n214 232 255\n215 232 255\n216 233 255\n217 233 255\n218 234 255\n218 234 255\n219 234 255\n219 234 255\n224 237 255\n224 237 255\n224 237 255\n225 237 255\n225 238 255\n226 238 255\n227 239 255\n228 239 255\n228 239 255\n227 239 255\n226 238 255\n225 238 255\n225 237 255\n224 237 255\n224 237 255\n224 237 255\n228 239 255\n229 240 255\n230 240 255\n231 241 255\n233 242 255\n235 243 255\n237 245 255\n238 245 255\n238 245 255\n237 245 255\n235 243 255\n233 242 255\n231 241 255\n230 240 255\n229 240 255\n228 239 255\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "rays-camera with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"rays-camera\",\"fixture\":\"concurrency\"}\n",
+      "key": "rejects-camera-without-direction",
+      "name": "from == at",
+      "stdin": "image 4 4\ncamera 1 1 1 1 1 1 0 1 0\nrender\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"rays-camera\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-10",
-      "name": "rays-camera with resilience fixture",
-      "stdin": "{\"op\":\"rays-camera\",\"fixture\":\"resilience\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"rays-camera\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "rays-camera with large payload fixture",
-      "stdin": "{\"op\":\"rays-camera\",\"fixture\":\"large-payload\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"rays-camera\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "rays-camera with unicode fixture",
-      "stdin": "{\"op\":\"rays-camera\",\"fixture\":\"unicode\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"rays-camera\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "rays-camera with lower bound fixture",
-      "stdin": "{\"op\":\"rays-camera\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"rays-camera\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "rays-camera with upper bound fixture",
-      "stdin": "{\"op\":\"rays-camera\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"rays-camera\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "rays-camera with idempotent fixture",
-      "stdin": "{\"op\":\"rays-camera\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"rays-camera\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "rays-camera with isolated fixture",
-      "stdin": "{\"op\":\"rays-camera\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"rays-camera\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "rays-camera with warmup fixture",
-      "stdin": "{\"op\":\"rays-camera\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"rays-camera\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "rays-camera with teardown fixture",
-      "stdin": "{\"op\":\"rays-camera\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"rays-camera\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rays-camera rejects malformed JSON",
-      "stdin": "{\"op\":\"rays-camera\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": "error: line 2",
         "exit_code": 1
       }
     },
     {
-      "key": "case-20",
-      "name": "rays-camera rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
+      "key": "rejects-up-parallel-to-view",
+      "name": "up parallel to view direction",
+      "stdin": "image 4 4\ncamera 0 0 0 0 5 0 0 1 0\nrender\n",
       "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": "error: line 2",
         "exit_code": 1
       }
     },
     {
-      "key": "case-21",
-      "name": "rays-camera rejects missing fixture",
-      "stdin": "{\"op\":\"rays-camera\"}\n",
+      "key": "rejects-ray-outside-image",
+      "name": "ray column out of range",
+      "stdin": "image 4 3\nray 3 2\nray 4 0\n",
       "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": "error: line 3",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "rejects-render-without-image",
+      "name": "render needs image size",
+      "stdin": "viewport 2\nrender\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error: line 2",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "rejects-nonpositive-viewport",
+      "name": "viewport 0",
+      "stdin": "image 2 2\nviewport 0\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error: line 2",
         "exit_code": 1
       }
     }

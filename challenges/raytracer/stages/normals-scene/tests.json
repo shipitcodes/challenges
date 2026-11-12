@@ -1,211 +1,132 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 5000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "Normals and scene capability contract",
-      "stdin": "{\"op\":\"normals-scene\",\"fixture\":\"representative\"}\n",
+      "key": "outward-normal-on-front-face",
+      "name": "front face normal",
+      "stdin": "sphere 0 0 -1 0.5 normal\nsurface 0 0 0 0 0 -1\nsurface 0 0.3 0 0 0 -1\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"normals-scene\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "0 front 0.000000 0.000000 1.000000\n0 front 0.000000 0.600000 0.800000\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "normals-scene with minimal fixture",
-      "stdin": "{\"op\":\"normals-scene\",\"fixture\":\"minimal\"}\n",
+      "key": "inside-hit-flips-normal",
+      "name": "back face normal",
+      "stdin": "sphere 0 0 -1 0.5 normal\nsurface 0 0 -1 1 0 0\nsurface 0 0 -1 0 1 1\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"normals-scene\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "0 back -1.000000 0.000000 0.000000\n0 back 0.000000 -0.707107 -0.707107\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "normals-scene with empty fixture",
-      "stdin": "{\"op\":\"normals-scene\",\"fixture\":\"empty\"}\n",
+      "key": "oblique-normal-is-unit",
+      "name": "normal divided by radius",
+      "stdin": "sphere 1 2 -3 1.5 normal\nsurface 0.5 0 0 0.2 0.6 -1\nhit 0.5 0 0 0.2 0.6 -1\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"normals-scene\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "0 front -0.091223 -0.607002 0.789447\n1.815829 0.863166 1.089497 -1.815829\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "normals-scene with default fixture",
-      "stdin": "{\"op\":\"normals-scene\",\"fixture\":\"default\"}\n",
+      "key": "closest-object-wins",
+      "name": "nearest object regardless of order",
+      "stdin": "sphere 0 0 -3 0.5 flat 0.1 0.1 0.9\nsphere 0 0 -1 0.5 flat 0.9 0.1 0.1\nhit 0 0 0 0 0 -1\nsurface 0 0 0 0 0 -1\nsurface 0 0 -2 0 0 -1\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"normals-scene\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "0.500000 0.000000 0.000000 -0.500000\n1 front 0.000000 0.000000 1.000000\n0 front 0.000000 0.000000 1.000000\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "normals-scene with boundary fixture",
-      "stdin": "{\"op\":\"normals-scene\",\"fixture\":\"boundary\"}\n",
+      "key": "equal-distance-keeps-first",
+      "name": "ties keep the first declared",
+      "stdin": "sphere 0 0 -1 0.5 normal\nsphere 0 0 -1 0.5 flat 1 0 0\nsurface 0 0 0 0 0 -1\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"normals-scene\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "0 front 0.000000 0.000000 1.000000\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "normals-scene with composite fixture",
-      "stdin": "{\"op\":\"normals-scene\",\"fixture\":\"composite\"}\n",
+      "key": "ground-plane-hit",
+      "name": "ray-plane intersection",
+      "stdin": "plane 0 -0.5 0 0 1 0 flat 0.5 0.5 0.5\nhit 0 0 0 0 -1 -1\nsurface 0 0 0 0 -1 -1\nhit 1 2 3 0.3 -2 0.1\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"normals-scene\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "0.500000 0.000000 -0.500000 -0.500000\n0 front 0.000000 1.000000 0.000000\n1.250000 1.375000 -0.500000 3.125000\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "normals-scene with nested fixture",
-      "stdin": "{\"op\":\"normals-scene\",\"fixture\":\"nested\"}\n",
+      "key": "plane-normal-is-normalized",
+      "name": "plane normal stored as unit vector",
+      "stdin": "plane 0 0 -2 0 0 3 normal\nsurface 0 0 0 0 0 -1\nplane 1 0 0 1 1 0 normal\nsurface 0 0 0 1 0 0\nhit 0 0 0 1 0 0\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"normals-scene\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "0 front 0.000000 0.000000 1.000000\n1 back -0.707107 -0.707107 0.000000\n1.000000 1.000000 0.000000 0.000000\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "normals-scene with sequential fixture",
-      "stdin": "{\"op\":\"normals-scene\",\"fixture\":\"sequential\"}\n",
+      "key": "parallel-ray-misses-plane",
+      "name": "parallel or receding ray",
+      "stdin": "plane 0 -0.5 0 0 1 0 flat 0.5 0.5 0.5\nhit 0 0 0 1 0 0\nhit 0 0 0 0 1 -1\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"normals-scene\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "miss\nmiss\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "normals-scene with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"normals-scene\",\"fixture\":\"concurrency\"}\n",
+      "key": "plane-seen-from-below",
+      "name": "back face of a plane",
+      "stdin": "plane 0 -0.5 0 0 1 0 flat 0.5 0.5 0.5\nsurface 0 -1 0 0 1 -1\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"normals-scene\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "0 back 0.000000 -1.000000 0.000000\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "normals-scene with resilience fixture",
-      "stdin": "{\"op\":\"normals-scene\",\"fixture\":\"resilience\"}\n",
+      "key": "render-normal-shaded-sphere",
+      "name": "normal material",
+      "stdin": "image 16 12\nsphere 0 0 -1 0.5 normal\nrender\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"normals-scene\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "P3\n16 12\n255\n202 225 255\n201 224 255\n199 224 255\n198 223 255\n197 222 255\n196 222 255\n195 221 255\n195 221 255\n195 221 255\n195 221 255\n196 222 255\n197 222 255\n198 223 255\n199 224 255\n201 224 255\n202 225 255\n205 227 255\n204 226 255\n203 225 255\n201 225 255\n200 224 255\n199 223 255\n198 223 255\n198 223 255\n198 223 255\n198 223 255\n199 223 255\n200 224 255\n201 225 255\n203 225 255\n204 226 255\n205 227 255\n208 228 255\n207 228 255\n206 227 255\n205 227 255\n204 226 255\n203 225 255\n202 225 255\n202 225 255\n202 225 255\n202 225 255\n203 225 255\n204 226 255\n205 227 255\n206 227 255\n207 228 255\n208 228 255\n212 230 255\n211 230 255\n210 229 255\n209 229 255\n208 228 255\n208 228 255\n151 221 244\n172 219 248\n189 219 248\n206 221 244\n208 228 255\n208 228 255\n209 229 255\n210 229 255\n211 230 255\n212 230 255\n215 232 255\n215 232 255\n214 232 255\n214 231 255\n213 231 255\n129 206 244\n154 203 251\n173 203 253\n188 203 253\n203 203 251\n221 206 244\n213 231 255\n214 231 255\n214 232 255\n215 232 255\n215 232 255\n219 234 255\n219 234 255\n219 234 255\n219 234 255\n219 234 255\n132 189 248\n155 188 253\n173 188 255\n188 188 255\n203 188 253\n219 189 248\n219 234 255\n219 234 255\n219 234 255\n219 234 255\n219 234 255\n223 237 255\n223 237 255\n223 237 255\n224 237 255\n224 237 255\n132 172 248\n155 173 253\n173 173 255\n188 173 255\n203 173 253\n219 172 248\n224 237 255\n224 237 255\n223 237 255\n223 237 255\n223 237 255\n227 239 255\n227 239 255\n228 239 255\n228 240 255\n229 240 255\n129 151 244\n154 154 251\n173 155 253\n188 155 253\n203 154 251\n221 151 244\n229 240 255\n228 240 255\n228 239 255\n227 239 255\n227 239 255\n230 241 255\n231 241 255\n232 242 255\n233 242 255\n233 242 255\n234 243 255\n151 129 244\n172 132 248\n189 132 248\n206 129 244\n234 243 255\n233 242 255\n233 242 255\n232 242 255\n231 241 255\n230 241 255\n234 243 255\n234 243 255\n235 244 255\n236 244 255\n237 245 255\n238 245 255\n239 246 255\n239 246 255\n239 246 255\n239 246 255\n238 245 255\n237 245 255\n236 244 255\n235 244 255\n234 243 255\n234 243 255\n236 244 255\n237 245 255\n238 245 255\n239 246 255\n240 247 255\n241 247 255\n242 247 255\n242 248 255\n242 248 255\n242 247 255\n241 247 255\n240 247 255\n239 246 255\n238 245 255\n237 245 255\n236 244 255\n239 246 255\n240 246 255\n241 247 255\n242 248 255\n243 248 255\n244 249 255\n245 249 255\n245 249 255\n245 249 255\n245 249 255\n244 249 255\n243 248 255\n242 248 255\n241 247 255\n240 246 255\n239 246 255\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-11",
-      "name": "normals-scene with large payload fixture",
-      "stdin": "{\"op\":\"normals-scene\",\"fixture\":\"large-payload\"}\n",
+      "key": "render-sphere-on-ground",
+      "name": "spheres and a plane",
+      "stdin": "image 24 16\ncamera 0 0.4 1 0 0 -1 0 1 0\nviewport 1.4\nplane 0 -0.5 0 0 1 0 flat 0.35 0.45 0.3\nsphere 0 0 -1 0.5 normal\nsphere 0.9 -0.25 -1.3 0.25 normal\nrender\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"normals-scene\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "P3\n24 16\n255\n210 229 255\n210 229 255\n210 229 255\n209 229 255\n209 229 255\n208 228 255\n208 228 255\n208 228 255\n207 228 255\n207 228 255\n207 228 255\n207 228 255\n207 228 255\n207 228 255\n207 228 255\n207 228 255\n208 228 255\n208 228 255\n208 228 255\n209 229 255\n209 229 255\n210 229 255\n210 229 255\n210 229 255\n212 231 255\n212 230 255\n212 230 255\n211 230 255\n211 230 255\n211 230 255\n210 229 255\n210 229 255\n210 229 255\n209 229 255\n209 229 255\n209 229 255\n209 229 255\n209 229 255\n209 229 255\n210 229 255\n210 229 255\n210 229 255\n211 230 255\n211 230 255\n211 230 255\n212 230 255\n212 230 255\n212 231 255\n214 232 255\n214 231 255\n214 231 255\n213 231 255\n213 231 255\n213 231 255\n213 231 255\n212 231 255\n212 230 255\n212 230 255\n212 230 255\n212 230 255\n212 230 255\n212 230 255\n212 230 255\n212 230 255\n212 231 255\n213 231 255\n213 231 255\n213 231 255\n213 231 255\n214 231 255\n214 231 255\n214 232 255\n216 233 255\n216 233 255\n216 233 255\n216 232 255\n216 232 255\n215 232 255\n215 232 255\n215 232 255\n215 232 255\n215 232 255\n215 232 255\n215 232 255\n215 232 255\n215 232 255\n215 232 255\n215 232 255\n215 232 255\n215 232 255\n215 232 255\n216 232 255\n216 232 255\n216 233 255\n216 233 255\n216 233 255\n219 234 255\n218 234 255\n218 234 255\n218 234 255\n218 234 255\n218 234 255\n218 234 255\n218 234 255\n218 234 255\n218 233 255\n218 233 255\n217 233 255\n217 233 255\n218 233 255\n218 233 255\n218 234 255\n218 234 255\n218 234 255\n218 234 255\n218 234 255\n218 234 255\n218 234 255\n218 234 255\n219 234 255\n221 235 255\n221 235 255\n221 235 255\n221 235 255\n221 235 255\n221 235 255\n221 235 255\n221 235 255\n221 235 255\n221 235 255\n221 235 255\n166 247 220\n194 247 220\n221 235 255\n221 235 255\n221 235 255\n221 235 255\n221 235 255\n221 235 255\n221 235 255\n221 235 255\n221 235 255\n221 235 255\n221 235 255\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n136 227 235\n167 227 242\n193 227 242\n216 227 235\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n90 204 228\n138 207 246\n168 208 251\n192 208 251\n215 207 246\n239 204 228\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n90 179 233\n138 184 250\n168 186 255\n192 186 255\n215 184 250\n239 179 233\n76 216 212\n161 224 244\n234 219 226\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n136 154 246\n167 158 253\n193 158 253\n216 154 246\n151 171 140\n80 143 219\n161 161 253\n239 147 227\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n166 112 241\n194 112 241\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n151 171 140\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-12",
-      "name": "normals-scene with unicode fixture",
-      "stdin": "{\"op\":\"normals-scene\",\"fixture\":\"unicode\"}\n",
+      "key": "render-near-sphere-hides-far",
+      "name": "occlusion",
+      "stdin": "image 20 14\nsphere 0.3 0.1 -2.5 0.8 flat 0.2 0.3 0.85\nsphere -0.2 0 -1.2 0.35 flat 0.95 0.55 0.15\nrender\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"normals-scene\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "P3\n20 14\n255\n203 225 255\n202 225 255\n200 224 255\n199 223 255\n198 223 255\n197 222 255\n196 222 255\n195 221 255\n195 221 255\n194 221 255\n194 221 255\n195 221 255\n195 221 255\n196 222 255\n197 222 255\n198 223 255\n199 223 255\n200 224 255\n202 225 255\n203 225 255\n205 227 255\n204 226 255\n203 225 255\n202 225 255\n201 224 255\n200 224 255\n199 223 255\n198 223 255\n197 222 255\n197 222 255\n197 222 255\n197 222 255\n198 223 255\n199 223 255\n200 224 255\n201 224 255\n202 225 255\n203 225 255\n204 226 255\n205 227 255\n208 228 255\n207 228 255\n206 227 255\n205 226 255\n204 226 255\n203 225 255\n202 225 255\n201 224 255\n201 224 255\n200 224 255\n200 224 255\n201 224 255\n201 224 255\n202 225 255\n203 225 255\n204 226 255\n205 226 255\n206 227 255\n207 228 255\n208 228 255\n210 230 255\n210 229 255\n209 229 255\n208 228 255\n207 228 255\n206 227 255\n206 227 255\n205 226 255\n204 226 255\n204 226 255\n204 226 255\n204 226 255\n205 226 255\n206 227 255\n206 227 255\n207 228 255\n208 228 255\n209 229 255\n210 229 255\n210 230 255\n213 231 255\n213 231 255\n212 231 255\n212 230 255\n211 230 255\n210 229 255\n210 229 255\n209 229 255\n209 229 255\n208 228 255\n114 140 236\n114 140 236\n209 229 255\n210 229 255\n210 229 255\n211 230 255\n212 230 255\n212 231 255\n213 231 255\n213 231 255\n216 233 255\n216 233 255\n216 232 255\n215 232 255\n215 232 255\n215 232 255\n214 232 255\n249 189 99\n249 189 99\n249 189 99\n114 140 236\n114 140 236\n114 140 236\n214 232 255\n215 232 255\n215 232 255\n215 232 255\n216 232 255\n216 233 255\n216 233 255\n220 235 255\n220 235 255\n219 235 255\n219 234 255\n219 234 255\n219 234 255\n219 234 255\n249 189 99\n249 189 99\n249 189 99\n249 189 99\n114 140 236\n114 140 236\n219 234 255\n219 234 255\n219 234 255\n219 234 255\n219 235 255\n220 235 255\n220 235 255\n223 236 255\n223 236 255\n223 237 255\n223 237 255\n223 237 255\n223 237 255\n224 237 255\n249 189 99\n249 189 99\n249 189 99\n249 189 99\n114 140 236\n114 140 236\n224 237 255\n223 237 255\n223 237 255\n223 237 255\n223 237 255\n223 236 255\n223 236 255\n226 238 255\n226 238 255\n226 239 255\n227 239 255\n227 239 255\n228 239 255\n228 239 255\n249 189 99\n249 189 99\n249 189 99\n114 140 236\n114 140 236\n228 240 255\n228 239 255\n228 239 255\n227 239 255\n227 239 255\n226 239 255\n226 238 255\n226 238 255\n229 240 255\n229 240 255\n230 240 255\n230 241 255\n231 241 255\n232 241 255\n232 242 255\n233 242 255\n233 242 255\n233 242 255\n233 242 255\n233 242 255\n233 242 255\n232 242 255\n232 241 255\n231 241 255\n230 241 255\n230 240 255\n229 240 255\n229 240 255\n231 241 255\n232 242 255\n233 242 255\n234 243 255\n234 243 255\n235 243 255\n236 244 255\n236 244 255\n237 244 255\n237 245 255\n237 245 255\n237 244 255\n236 244 255\n236 244 255\n235 243 255\n234 243 255\n234 243 255\n233 242 255\n232 242 255\n231 241 255\n234 243 255\n235 243 255\n236 244 255\n236 244 255\n237 245 255\n238 245 255\n239 246 255\n240 246 255\n240 246 255\n240 247 255\n240 247 255\n240 246 255\n240 246 255\n239 246 255\n238 245 255\n237 245 255\n236 244 255\n236 244 255\n235 243 255\n234 243 255\n236 244 255\n237 245 255\n238 245 255\n239 246 255\n240 246 255\n241 247 255\n242 247 255\n242 248 255\n243 248 255\n243 248 255\n243 248 255\n243 248 255\n242 248 255\n242 247 255\n241 247 255\n240 246 255\n239 246 255\n238 245 255\n237 245 255\n236 244 255\n238 245 255\n239 246 255\n240 246 255\n241 247 255\n242 247 255\n243 248 255\n244 248 255\n244 249 255\n245 249 255\n245 249 255\n245 249 255\n245 249 255\n244 249 255\n244 248 255\n243 248 255\n242 247 255\n241 247 255\n240 246 255\n239 246 255\n238 245 255\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-13",
-      "name": "normals-scene with lower bound fixture",
-      "stdin": "{\"op\":\"normals-scene\",\"fixture\":\"edge-min\"}\n",
+      "key": "rejects-zero-plane-normal",
+      "name": "plane normal zero",
+      "stdin": "plane 0 -1 0 0 1 0 normal\nplane 0 0 0 0 0 0 normal\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"normals-scene\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "normals-scene with upper bound fixture",
-      "stdin": "{\"op\":\"normals-scene\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"normals-scene\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "normals-scene with idempotent fixture",
-      "stdin": "{\"op\":\"normals-scene\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"normals-scene\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "normals-scene with isolated fixture",
-      "stdin": "{\"op\":\"normals-scene\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"normals-scene\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "normals-scene with warmup fixture",
-      "stdin": "{\"op\":\"normals-scene\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"normals-scene\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "normals-scene with teardown fixture",
-      "stdin": "{\"op\":\"normals-scene\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"normals-scene\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "normals-scene rejects malformed JSON",
-      "stdin": "{\"op\":\"normals-scene\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": "error: line 2",
         "exit_code": 1
       }
     },
     {
-      "key": "case-20",
-      "name": "normals-scene rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
+      "key": "rejects-material-extra-argument",
+      "name": "normal takes no parameters",
+      "stdin": "sphere 0 0 -1 0.5 normal\nsphere 0 0 -2 0.5 normal 1\n",
       "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "normals-scene rejects missing fixture",
-      "stdin": "{\"op\":\"normals-scene\"}\n",
-      "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": "error: line 2",
         "exit_code": 1
       }
     }

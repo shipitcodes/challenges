@@ -4,8 +4,8 @@
   "difficulty": "intermediate",
   "tags": ["vectors", "geometry", "image"],
   "languages": ["cpp", "rust", "ts"],
-  "estimatedHours": 10,
-  "status": "soon",
+  "estimatedHours": 14,
+  "status": "beta",
   "publishedAt": "2026-07-18",
   "defaultLocale": "es"
 }

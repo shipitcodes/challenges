@@ -1,22 +1,24 @@
 {
   "title": "Construye tu propio trazador de rayos",
-  "summary": "Construye un trazador de rayos desde cero. Calcula vectores, intersecciones y materiales, y genera una imagen PPM para renderizar una escena píxel a píxel.",
+  "summary": "Construye un trazador de rayos desde cero. Escribe vectores, una cámara, intersecciones con esferas y planos, materiales difusos, metálicos y de cristal, sombras, antialiasing y profundidad de campo, y renderiza escenas como imágenes PPM.",
   "overview": [
-    "Proyecto en preparación: estamos completando y verificando el recorrido de implementación y sus pruebas. Las capacidades descritas son el objetivo del proyecto; todavía no está habilitado para comenzar.",
-    "Es el reto más visual del catálogo: cada etapa termina en una imagen que puedes abrir y mirar. La curva de recompensa es inmediata y engancha.",
-    "Partiendo de vectores escritos por ti, lanzarás rayos a través de una cámara virtual, calcularás intersecciones con esferas y planos, y añadirás materiales, sombras y reflejos hasta obtener una escena que parece renderizada por un programa serio. Porque lo es."
+    "Es el reto más visual del catálogo: desde la segunda etapa tu programa imprime imágenes que puedes abrir y mirar, y cada etapa las mejora.",
+    "Tu renderizador lee una escena escrita en un pequeño lenguaje de texto (cámara, esferas, planos, materiales, luces) e imprime números o imágenes PPM. Partiendo de vectores escritos por ti, lanzarás rayos a través de una cámara virtual, los intersectarás con esferas y planos, y añadirás luz que rebota, espejos, cristal, luces puntuales con sombras, antialiasing y una lente con profundidad de campo.",
+    "Las pruebas comparan imágenes pequeñas byte por byte, igual en C++, Rust y TypeScript. Aprenderás por qué es posible: un generador aleatorio con semilla especificado por completo y una aritmética limitada a operaciones que redondean igual en todas partes. Cuando pasen las pruebas, renderiza las mismas escenas a tamaño completo en tu máquina."
   ],
-  "whatYouBuild": "Un renderizador por trazado de rayos que escribe imágenes PPM: álgebra vectorial propia, cámara configurable, intersección con esferas y planos, materiales difusos, metálicos y de cristal con refracción, sombras, antialiasing por muestreo y profundidad de campo.",
+  "whatYouBuild": "Un trazador de rayos de línea de comandos que lee una escena en texto por la entrada estándar y escribe imágenes PPM P3: álgebra vectorial propia, cámara orientable, intersección con esferas y planos con normales de cara, generador aleatorio con semilla por píxel, antialiasing, materiales difusos, metálicos y de cristal con refracción y reflectancia de Schlick, luces puntuales con rayos de sombra, límite de rebotes y una lente delgada con profundidad de campo.",
   "whatYouLearn": [
-    "Álgebra vectorial aplicada: producto escalar, normales y por qué todo se reduce a geometría.",
-    "El modelo físico de la luz que usan los renderizadores: rebotes, absorción y refracción.",
-    "A escribir un formato de imagen a mano y a razonar en espacio de color.",
-    "Optimización con perfil en mano: el bucle interno se ejecuta millones de veces."
+    "Álgebra vectorial aplicada: productos punto y cruz, normales, reflexión, refracción y por qué renderizar se reduce a geometría.",
+    "El modelo de luz que usan los renderizadores: rebotes, absorción, refracción, reflectancia de Fresnel, luz directa y sombras.",
+    "A escribir un formato de imagen a mano y a pasar de color lineal a bytes con gamma.",
+    "A hacer reproducibles los resultados de punto flotante y aleatorios entre lenguajes, hasta el último bit.",
+    "A medir y acelerar un ciclo interno que se ejecuta millones de veces."
   ],
-  "whyItMatters": "Además de ser divertidísimo, es el reto que mejor enseña a traducir matemáticas a código correcto y rápido. Y deja una intuición sobre cómo se genera cualquier imagen 3D que ves, desde un videojuego hasta una película.",
+  "whyItMatters": "Además de ser divertidísimo, es el reto que mejor enseña a traducir matemáticas a código correcto y rápido. Te deja una intuición sobre cómo se genera cualquier imagen 3D que ves, desde un videojuego hasta una película, y una lección práctica de determinismo numérico que sirve en simulaciones, pruebas y sistemas distribuidos.",
   "prerequisites": [
-    "Matemáticas de instituto: vectores y ecuaciones de segundo grado.",
-    "Un lenguaje con buen rendimiento ayuda, pero TypeScript sirve para aprender.",
-    "No hace falta saber nada de gráficos ni de OpenGL."
+    "Matemáticas de bachillerato: vectores, raíces cuadradas y ecuaciones de segundo grado.",
+    "Soltura con C++, Rust o TypeScript: leer la entrada estándar, structs o clases y funciones.",
+    "Un compilador de C++20 (`c++`), Rust 1.88 o más reciente, o Node.js 22.18 o más reciente, en Linux o macOS.",
+    "Un visor de imágenes que abra archivos PPM, como GIMP o la vista previa de macOS. No hace falta saber nada de gráficos ni de OpenGL."
   ]
 }

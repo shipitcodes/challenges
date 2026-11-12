@@ -1,4 +1,4 @@
 {
   "title": "Rays and geometry",
-  "description": "Camera, rays, sphere intersection and normals."
+  "description": "Camera and rays, sphere and plane intersection, normals, the closest hit, and antialiasing with a seeded generator."
 }

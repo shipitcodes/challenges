@@ -1,0 +1,17 @@
+{
+  "parse-double": {
+    "cpp": "https://en.cppreference.com/w/cpp/string/byte/strtof",
+    "rust": "https://doc.rust-lang.org/std/primitive.f64.html#impl-FromStr-for-f64",
+    "ts": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/Number"
+  },
+  "sqrt": {
+    "cpp": "https://en.cppreference.com/w/cpp/numeric/math/sqrt",
+    "rust": "https://doc.rust-lang.org/std/primitive.f64.html#method.sqrt",
+    "ts": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/sqrt"
+  },
+  "fixed-format": {
+    "cpp": "https://en.cppreference.com/w/cpp/io/c/fprintf",
+    "rust": "https://doc.rust-lang.org/std/fmt/index.html#precision",
+    "ts": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/toFixed"
+  }
+}

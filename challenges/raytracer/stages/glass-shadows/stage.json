@@ -1,7 +1,8 @@
 {
   "stableKey": "glass-shadows",
   "slug": "glass-shadows",
-  "position": 7,
+  "position": 8,
   "milestoneKey": "phase-03",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }
