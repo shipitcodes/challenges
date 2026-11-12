@@ -1,0 +1,12 @@
+{
+  "be-bytes": {
+    "go": "https://pkg.go.dev/encoding/binary#ByteOrder",
+    "rust": "https://doc.rust-lang.org/std/primitive.u16.html#method.to_be_bytes",
+    "python": "https://docs.python.org/3/library/struct.html"
+  },
+  "hex-encode": {
+    "go": "https://pkg.go.dev/encoding/hex#EncodeToString",
+    "rust": "https://doc.rust-lang.org/std/fmt/index.html#formatting-traits",
+    "python": "https://docs.python.org/3/library/stdtypes.html#bytes.hex"
+  }
+}

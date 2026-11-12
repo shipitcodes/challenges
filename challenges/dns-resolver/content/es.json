@@ -1,22 +1,23 @@
 {
   "title": "Construye tu propio resolvedor DNS",
-  "summary": "Construye un resolvedor DNS desde cero. Codifica y analiza paquetes UDP, y resuelve nombres recorriendo la jerarquía desde los servidores raíz.",
+  "summary": "Construye un resolvedor DNS desde cero. Codifica y decodifica mensajes DNS, intercámbialos por UDP y resuelve nombres desde los servidores raíz, con alias y caché por TTL.",
   "overview": [
-    "Proyecto en preparación: estamos completando y verificando el recorrido de implementación y sus pruebas. Las capacidades descritas son el objetivo del proyecto; todavía no está habilitado para comenzar.",
     "Cada vez que escribes una URL, algo traduce un nombre en una dirección IP recorriendo una jerarquía mundial de servidores. Ese algo cabe en unos cientos de líneas.",
-    "Aquí construyes paquetes DNS bit a bit, los mandas por UDP y parseas la respuesta, incluida la compresión de nombres que tanto despista. Terminarás resolviendo dominios de verdad partiendo de los root servers, sin apoyarte en el resolver del sistema."
+    "Aquí construyes paquetes DNS bit a bit, los mandas por UDP y decodificas la respuesta, incluida la compresión de nombres que tanto despista. Luego resuelves nombres partiendo de los servidores raíz, sin apoyarte en el resolvedor del sistema: referencias, glue, alias y una caché que respeta cada TTL.",
+    "Tu programa lee una sesión de comandos de texto por stdin e imprime una salida al estilo de dig. Las pruebas lo ejecutan contra servidores DNS falsos en tu propia máquina que responden con paquetes reales, así que cada resultado es reproducible; cuando funcione, el mismo programa resuelve nombres reales en Internet."
   ],
-  "whatYouBuild": "Un resolver DNS completo: serialización y parseo de paquetes según el RFC 1035, consultas por UDP, soporte de los registros habituales (A, AAAA, CNAME, MX, NS, TXT), descompresión de nombres por punteros, resolución recursiva desde los root servers y caché respetando el TTL.",
+  "whatYouBuild": "Un resolvedor DNS iterativo: serialización de consultas y análisis de respuestas según el RFC 1035, intercambios por UDP que rechazan datagramas falsificados o perdidos, descompresión de nombres por punteros, decodificación de registros A, AAAA, CNAME, MX, NS y TXT, resolución desde los servidores raíz siguiendo referencias con y sin glue, cadenas CNAME entre zonas y una caché que respeta cada TTL, todo impreso en un formato al estilo de dig.",
   "whatYouLearn": [
     "A trabajar con formatos binarios a nivel de bit: flags empaquetados, endianness y offsets.",
     "Cómo funciona UDP y qué implica un protocolo sin garantías de entrega ni de orden.",
     "La jerarquía real del DNS y la diferencia entre resolución recursiva e iterativa.",
-    "Por qué existe la compresión de nombres y cómo seguir sus punteros sin bucles infinitos."
+    "Por qué existe la compresión de nombres y cómo seguir sus punteros sin bucles infinitos.",
+    "Cómo se defiende un cliente de respuestas falsificadas, truncadas o mal formadas."
   ],
   "whyItMatters": "«Siempre es el DNS» deja de ser un chiste cuando sabes leer un paquete. Podrás diagnosticar propagaciones, entender un TTL mal puesto y saber exactamente qué pregunta tu máquina y a quién antes de abrir una conexión.",
   "prerequisites": [
     "Saber manipular bytes y bits en tu lenguaje (desplazamientos, máscaras).",
     "Conocer qué son una IP y un dominio; el protocolo se explica entero.",
-    "Un reto excelente para practicar formatos binarios en poco tiempo."
+    "Usar una terminal en Linux o macOS con Go 1.22+, Rust 1.88+ (rustc, sin crates) o Python 3.12+; solo se necesita la biblioteca estándar."
   ]
 }

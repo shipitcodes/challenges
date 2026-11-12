@@ -1,0 +1,7 @@
+{
+  "ipv6-text": {
+    "go": "https://pkg.go.dev/net/netip#Addr.String",
+    "rust": "https://doc.rust-lang.org/std/net/struct.Ipv6Addr.html",
+    "python": "https://docs.python.org/3/library/ipaddress.html#ipaddress.IPv6Address"
+  }
+}

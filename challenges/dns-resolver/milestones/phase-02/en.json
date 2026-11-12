@@ -1,4 +1,4 @@
 {
   "title": "Reading the response",
-  "description": "Parse the header and sections, and decompress pointer-based names."
+  "description": "Accept only the real answer, decode the header and every section, and decompress pointer-based names."
 }

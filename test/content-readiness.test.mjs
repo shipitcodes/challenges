@@ -125,22 +125,78 @@ test("HMAC expected digests match the supplied key bytes", async () => {
   }
 });
 
-test("DNS pointer targets and consumed offsets match the repaired examples", async () => {
-  const tests = await cases("dns-resolver", "name-compression");
-  const example = JSON.parse(tests[0].stdin);
-  const bytes = Buffer.from(example.packetHex, "hex");
-  const pointer = bytes.readUInt16BE(example.offset) & 0x3fff;
-  assert.equal(pointer, 0);
-  assert.equal(bytes.subarray(pointer + 1, pointer + 4).toString(), "www");
-  const prefixed = tests.find((item) => item.key === "case-08");
-  const input = JSON.parse(prefixed.stdin);
-  const packet = Buffer.from(input.packetHex, "hex");
-  const afterLabel = input.offset + 1 + packet[input.offset];
-  assert.equal(packet[afterLabel] & 0xc0, 0xc0);
-  assert.equal(
-    JSON.parse(prefixed.expect.stdout_equals).nextOffset,
-    afterLabel + 2,
-  );
+test("DNS pointer targets and consumed offsets match the decoded names", async () => {
+  // Independent reader: follows backward pointers and returns the offset after
+  // the name in the original position, so every later field depends on it.
+  const readName = (bytes, start) => {
+    const labels = [];
+    let offset = start;
+    let next;
+    let length = 1;
+    for (;;) {
+      assert.ok(offset < bytes.length, "name past the end");
+      const byte = bytes[offset];
+      if ((byte & 0xc0) === 0xc0) {
+        assert.ok(offset + 1 < bytes.length, "truncated pointer");
+        const target = bytes.readUInt16BE(offset) & 0x3fff;
+        assert.ok(target < offset, "pointer must point backwards");
+        next ??= offset + 2;
+        offset = target;
+      } else {
+        assert.equal(byte & 0xc0, 0, "reserved label type");
+        if (byte === 0)
+          return { name: labels.join(".") + ".", next: next ?? offset + 1 };
+        length += byte + 1;
+        assert.ok(length <= 255, "name longer than 255 bytes");
+        labels.push(bytes.toString("latin1", offset + 1, offset + 1 + byte));
+        offset += byte + 1;
+      }
+    }
+  };
+  const names = (hex) => {
+    const bytes = Buffer.from(hex, "hex");
+    const counts = [4, 6, 8, 10].map((at) => bytes.readUInt16BE(at));
+    const found = [];
+    let offset = 12;
+    for (let index = 0; index < counts[0]; index++) {
+      const question = readName(bytes, offset);
+      found.push(`;${question.name}`);
+      offset = question.next + 4;
+    }
+    for (let index = 0; index < counts[1] + counts[2] + counts[3]; index++) {
+      const owner = readName(bytes, offset);
+      const type = bytes.readUInt16BE(owner.next);
+      const start = owner.next + 10;
+      const end = start + bytes.readUInt16BE(owner.next + 8);
+      const target =
+        type === 2 ? readName(bytes.subarray(0, end), start) : null;
+      if (target) assert.equal(target.next, end, "NS name must fill RDLENGTH");
+      found.push(target ? `${owner.name} NS ${target.name}` : owner.name);
+      offset = end;
+    }
+    assert.equal(offset, bytes.length, "trailing bytes");
+    return found;
+  };
+  for (const item of await cases("dns-resolver", "name-compression")) {
+    const packets = item.stdin
+      .split("\n")
+      .filter((line) => line.startsWith("decode "))
+      .map((line) => line.slice(7));
+    const last = packets.at(-1);
+    if (item.expect.exit_code !== 0) {
+      assert.throws(() => names(last), item.key);
+      continue;
+    }
+    const printed = item.expect.stdout_equals
+      .split("\n")
+      .filter((line) => line && !line.startsWith(";; "))
+      .map((line) => {
+        const fields = line.split(" ");
+        // <owner> <ttl> <class> <type> <rdata>, or ;<name> <class> <type>
+        return fields[3] === "NS" ? `${fields[0]} NS ${fields[4]}` : fields[0];
+      });
+    assert.deepEqual(printed, packets.flatMap(names), item.key);
+  }
 });
 
 test("grep substring expectations include every selected line and binary fixtures contain NUL bytes", async () => {

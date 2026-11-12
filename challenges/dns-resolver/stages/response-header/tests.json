@@ -1,212 +1,153 @@
 {
   "format_version": 1,
-  "timeout_ms": 2000,
+  "timeout_ms": 15000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Response header representative case",
-      "stdin": "{\"op\":\"decode-header\",\"hex\":\"123481800001000100000000\"}\n",
+      "key": "decode-noerror-response",
+      "name": "Response with QR, RD and RA and status NOERROR",
+      "stdin": "decode 123481800000000000000000\n",
       "expect": {
-        "stdout_equals": "{\"id\":4660,\"response\":true,\"truncated\":false,\"rcode\":0,\"counts\":{\"question\":1,\"answer\":1,\"authority\":0,\"additional\":0}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 4660\n;; flags: qr rd ra; QUERY: 0, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "Header all zeros",
-      "stdin": "{\"op\":\"decode-header\",\"hex\":\"000000000000000000000000\"}\n",
+      "key": "decode-query-without-flags",
+      "name": "A query with no flags prints an empty flag list",
+      "stdin": "decode abcd00000000000000000000\n",
       "expect": {
-        "stdout_equals": "{\"id\":0,\"response\":false,\"truncated\":false,\"rcode\":0,\"counts\":{\"question\":0,\"answer\":0,\"authority\":0,\"additional\":0}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 43981\n;; flags:; QUERY: 0, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "Standard query without answer",
-      "stdin": "{\"op\":\"decode-header\",\"hex\":\"000101000001000000000000\"}\n",
+      "key": "decode-authoritative-nxdomain",
+      "name": "Authoritative NXDOMAIN response",
+      "stdin": "decode 000785830000000000000000\n",
       "expect": {
-        "stdout_equals": "{\"id\":1,\"response\":false,\"truncated\":false,\"rcode\":0,\"counts\":{\"question\":1,\"answer\":0,\"authority\":0,\"additional\":0}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 7\n;; flags: qr aa rd ra; QUERY: 0, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "Standard response with 0xffff ID",
-      "stdin": "{\"op\":\"decode-header\",\"hex\":\"ffff81800001000100000000\"}\n",
+      "key": "decode-error-statuses",
+      "name": "Names of RCODEs 1, 2, 4 and 5",
+      "stdin": "decode 006580010000000000000000\ndecode 006680020000000000000000\ndecode 006880040000000000000000\ndecode 006980050000000000000000\n",
       "expect": {
-        "stdout_equals": "{\"id\":65535,\"response\":true,\"truncated\":false,\"rcode\":0,\"counts\":{\"question\":1,\"answer\":1,\"authority\":0,\"additional\":0}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: FORMERR, id: 101\n;; flags: qr; QUERY: 0, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n;; ->>HEADER<<- opcode: QUERY, status: SERVFAIL, id: 102\n;; flags: qr; QUERY: 0, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n;; ->>HEADER<<- opcode: QUERY, status: NOTIMP, id: 104\n;; flags: qr; QUERY: 0, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n;; ->>HEADER<<- opcode: QUERY, status: REFUSED, id: 105\n;; flags: qr; QUERY: 0, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "Truncated response with TC bit",
-      "stdin": "{\"op\":\"decode-header\",\"hex\":\"123483800001000000000000\"}\n",
+      "key": "decode-extended-and-unassigned-rcodes",
+      "name": "RCODE 9 is NOTAUTH and RCODE 15 has no name",
+      "stdin": "decode 000980090000000000000000\ndecode 000f800f0000000000000000\n",
       "expect": {
-        "stdout_equals": "{\"id\":4660,\"response\":true,\"truncated\":true,\"rcode\":0,\"counts\":{\"question\":1,\"answer\":0,\"authority\":0,\"additional\":0}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOTAUTH, id: 9\n;; flags: qr; QUERY: 0, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n;; ->>HEADER<<- opcode: QUERY, status: RCODE15, id: 15\n;; flags: qr; QUERY: 0, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "NXDOMAIN response with rcode 3",
-      "stdin": "{\"op\":\"decode-header\",\"hex\":\"123481830001000000010000\"}\n",
+      "key": "decode-opcodes",
+      "name": "OPCODE names, and the number for unnamed ones",
+      "stdin": "decode 000108000000000000000000\ndecode 000210000000000000000000\ndecode 000318000000000000000000\ndecode 000420000000000000000000\ndecode 000528000000000000000000\n",
       "expect": {
-        "stdout_equals": "{\"id\":4660,\"response\":true,\"truncated\":false,\"rcode\":3,\"counts\":{\"question\":1,\"answer\":0,\"authority\":1,\"additional\":0}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; ->>HEADER<<- opcode: IQUERY, status: NOERROR, id: 1\n;; flags:; QUERY: 0, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n;; ->>HEADER<<- opcode: STATUS, status: NOERROR, id: 2\n;; flags:; QUERY: 0, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n;; ->>HEADER<<- opcode: OPCODE3, status: NOERROR, id: 3\n;; flags:; QUERY: 0, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n;; ->>HEADER<<- opcode: NOTIFY, status: NOERROR, id: 4\n;; flags:; QUERY: 0, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n;; ->>HEADER<<- opcode: UPDATE, status: NOERROR, id: 5\n;; flags:; QUERY: 0, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "Format Error response with rcode 1",
-      "stdin": "{\"op\":\"decode-header\",\"hex\":\"123481810001000000000000\"}\n",
+      "key": "decode-truncated-flag",
+      "name": "The TC flag appears in the flag list",
+      "stdin": "decode 020083800000000000000000\n",
       "expect": {
-        "stdout_equals": "{\"id\":4660,\"response\":true,\"truncated\":false,\"rcode\":1,\"counts\":{\"question\":1,\"answer\":0,\"authority\":0,\"additional\":0}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 512\n;; flags: qr tc rd ra; QUERY: 0, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "Server Failure response with rcode 2",
-      "stdin": "{\"op\":\"decode-header\",\"hex\":\"123481820001000000000000\"}\n",
+      "key": "decode-ignores-z-bits",
+      "name": "The three Z bits are not printed",
+      "stdin": "decode 000181b00000000000000000\n",
       "expect": {
-        "stdout_equals": "{\"id\":4660,\"response\":true,\"truncated\":false,\"rcode\":2,\"counts\":{\"question\":1,\"answer\":0,\"authority\":0,\"additional\":0}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 1\n;; flags: qr rd ra; QUERY: 0, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "Refused response with rcode 5",
-      "stdin": "{\"op\":\"decode-header\",\"hex\":\"123481850001000000000000\"}\n",
+      "key": "decode-accepts-uppercase-hex",
+      "name": "Uppercase hexadecimal input is accepted",
+      "stdin": "decode ABCD81800000000000000000\n",
       "expect": {
-        "stdout_equals": "{\"id\":4660,\"response\":true,\"truncated\":false,\"rcode\":5,\"counts\":{\"question\":1,\"answer\":0,\"authority\":0,\"additional\":0}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 43981\n;; flags: qr rd ra; QUERY: 0, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "Response with multiple record counts",
-      "stdin": "{\"op\":\"decode-header\",\"hex\":\"123481800001000500020003\"}\n",
+      "key": "rejects-short-header",
+      "name": "Rejects a packet shorter than 12 bytes",
+      "stdin": "decode 000c84000000000000000000\ndecode 0001818000000000000000\n",
       "expect": {
-        "stdout_equals": "{\"id\":4660,\"response\":true,\"truncated\":false,\"rcode\":0,\"counts\":{\"question\":1,\"answer\":5,\"authority\":2,\"additional\":3}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 12\n;; flags: qr aa; QUERY: 0, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n",
+        "exit_code": 1,
+        "stderr_contains": "error:"
+      }
+    },
+    {
+      "key": "rejects-odd-hex-length",
+      "name": "Rejects an odd number of hex digits",
+      "stdin": "decode 000c84000000000000000000\ndecode 0001818000000000000000000\n",
+      "expect": {
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 12\n;; flags: qr aa; QUERY: 0, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n",
+        "exit_code": 1,
+        "stderr_contains": "error:"
+      }
+    },
+    {
+      "key": "rejects-non-hex-digits",
+      "name": "Rejects characters that are not hexadecimal",
+      "stdin": "decode 000c84000000000000000000\ndecode 1234818000000000000000zz\n",
+      "expect": {
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 12\n;; flags: qr aa; QUERY: 0, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n",
+        "exit_code": 1,
+        "stderr_contains": "error:"
+      }
+    },
+    {
+      "key": "ask-ignores-wrong-id",
+      "name": "ask ignores a datagram whose ID does not match",
+      "stdin": "# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# www.example.com. A -> datagram with ID 0xbeef (not the query's ID) | then answer: www.example.com. A 203.0.113.80\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply-raw beef8400000100010000000003777777076578616d706c6503636f6d0000010001c00c000100010000012c0004cb007150\n@reply 00008400000100010000000003777777076578616d706c6503636f6d0000010001c00c000100010000012c0004cb007150\nask 198.51.100.10 4660 www.example.com A\n",
+      "expect": {
+        "stdout_equals": "12348400000100010000000003777777076578616d706c6503636f6d0000010001c00c000100010000012c0004cb007150\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-11",
-      "name": "Decimal ID 66 with 2 answers",
-      "stdin": "{\"op\":\"decode-header\",\"hex\":\"004281800001000200000000\"}\n",
+      "key": "ask-ignores-non-response",
+      "name": "ask ignores a datagram with QR=0",
+      "stdin": "# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# www.example.com. A -> copy of the query with QR=0 | then answer: www.example.com. A 203.0.113.80\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00000000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008400000100010000000003777777076578616d706c6503636f6d0000010001c00c000100010000012c0004cb007150\nask 198.51.100.10 4660 www.example.com A\n",
       "expect": {
-        "stdout_equals": "{\"id\":66,\"response\":true,\"truncated\":false,\"rcode\":0,\"counts\":{\"question\":1,\"answer\":2,\"authority\":0,\"additional\":0}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "12348400000100010000000003777777076578616d706c6503636f6d0000010001c00c000100010000012c0004cb007150\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-12",
-      "name": "QR response without recursion",
-      "stdin": "{\"op\":\"decode-header\",\"hex\":\"010080000001000000000000\"}\n",
+      "key": "ask-ignores-short-datagram",
+      "name": "ask ignores a datagram shorter than 12 bytes",
+      "stdin": "# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# www.example.com. A -> 5 junk bytes | then answer: www.example.com. A 203.0.113.80\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply-raw 1234818000\n@reply 00008400000100010000000003777777076578616d706c6503636f6d0000010001c00c000100010000012c0004cb007150\nask 198.51.100.10 4660 www.example.com A\n",
       "expect": {
-        "stdout_equals": "{\"id\":256,\"response\":true,\"truncated\":false,\"rcode\":0,\"counts\":{\"question\":1,\"answer\":0,\"authority\":0,\"additional\":0}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "12348400000100010000000003777777076578616d706c6503636f6d0000010001c00c000100010000012c0004cb007150\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-13",
-      "name": "Response with AA authoritative bit",
-      "stdin": "{\"op\":\"decode-header\",\"hex\":\"abcd85800001000100010000\"}\n",
+      "key": "ask-times-out-after-invalid-replies",
+      "name": "ask fails when only invalid datagrams arrive",
+      "stdin": "# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# www.example.com. A -> datagram with ID 0xbeef (not the query's ID)\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply-raw beef8400000100010000000003777777076578616d706c6503636f6d0000010001c00c000100010000012c0004cb007150\nquery 4660 www.example.com A\nask 198.51.100.10 4660 www.example.com A\n",
       "expect": {
-        "stdout_equals": "{\"id\":43981,\"response\":true,\"truncated\":false,\"rcode\":0,\"counts\":{\"question\":1,\"answer\":1,\"authority\":1,\"additional\":0}}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "Response with 1 additional record",
-      "stdin": "{\"op\":\"decode-header\",\"hex\":\"111181800001000100000001\"}\n",
-      "expect": {
-        "stdout_equals": "{\"id\":4369,\"response\":true,\"truncated\":false,\"rcode\":0,\"counts\":{\"question\":1,\"answer\":1,\"authority\":0,\"additional\":1}}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "Empty response without sections",
-      "stdin": "{\"op\":\"decode-header\",\"hex\":\"222281800000000000000000\"}\n",
-      "expect": {
-        "stdout_equals": "{\"id\":8738,\"response\":true,\"truncated\":false,\"rcode\":0,\"counts\":{\"question\":0,\"answer\":0,\"authority\":0,\"additional\":0}}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "Truncated query",
-      "stdin": "{\"op\":\"decode-header\",\"hex\":\"333303000001000000000000\"}\n",
-      "expect": {
-        "stdout_equals": "{\"id\":13107,\"response\":false,\"truncated\":true,\"rcode\":0,\"counts\":{\"question\":1,\"answer\":0,\"authority\":0,\"additional\":0}}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "Two records in every section",
-      "stdin": "{\"op\":\"decode-header\",\"hex\":\"444481800002000200020002\"}\n",
-      "expect": {
-        "stdout_equals": "{\"id\":17476,\"response\":true,\"truncated\":false,\"rcode\":0,\"counts\":{\"question\":2,\"answer\":2,\"authority\":2,\"additional\":2}}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "Ten answers in answer section",
-      "stdin": "{\"op\":\"decode-header\",\"hex\":\"555581800001000a00000000\"}\n",
-      "expect": {
-        "stdout_equals": "{\"id\":21845,\"response\":true,\"truncated\":false,\"rcode\":0,\"counts\":{\"question\":1,\"answer\":10,\"authority\":0,\"additional\":0}}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza longitud de cabecera menor a 12 bytes",
-      "stdin": "{\"op\":\"decode-header\",\"hex\":\"123481800001\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza hex impar",
-      "stdin": "{\"op\":\"decode-header\",\"hex\":\"12348180000100010000000\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"decode-header\",",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "12340000000100000000000003777777076578616d706c6503636f6d0000010001\n",
+        "exit_code": 1,
+        "stderr_contains": "error:"
       }
     }
   ]

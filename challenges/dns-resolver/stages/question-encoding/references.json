@@ -1,0 +1,12 @@
+{
+  "udp-socket": {
+    "go": "https://pkg.go.dev/net#ListenUDP",
+    "rust": "https://doc.rust-lang.org/std/net/struct.UdpSocket.html",
+    "python": "https://docs.python.org/3/library/socket.html#socket.socket.sendto"
+  },
+  "read-timeout": {
+    "go": "https://pkg.go.dev/net#Conn",
+    "rust": "https://doc.rust-lang.org/std/net/struct.UdpSocket.html#method.set_read_timeout",
+    "python": "https://docs.python.org/3/library/socket.html#socket.socket.settimeout"
+  }
+}

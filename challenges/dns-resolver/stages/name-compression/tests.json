@@ -1,212 +1,100 @@
 {
   "format_version": 1,
-  "timeout_ms": 2000,
+  "timeout_ms": 15000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Name compression representative case",
-      "stdin": "{\"op\":\"decode-name\",\"packetHex\":\"03777777076578616d706c6503636f6d0000010001c000\",\"offset\":21}\n",
+      "key": "decode-compressed-answer",
+      "name": "The answer owner is a pointer to the question name",
+      "stdin": "decode 12348500000100010000000003777777076578616d706c6503636f6d0000010001c00c000100010000012c0004cb007150\n",
       "expect": {
-        "stdout_equals": "{\"name\":\"www.example.com\",\"nextOffset\":23}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 4660\n;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0\n;; QUESTION SECTION:\n;www.example.com. IN A\n;; ANSWER SECTION:\nwww.example.com. 300 IN A 203.0.113.80\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "nombre sin compresión en offset 0",
-      "stdin": "{\"op\":\"decode-name\",\"packetHex\":\"0361626303636f6d00\",\"offset\":0}\n",
+      "key": "decode-compressed-referral",
+      "name": "NS targets and glue owners reuse earlier names",
+      "stdin": "decode 001f8000000100000002000203777777076578616d706c6503636f6d0000010001c010000200010002a3000006036e7331c010c010000200010002a3000006036e7332c010c02d000100010002a3000004c633640ac03f000100010002a3000004c633640b\n",
       "expect": {
-        "stdout_equals": "{\"name\":\"abc.com\",\"nextOffset\":9}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 31\n;; flags: qr; QUERY: 1, ANSWER: 0, AUTHORITY: 2, ADDITIONAL: 2\n;; QUESTION SECTION:\n;www.example.com. IN A\n;; AUTHORITY SECTION:\nexample.com. 172800 IN NS ns1.example.com.\nexample.com. 172800 IN NS ns2.example.com.\n;; ADDITIONAL SECTION:\nns1.example.com. 172800 IN A 198.51.100.10\nns2.example.com. 172800 IN A 198.51.100.11\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "puntero directo a inicio del paquete",
-      "stdin": "{\"op\":\"decode-name\",\"packetHex\":\"0361626303636f6d00c000\",\"offset\":9}\n",
+      "key": "decode-root-priming-compressed",
+      "name": "Root priming answer with names compressed inside RDATA",
+      "stdin": "decode 000584000001000300000002000002000100000200010007e900001401610c726f6f742d73657276657273036e65740000000200010007e90000040162c01e00000200010007e90000040163c01ec01c000100010007e9000004c6290004c03b000100010007e9000004c7090ec9\n",
       "expect": {
-        "stdout_equals": "{\"name\":\"abc.com\",\"nextOffset\":11}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 5\n;; flags: qr aa; QUERY: 1, ANSWER: 3, AUTHORITY: 0, ADDITIONAL: 2\n;; QUESTION SECTION:\n;. IN NS\n;; ANSWER SECTION:\n. 518400 IN NS a.root-servers.net.\n. 518400 IN NS b.root-servers.net.\n. 518400 IN NS c.root-servers.net.\n;; ADDITIONAL SECTION:\na.root-servers.net. 518400 IN A 198.41.0.4\nb.root-servers.net. 518400 IN A 199.9.14.201\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "prefijo no comprimido seguido de puntero a sufijo",
-      "stdin": "{\"op\":\"decode-name\",\"packetHex\":\"076578616d706c6503636f6d0003777777c000\",\"offset\":13}\n",
+      "key": "decode-pointer-chain",
+      "name": "A pointer may lead to a name that ends in another pointer",
+      "stdin": "decode 00288400000100030000000003777777076578616d706c6503636f6d0000010001046d61696cc0100001000100000e100004c000020104736d7470c0210001000100000e100004c0000202c0360001000100000e100004c0000203\n",
       "expect": {
-        "stdout_equals": "{\"name\":\"www.example.com\",\"nextOffset\":19}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 40\n;; flags: qr aa; QUERY: 1, ANSWER: 3, AUTHORITY: 0, ADDITIONAL: 0\n;; QUESTION SECTION:\n;www.example.com. IN A\n;; ANSWER SECTION:\nmail.example.com. 3600 IN A 192.0.2.1\nsmtp.mail.example.com. 3600 IN A 192.0.2.2\nsmtp.mail.example.com. 3600 IN A 192.0.2.3\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "cadena de punteros (puntero a puntero)",
-      "stdin": "{\"op\":\"decode-name\",\"packetHex\":\"03636f6d00c000c005\",\"offset\":7}\n",
+      "key": "decode-pointer-preserves-case",
+      "name": "Labels reached through a pointer keep their case",
+      "stdin": "decode 00298400000100010000000003575757074578616d706c6503434f4d00000100010473746f72c010000100010000012c0004cb007150\n",
       "expect": {
-        "stdout_equals": "{\"name\":\"com\",\"nextOffset\":9}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 41\n;; flags: qr aa; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0\n;; QUESTION SECTION:\n;WWW.Example.COM. IN A\n;; ANSWER SECTION:\nstor.Example.COM. 300 IN A 203.0.113.80\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "nombre de una sola etiqueta",
-      "stdin": "{\"op\":\"decode-name\",\"packetHex\":\"096c6f63616c686f737400\",\"offset\":0}\n",
+      "key": "rejects-self-pointer",
+      "name": "Rejects a pointer to itself",
+      "stdin": "decode 000c84000000000000000000\ndecode 003280000001000000000000c00c00010001\n",
       "expect": {
-        "stdout_equals": "{\"name\":\"localhost\",\"nextOffset\":11}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 12\n;; flags: qr aa; QUERY: 0, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n",
+        "exit_code": 1,
+        "stderr_contains": "error:"
       }
     },
     {
-      "key": "case-07",
-      "name": "etiqueta raíz (longitud cero)",
-      "stdin": "{\"op\":\"decode-name\",\"packetHex\":\"00\",\"offset\":0}\n",
+      "key": "rejects-two-step-pointer-cycle",
+      "name": "Rejects a forward pointer, which could form a cycle",
+      "stdin": "decode 000c84000000000000000000\ndecode 0033800000010001000000000161c01400010001c00c000100010000003c0004c0000201\n",
       "expect": {
-        "stdout_equals": "{\"name\":\"\",\"nextOffset\":1}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 12\n;; flags: qr aa; QUERY: 0, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n",
+        "exit_code": 1,
+        "stderr_contains": "error:"
       }
     },
     {
-      "key": "case-08",
-      "name": "múltiples subdominios comprimidos",
-      "stdin": "{\"op\":\"decode-name\",\"packetHex\":\"03617069076578616d706c6503636f6d00027631c000\",\"offset\":17}\n",
+      "key": "rejects-truncated-pointer",
+      "name": "Rejects a packet that ends in the middle of a pointer",
+      "stdin": "decode 000c84000000000000000000\ndecode 0034800000010000000000000161c0\n",
       "expect": {
-        "stdout_equals": "{\"name\":\"v1.api.example.com\",\"nextOffset\":22}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 12\n;; flags: qr aa; QUERY: 0, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n",
+        "exit_code": 1,
+        "stderr_contains": "error:"
       }
     },
     {
-      "key": "case-09",
-      "name": "puntero a offset 4",
-      "stdin": "{\"op\":\"decode-name\",\"packetHex\":\"03777777036e657400c004\",\"offset\":9}\n",
+      "key": "rejects-reserved-label-type",
+      "name": "Rejects a length byte with the reserved 01 or 10 prefix",
+      "stdin": "decode 000c84000000000000000000\ndecode 003580000001000000000000416100010001\n",
       "expect": {
-        "stdout_equals": "{\"name\":\"net\",\"nextOffset\":11}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 12\n;; flags: qr aa; QUERY: 0, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n",
+        "exit_code": 1,
+        "stderr_contains": "error:"
       }
     },
     {
-      "key": "case-10",
-      "name": "tres niveles de punteros",
-      "stdin": "{\"op\":\"decode-name\",\"packetHex\":\"03636f6d00036f726700c005\",\"offset\":10}\n",
+      "key": "rejects-name-over-255-bytes",
+      "name": "Rejects a name longer than 255 bytes built with pointers",
+      "stdin": "decode 000c84000000000000000000\ndecode 003680000001000200000000076578616d706c650000010001c00cff0000010000003c01073f616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161003f626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262c0253f636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363c0663f646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464c0a8c0ea000100010000003c0004c0000201\n",
       "expect": {
-        "stdout_equals": "{\"name\":\"org\",\"nextOffset\":12}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "nombre con guiones en etiquetas",
-      "stdin": "{\"op\":\"decode-name\",\"packetHex\":\"076d792d7369746503636f6d00\",\"offset\":0}\n",
-      "expect": {
-        "stdout_equals": "{\"name\":\"my-site.com\",\"nextOffset\":13}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "puntero hacia dominio con guiones",
-      "stdin": "{\"op\":\"decode-name\",\"packetHex\":\"076d792d7369746503636f6d00c000\",\"offset\":13}\n",
-      "expect": {
-        "stdout_equals": "{\"name\":\"my-site.com\",\"nextOffset\":15}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "nombre en offset intermedio sin punteros",
-      "stdin": "{\"op\":\"decode-name\",\"packetHex\":\"ffffffff0364657600\",\"offset\":4}\n",
-      "expect": {
-        "stdout_equals": "{\"name\":\"dev\",\"nextOffset\":9}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "prefijo largo seguido de puntero",
-      "stdin": "{\"op\":\"decode-name\",\"packetHex\":\"03636f6d000a68656c6c6f776f726c64c000\",\"offset\":5}\n",
-      "expect": {
-        "stdout_equals": "{\"name\":\"helloworld.com\",\"nextOffset\":18}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "puntero con offset mayor a 128",
-      "stdin": "{\"op\":\"decode-name\",\"packetHex\":\"000000000000000000000000000000000000000003636f6d0000000000000000000000c014\",\"offset\":35}\n",
-      "expect": {
-        "stdout_equals": "{\"name\":\"com\",\"nextOffset\":37}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "nombre de dos etiquetas cortas",
-      "stdin": "{\"op\":\"decode-name\",\"packetHex\":\"0161016200\",\"offset\":0}\n",
-      "expect": {
-        "stdout_equals": "{\"name\":\"a.b\",\"nextOffset\":5}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "puntero a etiquetas cortas",
-      "stdin": "{\"op\":\"decode-name\",\"packetHex\":\"0161016200c000\",\"offset\":5}\n",
-      "expect": {
-        "stdout_equals": "{\"name\":\"a.b\",\"nextOffset\":7}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "puntero a la etiqueta raíz",
-      "stdin": "{\"op\":\"decode-name\",\"packetHex\":\"00c000\",\"offset\":1}\n",
-      "expect": {
-        "stdout_equals": "{\"name\":\"\",\"nextOffset\":3}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza bucle infinito de punteros",
-      "stdin": "{\"op\":\"decode-name\",\"packetHex\":\"c000\",\"offset\":0}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza puntero fuera de los límites del paquete",
-      "stdin": "{\"op\":\"decode-name\",\"packetHex\":\"c0ff\",\"offset\":0}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza paquete truncado antes de byte nulo",
-      "stdin": "{\"op\":\"decode-name\",\"packetHex\":\"03616263\",\"offset\":0}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 12\n;; flags: qr aa; QUERY: 0, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n",
+        "exit_code": 1,
+        "stderr_contains": "error:"
       }
     }
   ]

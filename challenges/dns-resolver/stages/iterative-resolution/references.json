@@ -1,0 +1,7 @@
+{
+  "random-id": {
+    "go": "https://pkg.go.dev/crypto/rand#Read",
+    "rust": "https://doc.rust-lang.org/std/hash/struct.RandomState.html",
+    "python": "https://docs.python.org/3/library/secrets.html#secrets.randbits"
+  }
+}

@@ -4,8 +4,8 @@
   "difficulty": "intermediate",
   "tags": ["udp", "binary", "protocols"],
   "languages": ["go", "rust", "python"],
-  "estimatedHours": 9,
-  "status": "soon",
+  "estimatedHours": 15,
+  "status": "beta",
   "publishedAt": "2026-07-25",
   "defaultLocale": "es"
 }

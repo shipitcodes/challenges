@@ -1,4 +1,4 @@
 {
   "title": "Leer la respuesta",
-  "description": "Parsea cabecera y secciones, y descomprime nombres con punteros."
+  "description": "Acepta solo la respuesta verdadera, decodifica la cabecera y todas las secciones, y descomprime nombres con punteros."
 }

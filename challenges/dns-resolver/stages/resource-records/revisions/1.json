@@ -1,0 +1,195 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Resource records representative case",
+      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"5db8d822\"}\n",
+      "expect": {
+        "stdout_equals": "{\"address\":\"93.184.216.34\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "Loopback address 127.0.0.1",
+      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"7f000001\"}\n",
+      "expect": {
+        "stdout_equals": "{\"address\":\"127.0.0.1\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "Zero address 0.0.0.0",
+      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"00000000\"}\n",
+      "expect": {
+        "stdout_equals": "{\"address\":\"0.0.0.0\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "Broadcast address 255.255.255.255",
+      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"ffffffff\"}\n",
+      "expect": {
+        "stdout_equals": "{\"address\":\"255.255.255.255\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "Google DNS server 8.8.8.8",
+      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"08080808\"}\n",
+      "expect": {
+        "stdout_equals": "{\"address\":\"8.8.8.8\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "Secondary DNS server 8.8.4.4",
+      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"08080404\"}\n",
+      "expect": {
+        "stdout_equals": "{\"address\":\"8.8.4.4\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "Cloudflare DNS 1.1.1.1",
+      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"01010101\"}\n",
+      "expect": {
+        "stdout_equals": "{\"address\":\"1.1.1.1\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "Documentation address TEST-NET-1 192.0.2.1",
+      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"c0000201\"}\n",
+      "expect": {
+        "stdout_equals": "{\"address\":\"192.0.2.1\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "Private IP 10.0.0.1",
+      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"0a000001\"}\n",
+      "expect": {
+        "stdout_equals": "{\"address\":\"10.0.0.1\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "Private router IP 192.168.1.1",
+      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"c0a80101\"}\n",
+      "expect": {
+        "stdout_equals": "{\"address\":\"192.168.1.1\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "Private IP 172.16.0.1",
+      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"ac100001\"}\n",
+      "expect": {
+        "stdout_equals": "{\"address\":\"172.16.0.1\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "Quad9 server 9.9.9.9",
+      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"09090909\"}\n",
+      "expect": {
+        "stdout_equals": "{\"address\":\"9.9.9.9\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "TEST-NET-2 address 198.51.100.1",
+      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"c6336401\"}\n",
+      "expect": {
+        "stdout_equals": "{\"address\":\"198.51.100.1\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "TEST-NET-3 address 203.0.113.1",
+      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"cb007101\"}\n",
+      "expect": {
+        "stdout_equals": "{\"address\":\"203.0.113.1\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "Multicast address 224.0.0.1",
+      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"e0000001\"}\n",
+      "expect": {
+        "stdout_equals": "{\"address\":\"224.0.0.1\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "Public IP 100.65.1.1",
+      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"64410101\"}\n",
+      "expect": {
+        "stdout_equals": "{\"address\":\"100.65.1.1\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "OpenDNS address 208.67.222.222",
+      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"d043dede\"}\n",
+      "expect": {
+        "stdout_equals": "{\"address\":\"208.67.222.222\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "Secondary OpenDNS address 208.67.220.220",
+      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"d043dcdc\"}\n",
+      "expect": {
+        "stdout_equals": "{\"address\":\"208.67.220.220\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza RDATA menor a 4 bytes",
+      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"5db8d8\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza RDATA mayor a 4 bytes",
+      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"5db8d82200\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza caracteres no hexadecimales",
+      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"5db8d8zz\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}

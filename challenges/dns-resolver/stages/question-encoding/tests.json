@@ -1,194 +1,165 @@
 {
   "format_version": 1,
-  "timeout_ms": 2000,
+  "timeout_ms": 15000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Question encoding representative case",
-      "stdin": "{\"op\":\"encode-question\",\"name\":\"www.example.com\",\"type\":\"A\"}\n",
+      "key": "query-for-www-example-com",
+      "name": "Complete query for www.example.com A",
+      "stdin": "query 4660 www.example.com A\n",
       "expect": {
-        "stdout_equals": "{\"hex\":\"03777777076578616d706c6503636f6d0000010001\"}\n",
+        "stdout_equals": "12340000000100000000000003777777076578616d706c6503636f6d0000010001\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "Two-label name for type A",
-      "stdin": "{\"op\":\"encode-question\",\"name\":\"example.com\",\"type\":\"A\"}\n",
+      "key": "trailing-dot-is-optional",
+      "name": "A trailing dot does not change the bytes",
+      "stdin": "query 1 example.com. A\nquery 1 example.com A\n",
       "expect": {
-        "stdout_equals": "{\"hex\":\"076578616d706c6503636f6d0000010001\"}\n",
+        "stdout_equals": "000100000001000000000000076578616d706c6503636f6d0000010001\n000100000001000000000000076578616d706c6503636f6d0000010001\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "Single label localhost",
-      "stdin": "{\"op\":\"encode-question\",\"name\":\"localhost\",\"type\":\"A\"}\n",
+      "key": "root-name",
+      "name": "The root name encodes as a single zero byte",
+      "stdin": "query 2 . NS\n",
       "expect": {
-        "stdout_equals": "{\"hex\":\"096c6f63616c686f73740000010001\"}\n",
+        "stdout_equals": "0002000000010000000000000000020001\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "Multiple subdomains",
-      "stdin": "{\"op\":\"encode-question\",\"name\":\"a.b.c.d.com\",\"type\":\"A\"}\n",
+      "key": "type-codes",
+      "name": "QTYPE codes for A, NS, CNAME, MX, TXT and AAAA",
+      "stdin": "query 7 example.com A\nquery 7 example.com NS\nquery 7 example.com CNAME\nquery 7 example.com MX\nquery 7 example.com TXT\nquery 7 example.com AAAA\n",
       "expect": {
-        "stdout_equals": "{\"hex\":\"016101620163016403636f6d0000010001\"}\n",
+        "stdout_equals": "000700000001000000000000076578616d706c6503636f6d0000010001\n000700000001000000000000076578616d706c6503636f6d0000020001\n000700000001000000000000076578616d706c6503636f6d0000050001\n000700000001000000000000076578616d706c6503636f6d00000f0001\n000700000001000000000000076578616d706c6503636f6d0000100001\n000700000001000000000000076578616d706c6503636f6d00001c0001\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "NS servers query",
-      "stdin": "{\"op\":\"encode-question\",\"name\":\"google.com\",\"type\":\"NS\"}\n",
+      "key": "case-is-preserved",
+      "name": "Label bytes keep their original case",
+      "stdin": "query 3 WWW.Example.COM A\n",
       "expect": {
-        "stdout_equals": "{\"hex\":\"06676f6f676c6503636f6d0000020001\"}\n",
+        "stdout_equals": "00030000000100000000000003575757074578616d706c6503434f4d0000010001\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "MX mail record query",
-      "stdin": "{\"op\":\"encode-question\",\"name\":\"mail.example.org\",\"type\":\"MX\"}\n",
+      "key": "underscore-and-hyphen-labels",
+      "name": "Labels with underscores, hyphens and digits",
+      "stdin": "query 4 _dmarc.mail-1.example.org TXT\n",
       "expect": {
-        "stdout_equals": "{\"hex\":\"046d61696c076578616d706c65036f726700000f0001\"}\n",
+        "stdout_equals": "000400000001000000000000065f646d617263066d61696c2d31076578616d706c65036f72670000100001\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "CNAME alias query",
-      "stdin": "{\"op\":\"encode-question\",\"name\":\"alias.example.test\",\"type\":\"CNAME\"}\n",
+      "key": "longest-label",
+      "name": "A 63-byte label is valid",
+      "stdin": "query 5 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example A\n",
       "expect": {
-        "stdout_equals": "{\"hex\":\"05616c696173076578616d706c6504746573740000050001\"}\n",
+        "stdout_equals": "0005000000010000000000003f616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161076578616d706c650000010001\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "IPv6 AAAA address query",
-      "stdin": "{\"op\":\"encode-question\",\"name\":\"ipv6.example.com\",\"type\":\"AAAA\"}\n",
+      "key": "rejects-label-over-63-bytes",
+      "name": "Rejects a 64-byte label",
+      "stdin": "query 1 example.com A\nquery 5 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example A\n",
       "expect": {
-        "stdout_equals": "{\"hex\":\"0469707636076578616d706c6503636f6d00001c0001\"}\n",
+        "stdout_equals": "000100000001000000000000076578616d706c6503636f6d0000010001\n",
+        "exit_code": 1,
+        "stderr_contains": "error:"
+      }
+    },
+    {
+      "key": "rejects-empty-label",
+      "name": "Rejects an empty label between two dots",
+      "stdin": "query 1 example.com A\nquery 6 www..example.com A\n",
+      "expect": {
+        "stdout_equals": "000100000001000000000000076578616d706c6503636f6d0000010001\n",
+        "exit_code": 1,
+        "stderr_contains": "error:"
+      }
+    },
+    {
+      "key": "rejects-name-over-255-bytes",
+      "name": "Rejects a name whose encoding exceeds 255 bytes",
+      "stdin": "query 1 example.com A\nquery 7 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa A\n",
+      "expect": {
+        "stdout_equals": "000100000001000000000000076578616d706c6503636f6d0000010001\n",
+        "exit_code": 1,
+        "stderr_contains": "error:"
+      }
+    },
+    {
+      "key": "rejects-unsupported-type",
+      "name": "Rejects a type outside the supported list",
+      "stdin": "query 1 example.com A\nquery 8 example.com SOA\n",
+      "expect": {
+        "stdout_equals": "000100000001000000000000076578616d706c6503636f6d0000010001\n",
+        "exit_code": 1,
+        "stderr_contains": "error:"
+      }
+    },
+    {
+      "key": "rejects-invalid-character",
+      "name": "Rejects a name with a character outside letters, digits, - and _",
+      "stdin": "query 1 example.com A\nquery 9 exa!mple.com A\n",
+      "expect": {
+        "stdout_equals": "000100000001000000000000076578616d706c6503636f6d0000010001\n",
+        "exit_code": 1,
+        "stderr_contains": "error:"
+      }
+    },
+    {
+      "key": "ask-prints-the-reply",
+      "name": "ask sends the query over UDP and prints the reply bytes",
+      "stdin": "# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# www.example.com. A -> answer: www.example.com. A 203.0.113.80\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008400000100010000000003777777076578616d706c6503636f6d0000010001c00c000100010000012c0004cb007150\nask 198.51.100.10 4660 www.example.com A\n",
+      "expect": {
+        "stdout_equals": "12348400000100010000000003777777076578616d706c6503636f6d0000010001c00c000100010000012c0004cb007150\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "TXT record query",
-      "stdin": "{\"op\":\"encode-question\",\"name\":\"verify.domain.net\",\"type\":\"TXT\"}\n",
+      "key": "ask-uses-the-route-of-the-server",
+      "name": "ask reaches the address given by the route of that server",
+      "stdin": "# server 192.0.2.1\n@server 192.0.2.1\n# example.org. MX -> answer: example.org. MX 10 mx1.example.org.\n@query 00000001000000000000076578616d706c65036f726700000f0001\n@reply 000084000001000100000000076578616d706c65036f726700000f0001c00c000f000100000e100008000a036d7831c00c\n# server 192.0.2.2\n@server 192.0.2.2\n# example.org. MX -> answer: example.org. MX 20 mx2.example.org.\n@query 00000001000000000000076578616d706c65036f726700000f0001\n@reply 000084000001000100000000076578616d706c65036f726700000f0001c00c000f000100000e1000080014036d7832c00c\nask 192.0.2.2 77 example.org MX\n",
       "expect": {
-        "stdout_equals": "{\"hex\":\"0676657269667906646f6d61696e036e65740000100001\"}\n",
+        "stdout_equals": "004d84000001000100000000076578616d706c65036f726700000f0001c00c000f000100000e1000080014036d7832c00c\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "Single letter domain",
-      "stdin": "{\"op\":\"encode-question\",\"name\":\"x.org\",\"type\":\"A\"}\n",
+      "key": "two-asks-in-one-session",
+      "name": "Two exchanges in the same session",
+      "stdin": "# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# www.example.com. A -> answer: www.example.com. A 203.0.113.80\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008400000100010000000003777777076578616d706c6503636f6d0000010001c00c000100010000012c0004cb007150\n# example.com. NS -> answer: example.com. NS ns1.example.com.; example.com. NS ns2.example.com.\n@query 00000001000000000000076578616d706c6503636f6d0000020001\n@reply 000084000001000200000000076578616d706c6503636f6d0000020001c00c000200010002a3000006036e7331c00cc00c000200010002a3000006036e7332c00c\nask 198.51.100.10 1 www.example.com A\nask 198.51.100.10 2 example.com NS\n",
       "expect": {
-        "stdout_equals": "{\"hex\":\"0178036f72670000010001\"}\n",
+        "stdout_equals": "00018400000100010000000003777777076578616d706c6503636f6d0000010001c00c000100010000012c0004cb007150\n000284000001000200000000076578616d706c6503636f6d0000020001c00c000200010002a3000006036e7331c00cc00c000200010002a3000006036e7332c00c\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-11",
-      "name": "Five domain levels",
-      "stdin": "{\"op\":\"encode-question\",\"name\":\"deep.nested.sub.domain.corp\",\"type\":\"A\"}\n",
+      "key": "ask-times-out",
+      "name": "ask fails with an error when no reply arrives within 1 second",
+      "stdin": "# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# www.example.com. A -> no reply\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\nquery 4660 www.example.com A\nask 198.51.100.10 4660 www.example.com A\n",
       "expect": {
-        "stdout_equals": "{\"hex\":\"0464656570066e65737465640373756206646f6d61696e04636f72700000010001\"}\n",
-        "exit_code": 0
+        "stdout_equals": "12340000000100000000000003777777076578616d706c6503636f6d0000010001\n",
+        "exit_code": 1,
+        "stderr_contains": "error:"
       }
     },
     {
-      "key": "case-12",
-      "name": "Label with hyphen",
-      "stdin": "{\"op\":\"encode-question\",\"name\":\"my-service.internal\",\"type\":\"A\"}\n",
+      "key": "ask-rejects-invalid-address",
+      "name": "ask rejects an invalid IPv4 address",
+      "stdin": "query 4660 www.example.com A\nask 300.1.1.1 1 example.com A\n",
       "expect": {
-        "stdout_equals": "{\"hex\":\"0a6d792d7365727669636508696e7465726e616c0000010001\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "Complex API host",
-      "stdin": "{\"op\":\"encode-question\",\"name\":\"api.v2.dev.service.io\",\"type\":\"A\"}\n",
-      "expect": {
-        "stdout_equals": "{\"hex\":\"0361706902763203646576077365727669636502696f0000010001\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "Label with digits and hyphens",
-      "stdin": "{\"op\":\"encode-question\",\"name\":\"test-123.com\",\"type\":\"A\"}\n",
-      "expect": {
-        "stdout_equals": "{\"hex\":\"08746573742d31323303636f6d0000010001\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "DNS server name",
-      "stdin": "{\"op\":\"encode-question\",\"name\":\"ns1.p01.dynect.net\",\"type\":\"A\"}\n",
-      "expect": {
-        "stdout_equals": "{\"hex\":\"036e7331037030310664796e656374036e65740000010001\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "Root servers NS query",
-      "stdin": "{\"op\":\"encode-question\",\"name\":\"root-servers.net\",\"type\":\"NS\"}\n",
-      "expect": {
-        "stdout_equals": "{\"hex\":\"0c726f6f742d73657276657273036e65740000020001\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "CDN network CNAME query",
-      "stdin": "{\"op\":\"encode-question\",\"name\":\"cdn.fast.cache.site\",\"type\":\"CNAME\"}\n",
-      "expect": {
-        "stdout_equals": "{\"hex\":\"0363646e046661737405636163686504736974650000050001\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "Mailhost MX query",
-      "stdin": "{\"op\":\"encode-question\",\"name\":\"mx1.mailhost.com\",\"type\":\"MX\"}\n",
-      "expect": {
-        "stdout_equals": "{\"hex\":\"036d7831086d61696c686f737403636f6d00000f0001\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza tipo de registro no soportado",
-      "stdin": "{\"op\":\"encode-question\",\"name\":\"test.com\",\"type\":\"UNKNOWN\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza nombre vacío",
-      "stdin": "{\"op\":\"encode-question\",\"name\":\"\",\"type\":\"A\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"encode-question\",",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "12340000000100000000000003777777076578616d706c6503636f6d0000010001\n",
+        "exit_code": 1,
+        "stderr_contains": "error:"
       }
     }
   ]

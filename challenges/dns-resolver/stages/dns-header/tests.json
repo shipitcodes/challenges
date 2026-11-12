@@ -1,194 +1,155 @@
 {
   "format_version": 1,
-  "timeout_ms": 2000,
+  "timeout_ms": 15000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "DNS header representative case",
-      "stdin": "{\"op\":\"encode-header\",\"id\":4660,\"flags\":256,\"qd\":1,\"an\":0,\"ns\":0,\"ar\":0}\n",
+      "key": "standard-query-header",
+      "name": "Standard query: ID, RD flag and one question",
+      "stdin": "header id=4660 rd qdcount=1\n",
       "expect": {
-        "stdout_equals": "{\"hex\":\"123401000001000000000000\"}\n",
+        "stdout_equals": "123401000001000000000000\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "Header with all fields zero",
-      "stdin": "{\"op\":\"encode-header\",\"id\":0,\"flags\":0,\"qd\":0,\"an\":0,\"ns\":0,\"ar\":0}\n",
+      "key": "all-fields-default-to-zero",
+      "name": "Header with every field omitted encodes as zeros",
+      "stdin": "header\n",
       "expect": {
-        "stdout_equals": "{\"hex\":\"000000000000000000000000\"}\n",
+        "stdout_equals": "000000000000000000000000\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "Simple standard query",
-      "stdin": "{\"op\":\"encode-header\",\"id\":1,\"flags\":256,\"qd\":1,\"an\":0,\"ns\":0,\"ar\":0}\n",
+      "key": "response-flags-and-counts",
+      "name": "Response with ID 65535, QR, RD, RA and two answers",
+      "stdin": "header id=65535 qr rd ra qdcount=1 ancount=2\n",
       "expect": {
-        "stdout_equals": "{\"hex\":\"000101000001000000000000\"}\n",
+        "stdout_equals": "ffff81800001000200000000\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "Successful response with max ID",
-      "stdin": "{\"op\":\"encode-header\",\"id\":65535,\"flags\":33152,\"qd\":1,\"an\":1,\"ns\":0,\"ar\":0}\n",
+      "key": "each-flag-bit",
+      "name": "Each flag sets exactly its own bit",
+      "stdin": "header qr\nheader aa\nheader tc\nheader rd\nheader ra\n",
       "expect": {
-        "stdout_equals": "{\"hex\":\"ffff81800001000100000000\"}\n",
+        "stdout_equals": "000080000000000000000000\n000004000000000000000000\n000002000000000000000000\n000001000000000000000000\n000000800000000000000000\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "Query with two questions",
-      "stdin": "{\"op\":\"encode-header\",\"id\":100,\"flags\":0,\"qd\":2,\"an\":0,\"ns\":0,\"ar\":0}\n",
+      "key": "opcode-bits",
+      "name": "OPCODE occupies bits 14 to 11",
+      "stdin": "header opcode=1\nheader opcode=2\nheader opcode=15\n",
       "expect": {
-        "stdout_equals": "{\"hex\":\"006400000002000000000000\"}\n",
+        "stdout_equals": "000008000000000000000000\n000010000000000000000000\n000078000000000000000000\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "Response with two answers",
-      "stdin": "{\"op\":\"encode-header\",\"id\":200,\"flags\":33152,\"qd\":1,\"an\":2,\"ns\":0,\"ar\":0}\n",
+      "key": "rcode-bits",
+      "name": "RCODE occupies the four low bits",
+      "stdin": "header id=7 qr aa rd ra rcode=3 qdcount=1\nheader rcode=15\n",
       "expect": {
-        "stdout_equals": "{\"hex\":\"00c881800001000200000000\"}\n",
+        "stdout_equals": "000785830001000000000000\n0000000f0000000000000000\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "Complete response with all counts at 1",
-      "stdin": "{\"op\":\"encode-header\",\"id\":300,\"flags\":33152,\"qd\":1,\"an\":1,\"ns\":1,\"ar\":1}\n",
+      "key": "every-flag-and-code-at-once",
+      "name": "All flags with OPCODE 15 and RCODE 15 do not overlap",
+      "stdin": "header id=43981 qr aa tc rd ra opcode=15 rcode=15\n",
       "expect": {
-        "stdout_equals": "{\"hex\":\"012c81800001000100010001\"}\n",
+        "stdout_equals": "abcdff8f0000000000000000\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "NXDOMAIN response (rcode 3)",
-      "stdin": "{\"op\":\"encode-header\",\"id\":400,\"flags\":33155,\"qd\":1,\"an\":0,\"ns\":1,\"ar\":0}\n",
+      "key": "section-counts",
+      "name": "The four section counters in order, big-endian",
+      "stdin": "header qdcount=1 ancount=258 nscount=4096 arcount=65535\n",
       "expect": {
-        "stdout_equals": "{\"hex\":\"019081830001000000010000\"}\n",
+        "stdout_equals": "00000000000101021000ffff\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "Truncated response (TC bit set)",
-      "stdin": "{\"op\":\"encode-header\",\"id\":500,\"flags\":33664,\"qd\":1,\"an\":1,\"ns\":0,\"ar\":0}\n",
+      "key": "fields-in-any-order",
+      "name": "Fields may appear in any order",
+      "stdin": "header qdcount=1 rd id=4660\n",
       "expect": {
-        "stdout_equals": "{\"hex\":\"01f483800001000100000000\"}\n",
+        "stdout_equals": "123401000001000000000000\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "Query with zero questions",
-      "stdin": "{\"op\":\"encode-header\",\"id\":600,\"flags\":256,\"qd\":0,\"an\":0,\"ns\":0,\"ar\":0}\n",
+      "key": "comments-and-blank-lines",
+      "name": "Blank lines and # comments produce no output",
+      "stdin": "# cabecera de prueba\n\nheader id=1\n  \n# fin\n",
       "expect": {
-        "stdout_equals": "{\"hex\":\"025801000000000000000000\"}\n",
+        "stdout_equals": "000100000000000000000000\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-11",
-      "name": "Response with QR flag isolated",
-      "stdin": "{\"op\":\"encode-header\",\"id\":1234,\"flags\":32768,\"qd\":1,\"an\":0,\"ns\":0,\"ar\":0}\n",
+      "key": "rejects-id-out-of-range",
+      "name": "Rejects an ID that does not fit in 16 bits",
+      "stdin": "header id=1\nheader id=65536\n",
       "expect": {
-        "stdout_equals": "{\"hex\":\"04d280000001000000000000\"}\n",
-        "exit_code": 0
+        "stdout_equals": "000100000000000000000000\n",
+        "exit_code": 1,
+        "stderr_contains": "error:"
       }
     },
     {
-      "key": "case-12",
-      "name": "Header with AA authoritative flag",
-      "stdin": "{\"op\":\"encode-header\",\"id\":2345,\"flags\":1024,\"qd\":1,\"an\":0,\"ns\":0,\"ar\":0}\n",
+      "key": "rejects-opcode-out-of-range",
+      "name": "Rejects an OPCODE that does not fit in 4 bits",
+      "stdin": "header id=1\nheader opcode=16\n",
       "expect": {
-        "stdout_equals": "{\"hex\":\"092904000001000000000000\"}\n",
-        "exit_code": 0
+        "stdout_equals": "000100000000000000000000\n",
+        "exit_code": 1,
+        "stderr_contains": "error:"
       }
     },
     {
-      "key": "case-13",
-      "name": "Header with RA recursion available flag",
-      "stdin": "{\"op\":\"encode-header\",\"id\":3456,\"flags\":128,\"qd\":1,\"an\":0,\"ns\":0,\"ar\":0}\n",
+      "key": "rejects-unknown-field",
+      "name": "Rejects an unknown flag or field",
+      "stdin": "header id=1\nheader id=1 xx\n",
       "expect": {
-        "stdout_equals": "{\"hex\":\"0d8000800001000000000000\"}\n",
-        "exit_code": 0
+        "stdout_equals": "000100000000000000000000\n",
+        "exit_code": 1,
+        "stderr_contains": "error:"
       }
     },
     {
-      "key": "case-14",
-      "name": "Server failure response (rcode 2)",
-      "stdin": "{\"op\":\"encode-header\",\"id\":4567,\"flags\":33154,\"qd\":1,\"an\":0,\"ns\":0,\"ar\":0}\n",
+      "key": "rejects-non-decimal-value",
+      "name": "Rejects values that are not decimal digits",
+      "stdin": "header id=1\nheader id=0x10\n",
       "expect": {
-        "stdout_equals": "{\"hex\":\"11d781820001000000000000\"}\n",
-        "exit_code": 0
+        "stdout_equals": "000100000000000000000000\n",
+        "exit_code": 1,
+        "stderr_contains": "error:"
       }
     },
     {
-      "key": "case-15",
-      "name": "Refused response (rcode 5)",
-      "stdin": "{\"op\":\"encode-header\",\"id\":5678,\"flags\":33157,\"qd\":1,\"an\":0,\"ns\":0,\"ar\":0}\n",
+      "key": "rejects-unknown-command",
+      "name": "Rejects an unknown command",
+      "stdin": "header id=1\nfrobnicate 1 2\n",
       "expect": {
-        "stdout_equals": "{\"hex\":\"162e81850001000000000000\"}\n",
-        "exit_code": 0
+        "stdout_equals": "000100000000000000000000\n",
+        "exit_code": 1,
+        "stderr_contains": "error:"
       }
     },
     {
-      "key": "case-16",
-      "name": "Response with multiple authority and additional records",
-      "stdin": "{\"op\":\"encode-header\",\"id\":6789,\"flags\":33152,\"qd\":1,\"an\":5,\"ns\":2,\"ar\":2}\n",
+      "key": "error-keeps-earlier-output",
+      "name": "An error stops the session but keeps earlier output",
+      "stdin": "header id=1\nheader id=-1\nheader id=2\n",
       "expect": {
-        "stdout_equals": "{\"hex\":\"1a8581800001000500020002\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "All fields with 16-bit max value",
-      "stdin": "{\"op\":\"encode-header\",\"id\":65535,\"flags\":65535,\"qd\":65535,\"an\":65535,\"ns\":65535,\"ar\":65535}\n",
-      "expect": {
-        "stdout_equals": "{\"hex\":\"ffffffffffffffffffffffff\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "Query with EDNS0 additional record",
-      "stdin": "{\"op\":\"encode-header\",\"id\":42,\"flags\":256,\"qd\":1,\"an\":0,\"ns\":0,\"ar\":1}\n",
-      "expect": {
-        "stdout_equals": "{\"hex\":\"002a01000001000000000001\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza ID fuera de rango de 16 bits",
-      "stdin": "{\"op\":\"encode-header\",\"id\":70000,\"flags\":0,\"qd\":1,\"an\":0,\"ns\":0,\"ar\":0}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"encode-header\",\"id\":4660,",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza op incorrecto",
-      "stdin": "{\"op\":\"header-build\",\"id\":1,\"flags\":0,\"qd\":0,\"an\":0,\"ns\":0,\"ar\":0}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "000100000000000000000000\n",
+        "exit_code": 1,
+        "stderr_contains": "error:"
       }
     }
   ]
