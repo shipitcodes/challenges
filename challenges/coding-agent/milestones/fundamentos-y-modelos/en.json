@@ -1,4 +1,4 @@
 {
-  "title": "Model Foundations, API Keys, and Routers",
-  "description": "Understand language models, API key authentication, why to use OpenRouter as a universal model router, and how to declare standard tool schemas."
+  "title": "Foundations: Talking to the Model",
+  "description": "Understand the Chat Completions API and build the agent CLI: configuration through environment variables, the first real HTTP request and its answer, and tool declarations with JSON Schema."
 }

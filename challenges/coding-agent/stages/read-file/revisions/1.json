@@ -1,0 +1,96 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "read-full-file",
+      "name": "Lee un archivo completo con numeración",
+      "stdin": "{\"op\": \"read_file\", \"workspace\": {\"src/main.py\": \"import sys\\n\\ndef run():\\n    print('agent running')\\n\\nif __name__ == '__main__':\\n    run()\\n\", \"notes.txt\": \"first line\\nsecond line\\nthird line\\n\", \"empty.txt\": \"\"}, \"path\": \"notes.txt\"}\n",
+      "expect": {
+        "stdout_equals": "{\"content\":\"1: first line\\n2: second line\\n3: third line\\n\",\"status\":\"ok\",\"total_lines\":3}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "read-range-lines",
+      "name": "Lee un rango específico de líneas",
+      "stdin": "{\"op\": \"read_file\", \"workspace\": {\"src/main.py\": \"import sys\\n\\ndef run():\\n    print('agent running')\\n\\nif __name__ == '__main__':\\n    run()\\n\", \"notes.txt\": \"first line\\nsecond line\\nthird line\\n\", \"empty.txt\": \"\"}, \"path\": \"notes.txt\", \"start_line\": 2, \"end_line\": 3}\n",
+      "expect": {
+        "stdout_equals": "{\"content\":\"2: second line\\n3: third line\\n\",\"status\":\"ok\",\"total_lines\":3}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "read-single-line",
+      "name": "Lee una sola línea",
+      "stdin": "{\"op\": \"read_file\", \"workspace\": {\"src/main.py\": \"import sys\\n\\ndef run():\\n    print('agent running')\\n\\nif __name__ == '__main__':\\n    run()\\n\", \"notes.txt\": \"first line\\nsecond line\\nthird line\\n\", \"empty.txt\": \"\"}, \"path\": \"notes.txt\", \"start_line\": 1, \"end_line\": 1}\n",
+      "expect": {
+        "stdout_equals": "{\"content\":\"1: first line\\n\",\"status\":\"ok\",\"total_lines\":3}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "read-empty-file",
+      "name": "Lee un archivo vacío",
+      "stdin": "{\"op\": \"read_file\", \"workspace\": {\"src/main.py\": \"import sys\\n\\ndef run():\\n    print('agent running')\\n\\nif __name__ == '__main__':\\n    run()\\n\", \"notes.txt\": \"first line\\nsecond line\\nthird line\\n\", \"empty.txt\": \"\"}, \"path\": \"empty.txt\"}\n",
+      "expect": {
+        "stdout_equals": "{\"content\":\"\",\"status\":\"ok\",\"total_lines\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "read-end-exceeds-total",
+      "name": "End line supera el total de líneas",
+      "stdin": "{\"op\": \"read_file\", \"workspace\": {\"src/main.py\": \"import sys\\n\\ndef run():\\n    print('agent running')\\n\\nif __name__ == '__main__':\\n    run()\\n\", \"notes.txt\": \"first line\\nsecond line\\nthird line\\n\", \"empty.txt\": \"\"}, \"path\": \"notes.txt\", \"start_line\": 2, \"end_line\": 99}\n",
+      "expect": {
+        "stdout_equals": "{\"content\":\"2: second line\\n3: third line\\n\",\"status\":\"ok\",\"total_lines\":3}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "read-start-exceeds-total",
+      "name": "Start line supera el total de líneas",
+      "stdin": "{\"op\": \"read_file\", \"workspace\": {\"src/main.py\": \"import sys\\n\\ndef run():\\n    print('agent running')\\n\\nif __name__ == '__main__':\\n    run()\\n\", \"notes.txt\": \"first line\\nsecond line\\nthird line\\n\", \"empty.txt\": \"\"}, \"path\": \"notes.txt\", \"start_line\": 10, \"end_line\": 15}\n",
+      "expect": {
+        "stdout_equals": "{\"content\":\"\",\"status\":\"ok\",\"total_lines\":3}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "read-nested-path",
+      "name": "Lee archivo en ruta anidada",
+      "stdin": "{\"op\": \"read_file\", \"workspace\": {\"src/main.py\": \"import sys\\n\\ndef run():\\n    print('agent running')\\n\\nif __name__ == '__main__':\\n    run()\\n\", \"notes.txt\": \"first line\\nsecond line\\nthird line\\n\", \"empty.txt\": \"\"}, \"path\": \"src/main.py\", \"start_line\": 3, \"end_line\": 5}\n",
+      "expect": {
+        "stdout_equals": "{\"content\":\"3: def run():\\n4:     print('agent running')\\n5: \\n\",\"status\":\"ok\",\"total_lines\":7}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "reject-missing-file",
+      "name": "Rechaza archivo inexistente",
+      "stdin": "{\"op\": \"read_file\", \"workspace\": {\"src/main.py\": \"import sys\\n\\ndef run():\\n    print('agent running')\\n\\nif __name__ == '__main__':\\n    run()\\n\", \"notes.txt\": \"first line\\nsecond line\\nthird line\\n\", \"empty.txt\": \"\"}, \"path\": \"missing.py\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "reject-unknown-op",
+      "name": "Rechaza operación desconocida",
+      "stdin": "{\"op\": \"unknown_op\", \"workspace\": {\"src/main.py\": \"import sys\\n\\ndef run():\\n    print('agent running')\\n\\nif __name__ == '__main__':\\n    run()\\n\", \"notes.txt\": \"first line\\nsecond line\\nthird line\\n\", \"empty.txt\": \"\"}, \"path\": \"notes.txt\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "reject-malformed-json",
+      "name": "Rechaza JSON mal formado",
+      "stdin": "{\"op\": \"read_file\",\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}

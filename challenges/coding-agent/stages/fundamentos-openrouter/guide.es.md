@@ -1,139 +1,230 @@
-## Antes de empezar: Desmitificando los agentes de IA
+## Antes de empezar: un agente de código no es magia
 
-Si alguna vez has visto a Claude Code, Codex, Aider o Cursor editar código automáticamente en la terminal, es normal preguntarse: _¿cómo funciona esa magia?_.
+Herramientas como Claude Code, Codex, Aider u OpenCode leen y editan archivos desde la terminal. Parecen magia, pero su núcleo es un programa normal que hace tres cosas en ciclo: **le pregunta a un modelo de lenguaje por HTTP**, **ejecuta las herramientas que el modelo pide** sobre tus archivos y **le devuelve los resultados** hasta que el modelo da una respuesta final.
 
-La respuesta es que **no hay magia**: todo es ingeniería de software. Un agente de código es simplemente un programa normal (escrito en TypeScript, Python, etc.) que se comunica con una API de inteligencia artificial a través de internet, le describe qué herramientas tiene disponibles y ejecuta las acciones que el modelo solicita sobre los archivos del proyecto.
+En este proyecto construyes exactamente eso: una CLI que se usa así, dentro de cualquier carpeta:
 
-> **Esta es una etapa de lectura conceptual.** No necesitas ejecutar comandos de test en este paso. Léela con calma para asentar los fundamentos y cuando termines usa **Marcar como leída y continuar**.
-
----
-
-## 1. ¿Qué es un modelo de lenguaje (LLM)?
-
-Un **LLM** (_Large Language Model_) no es un cerebro consciente. Es una función matemática gigantesca entrenada con millones de textos de internet y código abierto.
-
-Desde la perspectiva de un desarrollador, un modelo es un **servicio web por HTTP**:
-
-1. Le envías una lista de mensajes (una conversación en formato JSON).
-2. El modelo analiza el texto y calcula cuál es la respuesta más probable y coherente.
-3. Te devuelve un mensaje con texto plano o con una solicitud para ejecutar una herramienta (_Tool Call_).
-
----
-
-## 2. ¿Qué es una API Key y por qué existe?
-
-Para que un servidor sepa quién eres y te permita usar sus servicios, necesita autenticarte.
-
-Una **API Key** (llave de API) es una cadena secreta de caracteres alfanuméricos que actúa como una credencial digital privada. Imagínala como la contraseña maestra o el pasaporte que tu programa presenta en cada petición:
-
-- **Autenticación:** El proveedor confirma que la cuenta existe y está activa.
-- **Facturación y cuotas:** Cada vez que el modelo procesa texto (_tokens_), el proveedor descuenta saldo o verifica si estás dentro de tu límite gratuito.
-- **Protección contra abusos:** Permite limitar la cantidad de peticiones por minuto (_rate limits_).
-
-### La regla de oro de seguridad (¡Fundamental para Juniors!)
-
-> [!CAUTION]
-> **NUNCA subas una API Key a GitHub ni la escribas directamente en el código fuente (`hardcoding`).** Existen bots que escanean repositorios públicos en segundos para robar claves y gastar tu saldo.
-
-**La forma profesional de manejarla:**
-
-1. Guarda la clave en una variable de entorno en tu máquina o en un archivo local `.env`.
-2. Agrega `.env` a tu archivo `.gitignore` para que Git jamás lo rastree.
-3. En tu código, léela con `process.env.OPENROUTER_API_KEY` (en Node/TypeScript) o `os.environ["OPENROUTER_API_KEY"]` (en Python).
-
----
-
-## 3. ¿Cómo se consigue una API Key en OpenRouter paso a paso?
-
-1. Ve al sitio oficial de [OpenRouter](https://openrouter.ai).
-2. Haz clic en **Sign In** (puedes entrar directamente con tu cuenta de GitHub o Google).
-3. En la esquina superior derecha, abre tu perfil y haz clic en **Keys** (o visita `openrouter.ai/keys`).
-4. Haz clic en **Create Key**.
-5. Asígnale un nombre descriptivo (por ejemplo: `mi-agente-de-codigo`) y confirma.
-6. **Copia la clave de inmediato** (suele empezar por `sk-or-v1-...`). Por seguridad, OpenRouter no te la volverá a mostrar completa.
-7. Guárdala en un gestor de contraseñas seguro o en tu entorno local.
-
----
-
-## 4. ¿Qué es un Enrutador de Modelos y por qué usamos OpenRouter?
-
-Imagina que viajas por el mundo y cada país tiene un enchufe eléctrico con forma distinta. Sería agotador comprar un cargador nuevo en cada frontera. Lo ideal es llevar un **adaptador universal**.
-
-Eso es exactamente un **Enrutador de Modelos (Model Router)**:
-
-### El problema de conectarse directamente a un solo proveedor
-
-Si programas tu agente llamando directamente a OpenAI:
-
-- Usas el SDK de OpenAI y pagas a OpenAI.
-- Si mañana sale Claude 3.5 Sonnet de Anthropic y es mucho mejor programando, tienes que registrarte en Anthropic, configurar otra tarjeta de crédito, aprender otro SDK y reescribir la mitad de tu código.
-- Si la API de OpenAI se cae, tu agente deja de funcionar.
-
-### La ventaja de OpenRouter
-
-OpenRouter es una pasarela y conmutador unificado:
-
-- **Una sola cuenta y una sola API Key:** Con la misma clave puedes acceder a modelos de **Anthropic** (Claude), **OpenAI** (GPT-4o), **DeepSeek** (V3, R1), **Meta** (Llama 3), **Google** (Gemini) y **Mistral**.
-- **Cero bloqueo de proveedor (_Vendor Lock-in_):** Cambiar de modelo en tu agente solo requiere cambiar una palabra en la configuración:
-  - `"anthropic/claude-3.5-sonnet"`
-  - `"deepseek/deepseek-chat"`
-  - `"openai/gpt-4o"`
-- **Modelos gratuitos para aprender:** OpenRouter ofrece modelos con terminación `:free` (como `meta-llama/llama-3.3-70b-instruct:free`) que puedes usar sin gastar dinero mientras desarrollas y practicas.
-- **Enrutamiento por disponibilidad (_Fallback_):** Si un proveedor tiene alta latencia o está caído, OpenRouter puede redirigir la solicitud automáticamente a otro proveedor compatible.
-
----
-
-## 5. ¿Qué es un SDK vs hacer peticiones HTTP directas?
-
-Para hablar con OpenRouter tienes dos opciones:
-
-### Opción A: Petición HTTP directa (`fetch` o `requests`)
-
-Haces una solicitud POST a `https://openrouter.ai/api/v1/chat/completions` enviando una cabecera `Authorization: Bearer TU_API_KEY` y un cuerpo JSON con el modelo y los mensajes. Es transparente y no requiere librerías externas.
-
-### Opción B: Usar un SDK cliente
-
-Un **SDK** (_Software Development Kit_) es una librería de código que empaqueta las llamadas HTTP, maneja automáticamente la serialización de JSON, gestiona reintentos en caso de cortes de red y te da autocompletado de tipos en tu editor de código.
-
-La gran ventaja de OpenRouter es que adopta el formato estándar de **OpenAI Chat Completions**. Esto significa que puedes usar la librería oficial `openai` en cualquier lenguaje simplemente cambiando la URL base (`baseURL`):
-
-```typescript
-import OpenAI from "openai";
-
-const client = new OpenAI({
-  baseURL: "https://openrouter.ai/api/v1",
-  apiKey: process.env.OPENROUTER_API_KEY,
-});
+```sh
+agent "La función add de calc.py resta en lugar de sumar. Corrígela."
 ```
 
-```python
-import os
-from openai import OpenAI
+Al terminar, tu agente habrá leído `calc.py`, aplicado un parche quirúrgico y escrito en la terminal un resumen como `Fixed add() in calc.py`.
 
-client = OpenAI(
-    base_url="https://openrouter.ai/api/v1",
-    api_key=os.environ["OPENROUTER_API_KEY"]
-)
+> **Esta es una etapa de lectura.** No tiene pruebas: no necesitas ejecutar `shipcode test` ni `shipcode submit`. Léela para entender el protocolo que vas a programar y, al terminar, usa **Marcar como leída y continuar**. La siguiente etapa, _Primera petición a Chat Completions_, es la primera con código.
+
+## 1. Un modelo de lenguaje es un servicio HTTP
+
+Un **LLM** (_Large Language Model_) es un modelo estadístico que, dada una conversación, genera la continuación más probable. Para ti, como programador, es un **endpoint HTTP**: le envías una petición `POST` con un cuerpo JSON y recibes un JSON de vuelta. No hay estado en el servidor: **cada petición incluye la conversación completa**.
+
+En este proyecto usas la API [Chat Completions](https://openrouter.ai/docs/api/reference/overview "Formato de petición y respuesta compatible con OpenAI que expone OpenRouter"), el formato más extendido: lo hablan OpenRouter, OpenAI y muchos servidores locales compatibles.
+
+### La petición
+
+Se envía a `POST {base}/chat/completions`, con las cabeceras `Content-Type: application/json` y, si tienes una key, `Authorization: Bearer <key>`. El cuerpo tiene tres campos:
+
+```json
+{
+  "model": "openai/gpt-4o-mini",
+  "messages": [
+    { "role": "system", "content": "You are a coding agent..." },
+    { "role": "user", "content": "Fix the add function in calc.py" }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "read_file",
+        "description": "Read a text file from the workspace...",
+        "parameters": {
+          "type": "object",
+          "properties": { "path": { "type": "string" } },
+          "required": ["path"]
+        }
+      }
+    }
+  ]
+}
 ```
 
+- `model`: identificador del modelo, por ejemplo `openai/gpt-4o-mini`.
+- `messages`: la conversación en orden. Cada mensaje tiene un **rol**:
+  - `system`: instrucciones permanentes del agente (quién es y cómo trabajar).
+  - `user`: la tarea que escribió la persona.
+  - `assistant`: lo que respondió el modelo en turnos anteriores.
+  - `tool`: el resultado de una herramienta que ejecutó tu programa.
+- `tools`: las funciones que el modelo puede pedir, descritas con [JSON Schema](https://json-schema.org/understanding-json-schema/reference/object "Vocabulario JSON para describir la forma de un objeto: propiedades, tipos y campos obligatorios").
+
+### La respuesta
+
+Una respuesta exitosa (HTTP 200) trae, entre otros campos, una lista `choices`. Tu agente solo necesita `choices[0].message`:
+
+```json
+{
+  "id": "gen-1767225600-a1",
+  "object": "chat.completion",
+  "model": "openai/gpt-4o-mini",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "Hello! I am ready to help with your code."
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": { "prompt_tokens": 52, "completion_tokens": 11, "total_tokens": 63 }
+}
+```
+
+Si `message` solo trae texto en `content`, esa es la **respuesta final**: tu agente la imprime y termina. Si el estado HTTP no es 2xx, el cuerpo suele traer un error como `{"error":{"code":401,"message":"No auth credentials found"}}` ([errores de OpenRouter](https://openrouter.ai/docs/api/reference/errors-and-debugging "Códigos de estado y forma del objeto error que devuelve OpenRouter")).
+
+## 2. Llamadas a herramientas: cómo «actúa» el modelo
+
+El modelo no puede abrir archivos. Lo que hace es **pedirle a tu programa** que ejecute una de las herramientas declaradas. En ese caso, `message` no trae texto final sino `tool_calls`:
+
+```json
+{
+  "role": "assistant",
+  "content": null,
+  "tool_calls": [
+    {
+      "id": "call_1",
+      "type": "function",
+      "function": {
+        "name": "read_file",
+        "arguments": "{\"path\":\"calc.py\"}"
+      }
+    }
+  ]
+}
+```
+
+Fíjate en tres detalles que causan la mayoría de los errores:
+
+1. `arguments` es una **cadena** que contiene JSON, no un objeto: tienes que decodificarla.
+2. Cada llamada tiene un `id`. Tu respuesta debe citarlo en `tool_call_id`.
+3. `content` puede ser `null`, o traer un texto como «Primero leo el archivo» junto con las llamadas.
+
+Tu programa ejecuta la herramienta y vuelve a llamar al modelo con la conversación ampliada: primero **el mensaje del asistente tal como llegó** y después **un mensaje `tool` por cada llamada**, en el mismo orden:
+
+```json
+{
+  "model": "openai/gpt-4o-mini",
+  "messages": [
+    { "role": "system", "content": "You are a coding agent..." },
+    { "role": "user", "content": "Fix the add function in calc.py" },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "id": "call_1",
+          "type": "function",
+          "function": {
+            "name": "read_file",
+            "arguments": "{\"path\":\"calc.py\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_1",
+      "content": "1: def add(a, b):\n2:     return a - b\n"
+    }
+  ],
+  "tools": []
+}
+```
+
+(En el ejemplo `tools` aparece vacío por brevedad; en tu agente se envía la lista completa **en cada petición**, como pide la [guía de tool calling](https://openrouter.ai/docs/guides/features/tool-calling "Guía oficial de OpenRouter: declarar herramientas, recibir tool_calls y devolver resultados").)
+
+```mermaid
 ---
-
-## 6. La estructura de una conversación con el modelo
-
-En el estándar de Chat Completions, una conversación se representa como un arreglo de mensajes con cuatro roles principales:
-
-1. `system`: Las instrucciones permanentes que definen quién es el agente, qué puede hacer y cómo debe responder.
-2. `user`: La petición o instrucción que escribe el desarrollador humano (ej. _"Corrige el bug en math.py"_).
-3. `assistant`: Las respuestas que genera el modelo de lenguaje. Aquí el modelo puede incluir su razonamiento (_Thought_) o una llamada a herramienta (_Tool Call_).
-4. `tool`: La respuesta u **observación** que nuestro programa le devuelve al modelo tras ejecutar la herramienta solicitada en el disco.
-
+title: Una tarea que necesita una herramienta
 ---
+sequenceDiagram
+  participant P as Persona
+  participant A as agent
+  participant M as Modelo
+  participant F as Archivos
+  P->>A: agent "Fix calc.py"
+  A->>M: POST chat/completions con system, user y tools
+  M-->>A: tool_calls read_file calc.py con id call_1
+  A->>F: lee calc.py
+  F-->>A: contenido
+  A->>M: POST con assistant y tool call_1
+  M-->>A: content Fixed add
+  A-->>P: imprime Fixed add
+```
+
+## 3. El ciclo del agente (ReAct)
+
+El patrón **ReAct** (_Reason + Act_) describe este ciclo: el modelo **razona** sobre la tarea, **actúa** pidiendo una herramienta, **observa** el resultado y vuelve a razonar. Con la API de herramientas, el ciclo de tu agente es:
+
+1. Enviar la conversación y las herramientas.
+2. Si la respuesta trae `tool_calls`, ejecutarlas, añadir el mensaje del asistente y los resultados, y volver al paso 1.
+3. Si trae solo texto, imprimirlo: es la respuesta final.
+4. Si se alcanza un límite de pasos sin respuesta final, detenerse con error. Un modelo real puede insistir en pedir herramientas; el límite protege tu tiempo y tu saldo.
+
+Los errores de una herramienta (archivo inexistente, parche ambiguo) **no detienen al agente**: se devuelven al modelo como texto que empieza con `error:` para que corrija su siguiente intento. Solo los fallos de comunicación (HTTP, red, respuesta inválida) terminan el programa.
+
+## 4. API keys y variables de entorno
+
+Una **API key** es una credencial secreta que identifica tu cuenta ante el proveedor: sirve para autenticarte, cobrar el uso y aplicar límites. Trátala como una contraseña:
+
+- Nunca la escribas en el código ni la subas a un repositorio. Hay bots que buscan keys en repositorios públicos.
+- Guárdala en una variable de entorno (`export OPENROUTER_API_KEY=...` en tu terminal) o en un archivo `.env` incluido en `.gitignore`.
+- Léela desde tu programa con la [API de variables de entorno](ref:env "Python: os.environ · TypeScript: process.env") de tu lenguaje.
+
+**Para este proyecto la key es opcional.** Las pruebas nunca usan internet ni credenciales. Solo la necesitas si quieres probar tu agente con un modelo real. Para obtenerla: entra a [openrouter.ai](https://openrouter.ai), inicia sesión, abre **Keys**, pulsa **Create Key** y cópiala (empieza con `sk-or-v1-`; no se vuelve a mostrar completa).
+
+## 5. OpenRouter: un enrutador de modelos
+
+[OpenRouter](https://openrouter.ai/docs/quickstart "Inicio rápido de OpenRouter: base URL, autenticación y primera petición") es un **enrutador**: una sola cuenta, una sola key y una sola API (compatible con OpenAI) para modelos de muchos proveedores. Cambiar de modelo es cambiar una cadena: `openai/gpt-4o-mini` por el identificador de otro proveedor que elijas en su [catálogo de modelos](https://openrouter.ai/models "Lista vigente de modelos, precios y capacidades como el soporte de herramientas"). Su base URL es `https://openrouter.ai/api/v1`.
+
+Como la API es compatible con OpenAI, tu agente también funciona contra otros servidores compatibles cambiando la base URL. Eso es justo lo que hacen las pruebas: apuntan tu agente a un servidor local.
+
+Existen SDKs que envuelven esta API, pero en este proyecto harás las peticiones HTTP tú mismo con el [cliente HTTP de la biblioteca estándar](ref:http-client "Python: urllib.request · TypeScript: fetch"). Así ves cada byte del protocolo y no necesitas dependencias.
+
+## 6. El contrato de tu programa
+
+Este es el destino; cada etapa construye una parte.
+
+| Elemento              | Contrato                                                                              |
+| --------------------- | ------------------------------------------------------------------------------------- |
+| Uso                   | `agent "<tarea>"`: exactamente un argumento no vacío                                  |
+| Workspace             | el directorio actual; las herramientas no pueden salir de él                          |
+| `OPENROUTER_BASE_URL` | raíz de la API; por omisión `https://openrouter.ai/api/v1`                            |
+| `OPENROUTER_API_KEY`  | si existe, se envía como `Authorization: Bearer <key>`                                |
+| `OPENROUTER_MODEL`    | por omisión `openai/gpt-4o-mini`                                                      |
+| `AGENT_MAX_STEPS`     | máximo de peticiones al modelo; por omisión `10`                                      |
+| stdout                | solo la respuesta final, seguida de un salto de línea                                 |
+| stderr                | diagnósticos; los errores empiezan con `error:`                                       |
+| Código de salida      | `0` respuesta final · `1` fallo de red, HTTP, respuesta o límite · `2` uso incorrecto |
+
+## 7. Cómo se prueba sin un modelo real
+
+Las respuestas de un modelo real cambian y cuestan dinero, así que las pruebas usan un **modelo falso** incluido en tu plantilla (`harness/`). Cada prueba es un pequeño script `sh` que:
+
+1. encola con `model-reply` las respuestas HTTP exactas que «dará el modelo»;
+2. crea archivos de ejemplo y ejecuta `agent "..."` en un workspace temporal, con `OPENROUTER_BASE_URL` apuntando al modelo falso en `127.0.0.1`;
+3. imprime lo que recibió el modelo falso con `model-requests` y el estado de los archivos con `cat`.
+
+Así se comprueba tu agente de verdad: peticiones HTTP reales, archivos reales y el contrato exacto de mensajes, sin credenciales ni internet. El README de tu plantilla explica el arnés y cómo ejecutar un escenario a mano.
 
 ## El camino por delante
 
-En las siguientes etapas construirás paso a paso el corazón de este sistema:
+1. **Primera petición a Chat Completions**: la CLI, la configuración, el `POST` y la respuesta final.
+2. **Declarar herramientas**: el arreglo `tools` con JSON Schema.
+3. **read_file**: la primera ronda de herramienta, con `tool_call_id`.
+4. **write_file** y 5. **patch_file**: crear y editar archivos de forma segura.
+5. **Despachador**: varias llamadas por turno y argumentos inválidos.
+6. **El ciclo del agente**: varios turnos y el límite de pasos.
 
-1. Definirás los esquemas de herramientas para que el modelo entienda qué funciones puede invocar.
-2. Construirás herramientas seguras de lectura, escritura y parcheo quirúrgico de código.
-3. Diseñarás el despachador de herramientas (_Tool Dispatcher_).
-4. Orquestarás el ciclo autónomo ReAct que convierte un modelo de lenguaje en un agente de desarrollo real.
+## Cómo continuar
+
+1. Marca esta etapa con **Marcar como leída y continuar**.
+2. Abre la etapa _Primera petición a Chat Completions_ y prepara la plantilla de tu lenguaje. Su README indica los requisitos (Python 3 o Node.js 22.18+, y un shell POSIX).
+3. Ejecuta `shipcode test`: al principio todo falla con `error: implementa el agente...`. Es lo esperado; a partir de ahí, cada etapa convierte algunas pruebas en verdes.

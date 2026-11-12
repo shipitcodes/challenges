@@ -1,12 +1,10 @@
 {
-  "title": "Tool Declarations in Standard OpenRouter / OpenAI Format",
-  "summary": "Implement tool schema generation in JSON Schema format compatible with OpenRouter and OpenAI function calling APIs.",
+  "title": "Declaring Tools with JSON Schema",
+  "summary": "Send the tools array with the exact read_file, write_file, and patch_file schemas in every request, so the model knows which actions it can ask your agent for.",
   "testLabels": {
-    "schema-read-file": "Generates the standard function schema for the read_file tool",
-    "schema-write-file": "Generates the standard function schema for the write_file tool",
-    "schema-patch-file": "Generates the standard function schema for the patch_file tool",
-    "reject-unknown-tool": "Rejects schema requests for unregistered tools",
-    "reject-unknown-op": "Rejects operations other than tool_schema",
-    "reject-malformed-json": "Rejects malformed JSON input"
+    "declares-three-tools": "Declares read_file, write_file, and patch_file in that order",
+    "read-file-schema": "Sends the exact read_file schema",
+    "write-file-schema": "Sends the exact write_file schema",
+    "patch-file-schema": "Sends the exact patch_file schema"
   }
 }

@@ -1,7 +1,8 @@
 {
   "stableKey": "write-file",
   "slug": "write-file",
-  "position": 4,
+  "position": 5,
   "milestoneKey": "herramientas-del-workspace",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }

@@ -1,15 +1,14 @@
 {
-  "title": "Tool Dispatcher and Execution Protocol",
-  "summary": "Unify execution of read_file, write_file, and patch_file behind a dispatcher that converts execution failures into recoverable observations.",
+  "title": "A Robust Tool Dispatcher",
+  "summary": "Generalize tool execution: several calls per turn in order, each with its own answer, and recoverable errors for unknown tools and invalid arguments.",
   "testLabels": {
-    "dispatch-read-file": "Dispatches read_file tool and returns line-numbered observation",
-    "dispatch-write-file": "Dispatches write_file and returns updated workspace",
-    "dispatch-patch-file": "Dispatches patch_file and applies replacement to workspace",
-    "dispatch-read-missing-file": "Returns missing file error as a recoverable agent observation",
-    "dispatch-patch-ambiguous": "Returns ambiguous match error as a recoverable agent observation",
-    "dispatch-patch-not-found": "Returns string not found error as a recoverable agent observation",
-    "reject-unsupported-tool": "Rejects invocations of tools unrecognized by the protocol",
-    "reject-unknown-op": "Rejects operations other than dispatch",
-    "reject-malformed-json": "Rejects malformed JSON input"
+    "runs-calls-in-order": "Runs several calls from one turn in order, one answer per id",
+    "keeps-assistant-content": "Keeps the text that accompanies tool_calls in the history",
+    "reports-unknown-tool": "Returns an error to the model for an unknown tool",
+    "rejects-non-object-arguments": "Refuses arguments that are not a JSON object",
+    "reports-missing-required-argument": "Reports the first missing required argument",
+    "reports-wrong-argument-types": "Reports wrongly typed arguments: text, number, boolean, or decimal",
+    "treats-null-as-omitted": "Treats null in an optional argument as omitted",
+    "continues-after-failed-call": "One failure does not prevent the other calls in the turn"
   }
 }

@@ -1,15 +1,13 @@
 {
-  "title": "The Autonomous ReAct Loop",
-  "summary": "Orchestrate the complete loop of reasoning, tool execution, workspace updating, and controlled termination.",
+  "title": "The Agent Loop and Its Step Limit",
+  "summary": "Close the ReAct loop: repeat request, tools, and results over several turns until the final answer, with an AGENT_MAX_STEPS limit that stops the agent safely.",
   "testLabels": {
-    "agent-completes-in-one-step": "Finishes immediately when model executes finish action",
-    "agent-reads-then-finishes": "Inspects files via read_file before concluding the task",
-    "agent-reads-patches-and-finishes": "Executes full read, patch, and completion workflow",
-    "agent-creates-file-and-finishes": "Creates files in workspace and concludes cleanly",
-    "agent-recovers-from-failed-tool": "Allows model to recover from tool execution errors in subsequent turns",
-    "agent-exceeds-max-steps": "Stops execution cleanly when max steps limit is reached",
-    "reject-missing-task": "Rejects requests lacking a task description",
-    "reject-unknown-op": "Rejects operations other than run_agent",
-    "reject-malformed-json": "Rejects malformed JSON input"
+    "fixes-bug-in-several-steps": "Chains reading, patching, and verifying until the final answer",
+    "builds-feature-end-to-end": "Combines several tools over several turns to complete a task",
+    "stops-at-step-limit": "Stops with status 1 when it reaches AGENT_MAX_STEPS",
+    "default-step-limit-is-ten": "Without AGENT_MAX_STEPS, stops after 10 requests",
+    "answers-within-limit-of-one": "With AGENT_MAX_STEPS=1, accepts a direct answer and stops at a tool call",
+    "rejects-invalid-step-limit": "Refuses an invalid AGENT_MAX_STEPS with status 2 and no requests",
+    "keeps-changes-after-http-error": "An HTTP error mid-loop exits with 1 and keeps the changes"
   }
 }

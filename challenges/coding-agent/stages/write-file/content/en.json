@@ -1,15 +1,12 @@
 {
-  "title": "File Creation and Writing",
-  "summary": "Implement the agent ability to create new files and overwrite existing files in the workspace.",
+  "title": "Creating and Replacing Files: write_file",
+  "summary": "Implement write_file: create files and missing directories in the real workspace, replace the whole content with the exact bytes, and refuse to write outside the workspace.",
   "testLabels": {
-    "write-new-file": "Creates a new file in an empty workspace",
-    "write-overwrite-file": "Overwrites the content of an existing file",
-    "write-multiline-content": "Writes content spanning multiple lines",
-    "write-nested-path": "Creates files with nested relative directory paths",
-    "write-empty-content": "Allows creating files with empty content",
-    "preserve-existing-files": "Preserves other workspace files without side effects",
-    "reject-missing-path": "Rejects requests lacking a valid file path",
-    "reject-unknown-op": "Rejects operations other than write_file",
-    "reject-malformed-json": "Rejects inputs with malformed JSON syntax"
+    "creates-new-file": "Creates a file and answers File written",
+    "overwrites-existing-file": "Replaces the previous content completely",
+    "creates-parent-directories": "Creates the missing parent directories",
+    "writes-exact-content": "Writes the exact UTF-8 bytes without adding a final newline",
+    "writes-empty-file": "Creates an empty file",
+    "refuses-paths-outside-workspace": "Does not write outside the workspace"
   }
 }

@@ -1,5 +1,5 @@
 {
-  "title": "Qué es un modelo, API Keys y por qué usamos OpenRouter",
-  "summary": "Aprende los conceptos esenciales antes de escribir código: modelos de lenguaje, cómo conseguir y proteger una API key, qué es un enrutador de modelos y cómo OpenRouter simplifica el desarrollo.",
+  "title": "Cómo habla un agente con un modelo",
+  "summary": "Entiende el protocolo antes de programar: la API Chat Completions, los roles de los mensajes, las llamadas a herramientas con tool_call_id, el ciclo ReAct, las API keys y cómo se prueba tu agente con un modelo falso local.",
   "testLabels": {}
 }

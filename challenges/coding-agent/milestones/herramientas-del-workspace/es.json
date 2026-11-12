@@ -1,4 +1,4 @@
 {
-  "title": "Herramientas del Espacio de Trabajo",
-  "description": "Implementa las herramientas con las que el agente inspecciona y modifica el código: lectura con números de línea, creación de archivos y parches quirúrgicos."
+  "title": "Herramientas del espacio de trabajo",
+  "description": "Atiende las llamadas a herramientas del modelo sobre archivos reales: lectura con números de línea, creación de archivos y parches quirúrgicos, siempre dentro del workspace."
 }

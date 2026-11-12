@@ -1,86 +1,151 @@
 ## Cómo sabe el modelo qué herramientas existen
 
-Un modelo de lenguaje no puede adivinar qué funciones programaste en tu aplicación. Para que el modelo pueda invocar una herramienta, debes enviarle una descripción estructurada usando el estándar **JSON Schema**.
+Tu agente ya envía la tarea y muestra la respuesta. Ahora le dices al modelo **qué puede pedirte**. Un modelo no ve tu código: solo conoce las herramientas que declaras en el campo `tools` de cada petición. Con esa lista decide si contesta con texto o si pide, por ejemplo, leer un archivo.
 
-En la API de OpenRouter y OpenAI, las herramientas se envían dentro de un arreglo llamado `tools`, donde cada herramienta tiene la forma:
+En esta etapa no ejecutas ninguna herramienta todavía; solo las declaras. Las implementarás una por una en las etapas siguientes.
+
+## Anatomía de una declaración
+
+Cada herramienta es un objeto con `"type": "function"` y un objeto `function` con tres campos:
+
+- `name`: el identificador que el modelo usará en `tool_calls` (`read_file`).
+- `description`: texto para el modelo. Es parte del «prompt»: una buena descripción explica qué hace la herramienta y cómo usarla bien (por ejemplo, que `old_str` se copia sin los números de línea).
+- `parameters`: un [esquema JSON de objeto](https://json-schema.org/understanding-json-schema/reference/object "properties describe cada campo; required lista los obligatorios"). `properties` describe cada argumento con su [tipo](https://json-schema.org/understanding-json-schema/reference/type "string, integer, number, boolean, object, array o null") y `required` lista los obligatorios. Los demás son opcionales.
+
+El modelo genera los argumentos siguiendo ese esquema y los envía como una cadena JSON en `function.arguments`. El esquema es una guía para el modelo, no una garantía: en la etapa del despachador validarás lo que llegue.
+
+## El contrato de esta etapa
+
+Desde ahora, **cada** petición incluye el campo `tools` con exactamente este arreglo: tres herramientas, en este orden y con estos textos. Tu cuerpo queda con `model`, `messages` y `tools`. No añadas `stream`: tu agente espera una respuesta JSON completa, no un flujo de eventos.
 
 ```json
-{
-  "type": "function",
-  "function": {
-    "name": "nombre_de_la_herramienta",
-    "description": "Explicación clara de qué hace la herramienta",
-    "parameters": {
-      "type": "object",
-      "properties": {
-        "parametro_1": { "type": "string", "description": "Para qué sirve" }
-      },
-      "required": ["parametro_1"]
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "read_file",
+      "description": "Read a text file from the workspace. Returns its lines numbered as 'N: text'. Use start_line and end_line (1-based, inclusive) to read only part of it.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "File path relative to the workspace root"
+          },
+          "start_line": {
+            "type": "integer",
+            "description": "First line to return (1-based, inclusive)"
+          },
+          "end_line": {
+            "type": "integer",
+            "description": "Last line to return (1-based, inclusive)"
+          }
+        },
+        "required": ["path"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "write_file",
+      "description": "Create a file or replace its whole content. Parent directories are created as needed.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "File path relative to the workspace root"
+          },
+          "content": {
+            "type": "string",
+            "description": "Complete new content of the file"
+          }
+        },
+        "required": ["path", "content"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "patch_file",
+      "description": "Replace one exact, unique occurrence of old_str with new_str in a file. Copy old_str from the file without the line-number prefixes.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "File path relative to the workspace root"
+          },
+          "old_str": {
+            "type": "string",
+            "description": "Exact text to replace; it must appear exactly once"
+          },
+          "new_str": {
+            "type": "string",
+            "description": "Replacement text"
+          }
+        },
+        "required": ["path", "old_str", "new_str"]
+      }
     }
   }
-}
+]
 ```
 
-Al ver esta descripción, el modelo aprende los nombres de los parámetros y qué tipos de datos debe generar cuando decide usar la herramienta.
+Puedes copiar el arreglo tal cual como constante de tu programa. El orden de las claves dentro de cada objeto no importa, pero sí el orden de los elementos de los arreglos (`tools` y cada `required`) y cada carácter de los textos.
 
-### El protocolo de entrada y salida
+Nada más cambia: la respuesta de texto se imprime igual que en la etapa anterior.
 
-Tu programa leerá por stdin un objeto JSON solicitando el esquema de una herramienta:
+## Ejemplo
 
-```json
-{
-  "op": "tool_schema",
-  "tool": "read_file"
-}
+```sh
+model-reply <<'JSON'
+{"choices":[{"index":0,"message":{"role":"assistant","content":"Done."},"finish_reason":"stop"}]}
+JSON
+agent "Say done"
+model-requests tools
+model-requests tools write_file
 ```
 
-Y emitirá en stdout el JSON compacto ordenado alfabéticamente con la declaración de la función solicitada.
+Salida esperada:
 
-#### 1. `read_file`
+```text
+Done.
+request 1: read_file, write_file, patch_file
+request 1: read_file, write_file, patch_file
+  {"function":{"description":"Create a file or replace its whole content. Parent directories are created as needed.","name":"write_file","parameters":{"properties":{"content":{"description":"Complete new content of the file","type":"string"},"path":{"description":"File path relative to the workspace root","type":"string"}},"required":["path","content"],"type":"object"}},"type":"function"}
+```
 
-- `name`: `"read_file"`
-- `description`: `"Lee el contenido de un archivo con numeración de líneas y soporte de rangos."`
-- `parameters.properties`:
-  - `path`: `{"type": "string", "description": "Ruta relativa del archivo"}`
-  - `start_line`: `{"type": "integer", "description": "Línea inicial inclusiva (1-indexada)"}`
-  - `end_line`: `{"type": "integer", "description": "Línea final inclusiva (1-indexada)"}`
-- `parameters.required`: `["path"]`
+`model-requests tools` imprime los nombres declarados en cada petición; con un nombre, imprime además el JSON completo de esa herramienta con las claves ordenadas alfabéticamente (por eso `function` aparece antes que `type`).
 
-#### 2. `write_file`
+## Cómo probarlo localmente
 
-- `name`: `"write_file"`
-- `description`: `"Crea o sobreescribe un archivo en el espacio de trabajo."`
-- `parameters.properties`:
-  - `path`: `{"type": "string", "description": "Ruta relativa del archivo a crear o sobreescribir"}`
-  - `content`: `{"type": "string", "description": "Contenido completo a escribir en el archivo"}`
-- `parameters.required`: `["content", "path"]`
+```sh
+sh harness/run.sh <<'EOF'
+model-reply <<'JSON'
+{"choices":[{"index":0,"message":{"role":"assistant","content":"Done."},"finish_reason":"stop"}]}
+JSON
+agent "Say done"
+model-requests tools read_file
+model-requests tools patch_file
+EOF
+```
 
-#### 3. `patch_file`
+Compara cada línea con el arreglo de arriba y ejecuta `shipcode test`. Las pruebas de la etapa anterior deben seguir pasando.
 
-- `name`: `"patch_file"`
-- `description`: `"Aplica una edición quirúrgica sustituyendo una ocurrencia única de texto."`
-- `parameters.properties`:
-  - `path`: `{"type": "string", "description": "Ruta relativa del archivo a editar"}`
-  - `old_str`: `{"type": "string", "description": "Texto exacto a buscar y reemplazar (debe ser único)"}`
-  - `new_str`: `{"type": "string", "description": "Nuevo texto de reemplazo"}`
-- `parameters.required`: `["new_str", "old_str", "path"]`
+## Si una prueba falla
 
-### Casos de error
+- `request 1: no tools`: no añadiste el campo o lo pusiste dentro de otro objeto.
+- Los nombres salen en otro orden: el arreglo `tools` debe seguir el orden `read_file`, `write_file`, `patch_file`.
+- `(no tool named read_file)`: el nombre está en otro lugar o mal escrito; va en `function.name`.
+- El JSON difiere en una palabra o un punto: copia las descripciones exactas; un error de tecleo basta para fallar.
+- `"required":["content","path"]`: el orden de `required` también se compara.
 
-Si la herramienta solicitada no es una de las tres anteriores, si la operación no es `"tool_schema"` o si el JSON es inválido:
+## Criterios de aceptación
 
-- Escribe un mensaje con `error` en stderr y termina con código de salida `1`.
-
-### Criterios de aceptación
-
-- Devuelve esquemas conformes a la especificación estándar de funciones.
-- Las propiedades y requerimientos corresponden exactamente a cada herramienta.
-- Rechaza herramientas desconocidas y JSON mal formado con código 1.
-
-## Cómo empezar y comprobar tu avance
-
-Abre el README de la plantilla de tu lenguaje y ejecuta desde su raíz el comando `build` de `shipcode.yml`, si existe, seguido de `run`. La plantilla está incompleta: al principio debe fallar con un diagnóstico de implementación pendiente. Después de desarrollar esta etapa, usa `shipcode test`; conserva los comportamientos de las etapas anteriores y usa `shipcode submit` cuando pasen.
-
-Puedes usar una biblioteca JSON para el sobre de entrada y salida. Esa biblioteca no debe resolver el algoritmo del proyecto. Si tu lenguaje no incluye JSON, añade una dependencia documentada y ajusta el comando build de shipcode.yml; comprueba la instalación en una carpeta limpia.
-
-Los fragmentos con `Math`, `.shift()` o notación similar expresan ideas de algoritmo; no requieren JavaScript. Adáptalos a los tipos y bibliotecas de tu lenguaje. Un byte no equivale siempre a un carácter: en formatos binarios cuenta bytes y declara la codificación.
+- Cada petición declara `read_file`, `write_file` y `patch_file`, en ese orden.
+- `read_file` tiene el esquema exacto: `path` obligatorio, `start_line` y `end_line` enteros opcionales.
+- `write_file` tiene el esquema exacto: `path` y `content` obligatorios.
+- `patch_file` tiene el esquema exacto: `path`, `old_str` y `new_str` obligatorios.

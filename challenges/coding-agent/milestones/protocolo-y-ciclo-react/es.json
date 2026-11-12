@@ -1,4 +1,4 @@
 {
-  "title": "Protocolo de Ejecución y Ciclo ReAct",
-  "description": "Unifica las herramientas en un despachador que aísla errores de ejecución y orquesta el ciclo de razonamiento y acción autónomo."
+  "title": "Despacho de herramientas y ciclo ReAct",
+  "description": "Haz robusto el despacho ante llamadas múltiples y argumentos inválidos, y cierra el ciclo autónomo con varios turnos, historial completo y un límite de pasos."
 }

@@ -1,15 +1,16 @@
 {
-  "title": "Surgical Search-and-Replace Patching",
-  "summary": "Implement the agent patching mechanism, replacing exact substrings and rejecting ambiguous or non-existent matches.",
+  "title": "Surgical Editing: patch_file",
+  "summary": "Implement patch_file: replace a single exact match of old_str literally, keep the rest of the file byte for byte, and tell the model why an ambiguous or missing patch is refused.",
   "testLabels": {
-    "patch-single-line": "Replaces a specific single line of code",
-    "patch-multiline-block": "Applies a patch across a multiline block",
-    "patch-with-indentation": "Preserves indentation when replacing code blocks",
-    "patch-at-beginning": "Allows replacing the first line or header of the file",
-    "reject-old-str-not-found": "Rejects operation when old_str is not found in file",
-    "reject-ambiguous-match": "Rejects when old_str matches more than once to prevent ambiguous edits",
-    "reject-missing-file": "Rejects when target file does not exist in workspace",
-    "reject-unknown-op": "Rejects operations other than patch_file",
-    "reject-malformed-json": "Rejects malformed JSON input"
+    "replaces-unique-match": "Replaces the single match and answers File patched",
+    "replaces-multiline-block": "Replaces a multi-line block",
+    "deletes-with-empty-new-str": "Deletes the fragment when new_str is empty",
+    "inserts-replacement-literally": "Inserts new_str literally, including $ signs",
+    "preserves-crlf-line-endings": "Keeps the CRLF line endings in the rest of the file",
+    "reports-old-str-not-found": "Reports that old_str is absent and leaves the file untouched",
+    "reports-ambiguous-match": "Refuses an ambiguous old_str, saying how many times it appears",
+    "reports-missing-file": "Reports that the file to patch does not exist",
+    "rejects-empty-old-str": "Refuses an empty old_str",
+    "refuses-paths-outside-workspace": "Does not modify files outside the workspace"
   }
 }

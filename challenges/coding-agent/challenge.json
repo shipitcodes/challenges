@@ -4,8 +4,8 @@
   "difficulty": "beginner",
   "tags": ["agents", "openrouter", "llm", "tools", "react-loop", "cli"],
   "languages": ["python", "ts"],
-  "estimatedHours": 6,
-  "status": "soon",
+  "estimatedHours": 9,
+  "status": "beta",
   "publishedAt": "2026-09-08",
   "defaultLocale": "es"
 }

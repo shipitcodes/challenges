@@ -1,16 +1,18 @@
 {
-  "title": "Lectura de archivos con contexto de líneas",
-  "summary": "Implementa la herramienta de lectura del agente, formateando el contenido con numeración de líneas y permitiendo consultar rangos delimitados.",
+  "title": "Primera herramienta: read_file",
+  "summary": "Atiende la primera llamada a herramienta: ejecuta read_file sobre archivos reales del workspace, con números de línea, rangos y errores recuperables, y devuelve el resultado al modelo ligado a su tool_call_id.",
   "testLabels": {
-    "read-full-file": "Lee un archivo completo con numeración de líneas",
-    "read-range-lines": "Lee un rango específico de líneas",
-    "read-single-line": "Lee exactamente una línea del archivo",
-    "read-empty-file": "Maneja correctamente un archivo vacío",
-    "read-end-exceeds-total": "Ajusta el límite superior si supera las líneas totales",
-    "read-start-exceeds-total": "Devuelve contenido vacío si la línea inicial excede el archivo",
-    "read-nested-path": "Lee archivos ubicados en subdirectorios",
-    "reject-missing-file": "Rechaza la solicitud si el archivo no existe en el workspace",
-    "reject-unknown-op": "Rechaza operaciones distintas a read_file",
-    "reject-malformed-json": "Rechaza entradas con JSON mal formado"
+    "reads-whole-file": "Ejecuta read_file y devuelve el resultado ligado a su tool_call_id",
+    "resends-model-and-tools": "La segunda petición repite el modelo y las herramientas",
+    "reads-line-range": "Devuelve solo las líneas de start_line a end_line",
+    "reads-from-start-line": "Sin end_line lee hasta el final del archivo",
+    "clamps-end-line": "Recorta end_line a la última línea del archivo",
+    "reads-nested-path": "Lee archivos dentro de subdirectorios",
+    "reads-empty-file": "Responde (empty file) para un archivo vacío",
+    "reports-missing-file": "Devuelve al modelo el error de archivo inexistente y continúa",
+    "reports-start-past-end": "Informa un start_line posterior a la última línea",
+    "reports-invalid-range": "Informa un rango con end_line menor que start_line",
+    "refuses-parent-paths": "Rechaza rutas con .. que salen del workspace",
+    "refuses-absolute-paths": "Rechaza rutas absolutas"
   }
 }

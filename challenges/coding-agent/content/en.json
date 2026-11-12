@@ -1,24 +1,26 @@
 {
   "title": "Build your own coding agent",
-  "summary": "Build a coding agent from scratch. Connect models through OpenRouter, secure API keys, define tools and implement the autonomous ReAct loop.",
+  "summary": "Build a coding agent from scratch. Write a CLI that talks to models through OpenRouter's Chat Completions API, declares tools with JSON Schema, reads and patches real files, and runs the ReAct loop until the task is done.",
   "overview": [
-    "Project in preparation: we are completing and verifying the implementation path and its tests. The capabilities below describe the project goal; starting the project is not enabled yet.",
-    "Tools like Claude Code, Codex, Pi, and OpenCode are reshaping software engineering. For junior developers and beginners, they might feel like magic black boxes. In reality, their architecture rests on clean, approachable software principles: communicating with model APIs through a universal router like OpenRouter, defining tools with JSON schemas, and safely inspecting and editing code within an iterative loop.",
-    "In this project, you will build a coding agent runtime from the absolute fundamentals. You will understand what an API key is and how to protect it with environment variables, why model routers prevent vendor lock-in, how to structure tools with line context and surgical patching, and how to orchestrate the autonomous Reason-Act (ReAct) loop."
+    "Tools like Claude Code, Codex, Aider, and OpenCode are reshaping programming. From the outside they look like black boxes, but their core is a simple program: it sends the conversation to a model over HTTP, runs the tools the model asks for against your files, and sends the results back until it gets an answer.",
+    "In this project you build that program from scratch with the Python or TypeScript standard library: an agent \"task\" CLI that works in the current directory, speaks OpenRouter's Chat Completions protocol, declares the read_file, write_file, and patch_file tools, runs them safely against real files, and repeats the ReAct loop with a step limit.",
+    "You do not need an API key to make progress: every test starts a local fake model that serves exact protocol responses and records what your agent sent, so real HTTP requests, the message history, and the resulting files are checked without internet access. When you finish, exporting your OpenRouter key is all it takes to use your agent with a real model."
   ],
-  "whatYouBuild": "A CLI coding agent engine that declares OpenRouter/OpenAI-compatible tool schemas, inspects and edits code via surgical patching, dispatches structured tool calls, and drives the ReAct execution loop to completion.",
+  "whatYouBuild": "An agent \"task\" CLI that works in the current directory: it sends real HTTP requests to an OpenAI-compatible API (OpenRouter by default, configurable with OPENROUTER_BASE_URL, OPENROUTER_API_KEY, and OPENROUTER_MODEL), declares read_file, write_file, and patch_file with JSON Schema, runs the model's calls against real files without leaving the workspace, returns each result with its tool_call_id, and repeats until the final answer or AGENT_MAX_STEPS.",
   "whatYouLearn": [
-    "Foundations of language models, API key authentication, and environment variable security.",
-    "The purpose of a model router and why OpenRouter provides key advantages over single-provider lock-in.",
-    "Differences between raw HTTP requests and client SDKs (such as the OpenAI SDK configured with an OpenRouter baseURL).",
-    "Declaring function calling tool schemas using JSON Schema standards.",
-    "Line-aware workspace inspection and single-match search-and-replace surgical code editing.",
-    "Orchestrating the autonomous ReAct loop (Thought -> Action -> Observation -> Final Answer)."
+    "The anatomy of the Chat Completions API: roles, tools, tool_calls, and tool_call_id.",
+    "HTTP requests with the standard library and clear handling of HTTP and network errors.",
+    "Configuration through environment variables and safe handling of API keys.",
+    "Declaring tools with JSON Schema and validating the arguments the model generates.",
+    "Safe file tools: line-range reading, writing, and single-match patches confined to the workspace.",
+    "The ReAct loop with the full history, several calls per turn, and a step limit.",
+    "Testing a network client deterministically with a fake server that records requests."
   ],
-  "whyItMatters": "Demystifying AI makes you a stronger developer. Understanding how tools like Claude Code and Codex interact with workspaces empowers you to debug agent mistakes, craft better prompts, and build custom developer automations.",
+  "whyItMatters": "Understanding how an agent converses with the model and touches your files lets you debug its mistakes, write better instructions, decide which tools are safe to give it, and build your own automations on any compatible provider.",
   "prerequisites": [
-    "Basic programming experience in TypeScript or Python (variables, functions, objects/dictionaries).",
-    "Elementary familiarity with the command line terminal.",
-    "Basic understanding of JSON parsing and formatting."
+    "Basic programming in Python or TypeScript: functions, lists, dictionaries or objects, and exceptions.",
+    "Elementary use of the terminal and environment variables.",
+    "Reading and writing JSON.",
+    "Linux or macOS with Python 3 or Node.js 22.18 or newer and a POSIX shell. An OpenRouter account is optional: it is only needed to try your agent with a real model."
   ]
 }
