@@ -1,212 +1,80 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 10000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "Commit command capability contract",
-      "stdin": "{\"op\":\"commit-command\",\"fixture\":\"representative\"}\n",
+      "key": "first-commit",
+      "name": "root commit on main",
+      "stdin": "export GIT_AUTHOR_NAME='Ada Lovelace' GIT_AUTHOR_EMAIL='ada@example.com' GIT_AUTHOR_DATE='1700000000 +0000'\nexport GIT_COMMITTER_NAME='Ada Lovelace' GIT_COMMITTER_EMAIL='ada@example.com' GIT_COMMITTER_DATE='1700000000 +0000'\nmygit init\nprintf 'hello\\n' > hello.txt\nmkdir docs\nprintf '# Docs\\n' > docs/index.md\nmygit commit -m 'Initial commit'\ncat .git/refs/heads/main\nmygit cat-file -p \"$(mygit rev-parse HEAD)\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"commit-command\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\n[main (root-commit) 26fccfd] Initial commit\n26fccfdc7859f3bb6a5ab43a34047513141e6f77\ntree 410fdc7c774cd0d57a76b4ac567a51637549aa03\nauthor Ada Lovelace <ada@example.com> 1700000000 +0000\ncommitter Ada Lovelace <ada@example.com> 1700000000 +0000\n\nInitial commit\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "commit-command with minimal fixture",
-      "stdin": "{\"op\":\"commit-command\",\"fixture\":\"minimal\"}\n",
+      "key": "second-commit-links-parent",
+      "name": "child commit",
+      "stdin": "export GIT_AUTHOR_NAME='Ada Lovelace' GIT_AUTHOR_EMAIL='ada@example.com' GIT_AUTHOR_DATE='1700000000 +0000'\nexport GIT_COMMITTER_NAME='Ada Lovelace' GIT_COMMITTER_EMAIL='ada@example.com' GIT_COMMITTER_DATE='1700000000 +0000'\nmygit init\nprintf 'hello\\n' > hello.txt\nmygit commit -m 'Initial commit'\nprintf 'hello, world\\n' > hello.txt\nexport GIT_AUTHOR_DATE='1700000100 +0000' GIT_COMMITTER_DATE='1700000100 +0000'\nmygit commit -m 'Greet the world'\nmygit cat-file -p \"$(mygit rev-parse main)\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"commit-command\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\n[main (root-commit) 4158f7b] Initial commit\n[main b9f8773] Greet the world\ntree 82ad2dff9cb502d849a8e74f6a4f8f1291c173fc\nparent 4158f7b0386cc28ecd2c4b290d62d69b971739fd\nauthor Ada Lovelace <ada@example.com> 1700000100 +0000\ncommitter Ada Lovelace <ada@example.com> 1700000100 +0000\n\nGreet the world\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "commit-command with empty fixture",
-      "stdin": "{\"op\":\"commit-command\",\"fixture\":\"empty\"}\n",
+      "key": "snapshots-whole-worktree",
+      "name": "added, changed and deleted files",
+      "stdin": "export GIT_AUTHOR_NAME='Ada Lovelace' GIT_AUTHOR_EMAIL='ada@example.com' GIT_AUTHOR_DATE='1700000000 +0000'\nexport GIT_COMMITTER_NAME='Ada Lovelace' GIT_COMMITTER_EMAIL='ada@example.com' GIT_COMMITTER_DATE='1700000000 +0000'\nmygit init\nprintf 'a\\n' > a.txt\nprintf 'b\\n' > b.txt\nmygit commit -m 'Two files'\nrm b.txt\nprintf 'a2\\n' > a.txt\nmkdir src\nprintf 'c\\n' > src/c.txt\nmygit commit -m 'Rework files'\ntree=$(mygit cat-file -p \"$(mygit rev-parse HEAD)\" | head -n 1 | cut -d ' ' -f 2)\nmygit ls-tree -r \"$tree\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"commit-command\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\n[main (root-commit) 0313991] Two files\n[main 4e85ee4] Rework files\n100644 blob c1827f07e114c20547dc6a7296588870a4b5b62c\ta.txt\n100644 blob f2ad6c76f0115a6ba5b00456a849810e7ec0af20\tsrc/c.txt\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "commit-command with default fixture",
-      "stdin": "{\"op\":\"commit-command\",\"fixture\":\"default\"}\n",
+      "key": "commits-on-current-branch",
+      "name": "HEAD on feature/login",
+      "stdin": "export GIT_AUTHOR_NAME='Ada Lovelace' GIT_AUTHOR_EMAIL='ada@example.com' GIT_AUTHOR_DATE='1700000000 +0000'\nexport GIT_COMMITTER_NAME='Ada Lovelace' GIT_COMMITTER_EMAIL='ada@example.com' GIT_COMMITTER_DATE='1700000000 +0000'\nmygit init\nmygit symbolic-ref HEAD refs/heads/feature/login\nprintf 'login\\n' > login.txt\nmygit commit -m 'Add login'\ncat .git/refs/heads/feature/login\ntest -f .git/refs/heads/main || echo \"main does not exist\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"commit-command\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\n[feature/login (root-commit) 8b9106d] Add login\n8b9106d92ae3f3c729b775d7e100d4c1cbaabe54\nmain does not exist\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "commit-command with boundary fixture",
-      "stdin": "{\"op\":\"commit-command\",\"fixture\":\"boundary\"}\n",
+      "key": "detached-head-commit",
+      "name": "commit on a detached HEAD",
+      "stdin": "export GIT_AUTHOR_NAME='Ada Lovelace' GIT_AUTHOR_EMAIL='ada@example.com' GIT_AUTHOR_DATE='1700000000 +0000'\nexport GIT_COMMITTER_NAME='Ada Lovelace' GIT_COMMITTER_EMAIL='ada@example.com' GIT_COMMITTER_DATE='1700000000 +0000'\nmygit init\nprintf 'v1\\n' > file.txt\nmygit commit -m 'On main'\nc1=$(mygit rev-parse HEAD)\nprintf '%s\\n' \"$c1\" > .git/HEAD\nprintf 'v2\\n' > file.txt\nmygit commit -m 'Experiment'\nmygit rev-parse HEAD\ncat .git/HEAD\ntest \"$(mygit rev-parse main)\" = \"$c1\" && echo \"main unchanged\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"commit-command\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\n[main (root-commit) 6dd5861] On main\n[detached HEAD 37eda61] Experiment\n37eda61d06aa7d45131764cafe523d6a774bc08a\n37eda61d06aa7d45131764cafe523d6a774bc08a\nmain unchanged\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "commit-command with composite fixture",
-      "stdin": "{\"op\":\"commit-command\",\"fixture\":\"composite\"}\n",
+      "key": "nothing-to-commit",
+      "name": "same tree as HEAD",
+      "stdin": "export GIT_AUTHOR_NAME='Ada Lovelace' GIT_AUTHOR_EMAIL='ada@example.com' GIT_AUTHOR_DATE='1700000000 +0000'\nexport GIT_COMMITTER_NAME='Ada Lovelace' GIT_COMMITTER_EMAIL='ada@example.com' GIT_COMMITTER_DATE='1700000000 +0000'\nmygit init\nprintf 'hello\\n' > hello.txt\nmygit commit -m 'Initial commit'\nbefore=$(mygit rev-parse HEAD)\nmygit commit -m 'Again' || echo \"exit=$?\"\ntest \"$(mygit rev-parse HEAD)\" = \"$before\" && echo \"branch unchanged\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"commit-command\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "Initialized empty Git repository in .git/\n[main (root-commit) 4158f7b] Initial commit\nexit=1\nbranch unchanged\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
       }
     },
     {
-      "key": "case-07",
-      "name": "commit-command with nested fixture",
-      "stdin": "{\"op\":\"commit-command\",\"fixture\":\"nested\"}\n",
+      "key": "empty-worktree-nothing-to-commit",
+      "name": "nothing to commit in an empty repo",
+      "stdin": "export GIT_AUTHOR_NAME='Ada Lovelace' GIT_AUTHOR_EMAIL='ada@example.com' GIT_AUTHOR_DATE='1700000000 +0000'\nexport GIT_COMMITTER_NAME='Ada Lovelace' GIT_COMMITTER_EMAIL='ada@example.com' GIT_COMMITTER_DATE='1700000000 +0000'\nmygit init\nmygit commit -m 'Empty' || echo \"exit=$?\"\ntest -f .git/refs/heads/main || echo \"no branch\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"commit-command\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "Initialized empty Git repository in .git/\nexit=1\nno branch\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
       }
     },
     {
-      "key": "case-08",
-      "name": "commit-command with sequential fixture",
-      "stdin": "{\"op\":\"commit-command\",\"fixture\":\"sequential\"}\n",
+      "key": "message-is-required",
+      "name": "no -m",
+      "stdin": "export GIT_AUTHOR_NAME='Ada Lovelace' GIT_AUTHOR_EMAIL='ada@example.com' GIT_AUTHOR_DATE='1700000000 +0000'\nexport GIT_COMMITTER_NAME='Ada Lovelace' GIT_COMMITTER_EMAIL='ada@example.com' GIT_COMMITTER_DATE='1700000000 +0000'\nmygit init\nprintf 'hello\\n' > hello.txt\nmygit commit || echo \"exit=$?\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"commit-command\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-09",
-      "name": "commit-command with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"commit-command\",\"fixture\":\"concurrency\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"commit-command\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-10",
-      "name": "commit-command with resilience fixture",
-      "stdin": "{\"op\":\"commit-command\",\"fixture\":\"resilience\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"commit-command\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "commit-command with large payload fixture",
-      "stdin": "{\"op\":\"commit-command\",\"fixture\":\"large-payload\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"commit-command\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "commit-command with unicode fixture",
-      "stdin": "{\"op\":\"commit-command\",\"fixture\":\"unicode\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"commit-command\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "commit-command with lower bound fixture",
-      "stdin": "{\"op\":\"commit-command\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"commit-command\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "commit-command with upper bound fixture",
-      "stdin": "{\"op\":\"commit-command\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"commit-command\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "commit-command with idempotent fixture",
-      "stdin": "{\"op\":\"commit-command\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"commit-command\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "commit-command with isolated fixture",
-      "stdin": "{\"op\":\"commit-command\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"commit-command\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "commit-command with warmup fixture",
-      "stdin": "{\"op\":\"commit-command\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"commit-command\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "commit-command with teardown fixture",
-      "stdin": "{\"op\":\"commit-command\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"commit-command\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "commit-command rejects malformed JSON",
-      "stdin": "{\"op\":\"commit-command\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "commit-command rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "commit-command rejects missing fixture",
-      "stdin": "{\"op\":\"commit-command\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "Initialized empty Git repository in .git/\nexit=1\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
       }
     }
   ]

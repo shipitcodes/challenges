@@ -1,27 +1,13 @@
 {
-  "title": "Tabla sqlite_schema",
-  "summary": "Extrae nombres, root pages y SQL del esquema.",
+  "title": "La tabla sqlite_schema",
+  "summary": ".tables y .schema: decodifica los registros de sqlite_schema en la página 1 para listar tablas y sentencias CREATE.",
   "testLabels": {
-    "capability-contract": "Valida tabla sqlite_schema",
-    "case-02": "Valida Tabla sqlite_schema con fixture mínimo",
-    "case-03": "Valida Tabla sqlite_schema con fixture vacío",
-    "case-04": "Valida Tabla sqlite_schema con fixture por defecto",
-    "case-05": "Valida Tabla sqlite_schema con fixture de valores límite",
-    "case-06": "Valida Tabla sqlite_schema con fixture compuesto",
-    "case-07": "Valida Tabla sqlite_schema con fixture anidado",
-    "case-08": "Valida Tabla sqlite_schema con fixture secuencial",
-    "case-09": "Valida Tabla sqlite_schema con fixture de concurrencia y orden",
-    "case-10": "Valida Tabla sqlite_schema con fixture de resiliencia",
-    "case-11": "Valida Tabla sqlite_schema con fixture de gran volumen",
-    "case-12": "Valida Tabla sqlite_schema con fixture unicode e internacionalización",
-    "case-13": "Valida Tabla sqlite_schema con fixture de límite inferior",
-    "case-14": "Valida Tabla sqlite_schema con fixture de límite superior",
-    "case-15": "Valida Tabla sqlite_schema con fixture de idempotencia",
-    "case-16": "Valida Tabla sqlite_schema con fixture en aislamiento",
-    "case-17": "Valida Tabla sqlite_schema con fixture de calentamiento",
-    "case-18": "Valida Tabla sqlite_schema con fixture de cierre y limpieza",
-    "case-19": "Rechaza JSON malformado en Tabla sqlite_schema",
-    "case-20": "Rechaza operación desconocida en Tabla sqlite_schema",
-    "case-21": "Rechaza solicitud sin fixture en Tabla sqlite_schema"
+    "tables-one-table": "Lista la única tabla de la base",
+    "tables-sorted-tables-only": "Ordena las tablas y omite índices y triggers",
+    "tables-hide-internal": "Ordena por bytes (mayúsculas primero) y oculta sqlite_sequence",
+    "schema-one-table": "Imprime la sentencia CREATE seguida de ;",
+    "schema-all-objects-in-order": "Imprime tablas, índice y trigger en el orden del esquema, con el SQL multilínea intacto",
+    "schema-skips-null-sql": "Omite los índices automáticos, cuyo sql es NULL",
+    "empty-schema": "No imprime nada en .tables ni en .schema si no hay tablas"
   }
 }

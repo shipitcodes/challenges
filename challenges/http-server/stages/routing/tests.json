@@ -1,212 +1,122 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 30000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Routing representative case",
-      "stdin": "{\"op\":\"route\",\"method\":\"GET\",\"target\":\"/users/42?full=1\",\"routes\":[\"GET /\",\"GET /users/:id\"]}\n",
+      "key": "head-root",
+      "name": "HEAD / returns only headers",
+      "stdin": "start\nconnect a\nsend a \"HEAD / HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"route\":\"GET /users/:id\",\"params\":{\"id\":\"42\"},\"query\":{\"full\":\"1\"}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > HEAD / HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 14\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "coincidencia exacta en ruta raíz",
-      "stdin": "{\"op\":\"route\",\"method\":\"GET\",\"target\":\"/\",\"routes\":[\"GET /\",\"POST /\"]}\n",
+      "key": "head-not-found",
+      "name": "HEAD on an unknown path",
+      "stdin": "start\nconnect a\nsend a \"HEAD /missing HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"route\":\"GET /\",\"params\":{},\"query\":{}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > HEAD /missing HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 404 Not Found\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 10\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "coincidencia exacta en ruta estática",
-      "stdin": "{\"op\":\"route\",\"method\":\"GET\",\"target\":\"/about\",\"routes\":[\"GET /\",\"GET /about\"]}\n",
+      "key": "delete-root-405",
+      "name": "DELETE / is not allowed",
+      "stdin": "start\nconnect a\nsend a \"DELETE / HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"route\":\"GET /about\",\"params\":{},\"query\":{}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > DELETE / HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 405 Method Not Allowed\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 19\\r\\n\na < Allow: GET, HEAD\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < Method Not Allowed\\n\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "distinción por método HTTP",
-      "stdin": "{\"op\":\"route\",\"method\":\"POST\",\"target\":\"/items\",\"routes\":[\"GET /items\",\"POST /items\"]}\n",
+      "key": "get-post-route-405",
+      "name": "GET on the POST-only /echo",
+      "stdin": "start\nconnect a\nsend a \"GET /echo HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"route\":\"POST /items\",\"params\":{},\"query\":{}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > GET /echo HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 405 Method Not Allowed\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 19\\r\\n\na < Allow: POST\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < Method Not Allowed\\n\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "múltiples parámetros en ruta",
-      "stdin": "{\"op\":\"route\",\"method\":\"GET\",\"target\":\"/orgs/deepmind/repos/antigravity\",\"routes\":[\"GET /orgs/:org/repos/:repo\"]}\n",
+      "key": "post-get-route-405",
+      "name": "POST on the GET-only /headers",
+      "stdin": "start\nconnect a\nsend a \"POST /headers HTTP/1.1\\r\\nHost: localhost\\r\\nContent-Length: 0\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"route\":\"GET /orgs/:org/repos/:repo\",\"params\":{\"org\":\"deepmind\",\"repo\":\"antigravity\"},\"query\":{}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > POST /headers HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Content-Length: 0\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 405 Method Not Allowed\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 19\\r\\n\na < Allow: GET, HEAD\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < Method Not Allowed\\n\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "múltiples parámetros en query string",
-      "stdin": "{\"op\":\"route\",\"method\":\"GET\",\"target\":\"/search?q=shipcode&page=1&limit=20\",\"routes\":[\"GET /search\"]}\n",
+      "key": "unknown-path-beats-method",
+      "name": "404 wins over 405",
+      "stdin": "start\nconnect a\nsend a \"BREW /coffee HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"route\":\"GET /search\",\"params\":{},\"query\":{\"q\":\"shipcode\",\"page\":\"1\",\"limit\":\"20\"}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > BREW /coffee HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 404 Not Found\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 10\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < Not Found\\n\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "parámetro con guiones y caracteres alfanuméricos",
-      "stdin": "{\"op\":\"route\",\"method\":\"GET\",\"target\":\"/posts/hello-world\",\"routes\":[\"GET /posts/:slug\"]}\n",
+      "key": "query-string-ignored",
+      "name": "the query does not change the route",
+      "stdin": "start\nconnect a\nsend a \"GET /echo/hi?lang=es&x=1 HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\nconnect b\nsend b \"GET /?utm=1 HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv b eof\n",
       "expect": {
-        "stdout_equals": "{\"route\":\"GET /posts/:slug\",\"params\":{\"slug\":\"hello-world\"},\"query\":{}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > GET /echo/hi?lang=es&x=1 HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 2\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < hi\na eof\nb connect\nb > GET /?utm=1 HTTP/1.1\\r\\n\nb > Host: localhost\\r\\n\nb > Connection: close\\r\\n\nb > \\r\\n\nb < HTTP/1.1 200 OK\\r\\n\nb < Content-Type: text/plain; charset=utf-8\\r\\n\nb < Content-Length: 14\\r\\n\nb < Connection: close\\r\\n\nb < \\r\\n\nb < Hello, world!\\n\nb eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "query string sin valor (flag)",
-      "stdin": "{\"op\":\"route\",\"method\":\"GET\",\"target\":\"/items?active\",\"routes\":[\"GET /items\"]}\n",
+      "key": "percent-decoding",
+      "name": "%20 and %21 in the echo text",
+      "stdin": "start\nconnect a\nsend a \"GET /echo/hello%20world%21 HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"route\":\"GET /items\",\"params\":{},\"query\":{\"active\":\"\"}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > GET /echo/hello%20world%21 HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 12\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < hello world!\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "ruta no encontrada (404)",
-      "stdin": "{\"op\":\"route\",\"method\":\"GET\",\"target\":\"/unknown\",\"routes\":[\"GET /\",\"GET /users\"]}\n",
+      "key": "percent-decoding-utf8",
+      "name": "multi-byte UTF-8 sequence",
+      "stdin": "start\nconnect a\nsend a \"GET /echo/caf%C3%A9-caf%c3%a9 HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"route\":null,\"params\":{},\"query\":{}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > GET /echo/caf%C3%A9-caf%c3%a9 HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 11\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < caf\\xc3\\xa9-caf\\xc3\\xa9\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "método no coincide en ruta existente",
-      "stdin": "{\"op\":\"route\",\"method\":\"DELETE\",\"target\":\"/about\",\"routes\":[\"GET /about\"]}\n",
+      "key": "encoded-slash-and-plus",
+      "name": "%2F decodes to slash; + stays +",
+      "stdin": "start\nconnect a\nsend a \"GET /echo/a%2Fb+c HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"route\":null,\"params\":{},\"query\":{}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > GET /echo/a%2Fb+c HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 5\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < a/b+c\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-11",
-      "name": "primer coincidente en orden de registro",
-      "stdin": "{\"op\":\"route\",\"method\":\"GET\",\"target\":\"/users/me\",\"routes\":[\"GET /users/me\",\"GET /users/:id\"]}\n",
+      "key": "invalid-percent-400",
+      "name": "broken percent-encoding",
+      "stdin": "start\nconnect a\nsend a \"GET /echo/100%zz HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\nconnect b\nsend b \"GET /echo/abc%4 HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv b eof\n",
       "expect": {
-        "stdout_equals": "{\"route\":\"GET /users/me\",\"params\":{},\"query\":{}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > GET /echo/100%zz HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 400 Bad Request\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 12\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < Bad Request\\n\na eof\nb connect\nb > GET /echo/abc%4 HTTP/1.1\\r\\n\nb > Host: localhost\\r\\n\nb > Connection: close\\r\\n\nb > \\r\\n\nb < HTTP/1.1 400 Bad Request\\r\\n\nb < Content-Type: text/plain; charset=utf-8\\r\\n\nb < Content-Length: 12\\r\\n\nb < Connection: close\\r\\n\nb < \\r\\n\nb < Bad Request\\n\nb eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-12",
-      "name": "parámetro de ruta al final",
-      "stdin": "{\"op\":\"route\",\"method\":\"PUT\",\"target\":\"/documents/doc-123\",\"routes\":[\"PUT /documents/:docId\"]}\n",
+      "key": "exact-route-match",
+      "name": "/headers/ is not /headers",
+      "stdin": "start\nconnect a\nsend a \"GET /headers/ HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"route\":\"PUT /documents/:docId\",\"params\":{\"docId\":\"doc-123\"},\"query\":{}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > GET /headers/ HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 404 Not Found\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 10\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < Not Found\\n\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-13",
-      "name": "ruta profunda con un parámetro intermedio",
-      "stdin": "{\"op\":\"route\",\"method\":\"GET\",\"target\":\"/api/v1/users/99/profile\",\"routes\":[\"GET /api/v1/users/:id/profile\"]}\n",
+      "key": "empty-echo",
+      "name": "GET /echo/ returns an empty body",
+      "stdin": "start\nconnect a\nsend a \"GET /echo/ HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"route\":\"GET /api/v1/users/:id/profile\",\"params\":{\"id\":\"99\"},\"query\":{}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > GET /echo/ HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 0\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na eof\n",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "query string con caracteres codificados en percent-encoding",
-      "stdin": "{\"op\":\"route\",\"method\":\"GET\",\"target\":\"/items?name=John%20Doe\",\"routes\":[\"GET /items\"]}\n",
-      "expect": {
-        "stdout_equals": "{\"route\":\"GET /items\",\"params\":{},\"query\":{\"name\":\"John Doe\"}}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "parámetro numérico preservado como cadena",
-      "stdin": "{\"op\":\"route\",\"method\":\"GET\",\"target\":\"/version/10\",\"routes\":[\"GET /version/:num\"]}\n",
-      "expect": {
-        "stdout_equals": "{\"route\":\"GET /version/:num\",\"params\":{\"num\":\"10\"},\"query\":{}}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "query string vacía con signo de interrogación",
-      "stdin": "{\"op\":\"route\",\"method\":\"GET\",\"target\":\"/users?\",\"routes\":[\"GET /users\"]}\n",
-      "expect": {
-        "stdout_equals": "{\"route\":\"GET /users\",\"params\":{},\"query\":{}}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "método PATCH con parámetro",
-      "stdin": "{\"op\":\"route\",\"method\":\"PATCH\",\"target\":\"/tasks/t1?status=done\",\"routes\":[\"PATCH /tasks/:tid\"]}\n",
-      "expect": {
-        "stdout_equals": "{\"route\":\"PATCH /tasks/:tid\",\"params\":{\"tid\":\"t1\"},\"query\":{\"status\":\"done\"}}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "sin rutas registradas",
-      "stdin": "{\"op\":\"route\",\"method\":\"GET\",\"target\":\"/any\",\"routes\":[]}\n",
-      "expect": {
-        "stdout_equals": "{\"route\":null,\"params\":{},\"query\":{}}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza target sin barra inicial",
-      "stdin": "{\"op\":\"route\",\"method\":\"GET\",\"target\":\"users/42\",\"routes\":[\"GET /users/:id\"]}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza método vacío",
-      "stdin": "{\"op\":\"route\",\"method\":\"\",\"target\":\"/users\",\"routes\":[\"GET /users\"]}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"route\",\"method\":\"GET\",",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]

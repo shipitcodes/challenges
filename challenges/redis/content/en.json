@@ -1,22 +1,23 @@
 {
   "title": "Build your own Redis",
-  "summary": "Build a Redis-compatible server from scratch. Implement RESP, an event loop and key expiry, then connect with the official redis-cli.",
+  "summary": "Build a Redis-compatible server from scratch. Implement RESP over TCP, concurrent clients, key expiry, transactions and snapshots, then connect with redis-cli.",
   "overview": [
-    "Project in preparation: we are completing and verifying the implementation path and its tests. The capabilities below describe the project goal; starting the project is not enabled yet.",
     "Redis is fast because it is simple: one process, in-memory structures, and a protocol plain enough to read by eye. It's the perfect server to reimplement.",
-    "You'll speak RESP, Redis's protocol, and build a server the official `redis-cli` connects to without noticing the difference. You'll start with PING and finish with key expiry, transactions and persistence."
+    "You'll build a real TCP server that speaks RESP, Redis's protocol, so the official `redis-cli` can talk to it. From the first stage, the tests start your server on a local port and talk to it over sockets with independent clients: fragmented and pipelined commands, several connections at once, expiry measured with a real clock, and restarts that must find the data on disk.",
+    "You'll start with PING and finish with lists, TTLs, MULTI/EXEC transactions and snapshots with SAVE, BGSAVE and automatic save rules."
   ],
-  "whatYouBuild": "A Redis-compatible server: a RESP protocol parser and serializer, string and list commands, TTLs with lazy and active expiry, an event loop serving many clients, MULTI/EXEC transactions and periodic snapshots to disk.",
+  "whatYouBuild": "A Redis-compatible server you start with --port, --dir and --dbfilename: an incremental RESP2 parser, many concurrent clients over TCP, string and list commands with Redis's exact replies and errors, TTLs with lazy and active expiry, MULTI/EXEC transactions per connection, and snapshots to disk with SAVE, BGSAVE and --save rules that survive a restart.",
   "whatYouLearn": [
-    "How to implement a length-prefixed protocol with no ambiguity.",
-    "How a single thread serves thousands of connections with an event loop and multiplexing.",
+    "How to frame a length-prefixed protocol over a TCP byte stream, with fragments and pipelining.",
+    "How a server keeps many connections moving at once with an event loop or threads, without one client blocking the rest.",
     "Two expiry strategies (lazy and active) and why you need both.",
-    "The trade-off between speed and durability when persisting data that lives in memory."
+    "How transactions queue commands per connection and run them without other commands in between.",
+    "The trade-off between speed and durability when you persist in-memory data with point-in-time snapshots."
   ],
-  "whyItMatters": "Redis sits in almost every modern architecture. After writing one you'll know why a slow command blocks everyone, what you're risking when you configure persistence, and how your cache behaves when memory runs out.",
+  "whyItMatters": "Redis sits in almost every modern architecture. After writing one you'll know why a slow command blocks everyone, what you're risking when you configure persistence, and how your cache behaves when keys expire.",
   "prerequisites": [
-    "Previous work with TCP sockets (the HTTP server challenge fits perfectly).",
-    "Comfort using your language's maps and lists.",
-    "The RESP protocol and the event loop are explained from scratch."
+    "Comfort programming in Go, Rust or Python, including maps, lists and byte strings.",
+    "Previous work with TCP sockets helps (the HTTP server project fits well); the RESP protocol, the event loop and persistence are explained from scratch.",
+    "Linux or macOS with your language's toolchain and sh. redis-cli is optional, for trying your server by hand."
   ]
 }

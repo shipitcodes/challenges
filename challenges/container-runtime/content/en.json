@@ -1,22 +1,23 @@
 {
   "title": "Build your own container runtime",
-  "summary": "Build a container runtime from scratch. Isolate processes with namespaces, cgroups and chroot to understand how Docker starts an image.",
+  "summary": "Build a container runtime from scratch. Isolate processes with namespaces, pivot_root, cgroups v2 and capabilities to understand how Docker starts an image.",
   "overview": [
     "Project in preparation: we are completing and verifying the implementation path and its tests. The capabilities below describe the project goal; starting the project is not enabled yet.",
     "A container is not a virtual machine, nor a new technology: it's an ordinary Linux process that the kernel has lied to about what it can see. This challenge teaches you to tell those lies.",
-    "You'll isolate a process by hand with namespaces, change its filesystem root, limit its CPU and memory with cgroups, and drop its privileges. By the end you'll have your own `run` able to boot the filesystem of a real image."
+    "You'll write `mycontainer run`, a CLI that starts a real process in new namespaces, builds it a root of its own from image layers and volumes, limits its memory, processes and CPU with cgroups v2, and drops its capabilities. The tests don't read plans or JSON: they start real containers and observe, from inside and outside, what the process sees and what happens to it when it hits a limit."
   ],
-  "whatYouBuild": "A minimal container runtime for Linux: namespace creation (PID, mount, UTS, network, user), pivot_root onto an extracted rootfs, mounting /proc, CPU and memory limits with cgroups v2, capability dropping, and a `run`-style command-line interface.",
+  "whatYouBuild": "`mycontainer`, a Linux container runtime with a `docker run`-style interface: `mycontainer run [--hostname] [--init] [--layer DIR]... [--volume HOST:PATH[:ro]]... [--memory] [--pids] [--cpu] [--net none|loopback|host] [--cap-add|--cap-drop] -- COMMAND`. It creates user (with root mapped to your user), PID, mount, UTS, IPC, cgroup and network namespaces; builds the root on tmpfs with layers and whiteouts, mounts /proc, /dev and /tmp and calls pivot_root; applies memory.max, pids.max and cpu.max in its own cgroup v2; reduces capabilities, enables no_new_privs and propagates the command's exit status.",
   "whatYouLearn": [
-    "What exactly each Linux namespace isolates, and what remains shared.",
-    "How a container filesystem is built out of layers.",
-    "How cgroups v2 limit and account for resources, and what happens at the limit.",
-    "The real security model: capabilities, unprivileged users, and why root inside isn't root outside."
+    "What each namespace (user, PID, mount, UTS, IPC, cgroup and network) isolates, in which order they are created, and what stays shared with the host.",
+    "Why PID 1 ignores signals and adopts zombies, and how a minimal init forwards signals and reaps processes.",
+    "How a container filesystem is assembled: tmpfs, read-only bind mounts, layers with whiteouts, volumes and pivot_root.",
+    "How cgroups v2 limit memory, processes and CPU, and what happens at the limit: the OOM killer, a refused fork or throttling.",
+    "The real security model: UID mapping, capabilities, no_new_privs and why root inside isn't root outside."
   ],
-  "whyItMatters": "Docker and Kubernetes stop being magic. You'll know why a container reports that memory usage, what mounting a volume implies, why PID 1 behaves differently, and where the isolation boundaries actually are.",
+  "whyItMatters": "Docker and Kubernetes stop being magic. You'll know why a container dies with exit code 137, what mounting a volume implies, why PID 1 doesn't respond to SIGTERM, how a CPU limit slows a process without killing it, and where the isolation boundaries actually are.",
   "prerequisites": [
-    "Linux, and previous experience with processes and syscalls (the shell challenge is the ideal base).",
-    "Access to a Linux machine: namespaces and cgroups don't exist on macOS or Windows.",
+    "Experience with processes and system calls in C, Go or Rust: fork and exec, signals, file descriptors and exit codes (the shell challenge is the ideal base).",
+    "Linux with root or unprivileged user namespaces, and a delegated cgroup v2 with memory, pids and cpu. On macOS, Windows or an Ubuntu with the AppArmor restriction, use Docker with --privileged or a VM; the starter README explains each option.",
     "Expert level: best after two or three systems challenges."
   ]
 }

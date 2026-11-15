@@ -1,0 +1,18 @@
+{
+  "title": "Genera azar reproducible",
+  "summary": "Implementa splitmix64 con aritmética de 64 bits, asigna niveles enteros y genera vectores deterministas desde una semilla.",
+  "testLabels": {
+    "splitmix64-seed-zero": "Reproduce la secuencia publicada de splitmix64 con semilla 0",
+    "splitmix64-wraparound": "Aplica el desbordamiento de 64 bits",
+    "random-restarts-per-command": "Reinicia el generador en cada comando",
+    "levels-base-four": "Calcula niveles en base 4",
+    "levels-base-two": "Calcula niveles en base 2",
+    "levels-respect-cap": "Limita los niveles con maxLevel",
+    "levels-large-base": "Con una base grande los niveles altos son raros",
+    "generate-vectors": "Genera vectores a partir de la secuencia",
+    "generate-buckets-metadata": "Asigna metadatos bucket a los vectores generados",
+    "generate-upserts-existing-ids": "Reemplaza ids existentes y respeta la dimensión",
+    "generate-single-value-range": "Con low igual a high todos los componentes son iguales",
+    "invalid-generator-fields": "Valida los campos de random, levels y generate"
+  }
+}

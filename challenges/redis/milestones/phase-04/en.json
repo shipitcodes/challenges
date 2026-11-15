@@ -1,4 +1,4 @@
 {
-  "title": "Concurrency and persistence",
-  "description": "An event loop with many clients, MULTI/EXEC, and snapshots to disk."
+  "title": "Transactions and persistence",
+  "description": "MULTI/EXEC per connection, and snapshots to disk with SAVE, BGSAVE and --save rules that survive a restart."
 }

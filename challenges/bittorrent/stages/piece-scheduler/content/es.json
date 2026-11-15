@@ -1,27 +1,15 @@
 {
-  "title": "Planificador entre pares",
-  "summary": "Asigna piezas solo a peers que las tienen y limita solicitudes en vuelo.",
+  "title": "Varios pares en paralelo",
+  "summary": "Reparte las piezas de forma determinista según disponibilidad y carga, y descarga de todos los pares a la vez.",
   "testLabels": {
-    "representative-case": "Prueba representativa de planificador de piezas",
-    "case-02": "Asignación greedy según disponibilidad de piezas respetando límites de concurrencia",
-    "case-03": "Asignación greedy según disponibilidad de piezas respetando límites de concurrencia",
-    "case-04": "Asignación greedy según disponibilidad de piezas respetando límites de concurrencia",
-    "case-05": "Asignación greedy según disponibilidad de piezas respetando límites de concurrencia",
-    "case-06": "Asignación greedy según disponibilidad de piezas respetando límites de concurrencia",
-    "case-07": "Asignación greedy según disponibilidad de piezas respetando límites de concurrencia",
-    "case-08": "Asignación greedy según disponibilidad de piezas respetando límites de concurrencia",
-    "case-09": "Asignación greedy según disponibilidad de piezas respetando límites de concurrencia",
-    "case-10": "Asignación greedy según disponibilidad de piezas respetando límites de concurrencia",
-    "case-11": "Asignación greedy según disponibilidad de piezas respetando límites de concurrencia",
-    "case-12": "Asignación greedy según disponibilidad de piezas respetando límites de concurrencia",
-    "case-13": "Asignación greedy según disponibilidad de piezas respetando límites de concurrencia",
-    "case-14": "Asignación greedy según disponibilidad de piezas respetando límites de concurrencia",
-    "case-15": "Asignación greedy según disponibilidad de piezas respetando límites de concurrencia",
-    "case-16": "Asignación greedy según disponibilidad de piezas respetando límites de concurrencia",
-    "case-17": "Asignación greedy según disponibilidad de piezas respetando límites de concurrencia",
-    "case-18": "Asignación greedy según disponibilidad de piezas respetando límites de concurrencia",
-    "case-19": "Rechaza límite de tareas negativo",
-    "case-20": "Rechaza solicitud sin pieces",
-    "case-21": "Rechaza sintaxis inválida"
+    "balanced-between-seeders": "Alterna las piezas entre dos pares completos",
+    "assignment-follows-availability": "Asigna cada pieza a un par que la tiene",
+    "ties-follow-tracker-order": "Desempata con el orden del tracker",
+    "peers-download-in-parallel": "Habla con varios pares al mismo tiempo",
+    "unreachable-peer-skipped": "Omite un par que rechaza la conexión",
+    "wrong-swarm-peer-skipped": "Omite un par con otro info hash",
+    "duplicate-tracker-entries": "Se conecta una vez a un par repetido",
+    "peer-with-no-pieces": "No pide nada a un par sin piezas",
+    "piece-missing-from-swarm": "Falla antes de pedir si ningún par tiene una pieza"
   }
 }

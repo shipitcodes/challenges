@@ -1,22 +1,23 @@
 {
   "title": "Build your own Lisp interpreter",
-  "summary": "Build a Lisp interpreter from scratch. Write a tokenizer, parser and evaluator, then add closures to discover how a language executes your code.",
+  "summary": "Build a Lisp interpreter from scratch. Write a tokenizer, a reader, and an evaluator with closures, tail calls, and macros to discover how a language runs your code.",
   "overview": [
-    "Project in preparation: we are completing and verifying the implementation path and its tests. The capabilities below describe the project goal; starting the project is not enabled yet.",
-    "Lisp was chosen for one reason: its syntax is so minimal that the parser gets out of the way in an afternoon, letting you spend the rest of the challenge on the interesting part, which is evaluation.",
-    "You'll build a full interpreter: environments, functions, closures, recursion and macros. By the end you'll understand what your favourite language does between hitting “run” and the result appearing."
+    "Lisp was chosen for one reason: its syntax is so minimal that the reader is done in an afternoon, which leaves most of the project for the interesting part, evaluation.",
+    "Your interpreter reads a whole program from standard input and prints the value of each form, like a REPL running a script. You build it in layers: positioned tokens, a reader that keeps strings and symbols apart, precise syntax errors, environments, primitives, special forms, lambdas and closures, tail calls in constant stack, macros, a prelude written in Lisp, and error traces. By the end you will understand what your favourite language does between hitting “run” and the result appearing."
   ],
-  "whatYouBuild": "An interpreter for a Lisp dialect: an S-expression reader, an evaluator over chained environments, user-defined functions with closures, conditionals, recursion with tail-call optimisation, error handling, and macros that generate code.",
+  "whatYouBuild": "An interpreter for a small Lisp dialect that runs programs from standard input: a tokenizer and reader with positioned syntax errors, an evaluator over chained environments with exact integer and list primitives, conditionals and assignment, user-defined procedures with closures, proper tail calls, quasiquote and macros, a prelude written in Lisp, and runtime errors with a trace of the active frames.",
   "whatYouLearn": [
+    "How a reader turns text into data, and why strings and symbols must never be confused.",
     "How a chained environment implements variable scope, and what a closure really is.",
-    "The difference between evaluating and expanding, and why macros aren't functions.",
-    "What tail recursion is, and why your interpreter overflows the stack without optimising it.",
-    "How to design a language: what's special form, what's library, and where to draw the line."
+    "What tail position is, and how to run unbounded recursion in constant stack.",
+    "The difference between evaluating and expanding, and why macros aren’t functions.",
+    "How to define a language’s edges: exact error messages, exit codes, and which host-language semantics not to borrow."
   ],
   "whyItMatters": "This is the challenge that makes everything else click. After writing an evaluator, ideas like JavaScript hoisting, Python scoping or lambdas in any language stop being rules you memorise and become consequences you can derive.",
   "prerequisites": [
     "Having written a parser before (JSON or regex are the natural warm-ups).",
-    "Comfort with recursion and with functions as values.",
-    "No Lisp experience needed: its syntax takes ten minutes to learn."
+    "Comfort with recursion and with functions as values in Python, JavaScript, or TypeScript.",
+    "No Lisp experience needed: its syntax takes ten minutes to learn.",
+    "Python 3, or Node.js 22 or later (22.18 for TypeScript), on Linux or macOS."
   ]
 }

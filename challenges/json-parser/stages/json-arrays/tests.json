@@ -1,46 +1,10 @@
 {
   "format_version": 1,
-  "timeout_ms": 1000,
+  "timeout_ms": 5000,
   "tests": [
     {
-      "key": "case-01",
-      "name": "array heterogéneo",
-      "stdin": "[null, true, -2, \"x\"]",
-      "expect": {
-        "stdout_equals": "[null,true,-2,\"x\"]\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-02",
-      "name": "arrays anidados",
-      "stdin": " [ [1], [] ] ",
-      "expect": {
-        "stdout_equals": "[[1],[]]\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-03",
-      "name": "rechaza coma final",
-      "stdin": "[1,]",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-04",
-      "name": "rechaza separador ausente",
-      "stdin": "[1 2]",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-05",
-      "name": "array vacío",
+      "key": "empty-array",
+      "name": "empty array",
       "stdin": "[]",
       "expect": {
         "stdout_equals": "[]\n",
@@ -48,146 +12,107 @@
       }
     },
     {
-      "key": "case-06",
-      "name": "array de un solo entero",
-      "stdin": "[1]",
+      "key": "mixed-values",
+      "name": "mixed values with spaces",
+      "stdin": "[ null , true,false , -1.50 , \"x\" ]",
       "expect": {
-        "stdout_equals": "[1]\n",
+        "stdout_equals": "[null,true,false,-1.5,\"x\"]\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "array de tres enteros",
-      "stdin": "[1, 2, 3]",
+      "key": "nested-arrays",
+      "name": "several nesting levels",
+      "stdin": "[[], [1, [2, [3]]], [[]]]",
       "expect": {
-        "stdout_equals": "[1,2,3]\n",
+        "stdout_equals": "[[],[1,[2,[3]]],[[]]]\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "array de cadenas",
-      "stdin": "[\"a\", \"b\"]",
+      "key": "multiline-whitespace",
+      "name": "whitespace and newlines between tokens",
+      "stdin": "\n[\n\t1,\r\n 2\n]\n",
       "expect": {
-        "stdout_equals": "[\"a\",\"b\"]\n",
+        "stdout_equals": "[1,2]\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "array de booleanos",
-      "stdin": "[true, false]",
+      "key": "order-preserved",
+      "name": "elements keep their order",
+      "stdin": "[3, 1, 2, 1]",
       "expect": {
-        "stdout_equals": "[true,false]\n",
+        "stdout_equals": "[3,1,2,1]\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "array de un solo null",
-      "stdin": "[null]",
+      "key": "delimiters-inside-strings",
+      "name": "commas and brackets inside strings",
+      "stdin": "[\"a,b\", \"]\", \"[\", \"\\\"],[\"]",
       "expect": {
-        "stdout_equals": "[null]\n",
+        "stdout_equals": "[\"a,b\",\"]\",\"[\",\"\\\"],[\"]\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-11",
-      "name": "tres niveles de arrays anidados vacíos",
-      "stdin": "[[[]]]",
+      "key": "trailing-comma",
+      "name": "comma before the closing bracket",
+      "stdin": "[1,]",
       "expect": {
-        "stdout_equals": "[[[]]]\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "anidación asimétrica",
-      "stdin": "[1, [2, [3]]]",
-      "expect": {
-        "stdout_equals": "[1,[2,[3]]]\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "espacios internos en array",
-      "stdin": "   [   42   ]   ",
-      "expect": {
-        "stdout_equals": "[42]\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "array de números negativos",
-      "stdin": "[-1, -2, -3]",
-      "expect": {
-        "stdout_equals": "[-1,-2,-3]\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "array con 4 tipos fundamentales",
-      "stdin": "[\"hello\", 123, true, null]",
-      "expect": {
-        "stdout_equals": "[\"hello\",123,true,null]\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "array de subarrays de distintas longitudes",
-      "stdin": "[[], [1], [2, 3]]",
-      "expect": {
-        "stdout_equals": "[[],[1],[2,3]]\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "array de ceros",
-      "stdin": "[0, 0, 0]",
-      "expect": {
-        "stdout_equals": "[0,0,0]\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "array de una cadena",
-      "stdin": "[\"single\"]",
-      "expect": {
-        "stdout_equals": "[\"single\"]\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza coma solitaria en array",
-      "stdin": "[,]",
-      "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": ": expected a value, found ']'\n",
         "exit_code": 1
       }
     },
     {
-      "key": "case-20",
-      "name": "rechaza array sin corchete de cierre",
+      "key": "leading-comma",
+      "name": "comma before the first element",
+      "stdin": "[,1]",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": ": expected a value, found ','\n",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "missing-comma",
+      "name": "two elements without a comma",
+      "stdin": "[1 2]",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": ": expected ',' or ']', found '2'\n",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "unclosed-array",
+      "name": "array without its closing bracket",
       "stdin": "[1, 2",
       "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": ": expected ',' or ']', found end of input\n",
         "exit_code": 1
       }
     },
     {
-      "key": "case-21",
-      "name": "rechaza array sin corchete de apertura",
-      "stdin": "1, 2]",
+      "key": "wrong-closer",
+      "name": "array closed with a brace",
+      "stdin": "[1}",
       "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": ": expected ',' or ']', found '}'\n",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "extra-closer",
+      "name": "extra closing bracket",
+      "stdin": "[1]]",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": ": expected end of input, found ']'\n",
         "exit_code": 1
       }
     }

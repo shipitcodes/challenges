@@ -1,212 +1,78 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 10000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "fork and exec capability contract",
-      "stdin": "{\"op\":\"fork-exec\",\"fixture\":\"representative\"}\n",
+      "key": "runs-program-from-path",
+      "name": "runs printf found on PATH",
+      "stdin": "printf %s-%s first second\necho\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"fork-exec\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "first-second\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "fork-exec with minimal fixture",
-      "stdin": "{\"op\":\"fork-exec\",\"fixture\":\"minimal\"}\n",
+      "key": "passes-each-argument",
+      "name": "argv reaches the child word by word",
+      "stdin": "### setup\ncat > args <<'EOF'\n#!/bin/sh\nfor a in \"$@\"; do printf '[%s]\\n' \"$a\"; done\nEOF\nchmod +x args\n### script\n./args one   two three\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"fork-exec\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "[one]\n[two]\n[three]\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "fork-exec with empty fixture",
-      "stdin": "{\"op\":\"fork-exec\",\"fixture\":\"empty\"}\n",
+      "key": "runs-program-by-relative-path",
+      "name": "a name with / runs that file",
+      "stdin": "### setup\nmkdir tools\ncat > tools/hello <<'EOF'\n#!/bin/sh\necho hello from tools\nEOF\nchmod +x tools/hello\n### script\ntools/hello\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"fork-exec\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "hello from tools\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "fork-exec with default fixture",
-      "stdin": "{\"op\":\"fork-exec\",\"fixture\":\"default\"}\n",
+      "key": "child-inherits-working-directory",
+      "name": "children run in the shell's directory",
+      "stdin": "### setup\necho alpha > a.txt\necho beta > b.txt\n### script\nls\ncat a.txt b.txt\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"fork-exec\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "a.txt\nb.txt\nalpha\nbeta\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "fork-exec with boundary fixture",
-      "stdin": "{\"op\":\"fork-exec\",\"fixture\":\"boundary\"}\n",
+      "key": "output-order-is-preserved",
+      "name": "builtin and child output stay in order",
+      "stdin": "### setup\necho from cat > note.txt\n### script\necho one\nprintf two\necho\necho three\ncat note.txt\necho four\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"fork-exec\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "one\ntwo\nthree\nfrom cat\nfour\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "fork-exec with composite fixture",
-      "stdin": "{\"op\":\"fork-exec\",\"fixture\":\"composite\"}\n",
+      "key": "waits-for-each-child",
+      "name": "the next line runs after the child exits",
+      "stdin": "### setup\ncat > slow <<'EOF'\n#!/bin/sh\nsleep 1\necho slow done\nEOF\nchmod +x slow\n### script\n./slow\necho next\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"fork-exec\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "slow done\nnext\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "fork-exec with nested fixture",
-      "stdin": "{\"op\":\"fork-exec\",\"fixture\":\"nested\"}\n",
+      "key": "child-does-not-read-the-script",
+      "name": "children do not consume the script",
+      "stdin": "cat\necho still-here\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"fork-exec\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "still-here\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "fork-exec with sequential fixture",
-      "stdin": "{\"op\":\"fork-exec\",\"fixture\":\"sequential\"}\n",
+      "key": "failed-exec-does-not-duplicate",
+      "name": "a failed exec does not rerun the script",
+      "stdin": "echo before\nshipcode-no-such-command\necho after\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"fork-exec\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-09",
-      "name": "fork-exec with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"fork-exec\",\"fixture\":\"concurrency\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"fork-exec\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-10",
-      "name": "fork-exec with resilience fixture",
-      "stdin": "{\"op\":\"fork-exec\",\"fixture\":\"resilience\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"fork-exec\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "fork-exec with large payload fixture",
-      "stdin": "{\"op\":\"fork-exec\",\"fixture\":\"large-payload\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"fork-exec\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "fork-exec with unicode fixture",
-      "stdin": "{\"op\":\"fork-exec\",\"fixture\":\"unicode\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"fork-exec\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "fork-exec with lower bound fixture",
-      "stdin": "{\"op\":\"fork-exec\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"fork-exec\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "fork-exec with upper bound fixture",
-      "stdin": "{\"op\":\"fork-exec\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"fork-exec\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "fork-exec with idempotent fixture",
-      "stdin": "{\"op\":\"fork-exec\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"fork-exec\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "fork-exec with isolated fixture",
-      "stdin": "{\"op\":\"fork-exec\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"fork-exec\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "fork-exec with warmup fixture",
-      "stdin": "{\"op\":\"fork-exec\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"fork-exec\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "fork-exec with teardown fixture",
-      "stdin": "{\"op\":\"fork-exec\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"fork-exec\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "fork-exec rejects malformed JSON",
-      "stdin": "{\"op\":\"fork-exec\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "fork-exec rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "fork-exec rejects missing fixture",
-      "stdin": "{\"op\":\"fork-exec\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "before\nafter\n",
+        "exit_code": 0,
+        "stderr_contains": "shipcode-no-such-command: command not found"
       }
     }
   ]

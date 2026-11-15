@@ -1,4 +1,4 @@
 {
-  "title": "From tokens to a tree",
-  "description": "A recursive descent parser for objects, arrays and nested values."
+  "title": "From values to a tree",
+  "description": "A recursive descent parser for nested arrays and objects, with repeated keys and byte-ordered output."
 }

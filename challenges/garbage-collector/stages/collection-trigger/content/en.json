@@ -1,27 +1,16 @@
 {
   "title": "Trigger and metrics",
-  "summary": "Trigger GC under heap pressure and record pause, live bytes, and reclaimed bytes.",
+  "summary": "Collect automatically under heap pressure and measure the work of every collection.",
   "testLabels": {
-    "representative-case": "Collection trigger representative case",
-    "case-02": "Heap limit check for GC triggering and reclaimed bytes calculation",
-    "case-03": "Heap limit check for GC triggering and reclaimed bytes calculation",
-    "case-04": "Heap limit check for GC triggering and reclaimed bytes calculation",
-    "case-05": "Heap limit check for GC triggering and reclaimed bytes calculation",
-    "case-06": "Heap limit check for GC triggering and reclaimed bytes calculation",
-    "case-07": "Heap limit check for GC triggering and reclaimed bytes calculation",
-    "case-08": "Heap limit check for GC triggering and reclaimed bytes calculation",
-    "case-09": "Heap limit check for GC triggering and reclaimed bytes calculation",
-    "case-10": "Heap limit check for GC triggering and reclaimed bytes calculation",
-    "case-11": "Heap limit check for GC triggering and reclaimed bytes calculation",
-    "case-12": "Heap limit check for GC triggering and reclaimed bytes calculation",
-    "case-13": "Heap limit check for GC triggering and reclaimed bytes calculation",
-    "case-14": "Heap limit check for GC triggering and reclaimed bytes calculation",
-    "case-15": "Heap limit check for GC triggering and reclaimed bytes calculation",
-    "case-16": "Heap limit check for GC triggering and reclaimed bytes calculation",
-    "case-17": "Heap limit check for GC triggering and reclaimed bytes calculation",
-    "case-18": "Heap limit check for GC triggering and reclaimed bytes calculation",
-    "case-19": "Rejects non-positive capacity",
-    "case-20": "Rejects out-of-range threshold",
-    "case-21": "Rejects malformed syntax"
+    "threshold-triggers-collection-before-allocation": "Crossing the threshold runs a collection before allocating",
+    "assigned-register-is-root-during-collection": "The destination register still roots its old object during the triggered collection",
+    "no-fit-collects-below-threshold": "No fitting block triggers a collection even below the threshold",
+    "out-of-memory-after-automatic-collection": "Out of memory is reported after the automatic collection fails to make room",
+    "live-data-above-threshold-collects-every-time": "When live data exceeds the threshold every allocation collects",
+    "stats-count-allocations-and-collections": "stats accumulates allocations, manual and automatic collections",
+    "small-threshold-workload": "Workload with a small threshold: many short collections",
+    "large-threshold-workload": "Same workload with a large threshold: fewer collections",
+    "no-threshold-means-no-automatic-collection": "Without threshold the heap fills and runs out of memory",
+    "rejects-threshold-above-heap-size": "Rejects a threshold larger than the heap"
   }
 }

@@ -1,212 +1,97 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 10000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "Read trees capability contract",
-      "stdin": "{\"op\":\"read-tree\",\"fixture\":\"representative\"}\n",
+      "key": "lists-tree-written-by-git",
+      "name": "ls-tree of a git-made tree",
+      "stdin": "mygit init\nmkdir -p .git/objects/53\nprintf 'x\\001\\053\\051JMU02\\266d040031Q\\010rut\\361u\\325\\313Ma\\270\\265\\231\\355K\\134\\226\\250\\327\\206\\177\\001\\327\\212f\\174L\\075\\177\\074' > .git/objects/53/f5db2a0b4cbe7bcf8c2da93b3d3a62f1120535\nprintf 'x\\222\\211\\001\\020\\050\\044e\\3461\\0548\\225\\024\\030\\046\\174n\\255\\274\\320J\\343\\226\\373\\332\\3135U\\173\\316\\100dS\\362\\223\\213\\031\\046K\\267\\232\\175\\311\\0126T\\311' >> .git/objects/53/f5db2a0b4cbe7bcf8c2da93b3d3a62f1120535\nprintf '\\023bk\\256R9\\236\\376\\262e\\052\\324\\206\\274\\324\\362\\234\\314\\274T\\275\\222\\212\\022\\2063\\307W\\265qy\\244\\007\\075K\\251e\\345h\\234\\343\\021\\0521y\\007LY' >> .git/objects/53/f5db2a0b4cbe7bcf8c2da93b3d3a62f1120535\nprintf 'i\\016X\\011\\333\\307\\246\\175\\014\\173\\347oZ\\322\\321Yu\\076\\354\\033s\\364E\\277t\\250\\222\\342\\202\\304d\\2109N\\052\\177\\242\\014\\0223m\\236\\0723\\254Yp\\247' >> .git/objects/53/f5db2a0b4cbe7bcf8c2da93b3d3a62f1120535\nprintf '\\300\\055IOA\\010\\342\\232\\342\\242d\\206\\133\\057\\053C\\036\\225\\255\\311g\\010\\137\\233\\335\\261\\044\\352\\226\\365\\253\\307q\\000\\273\\341\\137e' >> .git/objects/53/f5db2a0b4cbe7bcf8c2da93b3d3a62f1120535\nmygit ls-tree 53f5db2a0b4cbe7bcf8c2da93b3d3a62f1120535\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"read-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\n100644 blob dab306f45e6a154ab0fe50d67298f165cfc75392\tREADME.md\n040000 tree a0ca62515613cead1f12a93384df2ba729258ccc\tbin\n040000 tree 931b8536f46a5331246e1206837a24c767e98495\tdocs\n100644 blob ccc7aa860a486752e6647d0508819c48551893b8\tnewline.txt\n100644 blob 06f182be00bd9fb2a488897acf56f6035bd14e67\tnul.txt\n100644 blob 4224fc5a3061693ce54300aca0dc7046622e2012\tspace.txt\n040000 tree dae97954e276ac6f0057ad6b88a45ada3beae35e\tsrc\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "read-tree with minimal fixture",
-      "stdin": "{\"op\":\"read-tree\",\"fixture\":\"minimal\"}\n",
+      "key": "cat-file-pretty-prints-tree",
+      "name": "cat-file -p on a tree",
+      "stdin": "mygit init\nmkdir -p .git/objects/53\nprintf 'x\\001\\053\\051JMU02\\266d040031Q\\010rut\\361u\\325\\313Ma\\270\\265\\231\\355K\\134\\226\\250\\327\\206\\177\\001\\327\\212f\\174L\\075\\177\\074' > .git/objects/53/f5db2a0b4cbe7bcf8c2da93b3d3a62f1120535\nprintf 'x\\222\\211\\001\\020\\050\\044e\\3461\\0548\\225\\024\\030\\046\\174n\\255\\274\\320J\\343\\226\\373\\332\\3135U\\173\\316\\100dS\\362\\223\\213\\031\\046K\\267\\232\\175\\311\\0126T\\311' >> .git/objects/53/f5db2a0b4cbe7bcf8c2da93b3d3a62f1120535\nprintf '\\023bk\\256R9\\236\\376\\262e\\052\\324\\206\\274\\324\\362\\234\\314\\274T\\275\\222\\212\\022\\2063\\307W\\265qy\\244\\007\\075K\\251e\\345h\\234\\343\\021\\0521y\\007LY' >> .git/objects/53/f5db2a0b4cbe7bcf8c2da93b3d3a62f1120535\nprintf 'i\\016X\\011\\333\\307\\246\\175\\014\\173\\347oZ\\322\\321Yu\\076\\354\\033s\\364E\\277t\\250\\222\\342\\202\\304d\\2109N\\052\\177\\242\\014\\0223m\\236\\0723\\254Yp\\247' >> .git/objects/53/f5db2a0b4cbe7bcf8c2da93b3d3a62f1120535\nprintf '\\300\\055IOA\\010\\342\\232\\342\\242d\\206\\133\\057\\053C\\036\\225\\255\\311g\\010\\137\\233\\335\\261\\044\\352\\226\\365\\253\\307q\\000\\273\\341\\137e' >> .git/objects/53/f5db2a0b4cbe7bcf8c2da93b3d3a62f1120535\nmygit cat-file -p 53f5db2a0b4cbe7bcf8c2da93b3d3a62f1120535\nmygit cat-file -t 53f5db2a0b4cbe7bcf8c2da93b3d3a62f1120535\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"read-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\n100644 blob dab306f45e6a154ab0fe50d67298f165cfc75392\tREADME.md\n040000 tree a0ca62515613cead1f12a93384df2ba729258ccc\tbin\n040000 tree 931b8536f46a5331246e1206837a24c767e98495\tdocs\n100644 blob ccc7aa860a486752e6647d0508819c48551893b8\tnewline.txt\n100644 blob 06f182be00bd9fb2a488897acf56f6035bd14e67\tnul.txt\n100644 blob 4224fc5a3061693ce54300aca0dc7046622e2012\tspace.txt\n040000 tree dae97954e276ac6f0057ad6b88a45ada3beae35e\tsrc\ntree\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "read-tree with empty fixture",
-      "stdin": "{\"op\":\"read-tree\",\"fixture\":\"empty\"}\n",
+      "key": "name-only",
+      "name": "--name-only",
+      "stdin": "mygit init\nmkdir -p .git/objects/53\nprintf 'x\\001\\053\\051JMU02\\266d040031Q\\010rut\\361u\\325\\313Ma\\270\\265\\231\\355K\\134\\226\\250\\327\\206\\177\\001\\327\\212f\\174L\\075\\177\\074' > .git/objects/53/f5db2a0b4cbe7bcf8c2da93b3d3a62f1120535\nprintf 'x\\222\\211\\001\\020\\050\\044e\\3461\\0548\\225\\024\\030\\046\\174n\\255\\274\\320J\\343\\226\\373\\332\\3135U\\173\\316\\100dS\\362\\223\\213\\031\\046K\\267\\232\\175\\311\\0126T\\311' >> .git/objects/53/f5db2a0b4cbe7bcf8c2da93b3d3a62f1120535\nprintf '\\023bk\\256R9\\236\\376\\262e\\052\\324\\206\\274\\324\\362\\234\\314\\274T\\275\\222\\212\\022\\2063\\307W\\265qy\\244\\007\\075K\\251e\\345h\\234\\343\\021\\0521y\\007LY' >> .git/objects/53/f5db2a0b4cbe7bcf8c2da93b3d3a62f1120535\nprintf 'i\\016X\\011\\333\\307\\246\\175\\014\\173\\347oZ\\322\\321Yu\\076\\354\\033s\\364E\\277t\\250\\222\\342\\202\\304d\\2109N\\052\\177\\242\\014\\0223m\\236\\0723\\254Yp\\247' >> .git/objects/53/f5db2a0b4cbe7bcf8c2da93b3d3a62f1120535\nprintf '\\300\\055IOA\\010\\342\\232\\342\\242d\\206\\133\\057\\053C\\036\\225\\255\\311g\\010\\137\\233\\335\\261\\044\\352\\226\\365\\253\\307q\\000\\273\\341\\137e' >> .git/objects/53/f5db2a0b4cbe7bcf8c2da93b3d3a62f1120535\nmygit ls-tree --name-only 53f5db2a0b4cbe7bcf8c2da93b3d3a62f1120535\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"read-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\nREADME.md\nbin\ndocs\nnewline.txt\nnul.txt\nspace.txt\nsrc\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "read-tree with default fixture",
-      "stdin": "{\"op\":\"read-tree\",\"fixture\":\"default\"}\n",
+      "key": "recursive-listing",
+      "name": "-r walks subtrees",
+      "stdin": "mygit init\nmkdir -p .git/objects/53\nprintf 'x\\001\\053\\051JMU02\\266d040031Q\\010rut\\361u\\325\\313Ma\\270\\265\\231\\355K\\134\\226\\250\\327\\206\\177\\001\\327\\212f\\174L\\075\\177\\074' > .git/objects/53/f5db2a0b4cbe7bcf8c2da93b3d3a62f1120535\nprintf 'x\\222\\211\\001\\020\\050\\044e\\3461\\0548\\225\\024\\030\\046\\174n\\255\\274\\320J\\343\\226\\373\\332\\3135U\\173\\316\\100dS\\362\\223\\213\\031\\046K\\267\\232\\175\\311\\0126T\\311' >> .git/objects/53/f5db2a0b4cbe7bcf8c2da93b3d3a62f1120535\nprintf '\\023bk\\256R9\\236\\376\\262e\\052\\324\\206\\274\\324\\362\\234\\314\\274T\\275\\222\\212\\022\\2063\\307W\\265qy\\244\\007\\075K\\251e\\345h\\234\\343\\021\\0521y\\007LY' >> .git/objects/53/f5db2a0b4cbe7bcf8c2da93b3d3a62f1120535\nprintf 'i\\016X\\011\\333\\307\\246\\175\\014\\173\\347oZ\\322\\321Yu\\076\\354\\033s\\364E\\277t\\250\\222\\342\\202\\304d\\2109N\\052\\177\\242\\014\\0223m\\236\\0723\\254Yp\\247' >> .git/objects/53/f5db2a0b4cbe7bcf8c2da93b3d3a62f1120535\nprintf '\\300\\055IOA\\010\\342\\232\\342\\242d\\206\\133\\057\\053C\\036\\225\\255\\311g\\010\\137\\233\\335\\261\\044\\352\\226\\365\\253\\307q\\000\\273\\341\\137e' >> .git/objects/53/f5db2a0b4cbe7bcf8c2da93b3d3a62f1120535\nmkdir -p .git/objects/a0\nprintf 'x\\001\\053\\051JMU06b040075U\\050\\311\\317\\317ah\\351P\\233\\1363\\043\\360\\275\\231\\001C\\267L\\337\\215\\232\\251S\\016\\047\\000\\000\\000\\327\\016' > .git/objects/a0/ca62515613cead1f12a93384df2ba729258ccc\nprintf '\\236' >> .git/objects/a0/ca62515613cead1f12a93384df2ba729258ccc\nmkdir -p .git/objects/93\nprintf 'x\\001\\053\\051JMU07c040031QH\\057\\315LI\\325\\313Ma\\350\\341e\\372u\\207\\351\\276\\346\\273\\377\\137\\327\\246q1i\\173\\365\\305\\375\\205' > .git/objects/93/1b8536f46a5331246e1206837a24c767e98495\nprintf '\\252\\311\\255T\\310\\313\\057I\\055\\326\\053\\251\\050ax\\277\\341\\177\\243\\175\\230\\366\\255\\253\\201\\341\\013\\056EN\\212\\253\\072\\304\\224\\005\\000\\375\\000\\041\\031' >> .git/objects/93/1b8536f46a5331246e1206837a24c767e98495\nmkdir -p .git/objects/da\nprintf 'x\\001\\053\\051JMU03a01\\000\\002\\205\\234\\314\\044\\006\\331\\216\\310\\323\\051\\136q\\247\\047\\377p9\\033\\052s\\324\\345\\202\\344\\365\\072C\\003\\0033\\023\\023\\205\\334' > .git/objects/da/e97954e276ac6f0057ad6b88a45ada3beae35e\nprintf '\\304\\314\\074\\275d\\206\\212O\\367\\004r\\046m\\270\\306\\136\\2647j\\331\\301g\\267\\252\\277\\013\\260\\002\\000\\262R\\035\\031' >> .git/objects/da/e97954e276ac6f0057ad6b88a45ada3beae35e\nmkdir -p .git/objects/1d\nprintf 'x\\001\\053\\051JMU06a040031Q\\050\\055\\311\\314\\321Kf\\350c\\373Y\\311y\\205\\261o\\135\\344i\\236\\207z\\013\\027\\252\\204\\372p\\003\\000\\031' > .git/objects/1d/8859cb644a5ecb93f844cd551cc544d019d77e\nprintf '\\012\\016G' >> .git/objects/1d/8859cb644a5ecb93f844cd551cc544d019d77e\nmygit ls-tree -r 53f5db2a0b4cbe7bcf8c2da93b3d3a62f1120535\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"read-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\n100644 blob dab306f45e6a154ab0fe50d67298f165cfc75392\tREADME.md\n100755 blob 848826977c9851ef3630008b1c8ed87c9594c360\tbin/tool\n100644 blob 8c0d02fadc02df29eefff5ad660a022b4a8e5efd\tdocs/guide.md\n100644 blob efb0ff813f562bdad55157a0d259925e7ac2026a\tdocs/my notes.txt\n100644 blob ccc7aa860a486752e6647d0508819c48551893b8\tnewline.txt\n100644 blob 06f182be00bd9fb2a488897acf56f6035bd14e67\tnul.txt\n100644 blob 4224fc5a3061693ce54300aca0dc7046622e2012\tspace.txt\n100644 blob 8e06f97909d4018eae59cb0ce12ea1a124554c0b\tsrc/lib/util.c\n100644 blob 78f2de106c92b0d60772bd5aa6c1e6da7bf71005\tsrc/main.c\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "read-tree with boundary fixture",
-      "stdin": "{\"op\":\"read-tree\",\"fixture\":\"boundary\"}\n",
+      "key": "recursive-name-only",
+      "name": "-r --name-only",
+      "stdin": "mygit init\nmkdir -p .git/objects/53\nprintf 'x\\001\\053\\051JMU02\\266d040031Q\\010rut\\361u\\325\\313Ma\\270\\265\\231\\355K\\134\\226\\250\\327\\206\\177\\001\\327\\212f\\174L\\075\\177\\074' > .git/objects/53/f5db2a0b4cbe7bcf8c2da93b3d3a62f1120535\nprintf 'x\\222\\211\\001\\020\\050\\044e\\3461\\0548\\225\\024\\030\\046\\174n\\255\\274\\320J\\343\\226\\373\\332\\3135U\\173\\316\\100dS\\362\\223\\213\\031\\046K\\267\\232\\175\\311\\0126T\\311' >> .git/objects/53/f5db2a0b4cbe7bcf8c2da93b3d3a62f1120535\nprintf '\\023bk\\256R9\\236\\376\\262e\\052\\324\\206\\274\\324\\362\\234\\314\\274T\\275\\222\\212\\022\\2063\\307W\\265qy\\244\\007\\075K\\251e\\345h\\234\\343\\021\\0521y\\007LY' >> .git/objects/53/f5db2a0b4cbe7bcf8c2da93b3d3a62f1120535\nprintf 'i\\016X\\011\\333\\307\\246\\175\\014\\173\\347oZ\\322\\321Yu\\076\\354\\033s\\364E\\277t\\250\\222\\342\\202\\304d\\2109N\\052\\177\\242\\014\\0223m\\236\\0723\\254Yp\\247' >> .git/objects/53/f5db2a0b4cbe7bcf8c2da93b3d3a62f1120535\nprintf '\\300\\055IOA\\010\\342\\232\\342\\242d\\206\\133\\057\\053C\\036\\225\\255\\311g\\010\\137\\233\\335\\261\\044\\352\\226\\365\\253\\307q\\000\\273\\341\\137e' >> .git/objects/53/f5db2a0b4cbe7bcf8c2da93b3d3a62f1120535\nmkdir -p .git/objects/a0\nprintf 'x\\001\\053\\051JMU06b040075U\\050\\311\\317\\317ah\\351P\\233\\1363\\043\\360\\275\\231\\001C\\267L\\337\\215\\232\\251S\\016\\047\\000\\000\\000\\327\\016' > .git/objects/a0/ca62515613cead1f12a93384df2ba729258ccc\nprintf '\\236' >> .git/objects/a0/ca62515613cead1f12a93384df2ba729258ccc\nmkdir -p .git/objects/93\nprintf 'x\\001\\053\\051JMU07c040031QH\\057\\315LI\\325\\313Ma\\350\\341e\\372u\\207\\351\\276\\346\\273\\377\\137\\327\\246q1i\\173\\365\\305\\375\\205' > .git/objects/93/1b8536f46a5331246e1206837a24c767e98495\nprintf '\\252\\311\\255T\\310\\313\\057I\\055\\326\\053\\251\\050ax\\277\\341\\177\\243\\175\\230\\366\\255\\253\\201\\341\\013\\056EN\\212\\253\\072\\304\\224\\005\\000\\375\\000\\041\\031' >> .git/objects/93/1b8536f46a5331246e1206837a24c767e98495\nmkdir -p .git/objects/da\nprintf 'x\\001\\053\\051JMU03a01\\000\\002\\205\\234\\314\\044\\006\\331\\216\\310\\323\\051\\136q\\247\\047\\377p9\\033\\052s\\324\\345\\202\\344\\365\\072C\\003\\0033\\023\\023\\205\\334' > .git/objects/da/e97954e276ac6f0057ad6b88a45ada3beae35e\nprintf '\\304\\314\\074\\275d\\206\\212O\\367\\004r\\046m\\270\\306\\136\\2647j\\331\\301g\\267\\252\\277\\013\\260\\002\\000\\262R\\035\\031' >> .git/objects/da/e97954e276ac6f0057ad6b88a45ada3beae35e\nmkdir -p .git/objects/1d\nprintf 'x\\001\\053\\051JMU06a040031Q\\050\\055\\311\\314\\321Kf\\350c\\373Y\\311y\\205\\261o\\135\\344i\\236\\207z\\013\\027\\252\\204\\372p\\003\\000\\031' > .git/objects/1d/8859cb644a5ecb93f844cd551cc544d019d77e\nprintf '\\012\\016G' >> .git/objects/1d/8859cb644a5ecb93f844cd551cc544d019d77e\nmygit ls-tree -r --name-only 53f5db2a0b4cbe7bcf8c2da93b3d3a62f1120535\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"read-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\nREADME.md\nbin/tool\ndocs/guide.md\ndocs/my notes.txt\nnewline.txt\nnul.txt\nspace.txt\nsrc/lib/util.c\nsrc/main.c\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "read-tree with composite fixture",
-      "stdin": "{\"op\":\"read-tree\",\"fixture\":\"composite\"}\n",
+      "key": "ids-with-nul-space-and-newline-bytes",
+      "name": "binary ids are not text",
+      "stdin": "mygit init\nmkdir -p .git/objects/f9\nprintf 'x\\001\\053\\051JMU\\260\\264d040031QH\\324\\053\\251\\050a\\140\\373\\330\\264\\217a\\357\\374MK\\072\\072\\253\\316\\207\\175c\\216\\276\\350\\227\\016U\\220\\004' > .git/objects/f9/006f47d8901ea46a19f01591af8deb73683050\nprintf 'V\\340\\244\\362\\047\\312\\0401\\323\\346\\2513\\303\\232\\005w\\012\\334\\222\\364\\024\\204\\240\\012\\222\\301\\012\\316\\034\\137\\325\\306\\345\\221\\036\\364\\054\\245\\226\\225\\243q\\216G\\250\\304\\344\\035' >> .git/objects/f9/006f47d8901ea46a19f01591af8deb73683050\nprintf '\\000\\007\\233\\046\\354' >> .git/objects/f9/006f47d8901ea46a19f01591af8deb73683050\nmygit ls-tree f9006f47d8901ea46a19f01591af8deb73683050\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"read-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\n100644 blob 06f182be00bd9fb2a488897acf56f6035bd14e67\ta.txt\n100644 blob 4224fc5a3061693ce54300aca0dc7046622e2012\tb.txt\n100644 blob ccc7aa860a486752e6647d0508819c48551893b8\tc.txt\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "read-tree with nested fixture",
-      "stdin": "{\"op\":\"read-tree\",\"fixture\":\"nested\"}\n",
+      "key": "reads-own-mktree",
+      "name": "mktree then ls-tree",
+      "stdin": "mygit init\nprintf 'x\\n' > x.txt\nprintf 'echo\\n' > run.sh\nx=$(mygit hash-object -w x.txt)\nr=$(mygit hash-object -w run.sh)\nsub=$(printf '100644 blob %s\\tinner.txt\\n' \"$x\" | mygit mktree)\nt=$(printf '100755 blob %s\\trun.sh\\n040000 tree %s\\tlib\\n100644 blob %s\\tlib.txt\\n' \"$r\" \"$sub\" \"$x\" | mygit mktree)\nmygit ls-tree \"$t\"\nmygit ls-tree -r \"$t\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"read-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\n100644 blob 587be6b4c3f93f93c489c0111bba5596147a26cb\tlib.txt\n040000 tree 1d10dd7ad1b4eecbee5c5440d0ab907821462b81\tlib\n100755 blob fa11a6a9c54797a8f68963af8ffc4d92bbffc660\trun.sh\n100644 blob 587be6b4c3f93f93c489c0111bba5596147a26cb\tlib.txt\n100644 blob 587be6b4c3f93f93c489c0111bba5596147a26cb\tlib/inner.txt\n100755 blob fa11a6a9c54797a8f68963af8ffc4d92bbffc660\trun.sh\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "read-tree with sequential fixture",
-      "stdin": "{\"op\":\"read-tree\",\"fixture\":\"sequential\"}\n",
+      "key": "empty-tree-lists-nothing",
+      "name": "empty tree",
+      "stdin": "mygit init\nt=$(mygit mktree < /dev/null)\nmygit ls-tree \"$t\"\necho \"end\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"read-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\nend\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "read-tree with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"read-tree\",\"fixture\":\"concurrency\"}\n",
+      "key": "not-a-tree-fails",
+      "name": "ls-tree on a blob",
+      "stdin": "mygit init\nprintf 'x\\n' > x.txt\nb=$(mygit hash-object -w x.txt)\nmygit ls-tree \"$b\" || echo \"exit=$?\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"read-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "Initialized empty Git repository in .git/\nexit=1\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
       }
     },
     {
-      "key": "case-10",
-      "name": "read-tree with resilience fixture",
-      "stdin": "{\"op\":\"read-tree\",\"fixture\":\"resilience\"}\n",
+      "key": "missing-tree-fails",
+      "name": "ls-tree on a missing id",
+      "stdin": "mygit init\nmygit ls-tree 0123456789abcdef0123456789abcdef01234567 || echo \"exit=$?\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"read-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "read-tree with large payload fixture",
-      "stdin": "{\"op\":\"read-tree\",\"fixture\":\"large-payload\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"read-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "read-tree with unicode fixture",
-      "stdin": "{\"op\":\"read-tree\",\"fixture\":\"unicode\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"read-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "read-tree with lower bound fixture",
-      "stdin": "{\"op\":\"read-tree\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"read-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "read-tree with upper bound fixture",
-      "stdin": "{\"op\":\"read-tree\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"read-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "read-tree with idempotent fixture",
-      "stdin": "{\"op\":\"read-tree\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"read-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "read-tree with isolated fixture",
-      "stdin": "{\"op\":\"read-tree\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"read-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "read-tree with warmup fixture",
-      "stdin": "{\"op\":\"read-tree\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"read-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "read-tree with teardown fixture",
-      "stdin": "{\"op\":\"read-tree\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"read-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "read-tree rejects malformed JSON",
-      "stdin": "{\"op\":\"read-tree\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "read-tree rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "read-tree rejects missing fixture",
-      "stdin": "{\"op\":\"read-tree\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "Initialized empty Git repository in .git/\nexit=1\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
       }
     }
   ]

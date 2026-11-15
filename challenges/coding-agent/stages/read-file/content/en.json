@@ -1,16 +1,18 @@
 {
-  "title": "Line-Context File Reading",
-  "summary": "Implement the agent reading tool, formatting content with line numbers and supporting line range queries.",
+  "title": "First Tool: read_file",
+  "summary": "Handle the first tool call: run read_file on real workspace files, with line numbers, ranges, and recoverable errors, and return the result to the model linked to its tool_call_id.",
   "testLabels": {
-    "read-full-file": "Reads an entire file with line numbering",
-    "read-range-lines": "Reads a specific line range",
-    "read-single-line": "Reads exactly one line of the file",
-    "read-empty-file": "Correctly handles an empty file",
-    "read-end-exceeds-total": "Clamps end line when exceeding total line count",
-    "read-start-exceeds-total": "Returns empty content when start line exceeds total lines",
-    "read-nested-path": "Reads files located in subdirectories",
-    "reject-missing-file": "Rejects request when file does not exist in workspace",
-    "reject-unknown-op": "Rejects operations other than read_file",
-    "reject-malformed-json": "Rejects malformed JSON input"
+    "reads-whole-file": "Runs read_file and returns the result linked to its tool_call_id",
+    "resends-model-and-tools": "The second request repeats the model and the tools",
+    "reads-line-range": "Returns only lines start_line to end_line",
+    "reads-from-start-line": "Without end_line, reads to the end of the file",
+    "clamps-end-line": "Clamps end_line to the file's last line",
+    "reads-nested-path": "Reads files inside subdirectories",
+    "reads-empty-file": "Answers (empty file) for an empty file",
+    "reports-missing-file": "Returns the missing-file error to the model and continues",
+    "reports-start-past-end": "Reports a start_line past the last line",
+    "reports-invalid-range": "Reports a range whose end_line is below start_line",
+    "refuses-parent-paths": "Refuses paths with .. that leave the workspace",
+    "refuses-absolute-paths": "Refuses absolute paths"
   }
 }

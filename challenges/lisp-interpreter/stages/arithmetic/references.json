@@ -1,0 +1,10 @@
+{
+  "integer-division": {
+    "python": "https://docs.python.org/3/reference/expressions.html#binary-arithmetic-operations",
+    "default": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Remainder"
+  },
+  "safe-integer": {
+    "python": "https://docs.python.org/3/library/stdtypes.html#numeric-types-int-float-complex",
+    "default": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger"
+  }
+}

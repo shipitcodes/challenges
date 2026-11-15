@@ -1,69 +1,96 @@
-## El protocolo de herramientas en agentes de código
+## Un despachador que no se rompe
 
-Cuando un modelo de lenguaje decide invocar una herramienta, emite una estructura como `{"tool": "read_file", "args": {"path": "notes.txt"}}`. El runtime del agente debe recibir esa llamada, verificar los parámetros, ejecutar la acción contra el workspace y devolver un resultado estructurado llamado **observación**.
+Tu agente ya tiene las tres herramientas y atiende una llamada por turno. Con modelos reales eso no basta: un modelo puede pedir **varias herramientas en el mismo turno**, inventar una herramienta que no existe o enviar argumentos mal formados. En esta etapa conviertes la ejecución en un **despachador**: recibe cada llamada, la valida, la ejecuta y siempre produce una respuesta para el modelo. Ninguna llamada inválida detiene al agente.
 
-### Fallos de ejecución vs fallos de protocolo
+## El contrato del despachador
 
-Existe una diferencia arquitectónica fundamental entre dos tipos de errores:
+Cuando `tool_calls` trae varias llamadas:
 
-1. **Fallo de protocolo (irrecuperable):** La solicitud tiene JSON mal formado o invoca una herramienta inexistente (como `drop_database`). Esto viola el protocolo y el proceso debe terminar con código de error `1`.
-2. **Fallo de ejecución de herramienta (recuperable):** La herramienta solicitada existe (`read_file` o `patch_file`), pero el archivo no se encuentra o el parche es inválido. En un agente real, ¡esto no debe tumbar el proceso! El agente devuelve una observación con `"status": "error"` y un código de error determinista para que el modelo pueda leerlo en su siguiente turno y corregir su acción.
+- Ejecútalas **en orden** y de una en una: la segunda ve los cambios de la primera (escribir y luego leer el mismo archivo funciona).
+- Añade **un mensaje `tool` por llamada**, en el mismo orden, cada uno con su propio `tool_call_id`.
+- El mensaje del asistente se conserva completo: si trae texto en `content` junto a `tool_calls` (por ejemplo `I will read the first line.`), ese texto va en el historial.
+- Una llamada que falla no impide ejecutar las siguientes.
+- Solo después de responder todas las llamadas haces la siguiente petición.
 
-Códigos de error de ejecución estándar:
+Para cada llamada, valida en este orden y responde con el **primer** problema que encuentres:
 
-- `"file_not_found"`: cuando el archivo consultado o a parchear no existe en el workspace.
-- `"old_str_not_found"`: cuando el texto a sustituir no aparece en el archivo.
-- `"ambiguous_match"`: cuando el texto a sustituir coincide más de una vez.
+1. `function.name` no es `read_file`, `write_file` ni `patch_file` → `error: unknown tool: <name>` (con el nombre recibido, o vacío si falta).
+2. `function.arguments` no es una cadena con un **objeto** JSON (JSON truncado, `""`, un arreglo, un número, `null`) → `error: invalid arguments: expected a JSON object`.
+3. Revisa los parámetros en el orden del esquema y reporta el primero que falle:
 
-### El protocolo de entrada y salida
+| Herramienta  | Parámetros, en orden                                                         |
+| ------------ | ---------------------------------------------------------------------------- |
+| `read_file`  | `path` (cadena, obligatorio), `start_line`, `end_line` (enteros, opcionales) |
+| `write_file` | `path`, `content` (cadenas, obligatorios)                                    |
+| `patch_file` | `path`, `old_str`, `new_str` (cadenas, obligatorios)                         |
 
-Entrada por stdin:
+- Un parámetro de cadena que falta o no es cadena → `error: invalid arguments: <param> must be a string`.
+- Un parámetro entero opcional que falta o vale `null` se trata como omitido. Si está presente, debe ser un número JSON sin parte decimal (`2` y `2.0` valen 2); los booleanos y las cadenas como `"2"` no son enteros → `error: invalid arguments: <param> must be an integer`.
+- Los parámetros que no están en el esquema se ignoran.
 
-```json
-{
-  "op": "dispatch",
-  "workspace": {
-    "app.ts": "console.log('hi');\n"
-  },
-  "call": {
-    "tool": "read_file",
-    "args": { "path": "app.ts" }
-  }
-}
+Si todo es válido, ejecuta la herramienta con sus reglas de las etapas anteriores.
+
+## Ejemplo completo
+
+```sh
+model-reply <<'JSON'
+{"choices":[{"index":0,"message":{"role":"assistant","content":null,"tool_calls":[{"id":"call_a","type":"function","function":{"name":"write_file","arguments":"{\"path\":\"todo.txt\",\"content\":\"buy milk\\n\"}"}},{"id":"call_b","type":"function","function":{"name":"patch_file","arguments":"{\"path\":\"todo.txt\",\"old_str\":\"milk\",\"new_str\":\"oat milk\"}"}},{"id":"call_c","type":"function","function":{"name":"read_file","arguments":"{\"path\":\"todo.txt\"}"}}]},"finish_reason":"tool_calls"}]}
+JSON
+model-reply <<'JSON'
+{"choices":[{"index":0,"message":{"role":"assistant","content":"todo.txt is ready."},"finish_reason":"stop"}]}
+JSON
+agent "Create todo.txt"
+cat todo.txt
+model-requests messages 2
 ```
 
-En caso de ejecución exitosa:
+Las últimas líneas de la salida muestran tres respuestas, una por id y en orden:
 
-```json
-{
-  "observation": "1: console.log('hi');\n",
-  "status": "ok",
-  "tool": "read_file",
-  "workspace": { "app.ts": "console.log('hi');\n" }
-}
+```text
+  {"role":"tool","tool_call_id":"call_a","content":"File written: todo.txt"}
+  {"role":"tool","tool_call_id":"call_b","content":"File patched: todo.txt"}
+  {"role":"tool","tool_call_id":"call_c","content":"1: buy oat milk\n"}
 ```
 
-Observaciones estándar según la herramienta:
+Y con argumentos de tipos incorrectos, cada llamada recibe su propio diagnóstico:
 
-- `read_file`: la cadena con las líneas numeradas.
-- `write_file`: `"File written: {path}"`.
-- `patch_file`: `"File patched: {path}"`.
+| `arguments` de `read_file`                                 | Resultado                                                 |
+| ---------------------------------------------------------- | --------------------------------------------------------- |
+| `{"path": "notes.txt", "start_line": "2"}`                 | `error: invalid arguments: start_line must be an integer` |
+| `{"path": 7}`                                              | `error: invalid arguments: path must be a string`         |
+| `{"path": "notes.txt", "end_line": true}`                  | `error: invalid arguments: end_line must be an integer`   |
+| `{"path": "notes.txt", "start_line": 1.5}`                 | `error: invalid arguments: start_line must be an integer` |
+| `{"path": "notes.txt", "start_line": null, "end_line": 2}` | `1: first line\n2: second line\n`                         |
 
-En caso de fallo dentro de la herramienta:
+## Pistas de implementación
 
-```json
-{
-  "error": "file_not_found",
-  "status": "error",
-  "tool": "read_file",
-  "workspace": { "app.ts": "console.log('hi');\n" }
-}
-```
+- Una tabla de herramientas (nombre → función y lista de parámetros) evita una cadena de `if` repetida y hace que el orden de validación salga solo.
+- Envuelve la decodificación de `arguments` en un `try`: `json.loads("")` y `JSON.parse("")` lanzan excepciones.
+- Python: `bool` es subclase de `int`, así que `isinstance(True, int)` es `True`. Descarta los booleanos antes de aceptar un número y usa `float(valor).is_integer()` para la parte decimal; convierte a `int` antes de numerar líneas.
+- TypeScript: `typeof valor === "number" && Number.isInteger(valor)` ya rechaza booleanos, cadenas y `1.5`.
+- Mantén el despachador como una función que recibe una llamada y **siempre** devuelve una cadena; así el ciclo no necesita casos especiales.
 
-(con código de salida 0).
+## Cómo probarlo localmente
 
-### Criterios de aceptación
+Guarda el ejemplo en `/tmp/dispatch.sh` y ejecuta `sh harness/run.sh < /tmp/dispatch.sh`. Cambia el nombre de una herramienta por `run_shell` o el `arguments` por `"[]"` y comprueba que el agente sigue y termina con código 0. Después ejecuta `shipcode test`.
 
-- Despacha `read_file`, `write_file` y `patch_file` correctamente.
-- Retorna fallos de herramientas como observaciones de error con salida 0.
-- Rechaza herramientas desconocidas y JSON mal formado con código 1.
+## Si una prueba falla
+
+- Solo aparece la respuesta de la primera llamada: recorre todo el arreglo `tool_calls`.
+- Los ids aparecen intercambiados: responde en el mismo orden en que llegaron las llamadas.
+- `"content":null` en lugar del texto del asistente: copia `content` tal como llegó.
+- Un traceback de `JSONDecodeError` o `SyntaxError`: la decodificación de `arguments` no está protegida.
+- `end_line: true` lee una línea: estás aceptando booleanos como enteros.
+- `start_line: null` produce un error: `null` en un parámetro opcional significa omitido.
+- `out.txt not created` no aparece: escribiste un archivo aunque faltaba `content`.
+
+## Criterios de aceptación
+
+- Ejecuta varias llamadas de un turno en orden, con un mensaje `tool` por cada id.
+- Conserva en el historial el texto que acompaña a las `tool_calls`.
+- Responde `error: unknown tool: <name>` ante una herramienta desconocida y continúa.
+- Responde `error: invalid arguments: expected a JSON object` ante JSON truncado, un arreglo o una cadena vacía.
+- Informa el primer argumento obligatorio que falta.
+- Informa argumentos de tipo incorrecto: cadena por entero, número por cadena, booleano o decimal.
+- Trata `null` en un argumento opcional como omitido.
+- Un fallo no impide ejecutar las demás llamadas del turno.

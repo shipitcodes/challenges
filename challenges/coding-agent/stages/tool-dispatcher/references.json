@@ -1,0 +1,10 @@
+{
+  "fs": {
+    "python": "https://docs.python.org/3/library/os.path.html",
+    "ts": "https://nodejs.org/api/fs.html"
+  },
+  "json": {
+    "python": "https://docs.python.org/3/library/json.html",
+    "ts": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON"
+  }
+}

@@ -1,4 +1,4 @@
 {
   "title": "Pipes and redirection",
-  "description": "Connect processes with pipe, redirect files with dup2 and chain several commands."
+  "description": "Connect processes with pipe, chain N commands without leaking descriptors, and redirect >, >>, 2>, 2>&1 and < with dup2."
 }

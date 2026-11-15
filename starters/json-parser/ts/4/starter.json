@@ -3,7 +3,7 @@
   "challengeSlug": "json-parser",
   "trackSlug": "ts",
   "version": 4,
-  "status": "active",
+  "status": "retired",
   "formatVersion": 1,
   "minCliVersion": "0.1.0",
   "platforms": [

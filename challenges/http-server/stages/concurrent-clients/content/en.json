@@ -1,27 +1,12 @@
 {
   "title": "Concurrent clients",
-  "summary": "Bound concurrent work and preserve an independent response for each connection.",
+  "summary": "Serve one client while another is idle or halfway through, with protected shared state.",
   "testLabels": {
-    "representative-case": "Concurrent clients representative case",
-    "case-02": "Single client schedule",
-    "case-03": "Two clients finishing in order",
-    "case-04": "Strictly sequential processing with limit 1",
-    "case-05": "Limit 5 for 3 clients permits full concurrency",
-    "case-06": "4-client queue alternating worker slots",
-    "case-07": "Uniform minimum duration tasks",
-    "case-08": "Scheduling 5 tasks with concurrency 2",
-    "case-09": "Staggered finishes in reverse start order",
-    "case-10": "Empty client list produces empty orders and maxActive 0",
-    "case-11": "Long task holds one thread while fast tasks rotate",
-    "case-12": "Tasks with durations 4, 3, 2, 1",
-    "case-13": "Exactly limit clients in flight",
-    "case-14": "Wide simulation of 6 connections with limit 3",
-    "case-15": "Tie-breaking preserves task index order",
-    "case-16": "Limit 100 for single client",
-    "case-17": "Tasks ordered from shortest to longest duration",
-    "case-18": "Mix of long and short task durations",
-    "case-19": "Rejects zero or negative concurrency limit",
-    "case-20": "Rejects negative client duration",
-    "case-21": "Rejects malformed schedule JSON payload"
+    "idle-client-does-not-block": "Serves B while A is connected and silent",
+    "partial-request-does-not-block": "Serves B while A has sent half a request",
+    "slow-body-does-not-block": "Serves B while A's body is incomplete",
+    "interleaved-requests-stay-separate": "Two clients that alternate fragments each get their own response",
+    "sixteen-simultaneous-clients": "Holds 16 half-finished clients and serves them in reverse order",
+    "notes-shared-between-clients": "A note created by one client is visible to clients that were already connected"
   }
 }

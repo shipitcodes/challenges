@@ -1,5 +1,5 @@
 {
   "title": "Antes de empezar: el mapa del parser",
-  "summary": "Entiende qué vas a construir, cómo fluye el texto y cómo avanzar sin perderte.",
+  "summary": "Entiende qué vas a construir, la diferencia entre texto y valor, el contrato de stdin, stdout y stderr, y cómo avanzar sin perderte.",
   "testLabels": {}
 }

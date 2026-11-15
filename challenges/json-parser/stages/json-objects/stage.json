@@ -2,6 +2,7 @@
   "stableKey": "json-objects",
   "slug": "05-objetos",
   "position": 6,
-  "milestoneKey": "phase-03",
-  "optional": false
+  "milestoneKey": "phase-02",
+  "optional": false,
+  "revisionVersion": 2
 }

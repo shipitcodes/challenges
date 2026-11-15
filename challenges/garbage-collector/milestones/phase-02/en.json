@@ -1,4 +1,4 @@
 {
   "title": "Mark and sweep",
-  "description": "Roots, traversal of the object graph, marking and freeing."
+  "description": "Roots in registers and the stack, tracing the object graph, and freeing what is unreachable."
 }

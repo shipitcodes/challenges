@@ -1,0 +1,7 @@
+{
+  "stableKey": "concurrent-clients",
+  "slug": "concurrent-clients",
+  "position": 3,
+  "milestoneKey": "phase-01",
+  "optional": false
+}

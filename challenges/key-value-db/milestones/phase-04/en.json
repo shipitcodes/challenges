@@ -1,4 +1,4 @@
 {
   "title": "Not growing forever",
-  "description": "Levelled compaction, deletes with tombstones, and measuring the cost."
+  "description": "Automatic levelled compaction, safe tombstone purging, and measuring write amplification."
 }

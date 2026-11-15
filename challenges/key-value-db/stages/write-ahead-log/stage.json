@@ -3,5 +3,6 @@
   "slug": "write-ahead-log",
   "position": 3,
   "milestoneKey": "phase-01",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }

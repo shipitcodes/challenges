@@ -1,22 +1,24 @@
 {
   "title": "Build your own grep",
-  "summary": "Build your own grep from scratch. Read stdin, filter text by pattern and handle exit codes while learning the foundations of Unix tools.",
+  "summary": "Build your own grep from scratch. Write a real command with combinable flags, your own regular-expression engine, recursive search, binary detection, streaming reads, color and Unix exit codes.",
   "overview": [
-    "Project in preparation: we are completing and verifying the implementation path and its tests. The capabilities below describe the project goal; starting the project is not enabled yet.",
     "grep is the perfect Unix tool: it does one thing, it does it fast, and it composes with everything else. Rebuilding it teaches as much about design philosophy as it does about code.",
-    "You'll build a clone that searches by pattern in stdin and in files, with the flags you actually use (-i, -v, -n, -c, -r), and with correct behaviour in the part nobody looks at but everybody depends on: exit codes."
+    "You will build `mygrep`, a command used exactly like grep: it receives real arguments, reads real stdin and files, writes to stdout and stderr, and answers with 0, 1 or 2. The tests run it inside shell scenarios and pipelines such as `printf 'a\\nb\\n' | mygrep -n a`, `mygrep -ric foo docs` or `mygrep -rl TODO . | sort`.",
+    "The path starts with a tiny filter and grows stage by stage: files and errors; the -i, -e, -v, -n, -c, -l, -H, -h, -q and -s flags; your own pattern engine with basic and extended syntax; deterministic recursive search; binary files; huge or infinite inputs; and colored output with the same sequences as GNU grep."
   ],
-  "whatYouBuild": "A command-line tool that filters lines by pattern: reading from stdin and from files, literal and basic regular expression search, the common flags, recursive directory search, coloured output and exit codes compatible with grep.",
+  "whatYouBuild": "`mygrep [OPTION]... PATTERN [FILE]...`: a command-line tool that filters lines from stdin and files with its own regular-expression engine (literal text, `.`, anchors, brackets and `*`; with -E also `+`, `?`, `|` and groups), combinable flags (-i, -v, -n, -c, -l, -H, -h, -e, -E, -F, -q, -s, -r and --color), sorted recursive traversal, binary file detection, streaming reads of huge or infinite inputs, ANSI color and grep's 0, 1 and 2 exit codes.",
   "whatYouLearn": [
-    "How a well-behaved Unix program acts: stdin, stdout, stderr and exit codes.",
-    "How to parse command-line arguments by hand, including combined flags.",
-    "Pattern matching: literal first, then a subset of regex implemented by you.",
-    "How to read large files in chunks without loading them entirely into memory."
+    "How a well-behaved Unix program acts: arguments, stdin, stdout, stderr and exit codes a script can use in an if.",
+    "How to parse options by hand, including grouped flags such as -ric, -e with patterns that start with a dash, and the -- separator.",
+    "How to write your own regular-expression engine with sets of positions, without the language's engine and without falling into exponential time.",
+    "How to walk directories deterministically and tell text from binary data by looking at bytes.",
+    "How to read in a stream: lines of any size, infinite inputs and pipelines that close early.",
+    "What SGR color sequences are and when a program should use them."
   ],
-  "whyItMatters": "This is the challenge that teaches you to write tools that plug into other tools instead of living alone. Afterwards your scripts and CLIs behave like the system's own: composable, quiet when they should be, and with the right exit code for an `if` in bash.",
+  "whyItMatters": "This is the project that teaches you to write tools that plug into other tools instead of living alone. Afterwards your scripts and CLIs behave like the system's own: composable, quiet when they should be, with messages on stderr and the right exit status for a shell `if`. And you will understand from the inside what a regular-expression engine does when you ask it for `(a|aa)*c`.",
   "prerequisites": [
-    "Reading files and arguments in your language.",
-    "Having used grep as a user; no need to master regular expressions.",
-    "A good second challenge after the JSON parser."
+    "Comfortable programming in Go, Python or Zig: functions, loops, arrays and reading files.",
+    "Using a terminal on Linux or macOS with a POSIX shell: pipes, redirections and `echo $?`.",
+    "Having used grep at least once. No regular-expression knowledge needed: the project builds it from scratch."
   ]
 }

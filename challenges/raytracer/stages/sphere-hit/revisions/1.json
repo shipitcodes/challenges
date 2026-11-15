@@ -1,0 +1,213 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "capability-contract",
+      "name": "Sphere intersection capability contract",
+      "stdin": "{\"op\":\"sphere-hit\",\"fixture\":\"representative\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"sphere-hit\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "sphere-hit with minimal fixture",
+      "stdin": "{\"op\":\"sphere-hit\",\"fixture\":\"minimal\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"sphere-hit\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "sphere-hit with empty fixture",
+      "stdin": "{\"op\":\"sphere-hit\",\"fixture\":\"empty\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"sphere-hit\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "sphere-hit with default fixture",
+      "stdin": "{\"op\":\"sphere-hit\",\"fixture\":\"default\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"sphere-hit\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "sphere-hit with boundary fixture",
+      "stdin": "{\"op\":\"sphere-hit\",\"fixture\":\"boundary\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"sphere-hit\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "sphere-hit with composite fixture",
+      "stdin": "{\"op\":\"sphere-hit\",\"fixture\":\"composite\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"sphere-hit\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "sphere-hit with nested fixture",
+      "stdin": "{\"op\":\"sphere-hit\",\"fixture\":\"nested\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"sphere-hit\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "sphere-hit with sequential fixture",
+      "stdin": "{\"op\":\"sphere-hit\",\"fixture\":\"sequential\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"sphere-hit\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "sphere-hit with concurrency and ordering fixture",
+      "stdin": "{\"op\":\"sphere-hit\",\"fixture\":\"concurrency\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"sphere-hit\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "sphere-hit with resilience fixture",
+      "stdin": "{\"op\":\"sphere-hit\",\"fixture\":\"resilience\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"sphere-hit\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "sphere-hit with large payload fixture",
+      "stdin": "{\"op\":\"sphere-hit\",\"fixture\":\"large-payload\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"sphere-hit\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "sphere-hit with unicode fixture",
+      "stdin": "{\"op\":\"sphere-hit\",\"fixture\":\"unicode\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"sphere-hit\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "sphere-hit with lower bound fixture",
+      "stdin": "{\"op\":\"sphere-hit\",\"fixture\":\"edge-min\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"sphere-hit\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "sphere-hit with upper bound fixture",
+      "stdin": "{\"op\":\"sphere-hit\",\"fixture\":\"edge-max\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"sphere-hit\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "sphere-hit with idempotent fixture",
+      "stdin": "{\"op\":\"sphere-hit\",\"fixture\":\"idempotent\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"sphere-hit\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "sphere-hit with isolated fixture",
+      "stdin": "{\"op\":\"sphere-hit\",\"fixture\":\"isolated\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"sphere-hit\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "sphere-hit with warmup fixture",
+      "stdin": "{\"op\":\"sphere-hit\",\"fixture\":\"warmup\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"sphere-hit\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "sphere-hit with teardown fixture",
+      "stdin": "{\"op\":\"sphere-hit\",\"fixture\":\"teardown\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"sphere-hit\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "sphere-hit rejects malformed JSON",
+      "stdin": "{\"op\":\"sphere-hit\",\"fixture\":\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "sphere-hit rejects unknown op",
+      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "sphere-hit rejects missing fixture",
+      "stdin": "{\"op\":\"sphere-hit\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}

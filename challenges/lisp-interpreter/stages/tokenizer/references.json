@@ -1,0 +1,18 @@
+{
+  "number-parsing": {
+    "python": "https://docs.python.org/3/library/functions.html#int",
+    "default": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/Number"
+  },
+  "regex-full-match": {
+    "python": "https://docs.python.org/3/library/re.html#re.fullmatch",
+    "default": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/test"
+  },
+  "safe-integer": {
+    "python": "https://docs.python.org/3/library/stdtypes.html#numeric-types-int-float-complex",
+    "default": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger"
+  },
+  "string-iteration": {
+    "python": "https://docs.python.org/3/library/stdtypes.html#text-sequence-type-str",
+    "default": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/Symbol.iterator"
+  }
+}

@@ -1,212 +1,106 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 10000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "Write blobs capability contract",
-      "stdin": "{\"op\":\"hash-object\",\"fixture\":\"representative\"}\n",
+      "key": "hashes-text-file",
+      "name": "blob id of a text file",
+      "stdin": "printf 'hello world\\n' > hello.txt\nmygit hash-object hello.txt\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"hash-object\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "3b18e512dba79e4c8300dd08aeb37f8e728b8dad\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "hash-object with minimal fixture",
-      "stdin": "{\"op\":\"hash-object\",\"fixture\":\"minimal\"}\n",
+      "key": "hashes-empty-file",
+      "name": "blob id of an empty file",
+      "stdin": ": > empty.txt\nmygit hash-object empty.txt\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"hash-object\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "hash-object with empty fixture",
-      "stdin": "{\"op\":\"hash-object\",\"fixture\":\"empty\"}\n",
+      "key": "counts-bytes-not-characters",
+      "name": "header length counts UTF-8 bytes",
+      "stdin": "printf 'ma\\303\\261ana\\n' > word.txt\nmygit hash-object word.txt\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"hash-object\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "db5572a053455a920688ac648a35679be68a05bd\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "hash-object with default fixture",
-      "stdin": "{\"op\":\"hash-object\",\"fixture\":\"default\"}\n",
+      "key": "hashes-binary-file",
+      "name": "blob id of binary bytes",
+      "stdin": "printf '\\000\\001\\002\\377\\376\\015\\012\\000' > data.bin\nmygit hash-object data.bin\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"hash-object\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "2f5abb45413bd0c72f3b6cbc53daa2406deb6fe1\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "hash-object with boundary fixture",
-      "stdin": "{\"op\":\"hash-object\",\"fixture\":\"boundary\"}\n",
+      "key": "does-not-write-without-w",
+      "name": "no object without -w",
+      "stdin": "mygit init\nprintf 'hello world\\n' > hello.txt\nmygit hash-object hello.txt\nfind .git/objects -type f | sort\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"hash-object\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\n3b18e512dba79e4c8300dd08aeb37f8e728b8dad\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "hash-object with composite fixture",
-      "stdin": "{\"op\":\"hash-object\",\"fixture\":\"composite\"}\n",
+      "key": "writes-loose-object",
+      "name": "-w stores the object under objects/xx/",
+      "stdin": "mygit init\nprintf 'hello world\\n' > hello.txt\nmygit hash-object -w hello.txt\nfind .git/objects -type f | sort\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"hash-object\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\n3b18e512dba79e4c8300dd08aeb37f8e728b8dad\n.git/objects/3b/18e512dba79e4c8300dd08aeb37f8e728b8dad\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "hash-object with nested fixture",
-      "stdin": "{\"op\":\"hash-object\",\"fixture\":\"nested\"}\n",
+      "key": "stored-object-is-zlib-stream",
+      "name": "zlib header byte and Adler-32 trailer",
+      "stdin": "mygit init\nprintf 'hello world\\n' > hello.txt\nmygit hash-object -w hello.txt\nobj=.git/objects/3b/18e512dba79e4c8300dd08aeb37f8e728b8dad\ndd if=\"$obj\" bs=1 count=1 2>/dev/null\nprintf '\\n'\ntail -c 4 \"$obj\" > trailer.bin\nprintf '\\104\\021\\006\\211' > expected.bin\nif cmp -s trailer.bin expected.bin; then echo \"adler32 ok\"; else echo \"adler32 mismatch\"; fi\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"hash-object\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\n3b18e512dba79e4c8300dd08aeb37f8e728b8dad\nx\nadler32 ok\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "hash-object with sequential fixture",
-      "stdin": "{\"op\":\"hash-object\",\"fixture\":\"sequential\"}\n",
+      "key": "writing-is-idempotent",
+      "name": "same content, one object",
+      "stdin": "mygit init\nprintf 'same bytes\\n' > a.txt\nprintf 'same bytes\\n' > b.txt\nmygit hash-object -w a.txt\nmygit hash-object -w b.txt\nmygit hash-object -w a.txt\nfind .git/objects -type f | sort\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"hash-object\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\nc735202fb0d3c35e7fa4675a376d62142f607ef2\nc735202fb0d3c35e7fa4675a376d62142f607ef2\nc735202fb0d3c35e7fa4675a376d62142f607ef2\n.git/objects/c7/35202fb0d3c35e7fa4675a376d62142f607ef2\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "hash-object with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"hash-object\",\"fixture\":\"concurrency\"}\n",
+      "key": "large-file",
+      "name": "150 KB file",
+      "stdin": "mygit init\ni=1\nwhile [ $i -le 3000 ]; do\n  printf 'line %d: the quick brown fox jumps over the lazy dog\\n' $i\n  i=$((i + 1))\ndone > big.txt\necho \"bytes=$(( $(wc -c < big.txt) ))\"\nmygit hash-object -w big.txt\nfind .git/objects -type f | sort\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"hash-object\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\nbytes=163893\nffca38beecf0e7bda268f3c9c80ed90d185e03e2\n.git/objects/ff/ca38beecf0e7bda268f3c9c80ed90d185e03e2\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "hash-object with resilience fixture",
-      "stdin": "{\"op\":\"hash-object\",\"fixture\":\"resilience\"}\n",
+      "key": "write-outside-repository-fails",
+      "name": "-w without .git fails",
+      "stdin": "printf 'hello world\\n' > hello.txt\nmygit hash-object hello.txt\nmygit hash-object -w hello.txt || echo \"exit=$?\"\ntest -d .git || echo \"no repository\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"hash-object\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "3b18e512dba79e4c8300dd08aeb37f8e728b8dad\nexit=1\nno repository\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
       }
     },
     {
-      "key": "case-11",
-      "name": "hash-object with large payload fixture",
-      "stdin": "{\"op\":\"hash-object\",\"fixture\":\"large-payload\"}\n",
+      "key": "missing-file-fails",
+      "name": "missing file fails",
+      "stdin": "mygit init\nmygit hash-object -w missing.txt || echo \"exit=$?\"\nfind .git/objects -type f | sort\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"hash-object\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "hash-object with unicode fixture",
-      "stdin": "{\"op\":\"hash-object\",\"fixture\":\"unicode\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"hash-object\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "hash-object with lower bound fixture",
-      "stdin": "{\"op\":\"hash-object\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"hash-object\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "hash-object with upper bound fixture",
-      "stdin": "{\"op\":\"hash-object\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"hash-object\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "hash-object with idempotent fixture",
-      "stdin": "{\"op\":\"hash-object\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"hash-object\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "hash-object with isolated fixture",
-      "stdin": "{\"op\":\"hash-object\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"hash-object\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "hash-object with warmup fixture",
-      "stdin": "{\"op\":\"hash-object\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"hash-object\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "hash-object with teardown fixture",
-      "stdin": "{\"op\":\"hash-object\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"hash-object\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "hash-object rejects malformed JSON",
-      "stdin": "{\"op\":\"hash-object\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "hash-object rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "hash-object rejects missing fixture",
-      "stdin": "{\"op\":\"hash-object\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "Initialized empty Git repository in .git/\nexit=1\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
       }
     }
   ]

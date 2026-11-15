@@ -1,212 +1,96 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 10000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "Write the working tree capability contract",
-      "stdin": "{\"op\":\"write-tree\",\"fixture\":\"representative\"}\n",
+      "key": "single-file-snapshot",
+      "name": "one file",
+      "stdin": "mygit init\nprintf 'hello\\n' > hello.txt\nmygit write-tree\nfind .git/objects -type f | sort\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"write-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\naaa96ced2d9a1c8e72c56b253a0e2fe78393feb7\n.git/objects/aa/a96ced2d9a1c8e72c56b253a0e2fe78393feb7\n.git/objects/ce/013625030ba8dba906f756967f9e9ca394464a\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "write-tree with minimal fixture",
-      "stdin": "{\"op\":\"write-tree\",\"fixture\":\"minimal\"}\n",
+      "key": "nested-directories",
+      "name": "subdirectories become subtrees",
+      "stdin": "mygit init\nprintf '# App\\n' > README.md\nmkdir -p src/lib\nprintf 'int main;\\n' > src/main.c\nprintf 'int util;\\n' > src/lib/util.c\nt=$(mygit write-tree)\necho \"$t\"\nmygit ls-tree \"$t\"\nmygit ls-tree -r \"$t\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"write-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\n7fd50af2a3e8d93c165573d70671a9ed41492e41\n100644 blob 95f541a31a59581a0805203467c33f6baf1df983\tREADME.md\n040000 tree 8c627bfdc11ed629a83d23edd80d0f2bed3893b2\tsrc\n100644 blob 95f541a31a59581a0805203467c33f6baf1df983\tREADME.md\n100644 blob 79f98fba4fb8b030c1b5001511229e38a70eb931\tsrc/lib/util.c\n100644 blob f7fb5910a6050ac2cd2cc4563a8651c523a2c526\tsrc/main.c\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "write-tree with empty fixture",
-      "stdin": "{\"op\":\"write-tree\",\"fixture\":\"empty\"}\n",
+      "key": "git-sort-order",
+      "name": "foo-bar, foo.txt, foo/, foo0",
+      "stdin": "mygit init\nmkdir foo\nprintf '1\\n' > foo/inner.txt\nprintf '2\\n' > foo.txt\nprintf '3\\n' > foo-bar\nprintf '4\\n' > foo0\nt=$(mygit write-tree)\necho \"$t\"\nmygit ls-tree \"$t\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"write-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\nb5737d4788865e0fc05438412dca72b42bec3a08\n100644 blob 00750edc07d6415dcc07ae0351e9397b0222b7ba\tfoo-bar\n100644 blob 0cfbf08886fca9a91cb753ec8734c84fcbe52c9f\tfoo.txt\n040000 tree 345e8d6df14750e35468d65f7c5914663841352b\tfoo\n100644 blob b8626c4cff2849624fb67f87cd0ad72b163671ad\tfoo0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "write-tree with default fixture",
-      "stdin": "{\"op\":\"write-tree\",\"fixture\":\"default\"}\n",
+      "key": "executable-files",
+      "name": "owner x bit → 100755",
+      "stdin": "mygit init\nprintf '#!/bin/sh\\necho build\\n' > build.sh\nchmod +x build.sh\nprintf 'notes\\n' > notes.txt\nt=$(mygit write-tree)\necho \"$t\"\nmygit ls-tree \"$t\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"write-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\na4d6b678b961cb0095e5316cf47a2485a7f64923\n100755 blob 75adf17945069812d12533afd5ddcf2d2f08dd56\tbuild.sh\n100644 blob bfa655111293037a5564088d1a9bbca4cbcf446b\tnotes.txt\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "write-tree with boundary fixture",
-      "stdin": "{\"op\":\"write-tree\",\"fixture\":\"boundary\"}\n",
+      "key": "includes-hidden-files-skips-git",
+      "name": "dotfiles yes, .git no",
+      "stdin": "mygit init\nprintf 'KEY=1\\n' > .env\nmkdir .config\nprintf 'on\\n' > .config/settings\nprintf 'app\\n' > app.txt\nt=$(mygit write-tree)\necho \"$t\"\nmygit ls-tree -r \"$t\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"write-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\n1883338f13d8735071c84c3a1f6a18f7f6492aa0\n100644 blob b3d86404ab540b6e27a80c1e6db0d9c0113e2ddd\t.config/settings\n100644 blob ea3edc85c7fdbbe7eac53532a7199bd72e90e4b8\t.env\n100644 blob b80f0bd60822d4fa4893de455958ef32f6c521bf\tapp.txt\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "write-tree with composite fixture",
-      "stdin": "{\"op\":\"write-tree\",\"fixture\":\"composite\"}\n",
+      "key": "skips-empty-directories",
+      "name": "empty dirs are not tracked",
+      "stdin": "mygit init\nprintf 'keep\\n' > keep.txt\nmkdir empty\nmkdir -p deep/er/est\nt=$(mygit write-tree)\necho \"$t\"\nmygit ls-tree -r \"$t\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"write-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\n8c1d6e7c693152776f0063e2508bacb948cd369c\n100644 blob 2fa992c0b8b5c6acd2bdd4fa31de29d29799bdd5\tkeep.txt\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "write-tree with nested fixture",
-      "stdin": "{\"op\":\"write-tree\",\"fixture\":\"nested\"}\n",
+      "key": "empty-worktree-is-empty-tree",
+      "name": "nothing to snapshot",
+      "stdin": "mygit init\nmygit write-tree\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"write-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\n4b825dc642cb6eb9a060e54bf8d69288fbee4904\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "write-tree with sequential fixture",
-      "stdin": "{\"op\":\"write-tree\",\"fixture\":\"sequential\"}\n",
+      "key": "identical-content-stored-once",
+      "name": "deduplicated blobs",
+      "stdin": "mygit init\nmkdir copy\nprintf 'same\\n' > a.txt\nprintf 'same\\n' > copy/a.txt\nt=$(mygit write-tree)\nmygit ls-tree -r \"$t\"\nfind .git/objects -type f | sort\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"write-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\n100644 blob 1275430f1765c63e539cb0452565563bd6aef6a6\ta.txt\n100644 blob 1275430f1765c63e539cb0452565563bd6aef6a6\tcopy/a.txt\n.git/objects/12/75430f1765c63e539cb0452565563bd6aef6a6\n.git/objects/3b/6bf9fc3a5bf7e06131e6a609b5e07659a42151\n.git/objects/8b/8d04c7c33858365ed8d829c619c3a84a7ed571\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "write-tree with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"write-tree\",\"fixture\":\"concurrency\"}\n",
+      "key": "snapshot-changes-with-content",
+      "name": "same tree twice, new tree after edit",
+      "stdin": "mygit init\nprintf 'v1\\n' > file.txt\nold=$(mygit write-tree)\nagain=$(mygit write-tree)\ntest \"$old\" = \"$again\" && echo \"same tree\"\nprintf 'v2\\n' > file.txt\nnew=$(mygit write-tree)\necho \"$old\"\necho \"$new\"\nmygit cat-file -t \"$old\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"write-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\nsame tree\ncc5fda52eb3ed07cce6357ac11e392cd2dbf6d16\n257330bfc3b1cce445c8bf7202d88eca9ffff025\ntree\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "write-tree with resilience fixture",
-      "stdin": "{\"op\":\"write-tree\",\"fixture\":\"resilience\"}\n",
+      "key": "outside-repository-fails",
+      "name": "no .git",
+      "stdin": "mkdir project plain\nprintf 'x\\n' > project/x.txt\nprintf 'x\\n' > plain/x.txt\ncd project\nmygit init\nmygit write-tree\ncd ../plain\nmygit write-tree || echo \"exit=$?\"\ntest -d .git || echo \"no repository\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"write-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "write-tree with large payload fixture",
-      "stdin": "{\"op\":\"write-tree\",\"fixture\":\"large-payload\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"write-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "write-tree with unicode fixture",
-      "stdin": "{\"op\":\"write-tree\",\"fixture\":\"unicode\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"write-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "write-tree with lower bound fixture",
-      "stdin": "{\"op\":\"write-tree\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"write-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "write-tree with upper bound fixture",
-      "stdin": "{\"op\":\"write-tree\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"write-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "write-tree with idempotent fixture",
-      "stdin": "{\"op\":\"write-tree\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"write-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "write-tree with isolated fixture",
-      "stdin": "{\"op\":\"write-tree\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"write-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "write-tree with warmup fixture",
-      "stdin": "{\"op\":\"write-tree\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"write-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "write-tree with teardown fixture",
-      "stdin": "{\"op\":\"write-tree\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"write-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "write-tree rejects malformed JSON",
-      "stdin": "{\"op\":\"write-tree\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "write-tree rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "write-tree rejects missing fixture",
-      "stdin": "{\"op\":\"write-tree\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "Initialized empty Git repository in .git/\n0479003445f4e5a5ff25360c607ca79ffe4e4ea1\nexit=1\nno repository\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
       }
     }
   ]

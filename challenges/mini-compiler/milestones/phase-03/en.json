@@ -1,4 +1,4 @@
 {
   "title": "Generating bytecode",
-  "description": "Instruction set, constants, jumps, and compiling the tree."
+  "description": "Instruction set, constants, local slots, patched jumps, and one chunk per function."
 }

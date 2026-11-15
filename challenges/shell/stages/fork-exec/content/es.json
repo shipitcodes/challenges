@@ -1,27 +1,14 @@
 {
   "title": "fork y exec",
-  "summary": "Lanza un hijo y reemplaza su imagen.",
+  "summary": "Lanza programas externos como procesos hijos y espera a cada uno.",
   "testLabels": {
-    "capability-contract": "Valida fork y exec",
-    "case-02": "Valida fork y exec con fixture mínimo",
-    "case-03": "Valida fork y exec con fixture vacío",
-    "case-04": "Valida fork y exec con fixture por defecto",
-    "case-05": "Valida fork y exec con fixture de valores límite",
-    "case-06": "Valida fork y exec con fixture compuesto",
-    "case-07": "Valida fork y exec con fixture anidado",
-    "case-08": "Valida fork y exec con fixture secuencial",
-    "case-09": "Valida fork y exec con fixture de concurrencia y orden",
-    "case-10": "Valida fork y exec con fixture de resiliencia",
-    "case-11": "Valida fork y exec con fixture de gran volumen",
-    "case-12": "Valida fork y exec con fixture unicode e internacionalización",
-    "case-13": "Valida fork y exec con fixture de límite inferior",
-    "case-14": "Valida fork y exec con fixture de límite superior",
-    "case-15": "Valida fork y exec con fixture de idempotencia",
-    "case-16": "Valida fork y exec con fixture en aislamiento",
-    "case-17": "Valida fork y exec con fixture de calentamiento",
-    "case-18": "Valida fork y exec con fixture de cierre y limpieza",
-    "case-19": "Rechaza JSON malformado en fork y exec",
-    "case-20": "Rechaza operación desconocida en fork y exec",
-    "case-21": "Rechaza solicitud sin fixture en fork y exec"
+    "runs-program-from-path": "Ejecuta un programa del sistema por su nombre",
+    "passes-each-argument": "El hijo recibe cada palabra como un argumento",
+    "runs-program-by-relative-path": "Un nombre con / ejecuta ese archivo directamente",
+    "child-inherits-working-directory": "Los hijos heredan el directorio de trabajo",
+    "output-order-is-preserved": "La salida de echo y de los hijos conserva el orden",
+    "waits-for-each-child": "Espera a que el hijo termine antes de seguir",
+    "child-does-not-read-the-script": "Un hijo que lee stdin no consume el script",
+    "failed-exec-does-not-duplicate": "Un exec fallido no duplica salida ni comandos"
   }
 }

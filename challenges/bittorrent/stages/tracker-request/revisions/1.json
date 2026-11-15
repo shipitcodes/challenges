@@ -1,0 +1,195 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Tracker request URL representative case",
+      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://tracker/announce\",\"infoHashHex\":\"000102\",\"peerId\":\"-SC0001-abcdefghijkl\",\"port\":6881,\"left\":4}\n",
+      "expect": {
+        "stdout_equals": "{\"url\":\"http://tracker/announce?info_hash=%00%01%02&peer_id=-SC0001-abcdefghijkl&port=6881&uploaded=0&downloaded=0&left=4&compact=1\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "URL de anuncio a tracker: http://tr.local/ann con hash 123456",
+      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://tr.local/ann\",\"infoHashHex\":\"123456\",\"peerId\":\"-SC0001-012345678901\",\"port\":6882,\"left\":1024}\n",
+      "expect": {
+        "stdout_equals": "{\"url\":\"http://tr.local/ann?info_hash=%12%34%56&peer_id=-SC0001-012345678901&port=6882&uploaded=0&downloaded=0&left=1024&compact=1\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "URL de anuncio a tracker: https://tracker.org/announce con hash abcdef",
+      "stdin": "{\"op\":\"tracker-url\",\"base\":\"https://tracker.org/announce\",\"infoHashHex\":\"abcdef\",\"peerId\":\"-BT0001-abcdefghijkl\",\"port\":6889,\"left\":0}\n",
+      "expect": {
+        "stdout_equals": "{\"url\":\"https://tracker.org/announce?info_hash=%ab%cd%ef&peer_id=-BT0001-abcdefghijkl&port=6889&uploaded=0&downloaded=0&left=0&compact=1\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "URL de anuncio a tracker: http://10.0.0.1:8080/announce con hash ff00aa",
+      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://10.0.0.1:8080/announce\",\"infoHashHex\":\"ff00aa\",\"peerId\":\"-TR2940-112233445566\",\"port\":51413,\"left\":2048}\n",
+      "expect": {
+        "stdout_equals": "{\"url\":\"http://10.0.0.1:8080/announce?info_hash=%ff%00%aa&peer_id=-TR2940-112233445566&port=51413&uploaded=0&downloaded=0&left=2048&compact=1\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "URL de anuncio a tracker: http://tracker/announce con hash aabbccdd",
+      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://tracker/announce\",\"infoHashHex\":\"aabbccdd\",\"peerId\":\"-DE1360-123456789012\",\"port\":6881,\"left\":500}\n",
+      "expect": {
+        "stdout_equals": "{\"url\":\"http://tracker/announce?info_hash=%aa%bb%cc%dd&peer_id=-DE1360-123456789012&port=6881&uploaded=0&downloaded=0&left=500&compact=1\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "URL de anuncio a tracker: http://bt.tracker.com/announce con hash 0102030405",
+      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://bt.tracker.com/announce\",\"infoHashHex\":\"0102030405\",\"peerId\":\"-qB4390-abcdefghijkl\",\"port\":8999,\"left\":10000}\n",
+      "expect": {
+        "stdout_equals": "{\"url\":\"http://bt.tracker.com/announce?info_hash=%01%02%03%04%05&peer_id=-qB4390-abcdefghijkl&port=8999&uploaded=0&downloaded=0&left=10000&compact=1\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "URL de anuncio a tracker: http://localhost:6969/announce con hash ffffff",
+      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://localhost:6969/announce\",\"infoHashHex\":\"ffffff\",\"peerId\":\"-UT3300-112233445566\",\"port\":6881,\"left\":100}\n",
+      "expect": {
+        "stdout_equals": "{\"url\":\"http://localhost:6969/announce?info_hash=%ff%ff%ff&peer_id=-UT3300-112233445566&port=6881&uploaded=0&downloaded=0&left=100&compact=1\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "URL de anuncio a tracker: http://tracker.openbittorrent.com/announce con hash 00ff00ff",
+      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://tracker.openbittorrent.com/announce\",\"infoHashHex\":\"00ff00ff\",\"peerId\":\"-AZ5760-123456789012\",\"port\":6881,\"left\":50000}\n",
+      "expect": {
+        "stdout_equals": "{\"url\":\"http://tracker.openbittorrent.com/announce?info_hash=%00%ff%00%ff&peer_id=-AZ5760-123456789012&port=6881&uploaded=0&downloaded=0&left=50000&compact=1\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "URL de anuncio a tracker: http://tr1/announce con hash 10203040",
+      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://tr1/announce\",\"infoHashHex\":\"10203040\",\"peerId\":\"-SC0001-000000000000\",\"port\":6885,\"left\":256}\n",
+      "expect": {
+        "stdout_equals": "{\"url\":\"http://tr1/announce?info_hash=%10%20%30%40&peer_id=-SC0001-000000000000&port=6885&uploaded=0&downloaded=0&left=256&compact=1\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "URL de anuncio a tracker: http://tr2/announce con hash 0a0b0c",
+      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://tr2/announce\",\"infoHashHex\":\"0a0b0c\",\"peerId\":\"-SC0001-111111111111\",\"port\":6886,\"left\":128}\n",
+      "expect": {
+        "stdout_equals": "{\"url\":\"http://tr2/announce?info_hash=%0a%0b%0c&peer_id=-SC0001-111111111111&port=6886&uploaded=0&downloaded=0&left=128&compact=1\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "URL de anuncio a tracker: https://sec.tracker/ann con hash 445566",
+      "stdin": "{\"op\":\"tracker-url\",\"base\":\"https://sec.tracker/ann\",\"infoHashHex\":\"445566\",\"peerId\":\"-SC0001-222222222222\",\"port\":443,\"left\":64}\n",
+      "expect": {
+        "stdout_equals": "{\"url\":\"https://sec.tracker/ann?info_hash=%44%55%66&peer_id=-SC0001-222222222222&port=443&uploaded=0&downloaded=0&left=64&compact=1\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "URL de anuncio a tracker: http://box:8000/announce con hash 998877",
+      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://box:8000/announce\",\"infoHashHex\":\"998877\",\"peerId\":\"-SC0001-333333333333\",\"port\":8000,\"left\":32}\n",
+      "expect": {
+        "stdout_equals": "{\"url\":\"http://box:8000/announce?info_hash=%99%88%77&peer_id=-SC0001-333333333333&port=8000&uploaded=0&downloaded=0&left=32&compact=1\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "URL de anuncio a tracker: http://t/a con hash 11",
+      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://t/a\",\"infoHashHex\":\"11\",\"peerId\":\"-SC0001-444444444444\",\"port\":6881,\"left\":16}\n",
+      "expect": {
+        "stdout_equals": "{\"url\":\"http://t/a?info_hash=%11&peer_id=-SC0001-444444444444&port=6881&uploaded=0&downloaded=0&left=16&compact=1\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "URL de anuncio a tracker: http://tracker.domain.net/ann con hash 22334455",
+      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://tracker.domain.net/ann\",\"infoHashHex\":\"22334455\",\"peerId\":\"-SC0001-555555555555\",\"port\":6888,\"left\":8}\n",
+      "expect": {
+        "stdout_equals": "{\"url\":\"http://tracker.domain.net/ann?info_hash=%22%33%44%55&peer_id=-SC0001-555555555555&port=6888&uploaded=0&downloaded=0&left=8&compact=1\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "URL de anuncio a tracker: http://custom-tracker/ann con hash 00112233",
+      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://custom-tracker/ann\",\"infoHashHex\":\"00112233\",\"peerId\":\"-SC0001-666666666666\",\"port\":6881,\"left\":4}\n",
+      "expect": {
+        "stdout_equals": "{\"url\":\"http://custom-tracker/ann?info_hash=%00%11%22%33&peer_id=-SC0001-666666666666&port=6881&uploaded=0&downloaded=0&left=4&compact=1\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "URL de anuncio a tracker: http://test/announce con hash ddeeff",
+      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://test/announce\",\"infoHashHex\":\"ddeeff\",\"peerId\":\"-SC0001-777777777777\",\"port\":6881,\"left\":2}\n",
+      "expect": {
+        "stdout_equals": "{\"url\":\"http://test/announce?info_hash=%dd%ee%ff&peer_id=-SC0001-777777777777&port=6881&uploaded=0&downloaded=0&left=2&compact=1\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "URL de anuncio a tracker: http://tracker/announce con hash 121212",
+      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://tracker/announce\",\"infoHashHex\":\"121212\",\"peerId\":\"-SC0001-888888888888\",\"port\":6881,\"left\":1}\n",
+      "expect": {
+        "stdout_equals": "{\"url\":\"http://tracker/announce?info_hash=%12%12%12&peer_id=-SC0001-888888888888&port=6881&uploaded=0&downloaded=0&left=1&compact=1\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "URL de anuncio a tracker: http://tracker/announce con hash 343434",
+      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://tracker/announce\",\"infoHashHex\":\"343434\",\"peerId\":\"-SC0001-999999999999\",\"port\":6881,\"left\":0}\n",
+      "expect": {
+        "stdout_equals": "{\"url\":\"http://tracker/announce?info_hash=%34%34%34&peer_id=-SC0001-999999999999&port=6881&uploaded=0&downloaded=0&left=0&compact=1\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza port inválido",
+      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://t\",\"infoHashHex\":\"00\",\"peerId\":\"a\",\"port\":999999,\"left\":0}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza infoHashHex impar",
+      "stdin": "{\"op\":\"tracker-url\",\"base\":\"http://t\",\"infoHashHex\":\"001\",\"peerId\":\"a\",\"port\":6881,\"left\":0}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza JSON malformado",
+      "stdin": "{\"op\":\"tracker-url\",",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}

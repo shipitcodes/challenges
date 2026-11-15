@@ -1,27 +1,14 @@
 {
-  "title": "Lazy and active expiry",
-  "summary": "Discard expired keys when read and through sampling without blocking the server.",
+  "title": "Active expiry",
+  "summary": "Remove expired keys in the background, even when nobody reads them, without blocking clients.",
   "testLabels": {
-    "representative-case": "Lazy and active expiry representative case",
-    "case-02": "Sample where all keys have expired",
-    "case-03": "Sample where no keys have expired",
-    "case-04": "Persistent keys without TTL never expire",
-    "case-05": "Key with expire time equal to nowMs",
-    "case-06": "Sampling a subset of all keys",
-    "case-07": "Empty sample deletes no keys",
-    "case-08": "No keys registered in cycle",
-    "case-09": "Several persistent keys",
-    "case-10": "Preserves deterministic alphabetical order",
-    "case-11": "Preserves order in remaining keys",
-    "case-12": "Clock at 0 ms",
-    "case-13": "Keys outside sample are not processed",
-    "case-14": "Large 64-bit expiration timestamps",
-    "case-15": "Sample item does not exist in store",
-    "case-16": "Diverse 5-key sample",
-    "case-17": "Atomic single-key expiration test",
-    "case-18": "Atomic single-key retention test",
-    "case-19": "Rejects negative current time",
-    "case-20": "Rejects malformed key tuple",
-    "case-21": "Rejects malformed JSON payload"
+    "unread-keys-are-removed": "Expired keys nobody reads are removed in the background",
+    "only-expired-keys-are-removed": "Active expiry keeps persistent keys and keys with time left",
+    "many-keys-are-removed": "Fifty expired keys are all removed without being read",
+    "expired-lists-are-removed": "Expired lists are removed in the background too",
+    "persist-cancels-expiry": "PERSIST stops the background removal",
+    "overwrite-cancels-expiry": "Overwriting a key with SET cancels its old deadline",
+    "extended-deadline-is-respected": "A later deadline set with PEXPIRE is respected",
+    "recreated-key-survives-old-deadline": "A deleted and re-created key does not inherit the old deadline"
   }
 }

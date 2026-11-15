@@ -1,193 +1,114 @@
 {
   "format_version": 1,
-  "timeout_ms": 2000,
+  "timeout_ms": 5000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Closures representative case",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define make (lambda (x) (lambda (y) (+ x y)))) ((make 3) 4))\"}\n",
+      "key": "adder-captures-argument",
+      "name": "a returned lambda keeps its defining frame",
+      "stdin": "(define (make-adder n) (lambda (x) (+ x n)))\n(define add5 (make-adder 5))\n(add5 10)\nadd5\n",
       "expect": {
-        "stdout_equals": "{\"value\":7}\n",
+        "stdout_equals": "15\n#<procedure:add5>\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "clausura con multiplicador",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define multiplier (lambda (factor) (lambda (x) (* x factor)))) ((multiplier 10) 5))\"}\n",
+      "key": "independent-closures",
+      "name": "each call creates a separate frame",
+      "stdin": "(define (make-adder n) (lambda (x) (+ x n)))\n(define add1 (make-adder 1))\n(define add10 (make-adder 10))\n(list (add1 1) (add10 1))\n",
       "expect": {
-        "stdout_equals": "{\"value\":50}\n",
+        "stdout_equals": "(2 11)\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "dos clausuras independientes del mismo generador",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define add-n (lambda (n) (lambda (x) (+ x n)))) (define add5 (add-n 5)) (define add10 (add-n 10)) (+ (add5 2) (add10 2)))\"}\n",
+      "key": "counter-keeps-private-state",
+      "name": "set! on a captured variable persists between calls",
+      "stdin": "(define (make-counter) (let ((n 0)) (lambda () (set! n (+ n 1)) n)))\n(define c1 (make-counter))\n(define c2 (make-counter))\n(c1)\n(c1)\n(c2)\n(c1)\n",
       "expect": {
-        "stdout_equals": "{\"value\":19}\n",
+        "stdout_equals": "1\n2\n1\n3\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "clausura que captura múltiples variables",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define make-affine (lambda (a b) (lambda (x) (+ (* a x) b)))) ((make-affine 3 4) 5))\"}\n",
+      "key": "lexical-not-dynamic-scope",
+      "name": "free variables resolve where the procedure was defined",
+      "stdin": "(define x 'global)\n(define (show-x) x)\n(let ((x 'local)) (show-x))\n(define (call-with-x x) (show-x))\n(call-with-x 'param)\n",
       "expect": {
-        "stdout_equals": "{\"value\":19}\n",
+        "stdout_equals": "global\nglobal\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "tres niveles de clausuras anidadas",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define f (lambda (a) (lambda (b) (lambda (c) (+ a b c))))) (((f 1) 2) 3))\"}\n",
+      "key": "closure-sees-frame-updates",
+      "name": "a closure sees later changes to its captured frame",
+      "stdin": "(define (get-y) y)\n(define y 1)\n(get-y)\n(set! y 2)\n(get-y)\n",
       "expect": {
-        "stdout_equals": "{\"value\":6}\n",
+        "stdout_equals": "1\n2\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "clausura que accede a variable global y variable capturada",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define g 100) (define make (lambda (x) (lambda (y) (+ g x y)))) ((make 10) 5))\"}\n",
+      "key": "closures-share-a-frame",
+      "name": "two closures from one call share state",
+      "stdin": "(define (make-account balance) (list (lambda (amount) (set! balance (+ balance amount)) balance) (lambda () balance)))\n(define account (make-account 100))\n((car account) 50)\n((car (cdr account)))\n",
       "expect": {
-        "stdout_equals": "{\"value\":115}\n",
+        "stdout_equals": "150\n150\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "composición de funciones mediante clausuras",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define compose (lambda (f g) (lambda (x) (f (g x))))) (define inc (lambda (x) (+ x 1))) (define dbl (lambda (x) (* x 2))) ((compose inc dbl) 5))\"}\n",
+      "key": "curried-procedures",
+      "name": "nested lambdas capture each argument",
+      "stdin": "(define (curry f) (lambda (a) (lambda (b) (f a b))))\n(((curry -) 10) 3)\n(define minus-from-10 ((curry -) 10))\n(minus-from-10 1)\n",
       "expect": {
-        "stdout_equals": "{\"value\":11}\n",
+        "stdout_equals": "7\n9\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "currificación de función de suma",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define curry2 (lambda (f) (lambda (x) (lambda (y) (f x y))))) (define add (lambda (a b) (+ a b))) (((curry2 add) 7) 8))\"}\n",
+      "key": "compose-procedures",
+      "name": "compose returns a closure over two procedures",
+      "stdin": "(define (compose f g) (lambda (x) (f (g x))))\n((compose car cdr) '(1 2 3))\n((compose (lambda (n) (* n n)) (lambda (n) (+ n 1))) 4)\n",
       "expect": {
-        "stdout_equals": "{\"value\":15}\n",
+        "stdout_equals": "2\n25\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "clausura retornada y pasada como argumento a otra función",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define make (lambda (x) (lambda (y) (* x y)))) (define apply (lambda (f val) (f val))) (apply (make 6) 7))\"}\n",
+      "key": "internal-define-is-private",
+      "name": "an internal define is invisible outside",
+      "stdin": "(define (make-greeter greeting) (define (greet name) (list greeting name)) greet)\n((make-greeter \"hi\") \"ana\")\ngreet\n",
       "expect": {
-        "stdout_equals": "{\"value\":42}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-10",
-      "name": "clausura con sombra de variable capturada",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define make (lambda (x) (lambda (x) (+ x 1)))) ((make 10) 20))\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":21}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "clausura que evalúa condición basada en variable capturada",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define make-threshold (lambda (limit) (lambda (val) (> val limit)))) ((make-threshold 50) 60))\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":true}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "clausura que devuelve falso en predicado",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define make-threshold (lambda (limit) (lambda (val) (> val limit)))) ((make-threshold 50) 40))\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":false}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "clausura con captura de estructura de lista",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define make-adder-pair (lambda (x) (lambda (y) (list (+ x y) (* x y))))) ((make-adder-pair 3) 4))\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":[7,12]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "encadenamiento de 4 llamadas a clausuras",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define c (lambda (a) (lambda (b) (lambda (c) (lambda (d) (+ (* a b) (* c d))))))) ((((c 2) 3) 4) 5))\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":26}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "clausura ejecutando recursión interna",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define make-repeater (lambda (times) (lambda (val) (begin (define loop (lambda (n acc) (if (<= n 0) acc (loop (- n 1) (+ acc val))))) (loop times 0))))) ((make-repeater 5) 7))\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":35}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "clausura devolviendo valor constante capturado",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define make-const (lambda (c) (lambda () c))) ((make-const 42)))\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":42}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "clausura con expresión begin en su cuerpo",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define f (lambda (x) (lambda (y) (begin (define z (+ x 1)) (+ z y))))) ((f 10) 5))\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":16}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "invocación directa de clausura sin asignar nombre",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(((lambda (x) (lambda (y) (- x y))) 50) 20)\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":30}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza variable no capturada",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define f (lambda (x) (lambda (y) (+ x y z)))) ((f 1) 2))\"}\n",
-      "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "(\"hi\" \"ana\")\n",
+        "stderr_contains": "error: unbound symbol: greet\n",
         "exit_code": 1
       }
     },
     {
-      "key": "case-20",
-      "name": "rechaza llamada con argumentos insuficientes a clausura",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define f (lambda (x) (lambda (y) (+ x y)))) ((f 1)))\"}\n",
+      "key": "recursive-inner-procedure",
+      "name": "an inner procedure recurses and reads the outer parameter",
+      "stdin": "(define (sum-to n) (define (go i acc) (if (> i n) acc (go (+ i 1) (+ acc i)))) (go 1 0))\n(sum-to 10)\n",
       "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "55\n",
+        "exit_code": 0
       }
     },
     {
-      "key": "case-21",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"eval\",",
+      "key": "let-over-lambda",
+      "name": "a lambda created inside let keeps the let frame",
+      "stdin": "(define counter (let ((count 0)) (lambda () (set! count (+ count 1)) count)))\n(counter)\n(counter)\ncounter\n",
       "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "1\n2\n#<procedure:counter>\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "free-variable-resolved-at-call",
+      "name": "an unbound free variable fails only when called",
+      "stdin": "(define (f) undefined-thing)\n'ok\n(f)\n",
+      "expect": {
+        "stdout_equals": "ok\n",
+        "stderr_contains": "error: unbound symbol: undefined-thing\n",
         "exit_code": 1
       }
     }

@@ -1,4 +1,4 @@
 {
-  "title": "Del texto a los tokens",
-  "description": "Recorre la entrada carácter a carácter y emite tokens: llaves, comas, literales."
+  "title": "Del texto a los valores",
+  "description": "Recorre la entrada con un cursor y convierte literales, números exactos y cadenas con escapes en tus propios valores, con su forma canónica."
 }

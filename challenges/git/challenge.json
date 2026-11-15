@@ -4,8 +4,8 @@
   "difficulty": "advanced",
   "tags": ["hashing", "zlib", "dag", "binary-format"],
   "languages": ["go", "python", "rust"],
-  "estimatedHours": 18,
-  "status": "soon",
+  "estimatedHours": 22,
+  "status": "beta",
   "publishedAt": "2026-07-10",
   "defaultLocale": "es"
 }

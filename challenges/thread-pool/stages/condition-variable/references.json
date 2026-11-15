@@ -1,0 +1,7 @@
+{
+  "condvar": {
+    "rust": "https://doc.rust-lang.org/std/sync/struct.Condvar.html",
+    "cpp": "https://en.cppreference.com/w/cpp/thread/condition_variable.html",
+    "go": "https://pkg.go.dev/sync#Cond"
+  }
+}

@@ -1,27 +1,15 @@
 {
   "title": "Barrido",
-  "summary": "Libera objetos no marcados y limpia las marcas de los supervivientes.",
+  "summary": "Libera cada objeto no marcado, fusiona el espacio libre vecino y reporta cada recolección.",
   "testLabels": {
-    "representative-case": "Prueba representativa de la fase de barrido",
-    "case-02": "Separación de bloques supervivientes y reciclaje de muertos",
-    "case-03": "Separación de bloques supervivientes y reciclaje de muertos",
-    "case-04": "Separación de bloques supervivientes y reciclaje de muertos",
-    "case-05": "Separación de bloques supervivientes y reciclaje de muertos",
-    "case-06": "Separación de bloques supervivientes y reciclaje de muertos",
-    "case-07": "Separación de bloques supervivientes y reciclaje de muertos",
-    "case-08": "Separación de bloques supervivientes y reciclaje de muertos",
-    "case-09": "Separación de bloques supervivientes y reciclaje de muertos",
-    "case-10": "Separación de bloques supervivientes y reciclaje de muertos",
-    "case-11": "Separación de bloques supervivientes y reciclaje de muertos",
-    "case-12": "Separación de bloques supervivientes y reciclaje de muertos",
-    "case-13": "Separación de bloques supervivientes y reciclaje de muertos",
-    "case-14": "Separación de bloques supervivientes y reciclaje de muertos",
-    "case-15": "Separación de bloques supervivientes y reciclaje de muertos",
-    "case-16": "Separación de bloques supervivientes y reciclaje de muertos",
-    "case-17": "Separación de bloques supervivientes y reciclaje de muertos",
-    "case-18": "Separación de bloques supervivientes y reciclaje de muertos",
-    "case-19": "Rechaza solicitud sin arreglo objects",
-    "case-20": "Rechaza tupla con tamaño distinto de 3",
-    "case-21": "Rechaza sintaxis inválida"
+    "gc-frees-unreachable-object": "gc libera un objeto inalcanzable y reporta el ciclo",
+    "adjacent-dead-objects-coalesce": "Los objetos muertos adyacentes se vuelven un solo bloque libre",
+    "dead-tail-merges-with-free-space": "Los objetos muertos al final se fusionan con el bloque libre final",
+    "survivors-keep-their-contents": "Los objetos supervivientes conservan direcciones y contenido",
+    "unreachable-cycle-is-reclaimed": "Un ciclo inalcanzable se recupera",
+    "all-garbage-frees-whole-heap": "Si nada es alcanzable, todo el heap queda como un bloque libre",
+    "successive-collections": "Las recolecciones sucesivas se numeran y liberan solo la basura nueva",
+    "popping-stack-releases-objects": "Los objetos liberados con pop se recuperan",
+    "mark-bit-clear-after-gc": "Las cabeceras de los supervivientes no cambian tras gc"
   }
 }

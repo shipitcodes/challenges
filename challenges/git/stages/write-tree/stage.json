@@ -1,7 +1,8 @@
 {
   "stableKey": "write-tree",
   "slug": "write-tree",
-  "position": 5,
+  "position": 6,
   "milestoneKey": "phase-02",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }

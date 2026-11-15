@@ -1,27 +1,13 @@
 {
-  "title": "Descarga de una pieza",
-  "summary": "Planifica bloques, asocia respuestas con offsets y verifica SHA-1 antes de aceptar la pieza.",
+  "title": "Descarga de una pieza en bloques",
+  "summary": "Pide bloques de 16 KiB con cinco en vuelo, sobrevive a un choke y verifica el SHA-1 de la pieza.",
   "testLabels": {
-    "representative-case": "Prueba representativa de descarga y verificación de pieza",
-    "case-02": "Reconstrucción de bloques desordenados y comprobación de integridad SHA-1",
-    "case-03": "Reconstrucción de bloques desordenados y comprobación de integridad SHA-1",
-    "case-04": "Reconstrucción de bloques desordenados y comprobación de integridad SHA-1",
-    "case-05": "Reconstrucción de bloques desordenados y comprobación de integridad SHA-1",
-    "case-06": "Reconstrucción de bloques desordenados y comprobación de integridad SHA-1",
-    "case-07": "Reconstrucción de bloques desordenados y comprobación de integridad SHA-1",
-    "case-08": "Reconstrucción de bloques desordenados y comprobación de integridad SHA-1",
-    "case-09": "Reconstrucción de bloques desordenados y comprobación de integridad SHA-1",
-    "case-10": "Reconstrucción de bloques desordenados y comprobación de integridad SHA-1",
-    "case-11": "Reconstrucción de bloques desordenados y comprobación de integridad SHA-1",
-    "case-12": "Reconstrucción de bloques desordenados y comprobación de integridad SHA-1",
-    "case-13": "Reconstrucción de bloques desordenados y comprobación de integridad SHA-1",
-    "case-14": "Reconstrucción de bloques desordenados y comprobación de integridad SHA-1",
-    "case-15": "Reconstrucción de bloques desordenados y comprobación de integridad SHA-1",
-    "case-16": "Reconstrucción de bloques desordenados y comprobación de integridad SHA-1",
-    "case-17": "Reconstrucción de bloques desordenados y comprobación de integridad SHA-1",
-    "case-18": "Reconstrucción de bloques desordenados y comprobación de integridad SHA-1",
-    "case-19": "Rechaza longitud de pieza cero o negativa",
-    "case-20": "Rechaza sha1 no de 40 hex",
-    "case-21": "Rechaza sintaxis rota"
+    "pipelined-blocks": "Mantiene cinco peticiones en vuelo",
+    "final-block-shorter": "El último bloque de la última pieza es más corto",
+    "blocks-in-any-order": "Coloca cada bloque por su desplazamiento",
+    "choke-drops-outstanding-requests": "Tras un choke vuelve a pedir los bloques pendientes",
+    "unrequested-blocks-ignored": "Ignora bloques que no pidió",
+    "corrupt-piece-rejected": "Rechaza una pieza cuyo SHA-1 no coincide",
+    "wrong-block-length-rejected": "Rechaza un bloque de tamaño distinto al pedido"
   }
 }

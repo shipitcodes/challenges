@@ -1,0 +1,18 @@
+{
+  "crc32": {
+    "go": "https://pkg.go.dev/hash/crc32#ChecksumIEEE",
+    "rust": "https://www.rfc-editor.org/rfc/rfc1952#section-8"
+  },
+  "fsync": {
+    "go": "https://pkg.go.dev/os#File.Sync",
+    "rust": "https://doc.rust-lang.org/std/fs/struct.File.html#method.sync_all"
+  },
+  "little-endian": {
+    "go": "https://pkg.go.dev/encoding/binary#LittleEndian",
+    "rust": "https://doc.rust-lang.org/std/primitive.u32.html#method.to_le_bytes"
+  },
+  "open-file": {
+    "go": "https://pkg.go.dev/os#OpenFile",
+    "rust": "https://doc.rust-lang.org/std/fs/struct.OpenOptions.html"
+  }
+}

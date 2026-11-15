@@ -1,211 +1,127 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 10000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "SQLite header capability contract",
-      "stdin": "{\"op\":\"database-header\",\"fixture\":\"representative\"}\n",
+      "key": "dbinfo-small-database",
+      "name": "dbinfo of a 4096-byte-page database",
+      "stdin": "z() { dd if=/dev/zero bs=\"$1\" count=1 2>/dev/null; }\n# notes.db: 2 pages of 4096 bytes, made with Python's sqlite3 (SQLite 3.45.1)\n#   notes(id INTEGER PRIMARY KEY, title TEXT NOT NULL, body TEXT): 3 rows\n{\nprintf 'SQLite format 3\\000\\020\\000\\001\\001\\000@  \\000\\000\\000\\004\\000\\000\\000'\nprintf '\\002\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\001\\000\\000\\000\\004\\000'\nprintf '\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\001'\nz 35\nprintf '\\004\\000.v\\211\\015\\000\\000\\000\\001\\017\\235\\000\\017\\235'\nz 3887\nprintf 'a\\001\\007\\027\\027\\027\\001\\201!tablenotesnotes\\002CREATE TABLE notes(id I'\nprintf 'NTEGER PRIMARY KEY, title TEXT NOT NULL, body TEXT)\\015\\000\\000\\000\\003'\nprintf '\\017\\313\\000\\017\\350\\017\\335\\017\\313'\nz 4029\nprintf '\\020\\003\\004\\000\\025\\035todocall Ana\\011\\002\\004\\000\\027\\000ideas\\026'\nprintf '\\001\\004\\000\\035!shoppingmilk, eggs'\n} > notes.db\nmysqlite notes.db .dbinfo\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"database-header\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "page size: 4096\nwrite format: 1\nread format: 1\nreserved bytes: 0\nfile change counter: 4\npage count: 2\nfirst freelist trunk page: 0\nfreelist pages: 0\nschema cookie: 1\nschema format: 4\ntext encoding: utf-8\nuser version: 0\napplication id: 0\nsqlite version: 3045001\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "database-header with minimal fixture",
-      "stdin": "{\"op\":\"database-header\",\"fixture\":\"minimal\"}\n",
+      "key": "dbinfo-wal-and-user-fields",
+      "name": "dbinfo with WAL formats, user_version and application_id",
+      "stdin": "z() { dd if=/dev/zero bs=\"$1\" count=1 2>/dev/null; }\n# garden.db: 4 pages of 512 bytes, made with Python's sqlite3 (SQLite 3.45.1)\n#   WAL mode, user_version 7, application_id 1196573252\n#   plants(name TEXT, bed INTEGER): 4 rows; beds(id INTEGER PRIMARY KEY, sun TEXT): 2 rows\n#   index idx_plants_bed ON plants(bed); trigger plants_need_bed\n{\nprintf 'SQLite format 3\\000\\002\\000\\002\\002\\000@  \\000\\000\\000\\002\\000\\000\\000'\nprintf '\\004\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\004\\000\\000\\000\\004\\000'\nprintf '\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\001\\000\\000\\000\\007\\000\\000\\000'\nprintf '\\000GRBD'\nz 23\nprintf '\\002\\000.v\\211\\015\\000\\000\\000\\004\\000\\210\\000\\001\\265\\001l\\001 \\000\\210'\nz 20\nprintf '\\201\\025\\004\\007\\033+\\031\\010\\201qtriggerplants_need_bedplantsCREATE TRI'\nprintf 'GGER plants_need_bed BEFORE INSERT ON plants WHEN NEW.bed IS NULL BEGIN '\nprintf 'SELECT RAISE(ABORT, \\047bed?\\047); ENDJ\\003\\006\\027)\\031\\001aindexidx_pl'\nprintf 'ants_bedplants\\004CREATE INDEX idx_plants_bed ON plants(bed)G\\002\\006'\nprintf '\\027\\025\\025\\001stablebedsbeds\\003CREATE TABLE beds(id INTEGER PRIMARY K'\nprintf 'EY, sun TEXT)I\\001\\006\\027\\031\\031\\001otableplantsplants\\002CREATE TABLE'\nprintf ' plants(\\012  name TEXT,\\012  bed INTEGER\\012)\\015\\000\\000\\000\\004\\001'\nprintf '\\326\\000\\001\\365\\001\\353\\001\\341\\001\\326'\nz 454\nprintf '\\011\\004\\003\\027\\001chili\\002\\010\\003\\003\\025\\001mint\\002\\010\\002\\003'\nprintf '\\027\\011basil\\011\\001\\003\\031\\011tomato\\015\\000\\000\\000\\002\\001\\356\\000'\nprintf '\\001\\367\\001\\356'\nz 482\nprintf '\\007\\002\\003\\000\\025half\\007\\001\\003\\000\\025full\\012\\000\\000\\000\\004\\001'\nprintf '\\353\\000\\001\\374\\001\\367\\001\\361\\001\\353'\nz 475\nprintf '\\005\\003\\001\\001\\002\\004\\005\\003\\001\\001\\002\\003\\004\\003\\011\\001\\002\\003'\nprintf '\\003\\011\\011'\n} > garden.db\nmysqlite garden.db .dbinfo\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"database-header\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "page size: 512\nwrite format: 2\nread format: 2\nreserved bytes: 0\nfile change counter: 2\npage count: 4\nfirst freelist trunk page: 0\nfreelist pages: 0\nschema cookie: 4\nschema format: 4\ntext encoding: utf-8\nuser version: 7\napplication id: 1196573252\nsqlite version: 3045001\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "database-header with empty fixture",
-      "stdin": "{\"op\":\"database-header\",\"fixture\":\"empty\"}\n",
+      "key": "dbinfo-page-size-65536",
+      "name": "page size field 1 means 65536",
+      "stdin": "z() { dd if=/dev/zero bs=\"$1\" count=1 2>/dev/null; }\n# huge.db: 2 pages of 65536 bytes, made with Python's sqlite3 (SQLite 3.45.1)\n#   page size 65536; one empty table: empty(x)\n{\nprintf 'SQLite format 3\\000\\000\\001\\001\\001\\000@  \\000\\000\\000\\001\\000\\000\\000'\nprintf '\\002\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\001\\000\\000\\000\\004\\000'\nprintf '\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\001'\nz 35\nprintf '\\001\\000.v\\211\\015\\000\\000\\000\\001\\377\\323\\000\\377\\323'\nz 65381\nprintf '+\\001\\006\\027\\027\\027\\0017tableemptyempty\\002CREATE TABLE empty(x)\\015'\nz 65535\n} > huge.db\nmysqlite huge.db .dbinfo\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"database-header\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "page size: 65536\nwrite format: 1\nread format: 1\nreserved bytes: 0\nfile change counter: 1\npage count: 2\nfirst freelist trunk page: 0\nfreelist pages: 0\nschema cookie: 1\nschema format: 4\ntext encoding: utf-8\nuser version: 0\napplication id: 0\nsqlite version: 3045001\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "database-header with default fixture",
-      "stdin": "{\"op\":\"database-header\",\"fixture\":\"default\"}\n",
+      "key": "dbinfo-freelist",
+      "name": "freelist trunk page and count",
+      "stdin": "z() { dd if=/dev/zero bs=\"$1\" count=1 2>/dev/null; }\n# pantry.db: 8 pages of 512 bytes, made with Python's sqlite3 (SQLite 3.45.1)\n#   items(id INTEGER PRIMARY KEY, name TEXT, qty INTEGER):\n#   120 rows inserted, then 50 deleted without VACUUM\n{\nprintf 'SQLite format 3\\000\\002\\000\\001\\001\\000@  \\000\\000\\000{\\000\\000\\000\\010'\nprintf '\\000\\000\\000\\006\\000\\000\\000\\001\\000\\000\\000\\001\\000\\000\\000\\004\\000\\000'\nprintf '\\000\\000\\000\\000\\000\\000\\000\\000\\000\\001'\nz 35\nprintf '{\\000.v\\211\\015\\000\\000\\000\\001\\001\\245\\000\\001\\245'\nz 311\nprintf 'Y\\001\\007\\027\\027\\027\\001\\201\\021tableitemsitems\\002CREATE TABLE items(i'\nprintf 'd INTEGER PRIMARY KEY, name TEXT, qty INTEGER)\\005\\001\\361\\000\\004\\001'\nprintf '\\347\\000\\000\\000\\000\\010\\001\\373\\001\\366\\001\\354\\001\\347\\001\\347'\nz 468\nprintf '\\007j\\000\\000\\000\\005T\\000\\000\\000\\005\\000\\000\\000\\000\\004B\\000\\000\\000'\nprintf '\\003\\025\\015\\001Y\\000\\023\\000H\\000\\001\\353\\001\\326\\001\\301\\001\\254\\001'\nprintf '\\201\\001m\\001D\\001/\\001\\033\\001\\006\\000\\357\\000\\333\\000\\306\\000\\260\\000'\nprintf '\\235\\000\\207\\000r\\000\\134\\000H\\000H\\000H'\nz 22\nprintf '\\022\\025\\004\\000\\047\\001item-021 Vera\\014\\024\\024\\004\\000+\\001item-020 U'\nprintf 'lises\\011\\023\\023\\004\\000)\\001item-019 Tania\\006\\024\\022\\004\\000+\\001ite'\nprintf 'm-018 Sergio\\003\\021\\021\\004\\000\\047\\010item-017 Rosa\\024\\020\\004\\000+'\nprintf '\\001item-016 Quique\\016\\023\\017\\004\\000)\\001item-015 Pablo\\013\\022\\016'\nprintf '\\004\\000\\047\\001item-014 Olga\\010\\025\\015\\004\\000-\\001item-013 Nicolas'\nprintf '\\005\\023\\014\\004\\000)\\001item-012 Marta\\002\\022\\013\\004\\000\\047\\001item-'\nprintf '011 Luis\\020\\023\\012\\004\\000)\\001item-010 Karen\\015\\023\\011\\004\\000)\\001'\nprintf 'item-009 Jorge\\012\\001\\226\\000\\024'\nz 16\nprintf '\\022\\007\\004\\000\\047\\001item-007 Hugo\\004\\023\\006\\004\\000+\\011item-006 G'\nprintf 'loria\\000\\000\\000\\026'\nz 18\nprintf '\\023\\004\\004\\000)\\001item-004 Elena\\014\\023\\003\\004\\000)\\001item-003 Die'\nprintf 'go\\011\\023\\002\\004\\000)\\001item-002 Carla\\006\\023\\001\\004\\000)\\001item-0'\nprintf '01 Bruno\\003\\015\\000\\000\\000\\010\\001T\\000\\001\\352\\001\\325\\001\\276\\001'\nprintf '\\253\\001\\225\\001~\\001i\\001T\\000\\202\\000\\202\\000\\202\\000\\202\\000\\202\\000'\nprintf '\\202\\000\\202\\000\\202\\000\\202\\000\\202\\000A\\000A\\000A'\nz 290\nprintf '\\023\\035\\004\\000)\\001item-029 Dalia\\002\\023\\034\\004\\000)\\001item-028 Ces'\nprintf 'ar\\020\\025\\033\\004\\000-\\001item-027 Beatriz\\015\\024\\032\\004\\000+\\001item'\nprintf '\\055026 Adrian\\012\\021\\031\\004\\000\\045\\001item-025 Zoe\\007\\025\\030\\004'\nprintf '\\000-\\001item-024 Yolanda\\004\\023\\027\\004\\000+\\011item-023 Ximena\\024'\nprintf '\\026\\004\\000+\\001item-022 Walter\\017\\015\\001@\\000\\011\\000\\200\\000\\001+'\nprintf '\\001\\026\\001\\000\\000\\350\\000\\324\\000\\276\\000\\252\\000\\225\\000\\200\\000\\200'\nprintf '\\000\\200\\000\\200\\000\\200\\000\\200\\000\\200\\000\\200\\000\\200\\000\\200\\000I'\nprintf '\\000I\\000I'\nz 78\nprintf '\\023T\\004\\000)\\001item-084 Kevin\\016\\023S\\004\\000)\\001item-083 Julia\\013'\nprintf '\\022R\\004\\000\\047\\001item-082 Ivan\\010\\024Q\\004\\000+\\001item-081 Helena'\nprintf '\\005\\022P\\004\\000\\047\\001item-080 Gael\\002\\026O\\004\\000/\\001item-079 Fer'\nprintf 'nanda\\020\\024N\\004\\000+\\001item-078 Emilio\\015\\023M\\004\\000)\\001item-077'\nprintf ' Dalia\\012\\023L\\004\\000)\\001item-076 Cesar\\007\\000\\000\\000\\300'\nz 700\nprintf '\\015\\000\\233\\000\\024\\0004\\000\\001\\354\\001\\327\\001\\302\\001\\255\\001\\230'\nprintf '\\001n\\001Y\\001C\\001-\\001\\030\\001\\005\\000\\360\\000\\333\\000\\306\\000\\261\\000'\nprintf '\\206\\000r\\000^\\000I\\0004\\0004\\0004\\023j\\004\\000)\\001item-106 Karen\\014'\nprintf '\\023i\\004\\000)\\001item-105 Jorge\\011\\022h\\004\\000\\047\\001item-104 Ines'\nprintf '\\006\\022g\\004\\000\\047\\001item-103 Hugo\\003\\023f\\004\\000+\\010item-102 Glo'\nprintf 'ria\\001\\202\\000\\026'\nz 18\nprintf '\\023d\\004\\000)\\001item-100 Elena\\013\\023c\\004\\000)\\001item-099 Diego\\010'\nprintf '\\023b\\004\\000)\\001item-098 Carla\\005\\023a\\004\\000)\\001item-097 Bruno\\002'\nprintf '\\021`\\004\\000\\045\\001item-096 Ana\\020\\023_\\004\\000)\\001item-095 Wendy'\nprintf '\\015\\024^\\004\\000+\\001item-094 Victor\\012\\024]\\004\\000+\\001item-093 Ursu'\nprintf 'la\\007\\023\\134\\004\\000)\\001item-092 Tomas\\004\\022[\\004\\000)\\011item-091 '\nprintf 'Sofia\\000\\000\\000\\026'\nz 18\nprintf '\\023Y\\004\\000)\\001item-089 Paula\\014\\023X\\004\\000)\\001item-088 Oscar\\011'\nprintf '\\023W\\004\\000)\\001item-087 Noemi\\006\\023V\\004\\000)\\001item-086 Mateo\\003'\nprintf '\\022U\\004\\000)\\010item-085 Lucia\\015\\000\\000\\000\\016\\000\\327\\000\\001\\354'\nprintf '\\001\\330\\001\\301\\001\\255\\001\\230\\001\\202\\001n\\001X\\001C\\001-\\001\\031\\001'\nprintf '\\003\\000\\356\\000\\327'\nz 179\nprintf '\\025x\\004\\000-\\001item-120 Yolanda\\003\\023w\\004\\000+\\010item-119 Ximena'\nprintf '\\024v\\004\\000+\\001item-118 Walter\\016\\022u\\004\\000\\047\\001item-117 Vera'\nprintf '\\013\\024t\\004\\000+\\001item-116 Ulises\\010\\023s\\004\\000)\\001item-115 Tani'\nprintf 'a\\005\\024r\\004\\000+\\001item-114 Sergio\\002\\022q\\004\\000\\047\\001item-113 '\nprintf 'Rosa\\020\\024p\\004\\000+\\001item-112 Quique\\015\\023o\\004\\000)\\001item-111 '\nprintf 'Pablo\\012\\022n\\004\\000\\047\\001item-110 Olga\\007\\025m\\004\\000-\\001item-10'\nprintf '9 Nicolas\\004\\022l\\004\\000)\\011item-108 Marta\\022k\\004\\000\\047\\001item-1'\nprintf '07 Luis\\017'\n} > pantry.db\nmysqlite pantry.db .dbinfo\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"database-header\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "page size: 512\nwrite format: 1\nread format: 1\nreserved bytes: 0\nfile change counter: 123\npage count: 8\nfirst freelist trunk page: 6\nfreelist pages: 1\nschema cookie: 1\nschema format: 4\ntext encoding: utf-8\nuser version: 0\napplication id: 0\nsqlite version: 3045001\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "database-header with boundary fixture",
-      "stdin": "{\"op\":\"database-header\",\"fixture\":\"boundary\"}\n",
+      "key": "dbinfo-utf16-encoding",
+      "name": "text encoding utf-16le",
+      "stdin": "z() { dd if=/dev/zero bs=\"$1\" count=1 2>/dev/null; }\n# words.db: 2 pages of 1024 bytes, made with Python's sqlite3 (SQLite 3.45.1)\n#   text encoding UTF-16le; words(w TEXT): 2 rows\n{\nprintf 'SQLite format 3\\000\\004\\000\\001\\001\\000@  \\000\\000\\000\\002\\000\\000\\000'\nprintf '\\002\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\001\\000\\000\\000\\004\\000'\nprintf '\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\002'\nz 35\nprintf '\\002\\000.v\\211\\015\\000\\000\\000\\001\\003\\245\\000\\003\\245'\nz 823\nprintf 'Y\\001\\006!!!\\001ut\\000a\\000b\\000l\\000e\\000w\\000o\\000r\\000d\\000s\\000w\\000'\nprintf 'o\\000r\\000d\\000s\\000\\002C\\000R\\000E\\000A\\000T\\000E\\000 \\000T\\000A\\000B'\nprintf '\\000L\\000E\\000 \\000w\\000o\\000r\\000d\\000s\\000(\\000w\\000 \\000T\\000E\\000X'\nprintf '\\000T\\000)\\000\\015\\000\\000\\000\\002\\003\\346\\000\\003\\364\\003\\346'\nz 986\nprintf '\\014\\002\\002!a\\000d\\000i\\000o\\000s\\000\\012\\001\\002\\035h\\000o\\000l\\000a'\nprintf '\\000'\n} > words.db\nmysqlite words.db .dbinfo\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"database-header\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "page size: 1024\nwrite format: 1\nread format: 1\nreserved bytes: 0\nfile change counter: 2\npage count: 2\nfirst freelist trunk page: 0\nfreelist pages: 0\nschema cookie: 1\nschema format: 4\ntext encoding: utf-16le\nuser version: 0\napplication id: 0\nsqlite version: 3045001\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "database-header with composite fixture",
-      "stdin": "{\"op\":\"database-header\",\"fixture\":\"composite\"}\n",
+      "key": "dbinfo-reserved-bytes",
+      "name": "reserved bytes per page",
+      "stdin": "z() { dd if=/dev/zero bs=\"$1\" count=1 2>/dev/null; }\n# vault.db: 3 pages of 512 bytes, made with Python's sqlite3 (SQLite 3.45.1)\n#   8 reserved bytes at the end of every page (usable size 504)\n#   secrets(id INTEGER PRIMARY KEY, owner TEXT, note TEXT): 2 rows\n{\nprintf 'SQLite format 3\\000\\002\\000\\001\\001\\010@  \\000\\000\\000\\003\\000\\000\\000'\nprintf '\\003\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\001\\000\\000\\000\\004\\000'\nprintf '\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\001'\nz 35\nprintf '\\003\\000.v\\211\\015\\000\\000\\000\\001\\001\\230\\000\\001\\230'\nz 298\nprintf '^\\001\\007\\027\\033\\033\\001\\201\\023tablesecretssecrets\\002CREATE TABLE sec'\nprintf 'rets(id INTEGER PRIMARY KEY, owner TEXT, note TEXT)\\000\\000\\000\\000\\000'\nprintf '\\000\\000\\000\\015\\000\\000\\000\\002\\001E\\000\\001S\\001E'\nz 313\nprintf '\\014\\002\\004\\000\\025\\025Hugonada\\205\\022\\001\\005\\000\\031\\212\\033XimenaLa'\nprintf ' llave est\\303\\241 bajo la maceta azul. La llave est\\303\\241 bajo la mac'\nprintf 'eta azul. La llave est\\303\\241 bajo la maceta azul. La llave est\\303\\241'\nprintf ' bajo la maceta azul. La \\000\\000\\000\\003'\nz 12\nprintf 'llave est\\303\\241 bajo la maceta azul. La llave est\\303\\241 bajo la mace'\nprintf 'ta azul. La llave est\\303\\241 bajo la maceta azul. La llave est\\303\\241 '\nprintf 'bajo la maceta azul. La llave est\\303\\241 bajo la maceta azul. La llave '\nprintf 'est\\303\\241 bajo la maceta azul. La llave est\\303\\241 bajo la maceta azu'\nprintf 'l. La llave est\\303\\241 bajo la maceta azul. La llave est\\303\\241 bajo l'\nprintf 'a maceta azul. La llave est\\303\\241 bajo la maceta azul. La llave est'\nprintf '\\303\\241 bajo la maceta azul. La llave est\\303\\241 bajo la maceta azul. '\nprintf 'La llave est\\303\\241 bajo la maceta azul. La llave est\\303\\241 bajo la m'\nprintf 'aceta azul.\\000\\000\\000\\000\\000\\000\\000\\000'\n} > vault.db\nmysqlite vault.db .dbinfo\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"database-header\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "page size: 512\nwrite format: 1\nread format: 1\nreserved bytes: 8\nfile change counter: 3\npage count: 3\nfirst freelist trunk page: 0\nfreelist pages: 0\nschema cookie: 1\nschema format: 4\ntext encoding: utf-8\nuser version: 0\napplication id: 0\nsqlite version: 3045001\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "database-header with nested fixture",
-      "stdin": "{\"op\":\"database-header\",\"fixture\":\"nested\"}\n",
+      "key": "dbinfo-page-count-fallback",
+      "name": "invalid in-header size falls back to the file size",
+      "stdin": "z() { dd if=/dev/zero bs=\"$1\" count=1 2>/dev/null; }\n# notes.db: 2 pages of 4096 bytes, made with Python's sqlite3 (SQLite 3.45.1)\n#   notes.db with header bytes 28-31 set to 999 and bytes 92-95\n#   (version-valid-for) different from the file change counter\n{\nprintf 'SQLite format 3\\000\\020\\000\\001\\001\\000@  \\000\\000\\000\\004\\000\\000\\003'\nprintf '\\347\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\001\\000\\000\\000\\004\\000'\nprintf '\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\001'\nz 35\nprintf '\\011\\000.v\\211\\015\\000\\000\\000\\001\\017\\235\\000\\017\\235'\nz 3887\nprintf 'a\\001\\007\\027\\027\\027\\001\\201!tablenotesnotes\\002CREATE TABLE notes(id I'\nprintf 'NTEGER PRIMARY KEY, title TEXT NOT NULL, body TEXT)\\015\\000\\000\\000\\003'\nprintf '\\017\\313\\000\\017\\350\\017\\335\\017\\313'\nz 4029\nprintf '\\020\\003\\004\\000\\025\\035todocall Ana\\011\\002\\004\\000\\027\\000ideas\\026'\nprintf '\\001\\004\\000\\035!shoppingmilk, eggs'\n} > notes.db\nmysqlite notes.db .dbinfo\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"database-header\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "page size: 4096\nwrite format: 1\nread format: 1\nreserved bytes: 0\nfile change counter: 4\npage count: 2\nfirst freelist trunk page: 0\nfreelist pages: 0\nschema cookie: 1\nschema format: 4\ntext encoding: utf-8\nuser version: 0\napplication id: 0\nsqlite version: 3045001\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "database-header with sequential fixture",
-      "stdin": "{\"op\":\"database-header\",\"fixture\":\"sequential\"}\n",
+      "key": "rejects-not-a-database",
+      "name": "plain text file",
+      "stdin": "printf 'just some notes\\n' > notes.txt\nmysqlite notes.txt .dbinfo\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"database-header\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-09",
-      "name": "database-header with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"database-header\",\"fixture\":\"concurrency\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"database-header\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-10",
-      "name": "database-header with resilience fixture",
-      "stdin": "{\"op\":\"database-header\",\"fixture\":\"resilience\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"database-header\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "database-header with large payload fixture",
-      "stdin": "{\"op\":\"database-header\",\"fixture\":\"large-payload\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"database-header\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "database-header with unicode fixture",
-      "stdin": "{\"op\":\"database-header\",\"fixture\":\"unicode\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"database-header\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "database-header with lower bound fixture",
-      "stdin": "{\"op\":\"database-header\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"database-header\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "database-header with upper bound fixture",
-      "stdin": "{\"op\":\"database-header\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"database-header\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "database-header with idempotent fixture",
-      "stdin": "{\"op\":\"database-header\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"database-header\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "database-header with isolated fixture",
-      "stdin": "{\"op\":\"database-header\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"database-header\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "database-header with warmup fixture",
-      "stdin": "{\"op\":\"database-header\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"database-header\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "database-header with teardown fixture",
-      "stdin": "{\"op\":\"database-header\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"database-header\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "database-header rejects malformed JSON",
-      "stdin": "{\"op\":\"database-header\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": "error: file is not a database",
         "exit_code": 1
       }
     },
     {
-      "key": "case-20",
-      "name": "database-header rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
+      "key": "rejects-truncated-header",
+      "name": "file shorter than 100 bytes",
+      "stdin": "z() { dd if=/dev/zero bs=\"$1\" count=1 2>/dev/null; }\n# short.db: the first 64 bytes of a valid database\n{\nprintf 'SQLite format 3\\000\\020\\000\\001\\001\\000@  \\000\\000\\000\\004\\000\\000\\000'\nprintf '\\002\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\001\\000\\000\\000\\004\\000'\nprintf '\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\001\\000\\000\\000\\000'\n} > short.db\nmysqlite short.db .dbinfo\n",
       "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": "error: file is not a database",
         "exit_code": 1
       }
     },
     {
-      "key": "case-21",
-      "name": "database-header rejects missing fixture",
-      "stdin": "{\"op\":\"database-header\"}\n",
+      "key": "rejects-invalid-page-size",
+      "name": "page size that is not a power of two",
+      "stdin": "z() { dd if=/dev/zero bs=\"$1\" count=1 2>/dev/null; }\n# odd.db: notes.db with the page size field (bytes 16-17) set to 1000\n{\nprintf 'SQLite format 3\\000\\003\\350\\001\\001\\000@  \\000\\000\\000\\004\\000\\000\\000'\nprintf '\\002\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\001\\000\\000\\000\\004\\000'\nprintf '\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\001'\nz 35\nprintf '\\004\\000.v\\211\\015\\000\\000\\000\\001\\017\\235\\000\\017\\235'\nz 3887\nprintf 'a\\001\\007\\027\\027\\027\\001\\201!tablenotesnotes\\002CREATE TABLE notes(id I'\nprintf 'NTEGER PRIMARY KEY, title TEXT NOT NULL, body TEXT)\\015\\000\\000\\000\\003'\nprintf '\\017\\313\\000\\017\\350\\017\\335\\017\\313'\nz 4029\nprintf '\\020\\003\\004\\000\\025\\035todocall Ana\\011\\002\\004\\000\\027\\000ideas\\026'\nprintf '\\001\\004\\000\\035!shoppingmilk, eggs'\n} > odd.db\nmysqlite odd.db .dbinfo\n",
       "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": "error: file is not a database",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "rejects-missing-file",
+      "name": "missing database file",
+      "stdin": "mysqlite missing.db .dbinfo\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error: cannot open missing.db",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "rejects-unknown-command",
+      "name": "unknown dot command",
+      "stdin": "z() { dd if=/dev/zero bs=\"$1\" count=1 2>/dev/null; }\n# notes.db: 2 pages of 4096 bytes, made with Python's sqlite3 (SQLite 3.45.1)\n#   notes(id INTEGER PRIMARY KEY, title TEXT NOT NULL, body TEXT): 3 rows\n{\nprintf 'SQLite format 3\\000\\020\\000\\001\\001\\000@  \\000\\000\\000\\004\\000\\000\\000'\nprintf '\\002\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\001\\000\\000\\000\\004\\000'\nprintf '\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\001'\nz 35\nprintf '\\004\\000.v\\211\\015\\000\\000\\000\\001\\017\\235\\000\\017\\235'\nz 3887\nprintf 'a\\001\\007\\027\\027\\027\\001\\201!tablenotesnotes\\002CREATE TABLE notes(id I'\nprintf 'NTEGER PRIMARY KEY, title TEXT NOT NULL, body TEXT)\\015\\000\\000\\000\\003'\nprintf '\\017\\313\\000\\017\\350\\017\\335\\017\\313'\nz 4029\nprintf '\\020\\003\\004\\000\\025\\035todocall Ana\\011\\002\\004\\000\\027\\000ideas\\026'\nprintf '\\001\\004\\000\\035!shoppingmilk, eggs'\n} > notes.db\nmysqlite notes.db .frobnicate\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error: unknown command: .frobnicate",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "rejects-missing-command",
+      "name": "only one argument",
+      "stdin": "z() { dd if=/dev/zero bs=\"$1\" count=1 2>/dev/null; }\n# notes.db: 2 pages of 4096 bytes, made with Python's sqlite3 (SQLite 3.45.1)\n#   notes(id INTEGER PRIMARY KEY, title TEXT NOT NULL, body TEXT): 3 rows\n{\nprintf 'SQLite format 3\\000\\020\\000\\001\\001\\000@  \\000\\000\\000\\004\\000\\000\\000'\nprintf '\\002\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\001\\000\\000\\000\\004\\000'\nprintf '\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\001'\nz 35\nprintf '\\004\\000.v\\211\\015\\000\\000\\000\\001\\017\\235\\000\\017\\235'\nz 3887\nprintf 'a\\001\\007\\027\\027\\027\\001\\201!tablenotesnotes\\002CREATE TABLE notes(id I'\nprintf 'NTEGER PRIMARY KEY, title TEXT NOT NULL, body TEXT)\\015\\000\\000\\000\\003'\nprintf '\\017\\313\\000\\017\\350\\017\\335\\017\\313'\nz 4029\nprintf '\\020\\003\\004\\000\\025\\035todocall Ana\\011\\002\\004\\000\\027\\000ideas\\026'\nprintf '\\001\\004\\000\\035!shoppingmilk, eggs'\n} > notes.db\nmysqlite notes.db\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error: usage: mysqlite <database-file> <command>",
         "exit_code": 1
       }
     }

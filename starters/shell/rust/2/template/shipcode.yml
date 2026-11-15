@@ -1,0 +1,3 @@
+challenge: {{challenge_slug}}
+build: mkdir -p .shipcode && rustc --edition 2021 -o .shipcode/app src/main.rs
+run: sh harness/run.sh

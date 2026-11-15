@@ -1,211 +1,116 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 5000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "PPM image capability contract",
-      "stdin": "{\"op\":\"ppm-image\",\"fixture\":\"representative\"}\n",
+      "key": "color-bytes-use-gamma-two",
+      "name": "byte = floor(256 * sqrt(c))",
+      "stdin": "color 0 0.25 1\ncolor 0.5 0.1 0.04\ncolor 0.7 0.3 0.81\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"ppm-image\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "0 128 255\n181 80 51\n214 140 230\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "ppm-image with minimal fixture",
-      "stdin": "{\"op\":\"ppm-image\",\"fixture\":\"minimal\"}\n",
+      "key": "color-bytes-clamp-range",
+      "name": "clamping below 0 and above 0.999",
+      "stdin": "color 2 -1 0.998001\ncolor 0.00001 0.000016 0.9999\ncolor 0.99 1.5 -0.5\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"ppm-image\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "255 0 255\n0 1 255\n254 255 0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "ppm-image with empty fixture",
-      "stdin": "{\"op\":\"ppm-image\",\"fixture\":\"empty\"}\n",
+      "key": "gradient-four-by-three",
+      "name": "4x3 test pattern",
+      "stdin": "image 4 3\ngradient\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"ppm-image\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "P3\n4 3\n255\n90 104 0\n156 104 0\n202 104 0\n239 104 0\n90 181 0\n156 181 0\n202 181 0\n239 181 0\n90 233 0\n156 233 0\n202 233 0\n239 233 0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "ppm-image with default fixture",
-      "stdin": "{\"op\":\"ppm-image\",\"fixture\":\"default\"}\n",
+      "key": "gradient-single-pixel",
+      "name": "1x1 image",
+      "stdin": "image 1 1\ngradient\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"ppm-image\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "P3\n1 1\n255\n181 181 0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "ppm-image with boundary fixture",
-      "stdin": "{\"op\":\"ppm-image\",\"fixture\":\"boundary\"}\n",
+      "key": "gradient-full-size",
+      "name": "28x20 test pattern",
+      "stdin": "image 28 20\ngradient\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"ppm-image\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "P3\n28 20\n255\n34 40 0\n59 40 0\n76 40 0\n90 40 0\n102 40 0\n113 40 0\n123 40 0\n132 40 0\n141 40 0\n149 40 0\n156 40 0\n164 40 0\n171 40 0\n177 40 0\n184 40 0\n190 40 0\n196 40 0\n202 40 0\n208 40 0\n213 40 0\n219 40 0\n224 40 0\n229 40 0\n234 40 0\n239 40 0\n244 40 0\n249 40 0\n253 40 0\n34 70 0\n59 70 0\n76 70 0\n90 70 0\n102 70 0\n113 70 0\n123 70 0\n132 70 0\n141 70 0\n149 70 0\n156 70 0\n164 70 0\n171 70 0\n177 70 0\n184 70 0\n190 70 0\n196 70 0\n202 70 0\n208 70 0\n213 70 0\n219 70 0\n224 70 0\n229 70 0\n234 70 0\n239 70 0\n244 70 0\n249 70 0\n253 70 0\n34 90 0\n59 90 0\n76 90 0\n90 90 0\n102 90 0\n113 90 0\n123 90 0\n132 90 0\n141 90 0\n149 90 0\n156 90 0\n164 90 0\n171 90 0\n177 90 0\n184 90 0\n190 90 0\n196 90 0\n202 90 0\n208 90 0\n213 90 0\n219 90 0\n224 90 0\n229 90 0\n234 90 0\n239 90 0\n244 90 0\n249 90 0\n253 90 0\n34 107 0\n59 107 0\n76 107 0\n90 107 0\n102 107 0\n113 107 0\n123 107 0\n132 107 0\n141 107 0\n149 107 0\n156 107 0\n164 107 0\n171 107 0\n177 107 0\n184 107 0\n190 107 0\n196 107 0\n202 107 0\n208 107 0\n213 107 0\n219 107 0\n224 107 0\n229 107 0\n234 107 0\n239 107 0\n244 107 0\n249 107 0\n253 107 0\n34 121 0\n59 121 0\n76 121 0\n90 121 0\n102 121 0\n113 121 0\n123 121 0\n132 121 0\n141 121 0\n149 121 0\n156 121 0\n164 121 0\n171 121 0\n177 121 0\n184 121 0\n190 121 0\n196 121 0\n202 121 0\n208 121 0\n213 121 0\n219 121 0\n224 121 0\n229 121 0\n234 121 0\n239 121 0\n244 121 0\n249 121 0\n253 121 0\n34 134 0\n59 134 0\n76 134 0\n90 134 0\n102 134 0\n113 134 0\n123 134 0\n132 134 0\n141 134 0\n149 134 0\n156 134 0\n164 134 0\n171 134 0\n177 134 0\n184 134 0\n190 134 0\n196 134 0\n202 134 0\n208 134 0\n213 134 0\n219 134 0\n224 134 0\n229 134 0\n234 134 0\n239 134 0\n244 134 0\n249 134 0\n253 134 0\n34 145 0\n59 145 0\n76 145 0\n90 145 0\n102 145 0\n113 145 0\n123 145 0\n132 145 0\n141 145 0\n149 145 0\n156 145 0\n164 145 0\n171 145 0\n177 145 0\n184 145 0\n190 145 0\n196 145 0\n202 145 0\n208 145 0\n213 145 0\n219 145 0\n224 145 0\n229 145 0\n234 145 0\n239 145 0\n244 145 0\n249 145 0\n253 145 0\n34 156 0\n59 156 0\n76 156 0\n90 156 0\n102 156 0\n113 156 0\n123 156 0\n132 156 0\n141 156 0\n149 156 0\n156 156 0\n164 156 0\n171 156 0\n177 156 0\n184 156 0\n190 156 0\n196 156 0\n202 156 0\n208 156 0\n213 156 0\n219 156 0\n224 156 0\n229 156 0\n234 156 0\n239 156 0\n244 156 0\n249 156 0\n253 156 0\n34 166 0\n59 166 0\n76 166 0\n90 166 0\n102 166 0\n113 166 0\n123 166 0\n132 166 0\n141 166 0\n149 166 0\n156 166 0\n164 166 0\n171 166 0\n177 166 0\n184 166 0\n190 166 0\n196 166 0\n202 166 0\n208 166 0\n213 166 0\n219 166 0\n224 166 0\n229 166 0\n234 166 0\n239 166 0\n244 166 0\n249 166 0\n253 166 0\n34 176 0\n59 176 0\n76 176 0\n90 176 0\n102 176 0\n113 176 0\n123 176 0\n132 176 0\n141 176 0\n149 176 0\n156 176 0\n164 176 0\n171 176 0\n177 176 0\n184 176 0\n190 176 0\n196 176 0\n202 176 0\n208 176 0\n213 176 0\n219 176 0\n224 176 0\n229 176 0\n234 176 0\n239 176 0\n244 176 0\n249 176 0\n253 176 0\n34 185 0\n59 185 0\n76 185 0\n90 185 0\n102 185 0\n113 185 0\n123 185 0\n132 185 0\n141 185 0\n149 185 0\n156 185 0\n164 185 0\n171 185 0\n177 185 0\n184 185 0\n190 185 0\n196 185 0\n202 185 0\n208 185 0\n213 185 0\n219 185 0\n224 185 0\n229 185 0\n234 185 0\n239 185 0\n244 185 0\n249 185 0\n253 185 0\n34 194 0\n59 194 0\n76 194 0\n90 194 0\n102 194 0\n113 194 0\n123 194 0\n132 194 0\n141 194 0\n149 194 0\n156 194 0\n164 194 0\n171 194 0\n177 194 0\n184 194 0\n190 194 0\n196 194 0\n202 194 0\n208 194 0\n213 194 0\n219 194 0\n224 194 0\n229 194 0\n234 194 0\n239 194 0\n244 194 0\n249 194 0\n253 194 0\n34 202 0\n59 202 0\n76 202 0\n90 202 0\n102 202 0\n113 202 0\n123 202 0\n132 202 0\n141 202 0\n149 202 0\n156 202 0\n164 202 0\n171 202 0\n177 202 0\n184 202 0\n190 202 0\n196 202 0\n202 202 0\n208 202 0\n213 202 0\n219 202 0\n224 202 0\n229 202 0\n234 202 0\n239 202 0\n244 202 0\n249 202 0\n253 202 0\n34 210 0\n59 210 0\n76 210 0\n90 210 0\n102 210 0\n113 210 0\n123 210 0\n132 210 0\n141 210 0\n149 210 0\n156 210 0\n164 210 0\n171 210 0\n177 210 0\n184 210 0\n190 210 0\n196 210 0\n202 210 0\n208 210 0\n213 210 0\n219 210 0\n224 210 0\n229 210 0\n234 210 0\n239 210 0\n244 210 0\n249 210 0\n253 210 0\n34 217 0\n59 217 0\n76 217 0\n90 217 0\n102 217 0\n113 217 0\n123 217 0\n132 217 0\n141 217 0\n149 217 0\n156 217 0\n164 217 0\n171 217 0\n177 217 0\n184 217 0\n190 217 0\n196 217 0\n202 217 0\n208 217 0\n213 217 0\n219 217 0\n224 217 0\n229 217 0\n234 217 0\n239 217 0\n244 217 0\n249 217 0\n253 217 0\n34 225 0\n59 225 0\n76 225 0\n90 225 0\n102 225 0\n113 225 0\n123 225 0\n132 225 0\n141 225 0\n149 225 0\n156 225 0\n164 225 0\n171 225 0\n177 225 0\n184 225 0\n190 225 0\n196 225 0\n202 225 0\n208 225 0\n213 225 0\n219 225 0\n224 225 0\n229 225 0\n234 225 0\n239 225 0\n244 225 0\n249 225 0\n253 225 0\n34 232 0\n59 232 0\n76 232 0\n90 232 0\n102 232 0\n113 232 0\n123 232 0\n132 232 0\n141 232 0\n149 232 0\n156 232 0\n164 232 0\n171 232 0\n177 232 0\n184 232 0\n190 232 0\n196 232 0\n202 232 0\n208 232 0\n213 232 0\n219 232 0\n224 232 0\n229 232 0\n234 232 0\n239 232 0\n244 232 0\n249 232 0\n253 232 0\n34 239 0\n59 239 0\n76 239 0\n90 239 0\n102 239 0\n113 239 0\n123 239 0\n132 239 0\n141 239 0\n149 239 0\n156 239 0\n164 239 0\n171 239 0\n177 239 0\n184 239 0\n190 239 0\n196 239 0\n202 239 0\n208 239 0\n213 239 0\n219 239 0\n224 239 0\n229 239 0\n234 239 0\n239 239 0\n244 239 0\n249 239 0\n253 239 0\n34 246 0\n59 246 0\n76 246 0\n90 246 0\n102 246 0\n113 246 0\n123 246 0\n132 246 0\n141 246 0\n149 246 0\n156 246 0\n164 246 0\n171 246 0\n177 246 0\n184 246 0\n190 246 0\n196 246 0\n202 246 0\n208 246 0\n213 246 0\n219 246 0\n224 246 0\n229 246 0\n234 246 0\n239 246 0\n244 246 0\n249 246 0\n253 246 0\n34 252 0\n59 252 0\n76 252 0\n90 252 0\n102 252 0\n113 252 0\n123 252 0\n132 252 0\n141 252 0\n149 252 0\n156 252 0\n164 252 0\n171 252 0\n177 252 0\n184 252 0\n190 252 0\n196 252 0\n202 252 0\n208 252 0\n213 252 0\n219 252 0\n224 252 0\n229 252 0\n234 252 0\n239 252 0\n244 252 0\n249 252 0\n253 252 0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "ppm-image with composite fixture",
-      "stdin": "{\"op\":\"ppm-image\",\"fixture\":\"composite\"}\n",
+      "key": "gradient-tall-image",
+      "name": "3x7 test pattern",
+      "stdin": "image 3 7\ngradient\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"ppm-image\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "P3\n3 7\n255\n104 68 0\n181 68 0\n233 68 0\n104 118 0\n181 118 0\n233 118 0\n104 152 0\n181 152 0\n233 152 0\n104 181 0\n181 181 0\n233 181 0\n104 205 0\n181 205 0\n233 205 0\n104 226 0\n181 226 0\n233 226 0\n104 246 0\n181 246 0\n233 246 0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "ppm-image with nested fixture",
-      "stdin": "{\"op\":\"ppm-image\",\"fixture\":\"nested\"}\n",
+      "key": "last-image-size-wins",
+      "name": "later image line replaces earlier one",
+      "stdin": "image 8 8\nimage 5 3\ngradient\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"ppm-image\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "P3\n5 3\n255\n80 104 0\n140 104 0\n181 104 0\n214 104 0\n242 104 0\n80 181 0\n140 181 0\n181 181 0\n214 181 0\n242 181 0\n80 233 0\n140 233 0\n181 233 0\n214 233 0\n242 233 0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "ppm-image with sequential fixture",
-      "stdin": "{\"op\":\"ppm-image\",\"fixture\":\"sequential\"}\n",
+      "key": "queries-and-image-share-stdout",
+      "name": "outputs appear in input order",
+      "stdin": "add 1 1 1 1 1 1\nimage 3 1\ngradient\ncolor 1 1 1\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"ppm-image\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "2.000000 2.000000 2.000000\nP3\n3 1\n255\n104 181 0\n181 181 0\n233 181 0\n255 255 255\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "ppm-image with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"ppm-image\",\"fixture\":\"concurrency\"}\n",
+      "key": "rejects-gradient-without-image",
+      "name": "gradient needs image size",
+      "stdin": "color 1 1 1\ngradient\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"ppm-image\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-10",
-      "name": "ppm-image with resilience fixture",
-      "stdin": "{\"op\":\"ppm-image\",\"fixture\":\"resilience\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"ppm-image\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "ppm-image with large payload fixture",
-      "stdin": "{\"op\":\"ppm-image\",\"fixture\":\"large-payload\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"ppm-image\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "ppm-image with unicode fixture",
-      "stdin": "{\"op\":\"ppm-image\",\"fixture\":\"unicode\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"ppm-image\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "ppm-image with lower bound fixture",
-      "stdin": "{\"op\":\"ppm-image\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"ppm-image\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "ppm-image with upper bound fixture",
-      "stdin": "{\"op\":\"ppm-image\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"ppm-image\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "ppm-image with idempotent fixture",
-      "stdin": "{\"op\":\"ppm-image\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"ppm-image\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "ppm-image with isolated fixture",
-      "stdin": "{\"op\":\"ppm-image\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"ppm-image\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "ppm-image with warmup fixture",
-      "stdin": "{\"op\":\"ppm-image\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"ppm-image\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "ppm-image with teardown fixture",
-      "stdin": "{\"op\":\"ppm-image\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"ppm-image\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "ppm-image rejects malformed JSON",
-      "stdin": "{\"op\":\"ppm-image\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": "error: line 2",
         "exit_code": 1
       }
     },
     {
-      "key": "case-20",
-      "name": "ppm-image rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
+      "key": "rejects-zero-image-size",
+      "name": "image width 0",
+      "stdin": "color 0.5 0.5 0.5\nimage 0 4\ngradient\n",
       "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": "error: line 2",
         "exit_code": 1
       }
     },
     {
-      "key": "case-21",
-      "name": "ppm-image rejects missing fixture",
-      "stdin": "{\"op\":\"ppm-image\"}\n",
+      "key": "rejects-fractional-image-size",
+      "name": "image size must be an integer",
+      "stdin": "color 1 1 1\nimage 3.5 2\ngradient\n",
       "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": "error: line 2",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "rejects-oversized-image",
+      "name": "image width above 4096",
+      "stdin": "image 4096 1\nimage 4097 1\ngradient\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error: line 2",
         "exit_code": 1
       }
     }

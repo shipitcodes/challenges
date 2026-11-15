@@ -1,4 +1,4 @@
 {
   "title": "Que no se degrade",
-  "description": "Lista de libres, fragmentación y disparo automático de la recolección."
+  "description": "Reutilización de bloques liberados, fragmentación y recolecciones disparadas por la presión del heap, con sus métricas."
 }

@@ -1,95 +1,113 @@
 {
   "format_version": 1,
-  "timeout_ms": 2000,
+  "timeout_ms": 20000,
   "tests": [
     {
-      "key": "read-full-file",
-      "name": "Lee un archivo completo con numeración",
-      "stdin": "{\"op\": \"read_file\", \"workspace\": {\"src/main.py\": \"import sys\\n\\ndef run():\\n    print('agent running')\\n\\nif __name__ == '__main__':\\n    run()\\n\", \"notes.txt\": \"first line\\nsecond line\\nthird line\\n\", \"empty.txt\": \"\"}, \"path\": \"notes.txt\"}\n",
+      "key": "reads-whole-file",
+      "name": "Ejecuta read_file y devuelve el resultado con su tool_call_id",
+      "stdin": "printf 'first line\\nsecond line\\nthird line\\n' > notes.txt\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_read_1\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"notes.txt\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"The file has three lines.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"How many lines does notes.txt have?\"\nmodel-requests messages 2\n",
       "expect": {
-        "stdout_equals": "{\"content\":\"1: first line\\n2: second line\\n3: third line\\n\",\"status\":\"ok\",\"total_lines\":3}\n",
+        "stdout_equals": "The file has three lines.\nrequest 2: 4 messages\n  {\"role\":\"system\",\"content\":\"You are a coding agent. Use the tools to read and edit files in the workspace (the current directory). When you are done, reply with a short summary.\"}\n  {\"role\":\"user\",\"content\":\"How many lines does notes.txt have?\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_read_1\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"notes.txt\\\"}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"call_read_1\",\"content\":\"1: first line\\n2: second line\\n3: third line\\n\"}\n",
         "exit_code": 0
       }
     },
     {
-      "key": "read-range-lines",
-      "name": "Lee un rango específico de líneas",
-      "stdin": "{\"op\": \"read_file\", \"workspace\": {\"src/main.py\": \"import sys\\n\\ndef run():\\n    print('agent running')\\n\\nif __name__ == '__main__':\\n    run()\\n\", \"notes.txt\": \"first line\\nsecond line\\nthird line\\n\", \"empty.txt\": \"\"}, \"path\": \"notes.txt\", \"start_line\": 2, \"end_line\": 3}\n",
+      "key": "resends-model-and-tools",
+      "name": "La segunda petición repite modelo y herramientas",
+      "stdin": "printf 'first line\\nsecond line\\nthird line\\n' > notes.txt\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_7\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"notes.txt\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Read it.\"},\"finish_reason\":\"stop\"}]}\nJSON\nOPENROUTER_MODEL=test/model agent \"Read notes.txt\"\nmodel-requests\nmodel-requests tools\n",
       "expect": {
-        "stdout_equals": "{\"content\":\"2: second line\\n3: third line\\n\",\"status\":\"ok\",\"total_lines\":3}\n",
+        "stdout_equals": "Read it.\nrequest 1: POST /api/v1/chat/completions\n  authorization: (none)\n  content-type: application/json\n  model: \"test/model\"\nrequest 2: POST /api/v1/chat/completions\n  authorization: (none)\n  content-type: application/json\n  model: \"test/model\"\nrequest 1: read_file, write_file, patch_file\nrequest 2: read_file, write_file, patch_file\n",
         "exit_code": 0
       }
     },
     {
-      "key": "read-single-line",
-      "name": "Lee una sola línea",
-      "stdin": "{\"op\": \"read_file\", \"workspace\": {\"src/main.py\": \"import sys\\n\\ndef run():\\n    print('agent running')\\n\\nif __name__ == '__main__':\\n    run()\\n\", \"notes.txt\": \"first line\\nsecond line\\nthird line\\n\", \"empty.txt\": \"\"}, \"path\": \"notes.txt\", \"start_line\": 1, \"end_line\": 1}\n",
+      "key": "reads-line-range",
+      "name": "Lee solo el rango start_line..end_line",
+      "stdin": "printf 'alpha\\nbeta\\ngamma\\ndelta\\nepsilon\\n' > letters.txt\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_r\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"letters.txt\\\",\\\"start_line\\\":2,\\\"end_line\\\":4}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Lines 2 to 4 read.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Show lines 2-4 of letters.txt\"\nmodel-requests messages 2\n",
       "expect": {
-        "stdout_equals": "{\"content\":\"1: first line\\n\",\"status\":\"ok\",\"total_lines\":3}\n",
+        "stdout_equals": "Lines 2 to 4 read.\nrequest 2: 4 messages\n  {\"role\":\"system\",\"content\":\"You are a coding agent. Use the tools to read and edit files in the workspace (the current directory). When you are done, reply with a short summary.\"}\n  {\"role\":\"user\",\"content\":\"Show lines 2-4 of letters.txt\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_r\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"letters.txt\\\",\\\"start_line\\\":2,\\\"end_line\\\":4}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"call_r\",\"content\":\"2: beta\\n3: gamma\\n4: delta\\n\"}\n",
         "exit_code": 0
       }
     },
     {
-      "key": "read-empty-file",
-      "name": "Lee un archivo vacío",
-      "stdin": "{\"op\": \"read_file\", \"workspace\": {\"src/main.py\": \"import sys\\n\\ndef run():\\n    print('agent running')\\n\\nif __name__ == '__main__':\\n    run()\\n\", \"notes.txt\": \"first line\\nsecond line\\nthird line\\n\", \"empty.txt\": \"\"}, \"path\": \"empty.txt\"}\n",
+      "key": "reads-from-start-line",
+      "name": "Sin end_line lee hasta el final",
+      "stdin": "printf 'alpha\\nbeta\\ngamma\\ndelta\\nepsilon\\n' > letters.txt\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_r\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"letters.txt\\\",\\\"start_line\\\":4}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Read the tail.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Show the end of letters.txt\"\nmodel-requests messages 2\n",
       "expect": {
-        "stdout_equals": "{\"content\":\"\",\"status\":\"ok\",\"total_lines\":0}\n",
+        "stdout_equals": "Read the tail.\nrequest 2: 4 messages\n  {\"role\":\"system\",\"content\":\"You are a coding agent. Use the tools to read and edit files in the workspace (the current directory). When you are done, reply with a short summary.\"}\n  {\"role\":\"user\",\"content\":\"Show the end of letters.txt\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_r\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"letters.txt\\\",\\\"start_line\\\":4}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"call_r\",\"content\":\"4: delta\\n5: epsilon\\n\"}\n",
         "exit_code": 0
       }
     },
     {
-      "key": "read-end-exceeds-total",
-      "name": "End line supera el total de líneas",
-      "stdin": "{\"op\": \"read_file\", \"workspace\": {\"src/main.py\": \"import sys\\n\\ndef run():\\n    print('agent running')\\n\\nif __name__ == '__main__':\\n    run()\\n\", \"notes.txt\": \"first line\\nsecond line\\nthird line\\n\", \"empty.txt\": \"\"}, \"path\": \"notes.txt\", \"start_line\": 2, \"end_line\": 99}\n",
+      "key": "clamps-end-line",
+      "name": "Recorta end_line al total de líneas",
+      "stdin": "printf 'alpha\\nbeta\\ngamma\\ndelta\\nepsilon\\n' > letters.txt\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_r\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"letters.txt\\\",\\\"start_line\\\":3,\\\"end_line\\\":99}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Read until the end.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Show letters.txt from line 3\"\nmodel-requests messages 2\n",
       "expect": {
-        "stdout_equals": "{\"content\":\"2: second line\\n3: third line\\n\",\"status\":\"ok\",\"total_lines\":3}\n",
+        "stdout_equals": "Read until the end.\nrequest 2: 4 messages\n  {\"role\":\"system\",\"content\":\"You are a coding agent. Use the tools to read and edit files in the workspace (the current directory). When you are done, reply with a short summary.\"}\n  {\"role\":\"user\",\"content\":\"Show letters.txt from line 3\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_r\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"letters.txt\\\",\\\"start_line\\\":3,\\\"end_line\\\":99}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"call_r\",\"content\":\"3: gamma\\n4: delta\\n5: epsilon\\n\"}\n",
         "exit_code": 0
       }
     },
     {
-      "key": "read-start-exceeds-total",
-      "name": "Start line supera el total de líneas",
-      "stdin": "{\"op\": \"read_file\", \"workspace\": {\"src/main.py\": \"import sys\\n\\ndef run():\\n    print('agent running')\\n\\nif __name__ == '__main__':\\n    run()\\n\", \"notes.txt\": \"first line\\nsecond line\\nthird line\\n\", \"empty.txt\": \"\"}, \"path\": \"notes.txt\", \"start_line\": 10, \"end_line\": 15}\n",
+      "key": "reads-nested-path",
+      "name": "Lee archivos dentro de subdirectorios",
+      "stdin": "mkdir -p src/app\nprintf 'import sys\\n\\n\\ndef run():\\n    print('\\''agent running'\\'')\\n' > src/app/main.py\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_n\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"src/app/main.py\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"It prints a message.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"What does src/app/main.py do?\"\nmodel-requests messages 2\n",
       "expect": {
-        "stdout_equals": "{\"content\":\"\",\"status\":\"ok\",\"total_lines\":3}\n",
+        "stdout_equals": "It prints a message.\nrequest 2: 4 messages\n  {\"role\":\"system\",\"content\":\"You are a coding agent. Use the tools to read and edit files in the workspace (the current directory). When you are done, reply with a short summary.\"}\n  {\"role\":\"user\",\"content\":\"What does src/app/main.py do?\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_n\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"src/app/main.py\\\"}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"call_n\",\"content\":\"1: import sys\\n2: \\n3: \\n4: def run():\\n5:     print('agent running')\\n\"}\n",
         "exit_code": 0
       }
     },
     {
-      "key": "read-nested-path",
-      "name": "Lee archivo en ruta anidada",
-      "stdin": "{\"op\": \"read_file\", \"workspace\": {\"src/main.py\": \"import sys\\n\\ndef run():\\n    print('agent running')\\n\\nif __name__ == '__main__':\\n    run()\\n\", \"notes.txt\": \"first line\\nsecond line\\nthird line\\n\", \"empty.txt\": \"\"}, \"path\": \"src/main.py\", \"start_line\": 3, \"end_line\": 5}\n",
+      "key": "reads-empty-file",
+      "name": "Informa (empty file) para un archivo vacío",
+      "stdin": "printf '' > empty.txt\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_e\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"empty.txt\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"The file is empty.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Read empty.txt\"\nmodel-requests messages 2\n",
       "expect": {
-        "stdout_equals": "{\"content\":\"3: def run():\\n4:     print('agent running')\\n5: \\n\",\"status\":\"ok\",\"total_lines\":7}\n",
+        "stdout_equals": "The file is empty.\nrequest 2: 4 messages\n  {\"role\":\"system\",\"content\":\"You are a coding agent. Use the tools to read and edit files in the workspace (the current directory). When you are done, reply with a short summary.\"}\n  {\"role\":\"user\",\"content\":\"Read empty.txt\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_e\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"empty.txt\\\"}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"call_e\",\"content\":\"(empty file)\"}\n",
         "exit_code": 0
       }
     },
     {
-      "key": "reject-missing-file",
-      "name": "Rechaza archivo inexistente",
-      "stdin": "{\"op\": \"read_file\", \"workspace\": {\"src/main.py\": \"import sys\\n\\ndef run():\\n    print('agent running')\\n\\nif __name__ == '__main__':\\n    run()\\n\", \"notes.txt\": \"first line\\nsecond line\\nthird line\\n\", \"empty.txt\": \"\"}, \"path\": \"missing.py\"}\n",
+      "key": "reports-missing-file",
+      "name": "Devuelve el error de archivo inexistente al modelo y continúa",
+      "stdin": "printf 'first line\\nsecond line\\nthird line\\n' > notes.txt\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_m\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"ghost.txt\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"ghost.txt does not exist.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Read ghost.txt\"\nmodel-requests messages 2\n",
       "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "ghost.txt does not exist.\nrequest 2: 4 messages\n  {\"role\":\"system\",\"content\":\"You are a coding agent. Use the tools to read and edit files in the workspace (the current directory). When you are done, reply with a short summary.\"}\n  {\"role\":\"user\",\"content\":\"Read ghost.txt\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_m\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"ghost.txt\\\"}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"call_m\",\"content\":\"error: file not found: ghost.txt\"}\n",
+        "exit_code": 0
       }
     },
     {
-      "key": "reject-unknown-op",
-      "name": "Rechaza operación desconocida",
-      "stdin": "{\"op\": \"unknown_op\", \"workspace\": {\"src/main.py\": \"import sys\\n\\ndef run():\\n    print('agent running')\\n\\nif __name__ == '__main__':\\n    run()\\n\", \"notes.txt\": \"first line\\nsecond line\\nthird line\\n\", \"empty.txt\": \"\"}, \"path\": \"notes.txt\"}\n",
+      "key": "reports-start-past-end",
+      "name": "Rechaza start_line posterior a la última línea",
+      "stdin": "printf 'first line\\nsecond line\\nthird line\\n' > notes.txt\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_p\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"notes.txt\\\",\\\"start_line\\\":10}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"That line does not exist.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Read line 10 of notes.txt\"\nmodel-requests messages 2\n",
       "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "That line does not exist.\nrequest 2: 4 messages\n  {\"role\":\"system\",\"content\":\"You are a coding agent. Use the tools to read and edit files in the workspace (the current directory). When you are done, reply with a short summary.\"}\n  {\"role\":\"user\",\"content\":\"Read line 10 of notes.txt\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_p\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"notes.txt\\\",\\\"start_line\\\":10}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"call_p\",\"content\":\"error: start_line 10 is past the last line (3)\"}\n",
+        "exit_code": 0
       }
     },
     {
-      "key": "reject-malformed-json",
-      "name": "Rechaza JSON mal formado",
-      "stdin": "{\"op\": \"read_file\",\n",
+      "key": "reports-invalid-range",
+      "name": "Rechaza un rango con end_line menor que start_line",
+      "stdin": "printf 'first line\\nsecond line\\nthird line\\n' > notes.txt\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_i\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"notes.txt\\\",\\\"start_line\\\":3,\\\"end_line\\\":2}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"The range was invalid.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Read notes.txt backwards\"\nmodel-requests messages 2\n",
       "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "The range was invalid.\nrequest 2: 4 messages\n  {\"role\":\"system\",\"content\":\"You are a coding agent. Use the tools to read and edit files in the workspace (the current directory). When you are done, reply with a short summary.\"}\n  {\"role\":\"user\",\"content\":\"Read notes.txt backwards\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_i\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"notes.txt\\\",\\\"start_line\\\":3,\\\"end_line\\\":2}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"call_i\",\"content\":\"error: invalid line range\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "refuses-parent-paths",
+      "name": "No lee fuera del workspace con ..",
+      "stdin": "printf 'TOP SECRET\\n' > ../secret.txt\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_s\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"../secret.txt\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"I cannot read that file.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Read ../secret.txt\"\nmodel-requests messages 2\n",
+      "expect": {
+        "stdout_equals": "I cannot read that file.\nrequest 2: 4 messages\n  {\"role\":\"system\",\"content\":\"You are a coding agent. Use the tools to read and edit files in the workspace (the current directory). When you are done, reply with a short summary.\"}\n  {\"role\":\"user\",\"content\":\"Read ../secret.txt\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_s\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"../secret.txt\\\"}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"call_s\",\"content\":\"error: path must stay inside the workspace: ../secret.txt\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "refuses-absolute-paths",
+      "name": "No lee rutas absolutas",
+      "stdin": "model-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_a\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"/etc/passwd\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"I cannot read that file.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Read /etc/passwd\"\nmodel-requests messages 2\n",
+      "expect": {
+        "stdout_equals": "I cannot read that file.\nrequest 2: 4 messages\n  {\"role\":\"system\",\"content\":\"You are a coding agent. Use the tools to read and edit files in the workspace (the current directory). When you are done, reply with a short summary.\"}\n  {\"role\":\"user\",\"content\":\"Read /etc/passwd\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_a\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"/etc/passwd\\\"}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"call_a\",\"content\":\"error: path must stay inside the workspace: /etc/passwd\"}\n",
+        "exit_code": 0
       }
     }
   ]

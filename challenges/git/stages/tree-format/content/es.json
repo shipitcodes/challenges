@@ -1,27 +1,14 @@
 {
-  "title": "Formato de árbol",
-  "summary": "Codifica entradas de árbol con modo, nombre e id.",
+  "title": "Formato de los trees",
+  "summary": "Codifica un listado de directorio como objeto tree binario con mktree: modos, nombres, ids crudos y el orden de git.",
   "testLabels": {
-    "capability-contract": "Valida formato de árbol",
-    "case-02": "Valida Formato de árbol con fixture mínimo",
-    "case-03": "Valida Formato de árbol con fixture vacío",
-    "case-04": "Valida Formato de árbol con fixture por defecto",
-    "case-05": "Valida Formato de árbol con fixture de valores límite",
-    "case-06": "Valida Formato de árbol con fixture compuesto",
-    "case-07": "Valida Formato de árbol con fixture anidado",
-    "case-08": "Valida Formato de árbol con fixture secuencial",
-    "case-09": "Valida Formato de árbol con fixture de concurrencia y orden",
-    "case-10": "Valida Formato de árbol con fixture de resiliencia",
-    "case-11": "Valida Formato de árbol con fixture de gran volumen",
-    "case-12": "Valida Formato de árbol con fixture unicode e internacionalización",
-    "case-13": "Valida Formato de árbol con fixture de límite inferior",
-    "case-14": "Valida Formato de árbol con fixture de límite superior",
-    "case-15": "Valida Formato de árbol con fixture de idempotencia",
-    "case-16": "Valida Formato de árbol con fixture en aislamiento",
-    "case-17": "Valida Formato de árbol con fixture de calentamiento",
-    "case-18": "Valida Formato de árbol con fixture de cierre y limpieza",
-    "case-19": "Rechaza JSON malformado en Formato de árbol",
-    "case-20": "Rechaza operación desconocida en Formato de árbol",
-    "case-21": "Rechaza solicitud sin fixture en Formato de árbol"
+    "single-entry-tree": "mktree escribe un tree de una entrada: id de git, tipo tree y tamaño de 37 bytes (20 bytes de id crudos)",
+    "empty-tree": "Una entrada vacía escribe el tree vacío 4b825dc…",
+    "sorts-entries": "Las entradas se ordenan: cualquier orden de entrada produce el mismo id de tree",
+    "subtrees-sort-with-slash": "Un subárbol se ordena como si su nombre terminara en '/': foo-bar, foo.txt, foo, foo0",
+    "executable-mode-changes-id": "El mismo blob como 100644 y como 100755 da dos trees distintos",
+    "missing-object-fails": "Una entrada cuyo objeto no existe falla con código 1",
+    "type-mismatch-fails": "Una entrada cuyo tipo no coincide con su objeto falla con código 1",
+    "malformed-line-fails": "Una línea sin el tabulador antes del nombre falla con código 1"
   }
 }

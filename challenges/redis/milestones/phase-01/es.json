@@ -1,4 +1,4 @@
 {
   "title": "Hablar RESP",
-  "description": "Acepta conexiones, parsea el protocolo y responde a PING y ECHO."
+  "description": "Un servidor TCP real: parsea RESP directamente del socket, responde PING y ECHO con los errores exactos de Redis y atiende a muchos clientes a la vez."
 }

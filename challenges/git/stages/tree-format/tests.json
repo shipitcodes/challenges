@@ -1,212 +1,80 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 10000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "Tree format capability contract",
-      "stdin": "{\"op\":\"tree-format\",\"fixture\":\"representative\"}\n",
+      "key": "single-entry-tree",
+      "name": "one blob entry",
+      "stdin": "mygit init\nprintf '# Demo\\n' > README.md\nb=$(mygit hash-object -w README.md)\nt=$(printf '100644 blob %s\\tREADME.md\\n' \"$b\" | mygit mktree)\necho \"$t\"\nmygit cat-file -t \"$t\"\nmygit cat-file -s \"$t\"\nfind .git/objects -type f | sort\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"tree-format\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\n707f7fae1d084d56c9c820626932ff24b51265a2\ntree\n37\n.git/objects/08/05455a24b6c68fbc38d0fa5d121f735984285d\n.git/objects/70/7f7fae1d084d56c9c820626932ff24b51265a2\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "tree-format with minimal fixture",
-      "stdin": "{\"op\":\"tree-format\",\"fixture\":\"minimal\"}\n",
+      "key": "empty-tree",
+      "name": "no entries",
+      "stdin": "mygit init\nmygit mktree < /dev/null\nfind .git/objects -type f | sort\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"tree-format\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\n4b825dc642cb6eb9a060e54bf8d69288fbee4904\n.git/objects/4b/825dc642cb6eb9a060e54bf8d69288fbee4904\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "tree-format with empty fixture",
-      "stdin": "{\"op\":\"tree-format\",\"fixture\":\"empty\"}\n",
+      "key": "sorts-entries",
+      "name": "input order does not matter",
+      "stdin": "mygit init\nprintf 'a\\n' > a.txt\nprintf 'b\\n' > b.txt\nprintf 'c\\n' > c.txt\na=$(mygit hash-object -w a.txt)\nb=$(mygit hash-object -w b.txt)\nc=$(mygit hash-object -w c.txt)\nprintf '100644 blob %s\\tc.txt\\n100644 blob %s\\ta.txt\\n100644 blob %s\\tb.txt\\n' \"$c\" \"$a\" \"$b\" | mygit mktree\nprintf '100644 blob %s\\ta.txt\\n100644 blob %s\\tb.txt\\n100644 blob %s\\tc.txt\\n' \"$a\" \"$b\" \"$c\" | mygit mktree\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"tree-format\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\nd11b5fac254c4b7a5a8e078cbad43ba15d6494ff\nd11b5fac254c4b7a5a8e078cbad43ba15d6494ff\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "tree-format with default fixture",
-      "stdin": "{\"op\":\"tree-format\",\"fixture\":\"default\"}\n",
+      "key": "subtrees-sort-with-slash",
+      "name": "foo-bar < foo.txt < foo/ < foo0",
+      "stdin": "mygit init\nprintf 'inner\\n' > inner.txt\ni=$(mygit hash-object -w inner.txt)\nsub=$(printf '100644 blob %s\\tinner.txt\\n' \"$i\" | mygit mktree)\nprintf 'x\\n' > x.txt\nx=$(mygit hash-object -w x.txt)\nprintf '040000 tree %s\\tfoo\\n100644 blob %s\\tfoo-bar\\n100644 blob %s\\tfoo.txt\\n100644 blob %s\\tfoo0\\n' \"$sub\" \"$x\" \"$x\" \"$x\" | mygit mktree\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"tree-format\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\n41032048e633b8f778ffba275f98c557bf90b909\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "tree-format with boundary fixture",
-      "stdin": "{\"op\":\"tree-format\",\"fixture\":\"boundary\"}\n",
+      "key": "executable-mode-changes-id",
+      "name": "100644 vs 100755",
+      "stdin": "mygit init\nprintf 'echo hi\\n' > run.sh\nb=$(mygit hash-object -w run.sh)\nprintf '100644 blob %s\\trun.sh\\n' \"$b\" | mygit mktree\nprintf '100755 blob %s\\trun.sh\\n' \"$b\" | mygit mktree\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"tree-format\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\n3af40eddb5154cd7e886f92350806941cfc98cae\n6b75b981742a12fce47a2558e4ebdab91a1f2b53\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "tree-format with composite fixture",
-      "stdin": "{\"op\":\"tree-format\",\"fixture\":\"composite\"}\n",
+      "key": "missing-object-fails",
+      "name": "entry points to nothing",
+      "stdin": "mygit init\nprintf '100644 blob %s\\tghost.txt\\n' 0123456789abcdef0123456789abcdef01234567 | mygit mktree || echo \"exit=$?\"\nfind .git/objects -type f | sort\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"tree-format\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "Initialized empty Git repository in .git/\nexit=1\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
       }
     },
     {
-      "key": "case-07",
-      "name": "tree-format with nested fixture",
-      "stdin": "{\"op\":\"tree-format\",\"fixture\":\"nested\"}\n",
+      "key": "type-mismatch-fails",
+      "name": "blob declared as tree",
+      "stdin": "mygit init\nprintf 'x\\n' > x.txt\nb=$(mygit hash-object -w x.txt)\nprintf '040000 tree %s\\tdir\\n' \"$b\" | mygit mktree || echo \"exit=$?\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"tree-format\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "Initialized empty Git repository in .git/\nexit=1\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
       }
     },
     {
-      "key": "case-08",
-      "name": "tree-format with sequential fixture",
-      "stdin": "{\"op\":\"tree-format\",\"fixture\":\"sequential\"}\n",
+      "key": "malformed-line-fails",
+      "name": "space instead of tab",
+      "stdin": "mygit init\nprintf 'x\\n' > x.txt\nb=$(mygit hash-object -w x.txt)\nprintf '100644 blob %s x.txt\\n' \"$b\" | mygit mktree || echo \"exit=$?\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"tree-format\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-09",
-      "name": "tree-format with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"tree-format\",\"fixture\":\"concurrency\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"tree-format\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-10",
-      "name": "tree-format with resilience fixture",
-      "stdin": "{\"op\":\"tree-format\",\"fixture\":\"resilience\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"tree-format\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "tree-format with large payload fixture",
-      "stdin": "{\"op\":\"tree-format\",\"fixture\":\"large-payload\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"tree-format\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "tree-format with unicode fixture",
-      "stdin": "{\"op\":\"tree-format\",\"fixture\":\"unicode\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"tree-format\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "tree-format with lower bound fixture",
-      "stdin": "{\"op\":\"tree-format\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"tree-format\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "tree-format with upper bound fixture",
-      "stdin": "{\"op\":\"tree-format\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"tree-format\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "tree-format with idempotent fixture",
-      "stdin": "{\"op\":\"tree-format\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"tree-format\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "tree-format with isolated fixture",
-      "stdin": "{\"op\":\"tree-format\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"tree-format\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "tree-format with warmup fixture",
-      "stdin": "{\"op\":\"tree-format\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"tree-format\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "tree-format with teardown fixture",
-      "stdin": "{\"op\":\"tree-format\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"tree-format\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "tree-format rejects malformed JSON",
-      "stdin": "{\"op\":\"tree-format\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "tree-format rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "tree-format rejects missing fixture",
-      "stdin": "{\"op\":\"tree-format\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "Initialized empty Git repository in .git/\nexit=1\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
       }
     }
   ]

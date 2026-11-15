@@ -1,0 +1,7 @@
+{
+  "unix-time": {
+    "go": "https://pkg.go.dev/time#Time.UnixMilli",
+    "rust": "https://doc.rust-lang.org/std/time/struct.SystemTime.html",
+    "python": "https://docs.python.org/3/library/time.html#time.time_ns"
+  }
+}

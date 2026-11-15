@@ -1,15 +1,13 @@
 {
-  "title": "El ciclo autónomo ReAct",
-  "summary": "Orquesta el ciclo completo de razonamiento, ejecución de herramientas, actualización del workspace y finalización controlada.",
+  "title": "El ciclo del agente y su límite de pasos",
+  "summary": "Cierra el ciclo ReAct: repite petición, herramientas y resultados durante varios turnos hasta la respuesta final, con un límite AGENT_MAX_STEPS que detiene al agente de forma segura.",
   "testLabels": {
-    "agent-completes-in-one-step": "Finaliza inmediatamente cuando el modelo ejecuta la acción finish",
-    "agent-reads-then-finishes": "Inspecciona archivos mediante read_file antes de finalizar la tarea",
-    "agent-reads-patches-and-finishes": "Ejecuta un flujo completo de lectura, edición con parche y finalización",
-    "agent-creates-file-and-finishes": "Crea archivos en el workspace y concluye satisfactoriamente",
-    "agent-recovers-from-failed-tool": "Permite al modelo recuperarse de un fallo de herramienta en el siguiente paso",
-    "agent-exceeds-max-steps": "Detiene la ejecución limpiamente al alcanzar el límite máximo de pasos",
-    "reject-missing-task": "Rechaza solicitudes que no definen una tarea",
-    "reject-unknown-op": "Rechaza operaciones distintas a run_agent",
-    "reject-malformed-json": "Rechaza entradas con JSON mal formado"
+    "fixes-bug-in-several-steps": "Encadena leer, parchear y verificar hasta la respuesta final",
+    "builds-feature-end-to-end": "Combina varias herramientas en varios turnos para completar una tarea",
+    "stops-at-step-limit": "Se detiene con código 1 al llegar a AGENT_MAX_STEPS",
+    "default-step-limit-is-ten": "Sin AGENT_MAX_STEPS se detiene tras 10 peticiones",
+    "answers-within-limit-of-one": "Con AGENT_MAX_STEPS=1 acepta una respuesta directa y se detiene ante una herramienta",
+    "rejects-invalid-step-limit": "Rechaza un AGENT_MAX_STEPS no válido con código 2 y sin peticiones",
+    "keeps-changes-after-http-error": "Un error HTTP a mitad del ciclo termina con 1 y conserva los cambios"
   }
 }

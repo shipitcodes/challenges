@@ -1,4 +1,4 @@
 {
   "title": "Signals and background jobs",
-  "description": "A Ctrl-C that doesn't kill you, background jobs and zombie cleanup."
+  "description": "Process groups, a SIGINT that reaches the job but not the shell, background jobs with jobs and wait, and zero zombies."
 }

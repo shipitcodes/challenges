@@ -1,4 +1,4 @@
 {
   "title": "Vector foundations",
-  "description": "Define the store, distance metrics, and a trustworthy exhaustive search."
+  "description": "Process a command session, store validated integer vectors, and compute exact Euclidean and cosine distances."
 }

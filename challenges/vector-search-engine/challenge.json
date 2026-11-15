@@ -4,8 +4,8 @@
   "difficulty": "advanced",
   "tags": ["vectors", "approximate-search", "hnsw", "indexes"],
   "languages": ["ts", "python", "go"],
-  "estimatedHours": 18,
-  "status": "soon",
+  "estimatedHours": 22,
+  "status": "beta",
   "publishedAt": "2026-09-08",
   "defaultLocale": "es"
 }

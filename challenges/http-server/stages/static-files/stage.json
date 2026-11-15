@@ -3,5 +3,6 @@
   "slug": "static-files",
   "position": 7,
   "milestoneKey": "phase-03",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }

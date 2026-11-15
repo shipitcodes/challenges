@@ -1,0 +1,17 @@
+{
+  "title": "Primera petición a Chat Completions",
+  "summary": "Convierte la plantilla en la CLI agent \"tarea\": lee la configuración del entorno, envía la tarea con un POST real a /chat/completions, imprime la respuesta del modelo y falla con mensajes claros ante errores HTTP, de red o de uso.",
+  "testLabels": {
+    "prints-final-answer": "Imprime en stdout el texto de la respuesta del modelo",
+    "sends-chat-completions-request": "Envía POST a /chat/completions con model y los mensajes system y user",
+    "uses-default-model": "Usa openai/gpt-4o-mini cuando falta OPENROUTER_MODEL",
+    "sends-api-key-as-bearer": "Envía OPENROUTER_API_KEY en Authorization: Bearer",
+    "uses-configured-base-url": "Usa OPENROUTER_BASE_URL y tolera una barra final",
+    "reports-http-error": "Ante HTTP 401 termina con 1, sin stdout y con el estado en stderr",
+    "reports-error-without-json-body": "Informa un HTTP 502 aunque el cuerpo no sea JSON",
+    "reports-dropped-connection": "Informa una conexión cerrada sin respuesta sin dejar escapar excepciones",
+    "rejects-response-without-choices": "Rechaza una respuesta 200 sin choices",
+    "requires-exactly-one-task": "Exige una sola tarea no vacía (código 2) y no llama al modelo",
+    "preserves-utf-8-text": "Conserva acentos y emoji en la tarea y en la respuesta"
+  }
+}

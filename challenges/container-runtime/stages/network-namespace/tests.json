@@ -1,194 +1,60 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 10000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Network namespace setup representative case",
-      "stdin": "{\"op\":\"network-plan\",\"id\":\"c1\",\"hostCidr\":\"10.0.0.1/24\",\"guestCidr\":\"10.0.0.2/24\"}\n",
+      "key": "only-loopback-interface",
+      "name": "the container's network namespace has only lo",
+      "stdin": "mycontainer run -- cat /proc/net/dev > dev.txt\ntail -n +3 dev.txt | cut -d: -f1 | tr -d ' '\n",
       "expect": {
-        "stdout_equals": "{\"steps\":[\"veth:c1-host:c1-guest\",\"move:c1-guest\",\"up:lo\",\"addr:10.0.0.2/24\",\"route:default:10.0.0.1\"]}\n",
+        "stdout_equals": "lo\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "Plan de red virtual para contenedor 'c2' (10.0.1.2/24 -> 10.0.1.1/24)",
-      "stdin": "{\"op\":\"network-plan\",\"id\":\"c2\",\"hostCidr\":\"10.0.1.1/24\",\"guestCidr\":\"10.0.1.2/24\"}\n",
+      "key": "loopback-down-by-default",
+      "name": "with the default or --net none lo has no address",
+      "stdin": "mycontainer run -- sh -c 'if grep -q \"127.0.0.1\" /proc/net/fib_trie; then echo \"127.0.0.1 configured\"; else echo \"no 127.0.0.1\"; fi'\nmycontainer run --net none -- sh -c 'if grep -q \"127.0.0.1\" /proc/net/fib_trie; then echo \"127.0.0.1 configured\"; else echo \"no 127.0.0.1\"; fi'\n",
       "expect": {
-        "stdout_equals": "{\"steps\":[\"veth:c2-host:c2-guest\",\"move:c2-guest\",\"up:lo\",\"addr:10.0.1.2/24\",\"route:default:10.0.1.1\"]}\n",
+        "stdout_equals": "no 127.0.0.1\nno 127.0.0.1\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "Plan de red virtual para contenedor 'c3' (192.168.10.2/24 -> 192.168.10.1/24)",
-      "stdin": "{\"op\":\"network-plan\",\"id\":\"c3\",\"hostCidr\":\"192.168.10.1/24\",\"guestCidr\":\"192.168.10.2/24\"}\n",
+      "key": "loopback-up",
+      "name": "--net loopback brings lo up with 127.0.0.1",
+      "stdin": "mycontainer run --net loopback -- sh -c 'if grep -q \"127.0.0.1\" /proc/net/fib_trie; then echo \"127.0.0.1 configured\"; else echo \"no 127.0.0.1\"; fi'\nmycontainer run --net loopback -- cat /proc/net/dev > dev.txt\ntail -n +3 dev.txt | cut -d: -f1 | tr -d ' '\n",
       "expect": {
-        "stdout_equals": "{\"steps\":[\"veth:c3-host:c3-guest\",\"move:c3-guest\",\"up:lo\",\"addr:192.168.10.2/24\",\"route:default:192.168.10.1\"]}\n",
+        "stdout_equals": "127.0.0.1 configured\nlo\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "Plan de red virtual para contenedor 'app' (172.16.0.2/16 -> 172.16.0.1/16)",
-      "stdin": "{\"op\":\"network-plan\",\"id\":\"app\",\"hostCidr\":\"172.16.0.1/16\",\"guestCidr\":\"172.16.0.2/16\"}\n",
+      "key": "new-network-namespace",
+      "name": "none and loopback create a new network namespace; host shares it",
+      "stdin": "host=$(ls -l /proc/self/ns/net | cut -d'>' -f2)\nfor mode in none loopback host; do\n  mycontainer run --net \"$mode\" -- ls -l /proc/self/ns/net > raw\n  if [ \"$(cut -d'>' -f2 raw)\" = \"$host\" ]; then echo \"$mode: shared with host\"; else echo \"$mode: new\"; fi\ndone\n",
       "expect": {
-        "stdout_equals": "{\"steps\":[\"veth:app-host:app-guest\",\"move:app-guest\",\"up:lo\",\"addr:172.16.0.2/16\",\"route:default:172.16.0.1\"]}\n",
+        "stdout_equals": "none: new\nloopback: new\nhost: shared with host\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "Plan de red virtual para contenedor 'worker' (10.200.0.5/24 -> 10.200.0.1/24)",
-      "stdin": "{\"op\":\"network-plan\",\"id\":\"worker\",\"hostCidr\":\"10.200.0.1/24\",\"guestCidr\":\"10.200.0.5/24\"}\n",
+      "key": "host-network",
+      "name": "--net host shows exactly the host's interfaces",
+      "stdin": "mycontainer run --net host -- cat /proc/net/dev > inside\ntail -n +3 inside | cut -d: -f1 | tr -d ' ' | sort > in.txt\ntail -n +3 /proc/net/dev | cut -d: -f1 | tr -d ' ' | sort > out.txt\nif cmp -s in.txt out.txt; then echo \"same interfaces as host\"; else echo \"different interfaces\"; fi\n",
       "expect": {
-        "stdout_equals": "{\"steps\":[\"veth:worker-host:worker-guest\",\"move:worker-guest\",\"up:lo\",\"addr:10.200.0.5/24\",\"route:default:10.200.0.1\"]}\n",
+        "stdout_equals": "same interfaces as host\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "Plan de red virtual para contenedor 'box' (192.168.1.100/24 -> 192.168.1.1/24)",
-      "stdin": "{\"op\":\"network-plan\",\"id\":\"box\",\"hostCidr\":\"192.168.1.1/24\",\"guestCidr\":\"192.168.1.100/24\"}\n",
+      "key": "rejects-bad-network",
+      "name": "an unknown --net mode exits 125",
+      "stdin": "mycontainer run --net bridge -- true || echo \"bridge: exit=$?\"\nmycontainer run --net '' -- true || echo \"empty: exit=$?\"\nmycontainer run --net || echo \"missing: exit=$?\"\n",
       "expect": {
-        "stdout_equals": "{\"steps\":[\"veth:box-host:box-guest\",\"move:box-guest\",\"up:lo\",\"addr:192.168.1.100/24\",\"route:default:192.168.1.1\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-07",
-      "name": "Plan de red virtual para contenedor 'sandbox' (10.10.0.10/24 -> 10.10.0.1/24)",
-      "stdin": "{\"op\":\"network-plan\",\"id\":\"sandbox\",\"hostCidr\":\"10.10.0.1/24\",\"guestCidr\":\"10.10.0.10/24\"}\n",
-      "expect": {
-        "stdout_equals": "{\"steps\":[\"veth:sandbox-host:sandbox-guest\",\"move:sandbox-guest\",\"up:lo\",\"addr:10.10.0.10/24\",\"route:default:10.10.0.1\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-08",
-      "name": "Plan de red virtual para contenedor 'test' (172.20.0.2/24 -> 172.20.0.1/24)",
-      "stdin": "{\"op\":\"network-plan\",\"id\":\"test\",\"hostCidr\":\"172.20.0.1/24\",\"guestCidr\":\"172.20.0.2/24\"}\n",
-      "expect": {
-        "stdout_equals": "{\"steps\":[\"veth:test-host:test-guest\",\"move:test-guest\",\"up:lo\",\"addr:172.20.0.2/24\",\"route:default:172.20.0.1\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-09",
-      "name": "Plan de red virtual para contenedor 'ci' (10.0.42.2/24 -> 10.0.42.1/24)",
-      "stdin": "{\"op\":\"network-plan\",\"id\":\"ci\",\"hostCidr\":\"10.0.42.1/24\",\"guestCidr\":\"10.0.42.2/24\"}\n",
-      "expect": {
-        "stdout_equals": "{\"steps\":[\"veth:ci-host:ci-guest\",\"move:ci-guest\",\"up:lo\",\"addr:10.0.42.2/24\",\"route:default:10.0.42.1\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-10",
-      "name": "Plan de red virtual para contenedor 'demo' (192.168.100.50/24 -> 192.168.100.1/24)",
-      "stdin": "{\"op\":\"network-plan\",\"id\":\"demo\",\"hostCidr\":\"192.168.100.1/24\",\"guestCidr\":\"192.168.100.50/24\"}\n",
-      "expect": {
-        "stdout_equals": "{\"steps\":[\"veth:demo-host:demo-guest\",\"move:demo-guest\",\"up:lo\",\"addr:192.168.100.50/24\",\"route:default:192.168.100.1\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "Plan de red virtual para contenedor 'node' (10.1.1.2/24 -> 10.1.1.1/24)",
-      "stdin": "{\"op\":\"network-plan\",\"id\":\"node\",\"hostCidr\":\"10.1.1.1/24\",\"guestCidr\":\"10.1.1.2/24\"}\n",
-      "expect": {
-        "stdout_equals": "{\"steps\":[\"veth:node-host:node-guest\",\"move:node-guest\",\"up:lo\",\"addr:10.1.1.2/24\",\"route:default:10.1.1.1\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "Plan de red virtual para contenedor 'web' (172.24.0.15/24 -> 172.24.0.1/24)",
-      "stdin": "{\"op\":\"network-plan\",\"id\":\"web\",\"hostCidr\":\"172.24.0.1/24\",\"guestCidr\":\"172.24.0.15/24\"}\n",
-      "expect": {
-        "stdout_equals": "{\"steps\":[\"veth:web-host:web-guest\",\"move:web-guest\",\"up:lo\",\"addr:172.24.0.15/24\",\"route:default:172.24.0.1\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "Plan de red virtual para contenedor 'db' (10.50.0.2/24 -> 10.50.0.1/24)",
-      "stdin": "{\"op\":\"network-plan\",\"id\":\"db\",\"hostCidr\":\"10.50.0.1/24\",\"guestCidr\":\"10.50.0.2/24\"}\n",
-      "expect": {
-        "stdout_equals": "{\"steps\":[\"veth:db-host:db-guest\",\"move:db-guest\",\"up:lo\",\"addr:10.50.0.2/24\",\"route:default:10.50.0.1\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "Plan de red virtual para contenedor 'c10' (192.168.0.10/24 -> 192.168.0.1/24)",
-      "stdin": "{\"op\":\"network-plan\",\"id\":\"c10\",\"hostCidr\":\"192.168.0.1/24\",\"guestCidr\":\"192.168.0.10/24\"}\n",
-      "expect": {
-        "stdout_equals": "{\"steps\":[\"veth:c10-host:c10-guest\",\"move:c10-guest\",\"up:lo\",\"addr:192.168.0.10/24\",\"route:default:192.168.0.1\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "Plan de red virtual para contenedor 'c20' (10.0.20.2/24 -> 10.0.20.1/24)",
-      "stdin": "{\"op\":\"network-plan\",\"id\":\"c20\",\"hostCidr\":\"10.0.20.1/24\",\"guestCidr\":\"10.0.20.2/24\"}\n",
-      "expect": {
-        "stdout_equals": "{\"steps\":[\"veth:c20-host:c20-guest\",\"move:c20-guest\",\"up:lo\",\"addr:10.0.20.2/24\",\"route:default:10.0.20.1\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "Plan de red virtual para contenedor 'c30' (172.30.0.2/24 -> 172.30.0.1/24)",
-      "stdin": "{\"op\":\"network-plan\",\"id\":\"c30\",\"hostCidr\":\"172.30.0.1/24\",\"guestCidr\":\"172.30.0.2/24\"}\n",
-      "expect": {
-        "stdout_equals": "{\"steps\":[\"veth:c30-host:c30-guest\",\"move:c30-guest\",\"up:lo\",\"addr:172.30.0.2/24\",\"route:default:172.30.0.1\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "Plan de red virtual para contenedor 'c40' (10.0.40.2/24 -> 10.0.40.1/24)",
-      "stdin": "{\"op\":\"network-plan\",\"id\":\"c40\",\"hostCidr\":\"10.0.40.1/24\",\"guestCidr\":\"10.0.40.2/24\"}\n",
-      "expect": {
-        "stdout_equals": "{\"steps\":[\"veth:c40-host:c40-guest\",\"move:c40-guest\",\"up:lo\",\"addr:10.0.40.2/24\",\"route:default:10.0.40.1\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "Plan de red virtual para contenedor 'c50' (192.168.50.2/24 -> 192.168.50.1/24)",
-      "stdin": "{\"op\":\"network-plan\",\"id\":\"c50\",\"hostCidr\":\"192.168.50.1/24\",\"guestCidr\":\"192.168.50.2/24\"}\n",
-      "expect": {
-        "stdout_equals": "{\"steps\":[\"veth:c50-host:c50-guest\",\"move:c50-guest\",\"up:lo\",\"addr:192.168.50.2/24\",\"route:default:192.168.50.1\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza CIDR sin máscara",
-      "stdin": "{\"op\":\"network-plan\",\"id\":\"c1\",\"hostCidr\":\"10.0.0.1\",\"guestCidr\":\"10.0.0.2/24\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza falta de guestCidr",
-      "stdin": "{\"op\":\"network-plan\",\"id\":\"c1\",\"hostCidr\":\"10.0.0.1/24\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"network-plan\",",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "bridge: exit=125\nempty: exit=125\nmissing: exit=125\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
       }
     }
   ]

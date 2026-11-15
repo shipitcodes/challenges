@@ -1,212 +1,108 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 10000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "PATH lookup capability contract",
-      "stdin": "{\"op\":\"path-search\",\"fixture\":\"representative\"}\n",
+      "key": "finds-program-in-path-directory",
+      "name": "finds a program in a PATH directory",
+      "stdin": "### setup\nmkdir bin1 bin2\ncat > bin1/hello <<'EOF'\n#!/bin/sh\necho hello from bin1\nEOF\nchmod +x bin1/hello\n### script\nPATH=$PWD/bin1:$PATH\nhello\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"path-search\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "hello from bin1\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "path-search with minimal fixture",
-      "stdin": "{\"op\":\"path-search\",\"fixture\":\"minimal\"}\n",
+      "key": "first-match-wins",
+      "name": "earlier PATH entry wins; PATH changes apply at once",
+      "stdin": "### setup\nmkdir bin1 bin2\ncat > bin1/tool <<'EOF'\n#!/bin/sh\necho tool from bin1\nEOF\nchmod +x bin1/tool\ncat > bin2/tool <<'EOF'\n#!/bin/sh\necho tool from bin2\nEOF\nchmod +x bin2/tool\n### script\nPATH=$PWD/bin2:$PWD/bin1:$PATH\ntool\nPATH=$PWD/bin1:$PATH\ntool\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"path-search\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "tool from bin2\ntool from bin1\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "path-search with empty fixture",
-      "stdin": "{\"op\":\"path-search\",\"fixture\":\"empty\"}\n",
+      "key": "skips-non-executable-files",
+      "name": "a non-executable candidate is skipped",
+      "stdin": "### setup\nmkdir bin1 bin2\ncat > bin1/tool <<'EOF'\n#!/bin/sh\necho not executable\nEOF\ncat > bin2/tool <<'EOF'\n#!/bin/sh\necho tool from bin2\nEOF\nchmod +x bin2/tool\n### script\nPATH=$PWD/bin1:$PWD/bin2:$PATH\ntool\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"path-search\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "tool from bin2\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "path-search with default fixture",
-      "stdin": "{\"op\":\"path-search\",\"fixture\":\"default\"}\n",
+      "key": "skips-directories",
+      "name": "a directory named like the command is skipped",
+      "stdin": "### setup\nmkdir -p bin1/tool bin2\ncat > bin2/tool <<'EOF'\n#!/bin/sh\necho tool from bin2\nEOF\nchmod +x bin2/tool\n### script\nPATH=$PWD/bin1:$PWD/bin2:$PATH\ntool\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"path-search\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "tool from bin2\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "path-search with boundary fixture",
-      "stdin": "{\"op\":\"path-search\",\"fixture\":\"boundary\"}\n",
+      "key": "missing-everywhere-is-127",
+      "name": "not found in any PATH entry gives 127",
+      "stdin": "### setup\nmkdir bin1 bin2\ncat > bin1/hello <<'EOF'\n#!/bin/sh\necho hello from bin1\nEOF\nchmod +x bin1/hello\n### script\nPATH=$PWD/bin1\ncat note.txt\necho $?\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"path-search\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "127\n",
+        "exit_code": 0,
+        "stderr_contains": "cat: command not found"
+      }
+    },
+    {
+      "key": "empty-path-entry-means-current-directory",
+      "name": "an empty PATH entry is the current directory",
+      "stdin": "### setup\ncat > here <<'EOF'\n#!/bin/sh\necho here from the current directory\nEOF\nchmod +x here\n### script\nPATH=$PATH:\nhere\n",
+      "expect": {
+        "stdout_equals": "here from the current directory\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "path-search with composite fixture",
-      "stdin": "{\"op\":\"path-search\",\"fixture\":\"composite\"}\n",
+      "key": "slash-skips-path-search",
+      "name": "a name with / is never searched",
+      "stdin": "### setup\nmkdir bin1 bin2\ncat > bin1/hello <<'EOF'\n#!/bin/sh\necho hello from bin1\nEOF\nchmod +x bin1/hello\n### script\nPATH=$PWD/bin1:$PATH\nbin1/hello\n./hello\necho $?\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"path-search\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "hello from bin1\n127\n",
+        "exit_code": 0,
+        "stderr_contains": "./hello: No such file or directory"
+      }
+    },
+    {
+      "key": "not-executable-is-126",
+      "name": "an existing non-executable file gives 126",
+      "stdin": "### setup\ncat > notes.sh <<'EOF'\n#!/bin/sh\necho should not run\nEOF\n### script\n./notes.sh\necho $?\n",
+      "expect": {
+        "stdout_equals": "126\n",
+        "exit_code": 0,
+        "stderr_contains": "./notes.sh: Permission denied"
+      }
+    },
+    {
+      "key": "directory-is-126",
+      "name": "running a directory gives 126",
+      "stdin": "### setup\nmkdir bin1\n### script\n./bin1\necho $?\n",
+      "expect": {
+        "stdout_equals": "126\n",
+        "exit_code": 0,
+        "stderr_contains": "./bin1: Permission denied"
+      }
+    },
+    {
+      "key": "builtins-before-path",
+      "name": "echo and cd stay built-in even if PATH has them",
+      "stdin": "### setup\nmkdir bin1\ncat > bin1/echo <<'EOF'\n#!/bin/sh\necho fake echo\nEOF\nchmod +x bin1/echo\ncat > bin1/cd <<'EOF'\n#!/bin/sh\necho fake cd\nEOF\nchmod +x bin1/cd\n### script\nPATH=$PWD/bin1:$PATH\necho real\ncd bin1\nls\n",
+      "expect": {
+        "stdout_equals": "real\ncd\necho\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "path-search with nested fixture",
-      "stdin": "{\"op\":\"path-search\",\"fixture\":\"nested\"}\n",
+      "key": "children-inherit-path",
+      "name": "a child shell sees the new PATH",
+      "stdin": "### setup\nmkdir bin1 bin2\ncat > bin1/hello <<'EOF'\n#!/bin/sh\necho hello from bin1\nEOF\nchmod +x bin1/hello\n### script\nPATH=$PWD/bin1:$PATH\nsh -c hello\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"path-search\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "hello from bin1\n",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "case-08",
-      "name": "path-search with sequential fixture",
-      "stdin": "{\"op\":\"path-search\",\"fixture\":\"sequential\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"path-search\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-09",
-      "name": "path-search with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"path-search\",\"fixture\":\"concurrency\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"path-search\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-10",
-      "name": "path-search with resilience fixture",
-      "stdin": "{\"op\":\"path-search\",\"fixture\":\"resilience\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"path-search\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "path-search with large payload fixture",
-      "stdin": "{\"op\":\"path-search\",\"fixture\":\"large-payload\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"path-search\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "path-search with unicode fixture",
-      "stdin": "{\"op\":\"path-search\",\"fixture\":\"unicode\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"path-search\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "path-search with lower bound fixture",
-      "stdin": "{\"op\":\"path-search\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"path-search\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "path-search with upper bound fixture",
-      "stdin": "{\"op\":\"path-search\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"path-search\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "path-search with idempotent fixture",
-      "stdin": "{\"op\":\"path-search\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"path-search\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "path-search with isolated fixture",
-      "stdin": "{\"op\":\"path-search\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"path-search\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "path-search with warmup fixture",
-      "stdin": "{\"op\":\"path-search\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"path-search\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "path-search with teardown fixture",
-      "stdin": "{\"op\":\"path-search\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"path-search\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "path-search rejects malformed JSON",
-      "stdin": "{\"op\":\"path-search\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "path-search rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "path-search rejects missing fixture",
-      "stdin": "{\"op\":\"path-search\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]

@@ -1,4 +1,4 @@
 {
   "title": "Synchronising properly",
-  "description": "Mutexes, condition variables, and workers that wait without burning CPU."
+  "description": "Mutexes, condition variables and a bounded queue: consistent state, waiting without burning CPU, and backpressure."
 }

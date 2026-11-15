@@ -1,22 +1,22 @@
 {
   "title": "Construye tu propio lector de SQLite",
-  "summary": "Construye un lector de SQLite desde cero. Abre un archivo real, recorre sus B-trees y ejecuta consultas SELECT al decodificar el formato binario documentado.",
+  "summary": "Construye un lector de SQLite desde cero. Abre archivos .db reales, decodifica páginas, varints y registros, recorre B-trees de tablas e índices y responde consultas SELECT con WHERE.",
   "overview": [
-    "Proyecto en preparación: estamos completando y verificando el recorrido de implementación y sus pruebas. Las capacidades descritas son el objetivo del proyecto; todavía no está habilitado para comenzar.",
-    "SQLite es probablemente la pieza de software más desplegada del mundo y su formato de fichero está documentado hasta el último byte. Es el objetivo perfecto para aprender a leer estructuras de datos en disco.",
-    "Abrirás un .db real —no uno de juguete— y lo recorrerás tú: cabecera, páginas, B-trees, registros. Terminarás ejecutando consultas SELECT con WHERE sobre tablas de verdad, usando índices para no escanearlo todo."
+    "SQLite es probablemente la pieza de software más desplegada del mundo y su formato de archivo está documentado hasta el último byte. Es el objetivo perfecto para aprender a leer estructuras de datos en disco.",
+    "Abrirás bases .db reales, generadas por SQLite, y las recorrerás tú: cabecera, páginas, varints, registros, páginas de desbordamiento y B-trees. Terminarás respondiendo SELECT con WHERE que aprovechan índices y búsquedas por rowid, y verás con EXPLAIN QUERY PLAN qué camino eligió tu planificador.",
+    "Cada prueba te entrega la base byte a byte dentro de un escenario de shell y compara tu salida con lo que SQLite real responde sobre ese mismo archivo."
   ],
-  "whatYouBuild": "Un lector de bases de datos SQLite: parseo de la cabecera y del esquema, recorrido de páginas y de B-trees, decodificación del formato de registro con enteros de longitud variable, un parser de SQL para SELECT con WHERE, y uso de índices cuando existen.",
+  "whatYouBuild": "mysqlite, una herramienta de línea de comandos que lee archivos SQLite 3 sin bibliotecas de SQLite: .dbinfo y .page para la cabecera y las páginas; .cells y .records para varints, celdas y registros; .tables y .schema para el esquema; y consultas SELECT con COUNT(*), listas de columnas y WHERE columna = literal que usan índices y búsquedas por rowid, con EXPLAIN QUERY PLAN para mostrar el plan elegido.",
   "whatYouLearn": [
-    "Cómo se organiza una base de datos en páginas y por qué el tamaño de página importa.",
-    "Qué es un B-tree en disco y cómo se recorre para leer una tabla o resolver un índice.",
-    "Codificaciones compactas reales: varints y registros con cabecera de tipos.",
-    "Qué hace un planificador de consultas al decidir entre escaneo completo e índice."
+    "Cómo se organiza un archivo SQLite en páginas, qué guarda su cabecera de 100 bytes y por qué importan el tamaño de página y los bytes reservados.",
+    "Cómo se decodifican varints, celdas y registros con tipos seriales, incluidos los payloads que continúan en páginas de desbordamiento.",
+    "Qué es un B-tree en disco y cómo se recorre para leer una tabla completa o buscar una clave en un índice.",
+    "Qué decide un planificador de consultas entre escaneo completo, búsqueda por rowid y búsqueda en un índice, y cómo comprobarlo con EXPLAIN QUERY PLAN."
   ],
-  "whyItMatters": "Es ingeniería inversa guiada sobre un formato serio, y a la vez la mejor introducción a cómo funciona una base de datos por dentro. Después entiendes de un vistazo por qué un índice acelera una consulta y por qué otro no hace nada.",
+  "whyItMatters": "Es ingeniería inversa guiada sobre un formato serio, y a la vez la mejor introducción a cómo funciona una base de datos por dentro. Después entiendes de un vistazo por qué un índice acelera una consulta, por qué otro no sirve para ella y qué significa la salida de EXPLAIN QUERY PLAN.",
   "prerequisites": [
-    "Soltura leyendo binario: offsets, endianness y lectura posicional de ficheros.",
-    "Saber escribir SQL básico (SELECT, WHERE).",
-    "Encaja muy bien después de «Un parser de JSON» o «Tu propio Git»."
+    "Soltura leyendo datos binarios: offsets, enteros big-endian y operaciones de bits.",
+    "SQL básico (SELECT, WHERE) y una idea general de qué es un índice.",
+    "Linux o macOS con sh y el lenguaje de tu track: Go 1.22 o posterior, Python 3.10 o posterior, o Java 17 o posterior. La CLI sqlite3 o el módulo sqlite3 de Python ayudan a crear bases de práctica, pero tu programa no los usa."
   ]
 }

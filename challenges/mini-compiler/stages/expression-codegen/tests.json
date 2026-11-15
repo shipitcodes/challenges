@@ -1,212 +1,77 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 10000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "Compile expressions capability contract",
-      "stdin": "{\"op\":\"expression-codegen\",\"fixture\":\"representative\"}\n",
+      "key": "post-order-arithmetic",
+      "name": "Emits operands before their operator",
+      "stdin": "bytecode\nprint 2 * (3 + 4);\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"expression-codegen\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "chunk <main> params=0 locals=0 instructions=7 bytes=13\n0000 CONST 0 ; 2\n0003 CONST 1 ; 3\n0006 CONST 2 ; 4\n0009 ADD\n0010 MUL\n0011 PRINT\n0012 HALT\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "expression-codegen with minimal fixture",
-      "stdin": "{\"op\":\"expression-codegen\",\"fixture\":\"minimal\"}\n",
+      "key": "every-binary-opcode",
+      "name": "Maps each binary operator to its opcode",
+      "stdin": "bytecode\nlet a = 7;\nlet b = 2;\nprint a - b;\nprint a / b;\nprint a % b;\nprint a == b;\nprint a != b;\nprint a < b;\nprint a <= b;\nprint a > b;\nprint a >= b;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"expression-codegen\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "chunk <main> params=0 locals=2 instructions=41 bytes=85\n0000 CONST 0 ; 7\n0003 SET_LOCAL 0 ; a\n0006 CONST 1 ; 2\n0009 SET_LOCAL 1 ; b\n0012 GET_LOCAL 0 ; a\n0015 GET_LOCAL 1 ; b\n0018 SUB\n0019 PRINT\n0020 GET_LOCAL 0 ; a\n0023 GET_LOCAL 1 ; b\n0026 DIV\n0027 PRINT\n0028 GET_LOCAL 0 ; a\n0031 GET_LOCAL 1 ; b\n0034 MOD\n0035 PRINT\n0036 GET_LOCAL 0 ; a\n0039 GET_LOCAL 1 ; b\n0042 EQ\n0043 PRINT\n0044 GET_LOCAL 0 ; a\n0047 GET_LOCAL 1 ; b\n0050 NE\n0051 PRINT\n0052 GET_LOCAL 0 ; a\n0055 GET_LOCAL 1 ; b\n0058 LT\n0059 PRINT\n0060 GET_LOCAL 0 ; a\n0063 GET_LOCAL 1 ; b\n0066 LE\n0067 PRINT\n0068 GET_LOCAL 0 ; a\n0071 GET_LOCAL 1 ; b\n0074 GT\n0075 PRINT\n0076 GET_LOCAL 0 ; a\n0079 GET_LOCAL 1 ; b\n0082 GE\n0083 PRINT\n0084 HALT\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "expression-codegen with empty fixture",
-      "stdin": "{\"op\":\"expression-codegen\",\"fixture\":\"empty\"}\n",
+      "key": "unary-opcodes",
+      "name": "Compiles unary - and ! to NEG and NOT",
+      "stdin": "bytecode\nlet a = 1;\nlet b = 2;\nprint -a;\nprint !(a < b);\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"expression-codegen\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "chunk <main> params=0 locals=2 instructions=13 bytes=27\n0000 CONST 0 ; 1\n0003 SET_LOCAL 0 ; a\n0006 CONST 1 ; 2\n0009 SET_LOCAL 1 ; b\n0012 GET_LOCAL 0 ; a\n0015 NEG\n0016 PRINT\n0017 GET_LOCAL 0 ; a\n0020 GET_LOCAL 1 ; b\n0023 LT\n0024 NOT\n0025 PRINT\n0026 HALT\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "expression-codegen with default fixture",
-      "stdin": "{\"op\":\"expression-codegen\",\"fixture\":\"default\"}\n",
+      "key": "locals-and-slots",
+      "name": "Assigns one slot per variable; a let without value emits nothing",
+      "stdin": "bytecode\nlet x = 10;\nlet y: int;\ny = x * 2;\nlet z = y;\nprint z;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"expression-codegen\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "chunk <main> params=0 locals=3 instructions=11 bytes=27\n0000 CONST 0 ; 10\n0003 SET_LOCAL 0 ; x\n0006 GET_LOCAL 0 ; x\n0009 CONST 1 ; 2\n0012 MUL\n0013 SET_LOCAL 1 ; y\n0016 GET_LOCAL 1 ; y\n0019 SET_LOCAL 2 ; z\n0022 GET_LOCAL 2 ; z\n0025 PRINT\n0026 HALT\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "expression-codegen with boundary fixture",
-      "stdin": "{\"op\":\"expression-codegen\",\"fixture\":\"boundary\"}\n",
+      "key": "block-slots-are-reused",
+      "name": "Sibling blocks reuse freed slots and locals is the maximum",
+      "stdin": "bytecode\nlet a = 1;\n{\n  let b = 2;\n  print b;\n}\n{\n  let c = 3;\n  let d = 4;\n  print c + d;\n}\nlet e = 5;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"expression-codegen\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "chunk <main> params=0 locals=3 instructions=17 bytes=43\n0000 CONST 0 ; 1\n0003 SET_LOCAL 0 ; a\n0006 CONST 1 ; 2\n0009 SET_LOCAL 1 ; b\n0012 GET_LOCAL 1 ; b\n0015 PRINT\n0016 CONST 2 ; 3\n0019 SET_LOCAL 1 ; c\n0022 CONST 3 ; 4\n0025 SET_LOCAL 2 ; d\n0028 GET_LOCAL 1 ; c\n0031 GET_LOCAL 2 ; d\n0034 ADD\n0035 PRINT\n0036 CONST 4 ; 5\n0039 SET_LOCAL 1 ; e\n0042 HALT\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "expression-codegen with composite fixture",
-      "stdin": "{\"op\":\"expression-codegen\",\"fixture\":\"composite\"}\n",
+      "key": "shadowing-gets-new-slot",
+      "name": "A shadowing variable gets a new slot and its initializer reads the old one",
+      "stdin": "bytecode\nlet x = 1;\n{\n  let x = x + 1;\n  print x;\n}\nprint x;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"expression-codegen\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "chunk <main> params=0 locals=2 instructions=11 bytes=25\n0000 CONST 0 ; 1\n0003 SET_LOCAL 0 ; x\n0006 GET_LOCAL 0 ; x\n0009 CONST 0 ; 1\n0012 ADD\n0013 SET_LOCAL 1 ; x\n0016 GET_LOCAL 1 ; x\n0019 PRINT\n0020 GET_LOCAL 0 ; x\n0023 PRINT\n0024 HALT\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "expression-codegen with nested fixture",
-      "stdin": "{\"op\":\"expression-codegen\",\"fixture\":\"nested\"}\n",
+      "key": "expression-statement-pop",
+      "name": "A non-void expression statement ends with POP",
+      "stdin": "bytecode\nlet a = 1;\na + 1;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"expression-codegen\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "chunk <main> params=0 locals=1 instructions=7 bytes=15\n0000 CONST 0 ; 1\n0003 SET_LOCAL 0 ; a\n0006 GET_LOCAL 0 ; a\n0009 CONST 0 ; 1\n0012 ADD\n0013 POP\n0014 HALT\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "expression-codegen with sequential fixture",
-      "stdin": "{\"op\":\"expression-codegen\",\"fixture\":\"sequential\"}\n",
+      "key": "no-folding-without-optimizer",
+      "name": "Without -O the compiler emits every operation",
+      "stdin": "bytecode\nprint -2147483647 - 1;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"expression-codegen\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "chunk <main> params=0 locals=0 instructions=6 bytes=10\n0000 CONST 0 ; 2147483647\n0003 NEG\n0004 CONST 1 ; 1\n0007 SUB\n0008 PRINT\n0009 HALT\n",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "case-09",
-      "name": "expression-codegen with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"expression-codegen\",\"fixture\":\"concurrency\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"expression-codegen\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-10",
-      "name": "expression-codegen with resilience fixture",
-      "stdin": "{\"op\":\"expression-codegen\",\"fixture\":\"resilience\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"expression-codegen\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "expression-codegen with large payload fixture",
-      "stdin": "{\"op\":\"expression-codegen\",\"fixture\":\"large-payload\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"expression-codegen\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "expression-codegen with unicode fixture",
-      "stdin": "{\"op\":\"expression-codegen\",\"fixture\":\"unicode\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"expression-codegen\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "expression-codegen with lower bound fixture",
-      "stdin": "{\"op\":\"expression-codegen\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"expression-codegen\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "expression-codegen with upper bound fixture",
-      "stdin": "{\"op\":\"expression-codegen\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"expression-codegen\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "expression-codegen with idempotent fixture",
-      "stdin": "{\"op\":\"expression-codegen\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"expression-codegen\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "expression-codegen with isolated fixture",
-      "stdin": "{\"op\":\"expression-codegen\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"expression-codegen\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "expression-codegen with warmup fixture",
-      "stdin": "{\"op\":\"expression-codegen\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"expression-codegen\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "expression-codegen with teardown fixture",
-      "stdin": "{\"op\":\"expression-codegen\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"expression-codegen\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "expression-codegen rejects malformed JSON",
-      "stdin": "{\"op\":\"expression-codegen\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "expression-codegen rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "expression-codegen rejects missing fixture",
-      "stdin": "{\"op\":\"expression-codegen\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]

@@ -1,0 +1,12 @@
+{
+  "sha1": {
+    "default": "https://csrc.nist.gov/pubs/fips/180-4/upd1/final",
+    "go": "https://pkg.go.dev/crypto/sha1",
+    "python": "https://docs.python.org/3/library/hashlib.html"
+  },
+  "zlib": {
+    "default": "https://www.rfc-editor.org/rfc/rfc1950",
+    "go": "https://pkg.go.dev/compress/zlib",
+    "python": "https://docs.python.org/3/library/zlib.html"
+  }
+}

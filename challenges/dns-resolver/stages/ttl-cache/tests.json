@@ -1,203 +1,97 @@
 {
   "format_version": 1,
-  "timeout_ms": 2000,
+  "timeout_ms": 15000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "TTL cache representative case",
-      "stdin": "{\"op\":\"cache\",\"now\":100,\"actions\":[{\"put\":[\"a.test\",\"192.0.2.1\",30]},{\"get\":[\"a.test\",120]},{\"get\":[\"a.test\",131]}]}\n",
+      "key": "cache-hit-prints-remaining-ttl",
+      "name": "A cached answer is reused with its remaining TTL",
+      "stdin": "# server 198.41.0.4 (a.root-servers.net)\n@server 198.41.0.4\n# www.example.com. A -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c018000200010002a300001401610c67746c642d73657276657273036e657400c018000200010002a30000040162c02fc02d000100010002a3000004c000021ec04d000100010002a3000004c000021f\n# server 192.0.2.30 (a.gtld-servers.net)\n@server 192.0.2.30\n# www.example.com. A -> referral: example.com. NS ns1.example.com., ns2.example.com.; glue ns1.example.com. 198.51.100.10, ns2.example.com. 198.51.100.11\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c010000200010002a3000006036e7331c010c010000200010002a3000006036e7332c010c02d000100010002a3000004c633640ac03f000100010002a3000004c633640b\n# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# www.example.com. A [1st query] -> answer: www.example.com. A 203.0.113.80\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008400000100010000000003777777076578616d706c6503636f6d0000010001c00c000100010000012c0004cb007150\n# www.example.com. A [query 2 and later] -> answer: www.example.com. A 203.0.113.81\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008400000100010000000003777777076578616d706c6503636f6d0000010001c00c000100010000012c0004cb007151\nroot 198.41.0.4\nresolve www.example.com A\nnow 100\nresolve www.example.com A\n",
       "expect": {
-        "stdout_equals": "{\"results\":[null,\"192.0.2.1\",null]}\n",
+        "stdout_equals": ";; www.example.com. IN A: NOERROR\nwww.example.com. 300 IN A 203.0.113.80\n;; www.example.com. IN A: NOERROR\nwww.example.com. 200 IN A 203.0.113.80\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "obtener valor inmediatamente tras put",
-      "stdin": "{\"op\":\"cache\",\"now\":0,\"actions\":[{\"put\":[\"site.com\",\"1.1.1.1\",60]},{\"get\":[\"site.com\",0]}]}\n",
+      "key": "expires-exactly-at-ttl",
+      "name": "At exactly insertion time + TTL the entry has expired",
+      "stdin": "# server 198.41.0.4 (a.root-servers.net)\n@server 198.41.0.4\n# www.example.com. A -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c018000200010002a300001401610c67746c642d73657276657273036e657400c018000200010002a30000040162c02fc02d000100010002a3000004c000021ec04d000100010002a3000004c000021f\n# server 192.0.2.30 (a.gtld-servers.net)\n@server 192.0.2.30\n# www.example.com. A -> referral: example.com. NS ns1.example.com., ns2.example.com.; glue ns1.example.com. 198.51.100.10, ns2.example.com. 198.51.100.11\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c010000200010002a3000006036e7331c010c010000200010002a3000006036e7332c010c02d000100010002a3000004c633640ac03f000100010002a3000004c633640b\n# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# www.example.com. A [1st query] -> answer: www.example.com. A 203.0.113.80\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008400000100010000000003777777076578616d706c6503636f6d0000010001c00c000100010000012c0004cb007150\n# www.example.com. A [query 2 and later] -> answer: www.example.com. A 203.0.113.81\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008400000100010000000003777777076578616d706c6503636f6d0000010001c00c000100010000012c0004cb007151\nroot 198.41.0.4\nresolve www.example.com A\nnow 300\nresolve www.example.com A\nnow 350\nresolve www.example.com A\n",
       "expect": {
-        "stdout_equals": "{\"results\":[null,\"1.1.1.1\"]}\n",
+        "stdout_equals": ";; www.example.com. IN A: NOERROR\nwww.example.com. 300 IN A 203.0.113.80\n;; www.example.com. IN A: NOERROR\nwww.example.com. 300 IN A 203.0.113.81\n;; www.example.com. IN A: NOERROR\nwww.example.com. 250 IN A 203.0.113.81\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "clave inexistente devuelve null",
-      "stdin": "{\"op\":\"cache\",\"now\":0,\"actions\":[{\"get\":[\"missing.com\",10]}]}\n",
+      "key": "one-second-before-expiry",
+      "name": "One second before expiring, the entry is reused with TTL 1",
+      "stdin": "# server 198.41.0.4 (a.root-servers.net)\n@server 198.41.0.4\n# www.example.com. A -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c018000200010002a300001401610c67746c642d73657276657273036e657400c018000200010002a30000040162c02fc02d000100010002a3000004c000021ec04d000100010002a3000004c000021f\n# server 192.0.2.30 (a.gtld-servers.net)\n@server 192.0.2.30\n# www.example.com. A -> referral: example.com. NS ns1.example.com., ns2.example.com.; glue ns1.example.com. 198.51.100.10, ns2.example.com. 198.51.100.11\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c010000200010002a3000006036e7331c010c010000200010002a3000006036e7332c010c02d000100010002a3000004c633640ac03f000100010002a3000004c633640b\n# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# www.example.com. A [1st query] -> answer: www.example.com. A 203.0.113.80\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008400000100010000000003777777076578616d706c6503636f6d0000010001c00c000100010000012c0004cb007150\n# www.example.com. A [query 2 and later] -> answer: www.example.com. A 203.0.113.81\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008400000100010000000003777777076578616d706c6503636f6d0000010001c00c000100010000012c0004cb007151\nroot 198.41.0.4\nresolve www.example.com A\nnow 299\nresolve www.example.com A\n",
       "expect": {
-        "stdout_equals": "{\"results\":[null]}\n",
+        "stdout_equals": ";; www.example.com. IN A: NOERROR\nwww.example.com. 300 IN A 203.0.113.80\n;; www.example.com. IN A: NOERROR\nwww.example.com. 1 IN A 203.0.113.80\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "expiración exacta en el límite TTL (t = put_time + ttl)",
-      "stdin": "{\"op\":\"cache\",\"now\":50,\"actions\":[{\"put\":[\"test.com\",\"2.2.2.2\",10]},{\"get\":[\"test.com\",60]}]}\n",
+      "key": "ttl-zero-is-never-cached",
+      "name": "A record with TTL 0 is never served from the cache",
+      "stdin": "# server 198.41.0.4 (a.root-servers.net)\n@server 198.41.0.4\n# www.example.com. A -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c018000200010002a300001401610c67746c642d73657276657273036e657400c018000200010002a30000040162c02fc02d000100010002a3000004c000021ec04d000100010002a3000004c000021f\n# server 192.0.2.30 (a.gtld-servers.net)\n@server 192.0.2.30\n# www.example.com. A -> referral: example.com. NS ns1.example.com., ns2.example.com.; glue ns1.example.com. 198.51.100.10, ns2.example.com. 198.51.100.11\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c010000200010002a3000006036e7331c010c010000200010002a3000006036e7332c010c02d000100010002a3000004c633640ac03f000100010002a3000004c633640b\n# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# www.example.com. A [1st query] -> answer: www.example.com. A 203.0.113.80\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008400000100010000000003777777076578616d706c6503636f6d0000010001c00c00010001000000000004cb007150\n# www.example.com. A [query 2 and later] -> answer: www.example.com. A 203.0.113.81\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008400000100010000000003777777076578616d706c6503636f6d0000010001c00c00010001000000000004cb007151\nroot 198.41.0.4\nresolve www.example.com A\nresolve www.example.com A\n",
       "expect": {
-        "stdout_equals": "{\"results\":[null,null]}\n",
+        "stdout_equals": ";; www.example.com. IN A: NOERROR\nwww.example.com. 0 IN A 203.0.113.80\n;; www.example.com. IN A: NOERROR\nwww.example.com. 0 IN A 203.0.113.81\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "expiración un segundo después del límite TTL",
-      "stdin": "{\"op\":\"cache\",\"now\":50,\"actions\":[{\"put\":[\"test.com\",\"2.2.2.2\",10]},{\"get\":[\"test.com\",61]}]}\n",
+      "key": "alias-and-target-expire-separately",
+      "name": "The alias and its target expire separately",
+      "stdin": "# server 198.41.0.4 (a.root-servers.net)\n@server 198.41.0.4\n# www.example.com. A -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c018000200010002a300001401610c67746c642d73657276657273036e657400c018000200010002a30000040162c02fc02d000100010002a3000004c000021ec04d000100010002a3000004c000021f\n# web.example.com. A -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 0000000100000000000003776562076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203776562076578616d706c6503636f6d0000010001c018000200010002a300001401610c67746c642d73657276657273036e657400c018000200010002a30000040162c02fc02d000100010002a3000004c000021ec04d000100010002a3000004c000021f\n# server 192.0.2.30 (a.gtld-servers.net)\n@server 192.0.2.30\n# www.example.com. A -> referral: example.com. NS ns1.example.com., ns2.example.com.; glue ns1.example.com. 198.51.100.10, ns2.example.com. 198.51.100.11\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c010000200010002a3000006036e7331c010c010000200010002a3000006036e7332c010c02d000100010002a3000004c633640ac03f000100010002a3000004c633640b\n# web.example.com. A -> referral: example.com. NS ns1.example.com., ns2.example.com.; glue ns1.example.com. 198.51.100.10, ns2.example.com. 198.51.100.11\n@query 0000000100000000000003776562076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203776562076578616d706c6503636f6d0000010001c010000200010002a3000006036e7331c010c010000200010002a3000006036e7332c010c02d000100010002a3000004c633640ac03f000100010002a3000004c633640b\n# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# www.example.com. A [1st query] -> answer: www.example.com. CNAME web.example.com.; web.example.com. A 203.0.113.80\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008400000100020000000003777777076578616d706c6503636f6d0000010001c00c0005000100000e10000603776562c010c02d000100010000003c0004cb007150\n# www.example.com. A [query 2 and later] -> answer: www.example.com. CNAME web.example.com.; web.example.com. A 203.0.113.80\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008400000100020000000003777777076578616d706c6503636f6d0000010001c00c0005000100000e10000603776562c010c02d000100010000003c0004cb007150\n# web.example.com. A -> answer: web.example.com. A 203.0.113.81\n@query 0000000100000000000003776562076578616d706c6503636f6d0000010001\n@reply 00008400000100010000000003776562076578616d706c6503636f6d0000010001c00c000100010000003c0004cb007151\nroot 198.41.0.4\nresolve www.example.com A\nnow 30\nresolve www.example.com A\nnow 60\nresolve www.example.com A\n",
       "expect": {
-        "stdout_equals": "{\"results\":[null,null]}\n",
+        "stdout_equals": ";; www.example.com. IN A: NOERROR\nwww.example.com. 3600 IN CNAME web.example.com.\nweb.example.com. 60 IN A 203.0.113.80\n;; www.example.com. IN A: NOERROR\nwww.example.com. 3570 IN CNAME web.example.com.\nweb.example.com. 30 IN A 203.0.113.80\n;; www.example.com. IN A: NOERROR\nwww.example.com. 3540 IN CNAME web.example.com.\nweb.example.com. 60 IN A 203.0.113.81\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "sobrescritura de entrada con nuevo TTL",
-      "stdin": "{\"op\":\"cache\",\"now\":100,\"actions\":[{\"put\":[\"host.org\",\"10.0.0.1\",20]},{\"put\":[\"host.org\",\"10.0.0.2\",50]},{\"get\":[\"host.org\",130]}]}\n",
+      "key": "types-are-cached-separately",
+      "name": "A cached A record does not answer an AAAA lookup",
+      "stdin": "# server 198.41.0.4 (a.root-servers.net)\n@server 198.41.0.4\n# www.example.com. A -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c018000200010002a300001401610c67746c642d73657276657273036e657400c018000200010002a30000040162c02fc02d000100010002a3000004c000021ec04d000100010002a3000004c000021f\n# www.example.com. AAAA -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 0000000100000000000003777777076578616d706c6503636f6d00001c0001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d00001c0001c018000200010002a300001401610c67746c642d73657276657273036e657400c018000200010002a30000040162c02fc02d000100010002a3000004c000021ec04d000100010002a3000004c000021f\n# server 192.0.2.30 (a.gtld-servers.net)\n@server 192.0.2.30\n# www.example.com. A -> referral: example.com. NS ns1.example.com., ns2.example.com.; glue ns1.example.com. 198.51.100.10, ns2.example.com. 198.51.100.11\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c010000200010002a3000006036e7331c010c010000200010002a3000006036e7332c010c02d000100010002a3000004c633640ac03f000100010002a3000004c633640b\n# www.example.com. AAAA -> referral: example.com. NS ns1.example.com., ns2.example.com.; glue ns1.example.com. 198.51.100.10, ns2.example.com. 198.51.100.11\n@query 0000000100000000000003777777076578616d706c6503636f6d00001c0001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d00001c0001c010000200010002a3000006036e7331c010c010000200010002a3000006036e7332c010c02d000100010002a3000004c633640ac03f000100010002a3000004c633640b\n# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# www.example.com. A [1st query] -> answer: www.example.com. A 203.0.113.80\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008400000100010000000003777777076578616d706c6503636f6d0000010001c00c000100010000012c0004cb007150\n# www.example.com. A [query 2 and later] -> answer: www.example.com. A 203.0.113.81\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008400000100010000000003777777076578616d706c6503636f6d0000010001c00c000100010000012c0004cb007151\n# www.example.com. AAAA -> answer: www.example.com. AAAA 2001:db8::80\n@query 0000000100000000000003777777076578616d706c6503636f6d00001c0001\n@reply 00008400000100010000000003777777076578616d706c6503636f6d00001c0001c00c001c00010000012c001020010db8000000000000000000000080\nroot 198.41.0.4\nresolve www.example.com A\nnow 10\nresolve www.example.com AAAA\nnow 20\nresolve www.example.com A\n",
       "expect": {
-        "stdout_equals": "{\"results\":[null,null,\"10.0.0.2\"]}\n",
+        "stdout_equals": ";; www.example.com. IN A: NOERROR\nwww.example.com. 300 IN A 203.0.113.80\n;; www.example.com. IN AAAA: NOERROR\nwww.example.com. 300 IN AAAA 2001:db8::80\n;; www.example.com. IN A: NOERROR\nwww.example.com. 280 IN A 203.0.113.80\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "múltiples claves independientes en la caché",
-      "stdin": "{\"op\":\"cache\",\"now\":0,\"actions\":[{\"put\":[\"a.com\",\"1.1.1.1\",10]},{\"put\":[\"b.com\",\"2.2.2.2\",20]},{\"get\":[\"a.com\",15]},{\"get\":[\"b.com\",15]}]}\n",
+      "key": "negative-answers-are-not-cached",
+      "name": "An NXDOMAIN answer is not cached",
+      "stdin": "# server 198.41.0.4 (a.root-servers.net)\n@server 198.41.0.4\n# new.example.com. A -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 00000001000000000000036e6577076578616d706c6503636f6d0000010001\n@reply 000080000001000000020002036e6577076578616d706c6503636f6d0000010001c018000200010002a300001401610c67746c642d73657276657273036e657400c018000200010002a30000040162c02fc02d000100010002a3000004c000021ec04d000100010002a3000004c000021f\n# server 192.0.2.30 (a.gtld-servers.net)\n@server 192.0.2.30\n# new.example.com. A -> referral: example.com. NS ns1.example.com., ns2.example.com.; glue ns1.example.com. 198.51.100.10, ns2.example.com. 198.51.100.11\n@query 00000001000000000000036e6577076578616d706c6503636f6d0000010001\n@reply 000080000001000000020002036e6577076578616d706c6503636f6d0000010001c010000200010002a3000006036e7331c010c010000200010002a3000006036e7332c010c02d000100010002a3000004c633640ac03f000100010002a3000004c633640b\n# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# new.example.com. A [1st query] -> NXDOMAIN\n@query 00000001000000000000036e6577076578616d706c6503636f6d0000010001\n@reply 000084030001000000010000036e6577076578616d706c6503636f6d0000010001c0100006000100000e100027036e7331c0100a686f73746d6173746572c01078c400e100001c2000000e10001275000000012c\n# new.example.com. A [query 2 and later] -> answer: new.example.com. A 203.0.113.82\n@query 00000001000000000000036e6577076578616d706c6503636f6d0000010001\n@reply 000084000001000100000000036e6577076578616d706c6503636f6d0000010001c00c000100010000012c0004cb007152\nroot 198.41.0.4\nresolve new.example.com A\nnow 5\nresolve new.example.com A\n",
       "expect": {
-        "stdout_equals": "{\"results\":[null,null,null,\"2.2.2.2\"]}\n",
+        "stdout_equals": ";; new.example.com. IN A: NXDOMAIN\n;; new.example.com. IN A: NOERROR\nnew.example.com. 300 IN A 203.0.113.82\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "TTL de cero expira inmediatamente después del instante de inserción",
-      "stdin": "{\"op\":\"cache\",\"now\":100,\"actions\":[{\"put\":[\"zero.com\",\"3.3.3.3\",0]},{\"get\":[\"zero.com\",100]},{\"get\":[\"zero.com\",101]}]}\n",
+      "key": "each-name-expires-on-its-own",
+      "name": "Each cached name expires according to its own TTL",
+      "stdin": "# server 198.41.0.4 (a.root-servers.net)\n@server 198.41.0.4\n# www.example.com. A -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c018000200010002a300001401610c67746c642d73657276657273036e657400c018000200010002a30000040162c02fc02d000100010002a3000004c000021ec04d000100010002a3000004c000021f\n# api.example.com. A -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 0000000100000000000003617069076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203617069076578616d706c6503636f6d0000010001c018000200010002a300001401610c67746c642d73657276657273036e657400c018000200010002a30000040162c02fc02d000100010002a3000004c000021ec04d000100010002a3000004c000021f\n# server 192.0.2.30 (a.gtld-servers.net)\n@server 192.0.2.30\n# www.example.com. A -> referral: example.com. NS ns1.example.com., ns2.example.com.; glue ns1.example.com. 198.51.100.10, ns2.example.com. 198.51.100.11\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c010000200010002a3000006036e7331c010c010000200010002a3000006036e7332c010c02d000100010002a3000004c633640ac03f000100010002a3000004c633640b\n# api.example.com. A -> referral: example.com. NS ns1.example.com., ns2.example.com.; glue ns1.example.com. 198.51.100.10, ns2.example.com. 198.51.100.11\n@query 0000000100000000000003617069076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203617069076578616d706c6503636f6d0000010001c010000200010002a3000006036e7331c010c010000200010002a3000006036e7332c010c02d000100010002a3000004c633640ac03f000100010002a3000004c633640b\n# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# www.example.com. A [1st query] -> answer: www.example.com. A 203.0.113.80\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008400000100010000000003777777076578616d706c6503636f6d0000010001c00c00010001000000640004cb007150\n# www.example.com. A [query 2 and later] -> answer: www.example.com. A 203.0.113.81\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008400000100010000000003777777076578616d706c6503636f6d0000010001c00c00010001000000640004cb007151\n# api.example.com. A [1st query] -> answer: api.example.com. A 203.0.113.90\n@query 0000000100000000000003617069076578616d706c6503636f6d0000010001\n@reply 00008400000100010000000003617069076578616d706c6503636f6d0000010001c00c00010001000000c80004cb00715a\n# api.example.com. A [query 2 and later] -> answer: api.example.com. A 203.0.113.91\n@query 0000000100000000000003617069076578616d706c6503636f6d0000010001\n@reply 00008400000100010000000003617069076578616d706c6503636f6d0000010001c00c00010001000000c80004cb00715b\nroot 198.41.0.4\nresolve www.example.com A\nnow 50\nresolve api.example.com A\nnow 150\nresolve www.example.com A\nresolve api.example.com A\n",
       "expect": {
-        "stdout_equals": "{\"results\":[null,null,null]}\n",
+        "stdout_equals": ";; www.example.com. IN A: NOERROR\nwww.example.com. 100 IN A 203.0.113.80\n;; api.example.com. IN A: NOERROR\napi.example.com. 200 IN A 203.0.113.90\n;; www.example.com. IN A: NOERROR\nwww.example.com. 100 IN A 203.0.113.81\n;; api.example.com. IN A: NOERROR\napi.example.com. 100 IN A 203.0.113.90\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "consultas sucesivas a la misma clave viva",
-      "stdin": "{\"op\":\"cache\",\"now\":10,\"actions\":[{\"put\":[\"live.com\",\"4.4.4.4\",100]},{\"get\":[\"live.com\",20]},{\"get\":[\"live.com\",50]},{\"get\":[\"live.com\",90]}]}\n",
+      "key": "rejects-clock-going-backwards",
+      "name": "now cannot move the clock backwards",
+      "stdin": "# server 198.41.0.4 (a.root-servers.net)\n@server 198.41.0.4\n# www.example.com. A -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c018000200010002a300001401610c67746c642d73657276657273036e657400c018000200010002a30000040162c02fc02d000100010002a3000004c000021ec04d000100010002a3000004c000021f\n# server 192.0.2.30 (a.gtld-servers.net)\n@server 192.0.2.30\n# www.example.com. A -> referral: example.com. NS ns1.example.com., ns2.example.com.; glue ns1.example.com. 198.51.100.10, ns2.example.com. 198.51.100.11\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c010000200010002a3000006036e7331c010c010000200010002a3000006036e7332c010c02d000100010002a3000004c633640ac03f000100010002a3000004c633640b\n# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# www.example.com. A [1st query] -> answer: www.example.com. A 203.0.113.80\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008400000100010000000003777777076578616d706c6503636f6d0000010001c00c000100010000012c0004cb007150\n# www.example.com. A [query 2 and later] -> answer: www.example.com. A 203.0.113.81\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008400000100010000000003777777076578616d706c6503636f6d0000010001c00c000100010000012c0004cb007151\nroot 198.41.0.4\nresolve www.example.com A\nnow 100\nresolve www.example.com A\nnow 50\nresolve www.example.com A\n",
       "expect": {
-        "stdout_equals": "{\"results\":[null,\"4.4.4.4\",\"4.4.4.4\",\"4.4.4.4\"]}\n",
-        "exit_code": 0
+        "stdout_equals": ";; www.example.com. IN A: NOERROR\nwww.example.com. 300 IN A 203.0.113.80\n;; www.example.com. IN A: NOERROR\nwww.example.com. 200 IN A 203.0.113.80\n",
+        "exit_code": 1,
+        "stderr_contains": "error:"
       }
     },
     {
-      "key": "case-10",
-      "name": "reinserción de clave tras haber expirado",
-      "stdin": "{\"op\":\"cache\",\"now\":0,\"actions\":[{\"put\":[\"re.com\",\"1.1.1.1\",10]},{\"get\":[\"re.com\",15]},{\"put\":[\"re.com\",\"9.9.9.9\",20]},{\"get\":[\"re.com\",25]}]}\n",
+      "key": "rejects-invalid-time",
+      "name": "now only accepts a whole, non-negative number of seconds",
+      "stdin": "# server 198.41.0.4 (a.root-servers.net)\n@server 198.41.0.4\n# www.example.com. A -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c018000200010002a300001401610c67746c642d73657276657273036e657400c018000200010002a30000040162c02fc02d000100010002a3000004c000021ec04d000100010002a3000004c000021f\n# server 192.0.2.30 (a.gtld-servers.net)\n@server 192.0.2.30\n# www.example.com. A -> referral: example.com. NS ns1.example.com., ns2.example.com.; glue ns1.example.com. 198.51.100.10, ns2.example.com. 198.51.100.11\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c010000200010002a3000006036e7331c010c010000200010002a3000006036e7332c010c02d000100010002a3000004c633640ac03f000100010002a3000004c633640b\n# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# www.example.com. A [1st query] -> answer: www.example.com. A 203.0.113.80\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008400000100010000000003777777076578616d706c6503636f6d0000010001c00c000100010000012c0004cb007150\n# www.example.com. A [query 2 and later] -> answer: www.example.com. A 203.0.113.81\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008400000100010000000003777777076578616d706c6503636f6d0000010001c00c000100010000012c0004cb007151\nroot 198.41.0.4\nresolve www.example.com A\nnow -5\n",
       "expect": {
-        "stdout_equals": "{\"results\":[null,null,null,\"9.9.9.9\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "tres entradas simultáneas y verificación cruzada",
-      "stdin": "{\"op\":\"cache\",\"now\":200,\"actions\":[{\"put\":[\"x.net\",\"10.1.1.1\",50]},{\"put\":[\"y.net\",\"10.2.2.2\",30]},{\"put\":[\"z.net\",\"10.3.3.3\",10]},{\"get\":[\"z.net\",215]},{\"get\":[\"y.net\",215]},{\"get\":[\"x.net\",215]}]}\n",
-      "expect": {
-        "stdout_equals": "{\"results\":[null,null,null,null,\"10.2.2.2\",\"10.1.1.1\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "tiempos de consulta fuera de orden cronológico",
-      "stdin": "{\"op\":\"cache\",\"now\":100,\"actions\":[{\"put\":[\"k.com\",\"8.8.8.8\",40]},{\"get\":[\"k.com\",130]},{\"get\":[\"k.com\",110]}]}\n",
-      "expect": {
-        "stdout_equals": "{\"results\":[null,\"8.8.8.8\",\"8.8.8.8\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "TTL grande (un día = 86400s)",
-      "stdin": "{\"op\":\"cache\",\"now\":1000,\"actions\":[{\"put\":[\"day.com\",\"1.2.3.4\",86400]},{\"get\":[\"day.com\",50000]}]}\n",
-      "expect": {
-        "stdout_equals": "{\"results\":[null,\"1.2.3.4\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "sin acciones (lista vacía)",
-      "stdin": "{\"op\":\"cache\",\"now\":100,\"actions\":[]}\n",
-      "expect": {
-        "stdout_equals": "{\"results\":[]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "cinco put sucesivos sin consultas intermedias",
-      "stdin": "{\"op\":\"cache\",\"now\":0,\"actions\":[{\"put\":[\"k1\",\"v1\",100]},{\"put\":[\"k2\",\"v2\",100]},{\"put\":[\"k3\",\"v3\",100]},{\"put\":[\"k4\",\"v4\",100]},{\"put\":[\"k5\",\"v5\",100]},{\"get\":[\"k3\",50]}]}\n",
-      "expect": {
-        "stdout_equals": "{\"results\":[null,null,null,null,null,\"v3\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "consultas repetidas a claves no existentes",
-      "stdin": "{\"op\":\"cache\",\"now\":50,\"actions\":[{\"get\":[\"miss1\",50]},{\"get\":[\"miss2\",60]}]}\n",
-      "expect": {
-        "stdout_equals": "{\"results\":[null,null]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "sobrescritura con valor idéntico pero TTL extendido",
-      "stdin": "{\"op\":\"cache\",\"now\":0,\"actions\":[{\"put\":[\"same.org\",\"1.1.1.1\",10]},{\"put\":[\"same.org\",\"1.1.1.1\",50]},{\"get\":[\"same.org\",30]}]}\n",
-      "expect": {
-        "stdout_equals": "{\"results\":[null,null,\"1.1.1.1\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "secuencia combinada de inserciones, expiraciones y sobreescrituras",
-      "stdin": "{\"op\":\"cache\",\"now\":100,\"actions\":[{\"put\":[\"mix.net\",\"1.0.0.1\",20]},{\"get\":[\"mix.net\",110]},{\"get\":[\"mix.net\",125]},{\"put\":[\"mix.net\",\"1.0.0.2\",10]},{\"get\":[\"mix.net\",130]}]}\n",
-      "expect": {
-        "stdout_equals": "{\"results\":[null,\"1.0.0.1\",null,null,\"1.0.0.2\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza acción desconocida",
-      "stdin": "{\"op\":\"cache\",\"now\":100,\"actions\":[{\"delete\":[\"a.com\",100]}]}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza TTL negativo",
-      "stdin": "{\"op\":\"cache\",\"now\":100,\"actions\":[{\"put\":[\"a.com\",\"1.1.1.1\",-5]}]}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"cache\",\"now\":",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "expires-at-boundary",
-      "name": "Expires exactly at TTL boundary",
-      "stdin": "{\"op\":\"cache\",\"now\":10,\"actions\":[{\"put\":[\"a\",\"1\",2]},{\"get\":[\"a\",12]},{\"put\":[\"b\",\"2\",1]},{\"get\":[\"b\",12]}]}\n",
-      "expect": {
-        "exit_code": 0,
-        "stdout_equals": "{\"results\":[null,null,null,\"2\"]}\n"
+        "stdout_equals": ";; www.example.com. IN A: NOERROR\nwww.example.com. 300 IN A 203.0.113.80\n",
+        "exit_code": 1,
+        "stderr_contains": "error:"
       }
     }
   ]

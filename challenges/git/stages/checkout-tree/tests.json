@@ -1,212 +1,127 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 10000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "Safe checkout capability contract",
-      "stdin": "{\"op\":\"checkout-tree\",\"fixture\":\"representative\"}\n",
+      "key": "switches-to-branch",
+      "name": "checkout main from feature",
+      "stdin": "export GIT_AUTHOR_NAME='Ada Lovelace' GIT_AUTHOR_EMAIL='ada@example.com' GIT_AUTHOR_DATE='1700000000 +0000'\nexport GIT_COMMITTER_NAME='Ada Lovelace' GIT_COMMITTER_EMAIL='ada@example.com' GIT_COMMITTER_DATE='1700000000 +0000'\nmygit init\nprintf 'v1\\n' > app.txt\nprintf 'shared\\n' > shared.txt\nmkdir old\nprintf 'legacy\\n' > old/legacy.txt\nprintf 'echo run\\n' > run.sh\nmygit commit -m 'Main version' > /dev/null\nmygit update-ref refs/heads/feature \"$(mygit rev-parse HEAD)\"\nmygit symbolic-ref HEAD refs/heads/feature\nexport GIT_AUTHOR_DATE='1700000100 +0000' GIT_COMMITTER_DATE='1700000100 +0000'\nprintf 'v2\\n' > app.txt\nrm -r old\nprintf 'new\\n' > new.txt\nchmod +x run.sh\nmygit commit -m 'Feature version' > /dev/null\nmygit checkout main\nfind . -path ./.git -prune -o -type f -print | sort\ncat app.txt\ncat .git/HEAD\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"checkout-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\nSwitched to branch 'main'\n./app.txt\n./old/legacy.txt\n./run.sh\n./shared.txt\nv1\nref: refs/heads/main\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "checkout-tree with minimal fixture",
-      "stdin": "{\"op\":\"checkout-tree\",\"fixture\":\"minimal\"}\n",
+      "key": "removes-files-and-empty-directories",
+      "name": "back to feature",
+      "stdin": "export GIT_AUTHOR_NAME='Ada Lovelace' GIT_AUTHOR_EMAIL='ada@example.com' GIT_AUTHOR_DATE='1700000000 +0000'\nexport GIT_COMMITTER_NAME='Ada Lovelace' GIT_COMMITTER_EMAIL='ada@example.com' GIT_COMMITTER_DATE='1700000000 +0000'\nmygit init\nprintf 'v1\\n' > app.txt\nprintf 'shared\\n' > shared.txt\nmkdir old\nprintf 'legacy\\n' > old/legacy.txt\nprintf 'echo run\\n' > run.sh\nmygit commit -m 'Main version' > /dev/null\nmygit update-ref refs/heads/feature \"$(mygit rev-parse HEAD)\"\nmygit symbolic-ref HEAD refs/heads/feature\nexport GIT_AUTHOR_DATE='1700000100 +0000' GIT_COMMITTER_DATE='1700000100 +0000'\nprintf 'v2\\n' > app.txt\nrm -r old\nprintf 'new\\n' > new.txt\nchmod +x run.sh\nmygit commit -m 'Feature version' > /dev/null\nmygit checkout main\nmygit checkout feature\nfind . -path ./.git -prune -o -type f -print | sort\ntest -d old || echo \"old/ removed\"\ncat app.txt\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"checkout-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\nSwitched to branch 'main'\nSwitched to branch 'feature'\n./app.txt\n./new.txt\n./run.sh\n./shared.txt\nold/ removed\nv2\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "checkout-tree with empty fixture",
-      "stdin": "{\"op\":\"checkout-tree\",\"fixture\":\"empty\"}\n",
+      "key": "updates-file-modes",
+      "name": "execute bit follows the tree",
+      "stdin": "export GIT_AUTHOR_NAME='Ada Lovelace' GIT_AUTHOR_EMAIL='ada@example.com' GIT_AUTHOR_DATE='1700000000 +0000'\nexport GIT_COMMITTER_NAME='Ada Lovelace' GIT_COMMITTER_EMAIL='ada@example.com' GIT_COMMITTER_DATE='1700000000 +0000'\nmygit init\nprintf 'v1\\n' > app.txt\nprintf 'shared\\n' > shared.txt\nmkdir old\nprintf 'legacy\\n' > old/legacy.txt\nprintf 'echo run\\n' > run.sh\nmygit commit -m 'Main version' > /dev/null\nmygit update-ref refs/heads/feature \"$(mygit rev-parse HEAD)\"\nmygit symbolic-ref HEAD refs/heads/feature\nexport GIT_AUTHOR_DATE='1700000100 +0000' GIT_COMMITTER_DATE='1700000100 +0000'\nprintf 'v2\\n' > app.txt\nrm -r old\nprintf 'new\\n' > new.txt\nchmod +x run.sh\nmygit commit -m 'Feature version' > /dev/null\nmygit checkout main\ntest -x run.sh || echo \"run.sh is not executable\"\nmygit checkout feature\ntest -x run.sh && echo \"run.sh is executable\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"checkout-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\nSwitched to branch 'main'\nrun.sh is not executable\nSwitched to branch 'feature'\nrun.sh is executable\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "checkout-tree with default fixture",
-      "stdin": "{\"op\":\"checkout-tree\",\"fixture\":\"default\"}\n",
+      "key": "detached-checkout-by-id",
+      "name": "checkout <commit id>",
+      "stdin": "export GIT_AUTHOR_NAME='Ada Lovelace' GIT_AUTHOR_EMAIL='ada@example.com' GIT_AUTHOR_DATE='1700000000 +0000'\nexport GIT_COMMITTER_NAME='Ada Lovelace' GIT_COMMITTER_EMAIL='ada@example.com' GIT_COMMITTER_DATE='1700000000 +0000'\nmygit init\nprintf 'v1\\n' > app.txt\nprintf 'shared\\n' > shared.txt\nmkdir old\nprintf 'legacy\\n' > old/legacy.txt\nprintf 'echo run\\n' > run.sh\nmygit commit -m 'Main version' > /dev/null\nmygit update-ref refs/heads/feature \"$(mygit rev-parse HEAD)\"\nmygit symbolic-ref HEAD refs/heads/feature\nexport GIT_AUTHOR_DATE='1700000100 +0000' GIT_COMMITTER_DATE='1700000100 +0000'\nprintf 'v2\\n' > app.txt\nrm -r old\nprintf 'new\\n' > new.txt\nchmod +x run.sh\nmygit commit -m 'Feature version' > /dev/null\nid=$(mygit rev-parse main)\nmygit checkout \"$id\"\ncat .git/HEAD\necho \"$id\"\ncat app.txt\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"checkout-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\nHEAD is now at 6c5e7cf Main version\n6c5e7cf0123a082708bc11463e18b228c64f29a0\n6c5e7cf0123a082708bc11463e18b228c64f29a0\nv1\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "checkout-tree with boundary fixture",
-      "stdin": "{\"op\":\"checkout-tree\",\"fixture\":\"boundary\"}\n",
+      "key": "already-on-branch",
+      "name": "checkout current branch",
+      "stdin": "export GIT_AUTHOR_NAME='Ada Lovelace' GIT_AUTHOR_EMAIL='ada@example.com' GIT_AUTHOR_DATE='1700000000 +0000'\nexport GIT_COMMITTER_NAME='Ada Lovelace' GIT_COMMITTER_EMAIL='ada@example.com' GIT_COMMITTER_DATE='1700000000 +0000'\nmygit init\nprintf 'v1\\n' > app.txt\nprintf 'shared\\n' > shared.txt\nmkdir old\nprintf 'legacy\\n' > old/legacy.txt\nprintf 'echo run\\n' > run.sh\nmygit commit -m 'Main version' > /dev/null\nmygit update-ref refs/heads/feature \"$(mygit rev-parse HEAD)\"\nmygit symbolic-ref HEAD refs/heads/feature\nexport GIT_AUTHOR_DATE='1700000100 +0000' GIT_COMMITTER_DATE='1700000100 +0000'\nprintf 'v2\\n' > app.txt\nrm -r old\nprintf 'new\\n' > new.txt\nchmod +x run.sh\nmygit commit -m 'Feature version' > /dev/null\nprintf 'local edit\\n' > app.txt\nmygit checkout feature\ncat app.txt\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"checkout-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\nAlready on 'feature'\nlocal edit\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "checkout-tree with composite fixture",
-      "stdin": "{\"op\":\"checkout-tree\",\"fixture\":\"composite\"}\n",
+      "key": "keeps-unrelated-local-changes",
+      "name": "edits to unchanged paths survive",
+      "stdin": "export GIT_AUTHOR_NAME='Ada Lovelace' GIT_AUTHOR_EMAIL='ada@example.com' GIT_AUTHOR_DATE='1700000000 +0000'\nexport GIT_COMMITTER_NAME='Ada Lovelace' GIT_COMMITTER_EMAIL='ada@example.com' GIT_COMMITTER_DATE='1700000000 +0000'\nmygit init\nprintf 'v1\\n' > app.txt\nprintf 'shared\\n' > shared.txt\nmkdir old\nprintf 'legacy\\n' > old/legacy.txt\nprintf 'echo run\\n' > run.sh\nmygit commit -m 'Main version' > /dev/null\nmygit update-ref refs/heads/feature \"$(mygit rev-parse HEAD)\"\nmygit symbolic-ref HEAD refs/heads/feature\nexport GIT_AUTHOR_DATE='1700000100 +0000' GIT_COMMITTER_DATE='1700000100 +0000'\nprintf 'v2\\n' > app.txt\nrm -r old\nprintf 'new\\n' > new.txt\nchmod +x run.sh\nmygit commit -m 'Feature version' > /dev/null\nprintf 'my local edit\\n' > shared.txt\nprintf 'todo\\n' > todo.txt\nmygit checkout main\ncat shared.txt todo.txt app.txt\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"checkout-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\nSwitched to branch 'main'\nmy local edit\ntodo\nv1\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "checkout-tree with nested fixture",
-      "stdin": "{\"op\":\"checkout-tree\",\"fixture\":\"nested\"}\n",
+      "key": "refuses-to-overwrite-modified-file",
+      "name": "local edit to a changing file",
+      "stdin": "export GIT_AUTHOR_NAME='Ada Lovelace' GIT_AUTHOR_EMAIL='ada@example.com' GIT_AUTHOR_DATE='1700000000 +0000'\nexport GIT_COMMITTER_NAME='Ada Lovelace' GIT_COMMITTER_EMAIL='ada@example.com' GIT_COMMITTER_DATE='1700000000 +0000'\nmygit init\nprintf 'v1\\n' > app.txt\nprintf 'shared\\n' > shared.txt\nmkdir old\nprintf 'legacy\\n' > old/legacy.txt\nprintf 'echo run\\n' > run.sh\nmygit commit -m 'Main version' > /dev/null\nmygit update-ref refs/heads/feature \"$(mygit rev-parse HEAD)\"\nmygit symbolic-ref HEAD refs/heads/feature\nexport GIT_AUTHOR_DATE='1700000100 +0000' GIT_COMMITTER_DATE='1700000100 +0000'\nprintf 'v2\\n' > app.txt\nrm -r old\nprintf 'new\\n' > new.txt\nchmod +x run.sh\nmygit commit -m 'Feature version' > /dev/null\nprintf 'unsaved work\\n' > app.txt\nmygit checkout main || echo \"exit=$?\"\ncat .git/HEAD\ncat app.txt\ntest -f new.txt && echo \"new.txt untouched\"\ntest -d old || echo \"old/ not restored\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"checkout-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\nexit=1\nref: refs/heads/feature\nunsaved work\nnew.txt untouched\nold/ not restored\n",
+        "exit_code": 0,
+        "stderr_contains": "error: your local changes to 'app.txt' would be overwritten by checkout"
+      }
+    },
+    {
+      "key": "refuses-to-overwrite-untracked-file",
+      "name": "untracked file in the way",
+      "stdin": "export GIT_AUTHOR_NAME='Ada Lovelace' GIT_AUTHOR_EMAIL='ada@example.com' GIT_AUTHOR_DATE='1700000000 +0000'\nexport GIT_COMMITTER_NAME='Ada Lovelace' GIT_COMMITTER_EMAIL='ada@example.com' GIT_COMMITTER_DATE='1700000000 +0000'\nmygit init\nprintf 'v1\\n' > app.txt\nprintf 'shared\\n' > shared.txt\nmkdir old\nprintf 'legacy\\n' > old/legacy.txt\nprintf 'echo run\\n' > run.sh\nmygit commit -m 'Main version' > /dev/null\nmygit update-ref refs/heads/feature \"$(mygit rev-parse HEAD)\"\nmygit symbolic-ref HEAD refs/heads/feature\nexport GIT_AUTHOR_DATE='1700000100 +0000' GIT_COMMITTER_DATE='1700000100 +0000'\nprintf 'v2\\n' > app.txt\nrm -r old\nprintf 'new\\n' > new.txt\nchmod +x run.sh\nmygit commit -m 'Feature version' > /dev/null\nmkdir old\nprintf 'mine\\n' > old/legacy.txt\nmygit checkout main || echo \"exit=$?\"\ncat old/legacy.txt\ncat .git/HEAD\n",
+      "expect": {
+        "stdout_equals": "Initialized empty Git repository in .git/\nexit=1\nmine\nref: refs/heads/feature\n",
+        "exit_code": 0,
+        "stderr_contains": "error: your local changes to 'old/legacy.txt' would be overwritten by checkout"
+      }
+    },
+    {
+      "key": "refuses-to-delete-modified-file",
+      "name": "edited file missing in target",
+      "stdin": "export GIT_AUTHOR_NAME='Ada Lovelace' GIT_AUTHOR_EMAIL='ada@example.com' GIT_AUTHOR_DATE='1700000000 +0000'\nexport GIT_COMMITTER_NAME='Ada Lovelace' GIT_COMMITTER_EMAIL='ada@example.com' GIT_COMMITTER_DATE='1700000000 +0000'\nmygit init\nprintf 'v1\\n' > app.txt\nprintf 'shared\\n' > shared.txt\nmkdir old\nprintf 'legacy\\n' > old/legacy.txt\nprintf 'echo run\\n' > run.sh\nmygit commit -m 'Main version' > /dev/null\nmygit update-ref refs/heads/feature \"$(mygit rev-parse HEAD)\"\nmygit symbolic-ref HEAD refs/heads/feature\nexport GIT_AUTHOR_DATE='1700000100 +0000' GIT_COMMITTER_DATE='1700000100 +0000'\nprintf 'v2\\n' > app.txt\nrm -r old\nprintf 'new\\n' > new.txt\nchmod +x run.sh\nmygit commit -m 'Feature version' > /dev/null\nprintf 'new and edited\\n' > new.txt\nmygit checkout main || echo \"exit=$?\"\ncat new.txt\n",
+      "expect": {
+        "stdout_equals": "Initialized empty Git repository in .git/\nexit=1\nnew and edited\n",
+        "exit_code": 0,
+        "stderr_contains": "error: your local changes to 'new.txt' would be overwritten by checkout"
+      }
+    },
+    {
+      "key": "edit-equal-to-target-still-conflicts",
+      "name": "local copy already equals the target",
+      "stdin": "export GIT_AUTHOR_NAME='Ada Lovelace' GIT_AUTHOR_EMAIL='ada@example.com' GIT_AUTHOR_DATE='1700000000 +0000'\nexport GIT_COMMITTER_NAME='Ada Lovelace' GIT_COMMITTER_EMAIL='ada@example.com' GIT_COMMITTER_DATE='1700000000 +0000'\nmygit init\nprintf 'v1\\n' > app.txt\nprintf 'shared\\n' > shared.txt\nmkdir old\nprintf 'legacy\\n' > old/legacy.txt\nprintf 'echo run\\n' > run.sh\nmygit commit -m 'Main version' > /dev/null\nmygit update-ref refs/heads/feature \"$(mygit rev-parse HEAD)\"\nmygit symbolic-ref HEAD refs/heads/feature\nexport GIT_AUTHOR_DATE='1700000100 +0000' GIT_COMMITTER_DATE='1700000100 +0000'\nprintf 'v2\\n' > app.txt\nrm -r old\nprintf 'new\\n' > new.txt\nchmod +x run.sh\nmygit commit -m 'Feature version' > /dev/null\nprintf 'v1\\n' > app.txt\nmygit checkout main || echo \"exit=$?\"\ncat .git/HEAD\n",
+      "expect": {
+        "stdout_equals": "Initialized empty Git repository in .git/\nexit=1\nref: refs/heads/feature\n",
+        "exit_code": 0,
+        "stderr_contains": "error: your local changes to 'app.txt' would be overwritten by checkout"
+      }
+    },
+    {
+      "key": "deleted-local-file-is-replaced",
+      "name": "missing file is not a conflict",
+      "stdin": "export GIT_AUTHOR_NAME='Ada Lovelace' GIT_AUTHOR_EMAIL='ada@example.com' GIT_AUTHOR_DATE='1700000000 +0000'\nexport GIT_COMMITTER_NAME='Ada Lovelace' GIT_COMMITTER_EMAIL='ada@example.com' GIT_COMMITTER_DATE='1700000000 +0000'\nmygit init\nprintf 'v1\\n' > app.txt\nprintf 'shared\\n' > shared.txt\nmkdir old\nprintf 'legacy\\n' > old/legacy.txt\nprintf 'echo run\\n' > run.sh\nmygit commit -m 'Main version' > /dev/null\nmygit update-ref refs/heads/feature \"$(mygit rev-parse HEAD)\"\nmygit symbolic-ref HEAD refs/heads/feature\nexport GIT_AUTHOR_DATE='1700000100 +0000' GIT_COMMITTER_DATE='1700000100 +0000'\nprintf 'v2\\n' > app.txt\nrm -r old\nprintf 'new\\n' > new.txt\nchmod +x run.sh\nmygit commit -m 'Feature version' > /dev/null\nrm app.txt\nmygit checkout main\ncat app.txt\n",
+      "expect": {
+        "stdout_equals": "Initialized empty Git repository in .git/\nSwitched to branch 'main'\nv1\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "checkout-tree with sequential fixture",
-      "stdin": "{\"op\":\"checkout-tree\",\"fixture\":\"sequential\"}\n",
+      "key": "unknown-target-fails",
+      "name": "no such branch",
+      "stdin": "export GIT_AUTHOR_NAME='Ada Lovelace' GIT_AUTHOR_EMAIL='ada@example.com' GIT_AUTHOR_DATE='1700000000 +0000'\nexport GIT_COMMITTER_NAME='Ada Lovelace' GIT_COMMITTER_EMAIL='ada@example.com' GIT_COMMITTER_DATE='1700000000 +0000'\nmygit init\nprintf 'v1\\n' > app.txt\nprintf 'shared\\n' > shared.txt\nmkdir old\nprintf 'legacy\\n' > old/legacy.txt\nprintf 'echo run\\n' > run.sh\nmygit commit -m 'Main version' > /dev/null\nmygit update-ref refs/heads/feature \"$(mygit rev-parse HEAD)\"\nmygit symbolic-ref HEAD refs/heads/feature\nexport GIT_AUTHOR_DATE='1700000100 +0000' GIT_COMMITTER_DATE='1700000100 +0000'\nprintf 'v2\\n' > app.txt\nrm -r old\nprintf 'new\\n' > new.txt\nchmod +x run.sh\nmygit commit -m 'Feature version' > /dev/null\nmygit checkout nope || echo \"exit=$?\"\ncat .git/HEAD\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"checkout-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\nexit=1\nref: refs/heads/feature\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
+      }
+    },
+    {
+      "key": "commit-after-checkout-advances-branch",
+      "name": "full workflow",
+      "stdin": "export GIT_AUTHOR_NAME='Ada Lovelace' GIT_AUTHOR_EMAIL='ada@example.com' GIT_AUTHOR_DATE='1700000000 +0000'\nexport GIT_COMMITTER_NAME='Ada Lovelace' GIT_COMMITTER_EMAIL='ada@example.com' GIT_COMMITTER_DATE='1700000000 +0000'\nmygit init\nprintf 'v1\\n' > app.txt\nprintf 'shared\\n' > shared.txt\nmkdir old\nprintf 'legacy\\n' > old/legacy.txt\nprintf 'echo run\\n' > run.sh\nmygit commit -m 'Main version' > /dev/null\nmygit update-ref refs/heads/feature \"$(mygit rev-parse HEAD)\"\nmygit symbolic-ref HEAD refs/heads/feature\nexport GIT_AUTHOR_DATE='1700000100 +0000' GIT_COMMITTER_DATE='1700000100 +0000'\nprintf 'v2\\n' > app.txt\nrm -r old\nprintf 'new\\n' > new.txt\nchmod +x run.sh\nmygit commit -m 'Feature version' > /dev/null\nmygit checkout main\nexport GIT_AUTHOR_DATE='1700000200 +0000' GIT_COMMITTER_DATE='1700000200 +0000'\nprintf 'v3\\n' > app.txt\nmygit commit -m 'Hotfix on main'\nmygit log\necho \"---\"\nmygit checkout feature\ncat app.txt\n",
+      "expect": {
+        "stdout_equals": "Initialized empty Git repository in .git/\nSwitched to branch 'main'\n[main 549c8e4] Hotfix on main\ncommit 549c8e4e83a5cea74d9de28a2f1f5c534e8deda5\nAuthor: Ada Lovelace <ada@example.com>\nDate:   1700000200 +0000\n\n    Hotfix on main\n\ncommit 6c5e7cf0123a082708bc11463e18b228c64f29a0\nAuthor: Ada Lovelace <ada@example.com>\nDate:   1700000000 +0000\n\n    Main version\n---\nSwitched to branch 'feature'\nv2\n",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "case-09",
-      "name": "checkout-tree with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"checkout-tree\",\"fixture\":\"concurrency\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"checkout-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-10",
-      "name": "checkout-tree with resilience fixture",
-      "stdin": "{\"op\":\"checkout-tree\",\"fixture\":\"resilience\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"checkout-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "checkout-tree with large payload fixture",
-      "stdin": "{\"op\":\"checkout-tree\",\"fixture\":\"large-payload\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"checkout-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "checkout-tree with unicode fixture",
-      "stdin": "{\"op\":\"checkout-tree\",\"fixture\":\"unicode\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"checkout-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "checkout-tree with lower bound fixture",
-      "stdin": "{\"op\":\"checkout-tree\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"checkout-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "checkout-tree with upper bound fixture",
-      "stdin": "{\"op\":\"checkout-tree\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"checkout-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "checkout-tree with idempotent fixture",
-      "stdin": "{\"op\":\"checkout-tree\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"checkout-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "checkout-tree with isolated fixture",
-      "stdin": "{\"op\":\"checkout-tree\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"checkout-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "checkout-tree with warmup fixture",
-      "stdin": "{\"op\":\"checkout-tree\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"checkout-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "checkout-tree with teardown fixture",
-      "stdin": "{\"op\":\"checkout-tree\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"checkout-tree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "checkout-tree rejects malformed JSON",
-      "stdin": "{\"op\":\"checkout-tree\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "checkout-tree rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "checkout-tree rejects missing fixture",
-      "stdin": "{\"op\":\"checkout-tree\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]

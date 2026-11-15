@@ -1,27 +1,14 @@
 {
   "title": "Compile expressions",
-  "summary": "Implement compile expressions as one cumulative capability of the project.",
+  "summary": "Translate expressions and variables into stack instructions with local slots.",
   "testLabels": {
-    "capability-contract": "Validates compile expressions",
-    "case-02": "Validates Compile expressions with minimal fixture",
-    "case-03": "Validates Compile expressions with empty fixture",
-    "case-04": "Validates Compile expressions with default fixture",
-    "case-05": "Validates Compile expressions with boundary fixture",
-    "case-06": "Validates Compile expressions with composite fixture",
-    "case-07": "Validates Compile expressions with nested fixture",
-    "case-08": "Validates Compile expressions with sequential fixture",
-    "case-09": "Validates Compile expressions with concurrency and ordering fixture",
-    "case-10": "Validates Compile expressions with resilience fixture",
-    "case-11": "Validates Compile expressions with large payload fixture",
-    "case-12": "Validates Compile expressions with unicode fixture",
-    "case-13": "Validates Compile expressions with lower bound fixture",
-    "case-14": "Validates Compile expressions with upper bound fixture",
-    "case-15": "Validates Compile expressions with idempotent fixture",
-    "case-16": "Validates Compile expressions with isolated fixture",
-    "case-17": "Validates Compile expressions with warmup fixture",
-    "case-18": "Validates Compile expressions with teardown fixture",
-    "case-19": "Rejects malformed JSON in Compile expressions",
-    "case-20": "Rejects unknown operation in Compile expressions",
-    "case-21": "Rejects request without fixture in Compile expressions"
+    "post-order-arithmetic": "Emits operands before their operator",
+    "every-binary-opcode": "Maps each binary operator to its opcode",
+    "unary-opcodes": "Compiles unary - and ! to NEG and NOT",
+    "locals-and-slots": "Assigns one slot per variable; a let without value emits nothing",
+    "block-slots-are-reused": "Sibling blocks reuse freed slots and locals is the maximum",
+    "shadowing-gets-new-slot": "A shadowing variable gets a new slot and its initializer reads the old one",
+    "expression-statement-pop": "A non-void expression statement ends with POP",
+    "no-folding-without-optimizer": "Without -O the compiler emits every operation"
   }
 }

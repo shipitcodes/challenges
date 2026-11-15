@@ -1,4 +1,4 @@
 {
   "title": "Finding peers",
-  "description": "Tracker queries and the list of available peers."
+  "description": "The HTTP announce to the tracker with percent-encoded bytes, and its compact peer list."
 }

@@ -1,4 +1,4 @@
 {
   "title": "Encontrar pares",
-  "description": "Consulta al tracker y lista de pares disponibles."
+  "description": "El anuncio HTTP al tracker con bytes codificados en porcentaje y su lista compacta de pares."
 }

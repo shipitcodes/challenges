@@ -1,0 +1,14 @@
+{
+  "title": "Filter by metadata",
+  "summary": "Restrict exact search to vectors whose metadata contains every pair in the filter.",
+  "testLabels": {
+    "single-key-filter": "Filters by one metadata key",
+    "all-keys-must-match": "Requires every filter key to match",
+    "missing-key-never-matches": "Excludes vectors that lack the key",
+    "empty-filter-matches-all": "An empty filter excludes nothing",
+    "values-compare-exactly": "Compares values as exact strings",
+    "filter-sees-metadata-updates": "Uses current metadata after a replacement",
+    "filter-with-cosine": "Combines filter, cosine, and k above the eligible set",
+    "invalid-filter": "Rejects filters that are not objects of strings"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "poll": {
+    "default": "https://man7.org/linux/man-pages/man2/poll.2.html",
+    "python": "https://docs.python.org/3/library/selectors.html",
+    "go": "https://go.dev/doc/effective_go#goroutines",
+    "rust": "https://man7.org/linux/man-pages/man2/poll.2.html"
+  },
+  "threads": {
+    "default": "https://man7.org/linux/man-pages/man3/pthread_create.3.html",
+    "python": "https://docs.python.org/3/library/threading.html",
+    "go": "https://go.dev/doc/effective_go#goroutines",
+    "rust": "https://doc.rust-lang.org/std/thread/fn.spawn.html"
+  },
+  "mutex": {
+    "default": "https://man7.org/linux/man-pages/man3/pthread_mutex_lock.3p.html",
+    "python": "https://docs.python.org/3/library/threading.html#lock-objects",
+    "go": "https://pkg.go.dev/sync#Mutex",
+    "rust": "https://doc.rust-lang.org/std/sync/struct.Mutex.html"
+  }
+}

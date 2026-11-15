@@ -1,0 +1,11 @@
+{
+  "write-file": {
+    "c": "https://man7.org/linux/man-pages/man2/write.2.html",
+    "go": "https://pkg.go.dev/os#WriteFile",
+    "rust": "https://doc.rust-lang.org/std/fs/fn.write.html"
+  },
+  "unshare-cgroup": {
+    "default": "https://man7.org/linux/man-pages/man2/unshare.2.html",
+    "go": "https://pkg.go.dev/syscall#Unshare"
+  }
+}

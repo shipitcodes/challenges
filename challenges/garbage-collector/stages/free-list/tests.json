@@ -3,192 +3,85 @@
   "timeout_ms": 3000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Free list coalescing representative case",
-      "stdin": "{\"op\":\"coalesce\",\"free\":[[0,8],[8,16],[32,8]]}\n",
+      "key": "freed-block-reused-at-same-address",
+      "name": "A freed block is reused at the same address",
+      "stdin": "heap 128\nnew r0 i\nnew r1 ii\nnew r2 i\nmov r1 nil\ngc\nnew r3 ii\nprint r3\nwalk\n",
       "expect": {
-        "stdout_equals": "{\"free\":[[0,24],[32,8]]}\n",
+        "stdout_equals": "gc 1 full manual: marked=2/32 freed=1/24 used=32/128\nr3 = @16 record 24 [0, 0]\nwalk: used=56/128\n  @0 record 16 [0]\n  @16 record 24 [0, 0]\n  @40 record 16 [0]\n  @56 free 72\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "Coalescencia de 1 fragmentos libres",
-      "stdin": "{\"op\":\"coalesce\",\"free\":[[0,8]]}\n",
+      "key": "first-fit-takes-lowest-hole",
+      "name": "First fit takes the lowest-address hole that fits",
+      "stdin": "heap 160\nnew r0 i\nnew r1 ii\nnew r2 i\nnew r3 ii\nnew r4 i\nmov r1 nil\nmov r3 nil\ngc\nfree\nnew r5 ii\nfree\nwalk\n",
       "expect": {
-        "stdout_equals": "{\"free\":[[0,8]]}\n",
+        "stdout_equals": "gc 1 full manual: marked=3/48 freed=2/48 used=48/160\nfree: blocks=3 bytes=112 largest=64 @16:24 @56:24 @96:64\nfree: blocks=2 bytes=88 largest=64 @56:24 @96:64\nwalk: used=72/160\n  @0 record 16 [0]\n  @16 record 24 [0, 0]\n  @40 record 16 [0]\n  @56 free 24\n  @80 record 16 [0]\n  @96 free 64\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "Coalescencia de 2 fragmentos libres",
-      "stdin": "{\"op\":\"coalesce\",\"free\":[[0,16],[8,8]]}\n",
+      "key": "first-fit-skips-small-holes",
+      "name": "First fit skips holes that are too small",
+      "stdin": "heap 160\nnew r0 i\nnew r1 i\nnew r2 i\nnew r3 pip\nnew r4 i\nmov r1 nil\nmov r3 nil\ngc\nfree\nnew r5 ii\nfree\nwalk\n",
       "expect": {
-        "stdout_equals": "{\"free\":[[0,16]]}\n",
+        "stdout_equals": "gc 1 full manual: marked=3/48 freed=2/48 used=48/160\nfree: blocks=3 bytes=112 largest=64 @16:16 @48:32 @96:64\nfree: blocks=3 bytes=88 largest=64 @16:16 @72:8 @96:64\nwalk: used=72/160\n  @0 record 16 [0]\n  @16 free 16\n  @32 record 16 [0]\n  @48 record 24 [0, 0]\n  @72 free 8\n  @80 record 16 [0]\n  @96 free 64\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "Coalescencia de 2 fragmentos libres",
-      "stdin": "{\"op\":\"coalesce\",\"free\":[[0,8],[16,8]]}\n",
+      "key": "split-leaves-remainder-after-object",
+      "name": "Allocating into a larger hole leaves the remainder right after the object",
+      "stdin": "heap 128\nnew r0 i\nnew r1 pppp\nnew r2 i\nmov r1 nil\ngc\nnew r3 i\nfree\nnew r4 i\nfree\nwalk\n",
       "expect": {
-        "stdout_equals": "{\"free\":[[0,8],[16,8]]}\n",
+        "stdout_equals": "gc 1 full manual: marked=2/32 freed=1/40 used=32/128\nfree: blocks=2 bytes=80 largest=56 @32:24 @72:56\nfree: blocks=2 bytes=64 largest=56 @48:8 @72:56\nwalk: used=64/128\n  @0 record 16 [0]\n  @16 record 16 [0]\n  @32 record 16 [0]\n  @48 free 8\n  @56 record 16 [0]\n  @72 free 56\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "Coalescencia de 3 fragmentos libres",
-      "stdin": "{\"op\":\"coalesce\",\"free\":[[0,24],[8,8],[16,8]]}\n",
+      "key": "eight-byte-fragment-is-unusable",
+      "name": "An 8-byte remainder cannot hold any object",
+      "stdin": "heap 96\nnew r0 i\nnew r1 ii\nnew r2 i\nmov r1 nil\ngc\nnew r1 i\nnew r3 i\nfree\nwalk\n",
       "expect": {
-        "stdout_equals": "{\"free\":[[0,24]]}\n",
+        "stdout_equals": "gc 1 full manual: marked=2/32 freed=1/24 used=32/96\nfree: blocks=2 bytes=32 largest=24 @32:8 @72:24\nwalk: used=64/96\n  @0 record 16 [0]\n  @16 record 16 [0]\n  @32 free 8\n  @40 record 16 [0]\n  @56 record 16 [0]\n  @72 free 24\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "Coalescencia de 4 fragmentos libres",
-      "stdin": "{\"op\":\"coalesce\",\"free\":[[0,32],[8,8],[16,8],[24,8]]}\n",
+      "key": "coalesced-hole-fits-larger-object",
+      "name": "Two merged holes fit an object neither could hold alone",
+      "stdin": "heap 96\nnew r0 i\nnew r1 i\nnew r2 i\nnew r3 i\nmov r1 nil\nmov r2 nil\ngc\nfree\nnew r4 pip\nwalk\n",
       "expect": {
-        "stdout_equals": "{\"free\":[[0,32]]}\n",
+        "stdout_equals": "gc 1 full manual: marked=2/32 freed=2/32 used=32/96\nfree: blocks=2 bytes=64 largest=32 @16:32 @64:32\nwalk: used=64/96\n  @0 record 16 [0]\n  @16 record 32 [nil, 0, nil]\n  @48 record 16 [0]\n  @64 free 32\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "Coalescencia de 3 fragmentos libres",
-      "stdin": "{\"op\":\"coalesce\",\"free\":[[0,8],[16,8],[32,8]]}\n",
+      "key": "fragmentation-causes-out-of-memory",
+      "name": "Enough free bytes but no large-enough block is out of memory",
+      "stdin": "heap 96\nnew r0 i\nnew r1 i\nnew r2 i\nnew r3 i\nnew r4 i\nnew r5 i\nmov r0 nil\nmov r2 nil\nmov r4 nil\ngc\nfree\nnew r0 ii\nprint r0\n",
       "expect": {
-        "stdout_equals": "{\"free\":[[0,8],[16,8],[32,8]]}\n",
+        "stdout_equals": "gc 1 full manual: marked=3/48 freed=3/48 used=48/96\nfree: blocks=3 bytes=48 largest=16 @0:16 @32:16 @64:16\n",
+        "exit_code": 1,
+        "stderr_contains": "error: line 13: out of memory"
+      }
+    },
+    {
+      "key": "reuse-across-successive-collections",
+      "name": "Memory is reused across several collect-and-allocate rounds",
+      "stdin": "heap 128\nnew r0 pi\nnew r1 ii\nnew r2 i\nmov r1 nil\nmov r2 nil\ngc\nfree\nnew r1 ii\nnew r2 i\nmov r1 nil\nmov r2 nil\ngc\nfree\nnew r1 ii\nnew r2 i\nmov r1 nil\nmov r2 nil\ngc\nfree\nnew r1 ii\nprint r1\nwalk\n",
+      "expect": {
+        "stdout_equals": "gc 1 full manual: marked=1/24 freed=2/40 used=24/128\nfree: blocks=1 bytes=104 largest=104 @24:104\ngc 2 full manual: marked=1/24 freed=2/40 used=24/128\nfree: blocks=1 bytes=104 largest=104 @24:104\ngc 3 full manual: marked=1/24 freed=2/40 used=24/128\nfree: blocks=1 bytes=104 largest=104 @24:104\nr1 = @24 record 24 [0, 0]\nwalk: used=48/128\n  @0 record 24 [nil, 0]\n  @24 record 24 [0, 0]\n  @48 free 80\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "Coalescencia de 4 fragmentos libres",
-      "stdin": "{\"op\":\"coalesce\",\"free\":[[0,32],[16,16],[48,16],[64,16]]}\n",
+      "key": "free-list-of-fresh-and-full-heap",
+      "name": "Free list of a fresh heap and of a full heap",
+      "stdin": "heap 48\nfree\nnew r0 pi\nfree\nnew r1 pi\nfree\n",
       "expect": {
-        "stdout_equals": "{\"free\":[[0,32],[48,32]]}\n",
+        "stdout_equals": "free: blocks=1 bytes=48 largest=48 @0:48\nfree: blocks=1 bytes=24 largest=24 @24:24\nfree: blocks=0 bytes=0 largest=0\n",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "case-09",
-      "name": "Coalescencia de 4 fragmentos libres",
-      "stdin": "{\"op\":\"coalesce\",\"free\":[[0,16],[4,4],[8,4],[12,4]]}\n",
-      "expect": {
-        "stdout_equals": "{\"free\":[[0,16]]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-10",
-      "name": "Coalescencia de 3 fragmentos libres",
-      "stdin": "{\"op\":\"coalesce\",\"free\":[[0,8],[10,8],[20,8]]}\n",
-      "expect": {
-        "stdout_equals": "{\"free\":[[0,8],[10,8],[20,8]]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "Coalescencia de 2 fragmentos libres",
-      "stdin": "{\"op\":\"coalesce\",\"free\":[[0,64],[32,32]]}\n",
-      "expect": {
-        "stdout_equals": "{\"free\":[[0,64]]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "Coalescencia de 2 fragmentos libres",
-      "stdin": "{\"op\":\"coalesce\",\"free\":[[0,32],[8,24]]}\n",
-      "expect": {
-        "stdout_equals": "{\"free\":[[0,32]]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "Coalescencia de 2 fragmentos libres",
-      "stdin": "{\"op\":\"coalesce\",\"free\":[[0,200],[100,100]]}\n",
-      "expect": {
-        "stdout_equals": "{\"free\":[[0,200]]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "Coalescencia de 2 fragmentos libres",
-      "stdin": "{\"op\":\"coalesce\",\"free\":[[16,16],[0,32]]}\n",
-      "expect": {
-        "stdout_equals": "{\"free\":[[0,32]]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "Coalescencia de 3 fragmentos libres",
-      "stdin": "{\"op\":\"coalesce\",\"free\":[[32,8],[0,24],[8,16]]}\n",
-      "expect": {
-        "stdout_equals": "{\"free\":[[0,24],[32,8]]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "Coalescencia de 3 fragmentos libres",
-      "stdin": "{\"op\":\"coalesce\",\"free\":[[0,24],[16,8],[8,8]]}\n",
-      "expect": {
-        "stdout_equals": "{\"free\":[[0,24]]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "Coalescencia de 4 fragmentos libres",
-      "stdin": "{\"op\":\"coalesce\",\"free\":[[10,15],[15,5],[20,5],[30,10]]}\n",
-      "expect": {
-        "stdout_equals": "{\"free\":[[10,15],[30,10]]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "Coalescencia de 0 fragmentos libres",
-      "stdin": "{\"op\":\"coalesce\",\"free\":[]}\n",
-      "expect": {
-        "stdout_equals": "{\"free\":[]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza falta de free",
-      "stdin": "{\"op\":\"coalesce\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza bloque con tamaño negativo",
-      "stdin": "{\"op\":\"coalesce\",\"free\":[[0,-8]]}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"coalesce\",",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]

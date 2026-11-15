@@ -1,22 +1,24 @@
 {
   "title": "Construye tu propio parser de JSON",
-  "summary": "Construye un parser de JSON desde cero. Tokeniza la entrada, analiza la gramática, crea un árbol sintáctico y reporta errores útiles para JSON inválido.",
+  "summary": "Construye un parser de JSON desde cero. Recorre el texto con un cursor, analiza la gramática con descenso recursivo, conserva los números exactos y reporta errores con línea y columna.",
   "overview": [
-    "Proyecto en preparación: estamos completando y verificando el recorrido de implementación y sus pruebas. Las capacidades descritas son el objetivo del proyecto; todavía no está habilitado para comenzar.",
     "JSON está presente en APIs, archivos de configuración y herramientas de desarrollo. En este proyecto aprenderás a leerlo desde cero, paso a paso y sin asumir conocimientos de compiladores.",
-    "Primero entenderás el mapa completo en una lección de lectura. Después construirás el parser en incrementos pequeños: valores simples, números, cadenas, arrays, objetos y errores útiles. Cada etapa explica el vocabulario, los casos límite y una forma concreta de comprobar tu avance."
+    "Primero entenderás el mapa completo en una lección de lectura. Después construirás el parser en incrementos pequeños: literales, números, cadenas, arrays, objetos y, al final, errores con posición y límites de seguridad. Cada etapa explica el vocabulario, los casos límite y una forma concreta de comprobar tu avance.",
+    "Tu programa no solo dirá si un documento es válido: lo escribirá en una forma canónica, idéntica para todas las maneras de escribir el mismo valor. Así las pruebas comparan resultados exactos sin depender del serializador de ningún lenguaje."
   ],
-  "whatYouBuild": "Una librería que convierte texto JSON en estructuras de datos de tu lenguaje: tokenizador, parser recursivo descendente, soporte completo de la especificación (números, strings con escapes y \\uXXXX, anidamiento) y errores con línea, columna y contexto.",
+  "whatYouBuild": "Un programa de línea de comandos que lee un documento JSON por stdin, lo convierte en tus propias estructuras de datos y lo vuelve a escribir en forma canónica: sin espacios, con claves ordenadas y números decimales exactos. Incluye el recorrido léxico, un parser recursivo descendente, soporte completo de la especificación (números, strings con escapes, \\uXXXX y pares sustitutos, anidamiento), errores con línea, columna y contexto, y límites de profundidad y tamaño.",
   "whatYouLearn": [
     "La separación entre análisis léxico y análisis sintáctico, y por qué casi todos los parsers la usan.",
     "A escribir un parser recursivo descendente siguiendo una gramática formal.",
-    "Cómo se representa un árbol de sintaxis y cómo se recorre sin desbordar la pila.",
+    "Por qué un número JSON es un decimal y cómo conservarlo sin perder dígitos.",
+    "Cómo se relacionan UTF-8, los puntos de código y los pares sustitutos al leer y escribir texto.",
     "A diseñar errores que ayudan: posición exacta, qué se esperaba y qué se encontró."
   ],
-  "whyItMatters": "Es la mejor primera incursión en el mundo de los lenguajes: en cinco horas pasas de «los parsers son magia» a tener uno funcionando. Y la técnica se traslada tal cual a archivos de configuración, DSLs, protocolos de texto y, más adelante, a un compilador entero.",
+  "whyItMatters": "Es la mejor primera incursión en el mundo de los lenguajes: en unas cuantas sesiones pasas de «los parsers son magia» a tener uno funcionando y probado. La técnica se traslada tal cual a archivos de configuración, DSLs, protocolos de texto y, más adelante, a un compilador entero.",
   "prerequisites": [
     "Poder crear funciones, usar condiciones y recorrer una cadena carácter por carácter.",
     "Conocer listas o arrays y mapas, objetos o diccionarios en el lenguaje que elijas.",
-    "La recursión ayuda, pero el curso la explica antes de necesitarla. No hace falta teoría de compiladores."
+    "La recursión ayuda, pero el curso la explica antes de necesitarla. No hace falta teoría de compiladores.",
+    "Linux o macOS, una terminal y el runtime de tu lenguaje: Node.js 22.18 o posterior, Python 3.10 o posterior, Go 1.22 o posterior, o Java 21."
   ]
 }

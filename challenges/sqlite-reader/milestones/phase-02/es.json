@@ -1,4 +1,4 @@
 {
-  "title": "Leer filas",
-  "description": "Recorrido del B-tree, varints y decodificación de registros."
+  "title": "Celdas y registros",
+  "description": "Decodifica varints, celdas y registros con .cells y .records, y lee el esquema de la página 1 con .tables y .schema."
 }

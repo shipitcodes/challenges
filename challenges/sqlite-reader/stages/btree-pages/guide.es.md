@@ -1,54 +1,122 @@
-## Cabeceras de Página B-tree y Punteros de Celda
+## B-trees de varias páginas
 
-Las páginas en SQLite estructuran datos en árboles B-tree. Existen cuatro tipos de páginas identificadas por el primer byte de su cabecera:
+Hasta ahora todo cabía en una página: una hoja de tabla, el esquema en la página 1, registros cortos. Las bases reales no: una tabla con miles de filas ocupa muchas hojas unidas por páginas interiores, y un texto largo no cabe en su celda. En esta etapa recorres **B-trees completos** y reúnes **payloads que continúan en páginas de desbordamiento**. Con eso respondes tu primera consulta SQL: `SELECT COUNT(*) FROM tabla`.
 
-- `0x0d`: Tabla Hoja (_Table B-Tree Leaf_) - contiene registros de datos reales.
-- `0x05`: Tabla Interior (_Table B-Tree Interior_) - contiene punteros a páginas hijas y claves de partición.
-- `0x0a`: Índice Hoja (_Index B-Tree Leaf_).
-- `0x02`: Índice Interior (_Index B-Tree Interior_).
+### Modelo mental: recorrer un B-tree de tabla
 
-### Modelo mental: Cabecera y Cell Pointer Array
+Una página interior de tabla tiene celdas `(hija izquierda, clave)` y un puntero derecho. Todas las filas con rowid ≤ clave están bajo esa hija; las mayores que la última clave, bajo el puntero derecho. Por eso un **recorrido en orden** visita las hojas en orden de rowid:
 
-1. **Cabecera de página B-tree**:
-   - Byte 0: Tipo de página (`0x0d`, `0x05`, `0x0a`, `0x02`).
-   - Bytes 1 y 2: Offset del primer bloque libre.
-   - Bytes 3 y 4: Número de celdas contenidas en la página ($N$).
-   - Bytes 5 y 6: Offset de inicio del área de contenido de celdas.
-   - Byte 7: Bytes fragmentados libres.
-   - (Solo en páginas interiores: Bytes 8 a 11 contienen el puntero a la página hija derecha más extrema).
-2. **Arreglo de punteros de celda (_Cell Pointer Array_)**:
-   - Inmediatamente tras la cabecera, se encuentra un arreglo de $N$ enteros big-endian de 16 bits. Cada entero es el offset dentro de la página donde comienza una celda de datos.
-
-### Tu objetivo en esta etapa
-
-Parsear la cabecera de páginas B-tree y su arreglo de celdas para `op: "btree-pages"`.
-
-#### Formato de Entrada
-
-```json
-{
-  "op": "btree-pages",
-  "fixture": "representative"
-}
+```text
+recorrer(página):
+    si es hoja: entregar sus celdas en orden
+    si es interior:
+        para cada celda: recorrer(hija izquierda)
+        recorrer(puntero derecho)
 ```
 
-#### Formato de Salida
+El árbol puede tener cualquier profundidad. `deep.db` tiene tres niveles: 45 filas, una por hoja.
 
-```json
-{
-  "capability": "btree-pages",
-  "status": "ok"
-}
+```mermaid
+---
+title: Los tres niveles de la tabla readings en deep.db
+---
+flowchart TD
+  root["página 2: interior, 1 celda"] --> left["página 38: interior, 17 celdas"]
+  root --> right["página 39: interior, 26 celdas"]
+  left --> l1["18 hojas: páginas 3 a 20"]
+  right --> l2["27 hojas: páginas 21 a 37 y 40 a 49"]
 ```
 
-### Qué debes hacer paso a paso
+`sqlite_schema` también es un B-tree de tabla con raíz en la página 1. Cuando hay muchas tablas, la página 1 se vuelve interior y el esquema se reparte en varias hojas: `.tables`, `.schema` y la búsqueda de tablas deben recorrerlo igual.
 
-1. **Valida la entrada**: Comprueba `op === "btree-pages"` y `fixture`.
-2. **Parsea cabecera**: Extrae el tipo de página, cantidad de celdas y offset de celdas.
-3. **Lee punteros**: Itera por los $N$ punteros de celda de 2 bytes.
-4. **Emite la salida**: Escribe `{"capability":"btree-pages","status":"ok"}` en stdout.
+### Modelo mental: páginas de desbordamiento
+
+Si un payload es demasiado grande, la celda guarda solo una parte («local») y el resto sigue en una cadena de [páginas de desbordamiento](https://www.sqlite.org/fileformat2.html#cell_payload_overflow_pages "Cómo se reparte un payload grande entre la celda y una cadena de páginas"). El reparto es exacto y depende del **tamaño útil** `U = tamaño de página − bytes reservados` (todas las divisiones son enteras):
+
+```text
+X = U − 35                          (hoja de tabla)
+X = (U − 12) × 64 / 255 − 23        (páginas de índice)
+M = (U − 12) × 32 / 255 − 23
+si P ≤ X: todo el payload está en la celda
+si no:
+    K = M + (P − M) mod (U − 4)
+    local = K si K ≤ X, si no M
+```
+
+Tras los `local` bytes, la celda tiene 4 bytes con el número de la primera página de desbordamiento. Cada página de desbordamiento empieza con 4 bytes que indican la siguiente (0 = última) y luego trae hasta `U − 4` bytes del payload. La cabecera del registro siempre queda en la parte local.
+
+Ejemplos reales de las pruebas:
+
+| Base       | U   | Payload P | X   | M   | K                       | Local | Desbordamiento        |
+| ---------- | --- | --------- | --- | --- | ----------------------- | ----- | --------------------- |
+| archive.db | 512 | 589       | 477 | 39  | 39 + 550 mod 508 = 81   | 81    | 508 bytes en 1 página |
+| archive.db | 512 | 1517      | 477 | 39  | 39 + 1478 mod 508 = 501 | 39    | 508 + 508 + 462 bytes |
+| vault.db   | 504 | 658       | 469 | 38  | 38 + 620 mod 500 = 158  | 158   | 500 bytes en 1 página |
+
+### El contrato de esta etapa
+
+**`SELECT COUNT(*) FROM <tabla>`** imprime el número de filas de la tabla en una línea. Por ahora es la única forma SQL que aceptas:
+
+- Las palabras clave y el nombre de la tabla no distinguen mayúsculas (`select count(*) from PLANTS`). Puede haber espacios o saltos de línea entre los elementos, y un `;` final opcional.
+- La tabla se busca en `sqlite_schema` entre las filas con `type` igual a `table`, comparando el nombre sin distinguir mayúsculas.
+- Si no existe: `error: no such table: <nombre como se escribió>`.
+
+```sh
+mysqlite pantry.db 'SELECT COUNT(*) FROM items'
+mysqlite deep.db 'SELECT COUNT(*) FROM readings'
+```
+
+```text
+70
+45
+```
+
+Para contar no necesitas decodificar registros: basta sumar el número de celdas de cada hoja.
+
+Los comandos de las etapas anteriores ahora trabajan con datos de varias páginas:
+
+- `.tables` y `.schema` recorren todo el B-tree de `sqlite_schema`.
+- `.records` y `.schema` imprimen los valores completos aunque continúen en páginas de desbordamiento.
+- `.cells` no cambia: `payload=` ya era el tamaño total.
+
+### Cómo implementarlo
+
+1. Escribe un recorrido del B-tree de tabla que entregue `(rowid, payload)` de cada fila en orden. Úsalo para el esquema, para `COUNT(*)` y, en las etapas siguientes, para `SELECT`.
+2. Escribe una función que, dada una celda, devuelva el payload completo: calcula la parte local con las fórmulas y sigue la cadena de desbordamiento.
+3. Empieza el parser de SQL con un tokenizador: palabras (letras, dígitos y `_`), números, cadenas entre comillas simples y los símbolos `* ( ) , = ; -`. Esta etapa solo necesita `SELECT COUNT ( * ) FROM nombre`; la siguiente lo generaliza.
+
+### Cómo probar localmente
+
+```sh
+python3 -c "
+import sqlite3
+c = sqlite3.connect('grande.db'); c.execute('PRAGMA page_size=512')
+c.execute('CREATE TABLE t(id INTEGER PRIMARY KEY, texto TEXT)')
+c.executemany('INSERT INTO t(texto) VALUES (?)', [('x' * (i * 7),) for i in range(300)])
+c.commit()"
+./.shipcode/mysqlite grande.db 'SELECT COUNT(*) FROM t'      # 300
+./.shipcode/mysqlite grande.db '.page 2'                       # raíz interior
+sh harness/run.sh < escenario.sh
+```
+
+### Depuración
+
+- `COUNT(*)` da el número de celdas de la raíz: no bajas a las hojas.
+- Funciona con dos niveles pero no con tres: tu recorrido no es recursivo.
+- Falta la última parte de la tabla: olvidaste el puntero derecho.
+- `.tables` en `atlas.db` lista solo unas tablas: no recorres el esquema cuando la página 1 es interior.
+- Texto largo cortado o con basura: revisa `X`, `M` y `K`; usa el tamaño **útil**, no el tamaño de página, y salta los 4 bytes del enlace en cada página de desbordamiento.
 
 ### Criterios de aceptación
 
-- ✅ Identifica el tipo de página B-tree (`0x0d`, `0x05`, etc.).
-- ✅ Lee el número de celdas y sus offsets del arreglo de punteros.
+- ✅ Cuenta las filas de una tabla de una sola página.
+- ✅ Cuenta filas bajo una raíz interior (dos niveles).
+- ✅ Cuenta filas en un árbol de tres niveles.
+- ✅ Cuenta 0 en una tabla vacía.
+- ✅ Acepta palabras clave y nombres sin distinguir mayúsculas, y un `;` final.
+- ✅ Informa `error: no such table`.
+- ✅ Lista tablas de un esquema repartido en varias páginas.
+- ✅ Encuentra una tabla definida en la última hoja del esquema.
+- ✅ Reúne payloads que siguen en una y en tres páginas de desbordamiento.
+- ✅ Calcula el desbordamiento con el tamaño útil (sin bytes reservados).
+- ✅ Imprime una sentencia CREATE que no cabe en la página 1.

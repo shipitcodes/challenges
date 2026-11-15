@@ -1,0 +1,4 @@
+{
+  "title": "Construcción del grafo",
+  "description": "Genera azar reproducible, inserta nodos en una capa navegable y luego en la jerarquía completa de HNSW."
+}

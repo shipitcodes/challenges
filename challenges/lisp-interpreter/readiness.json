@@ -1,9 +1,0 @@
-{
-  "blockers": [
-    {
-      "key": "language-contract",
-      "reason": "String versus symbol representation and language-error versus process-error boundaries are not sufficiently specified for all existing stages.",
-      "exitCriteria": "Specify a tagged AST representation or another unambiguous equivalent, preserve quoted strings distinctly from symbols, define every error boundary in both locales, and verify the cumulative reader/evaluator/macro contracts."
-    }
-  ]
-}

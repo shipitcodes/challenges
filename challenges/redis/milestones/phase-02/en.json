@@ -1,4 +1,4 @@
 {
   "title": "A real store",
-  "description": "SET, GET, DEL, data types and compatible errors."
+  "description": "Strings and lists shared by every client: SET, GET, DEL, EXISTS, DBSIZE, list commands, TYPE and WRONGTYPE."
 }

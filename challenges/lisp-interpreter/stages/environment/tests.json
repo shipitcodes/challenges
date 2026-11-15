@@ -1,194 +1,145 @@
 {
   "format_version": 1,
-  "timeout_ms": 2000,
+  "timeout_ms": 5000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Environment and scopes representative case",
-      "stdin": "{\"op\":\"lookup\",\"name\":\"x\",\"env\":[{\"x\":2},{\"x\":1}]}\n",
+      "key": "self-evaluating-atoms",
+      "name": "atoms and the empty list evaluate to themselves",
+      "stdin": "42\n-7\n\"hi\"\n#t\n#f\n()\n",
       "expect": {
-        "stdout_equals": "{\"value\":2}\n",
+        "stdout_equals": "42\n-7\n\"hi\"\n#t\n#f\n()\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "búsqueda de variable en el único ámbito existente",
-      "stdin": "{\"op\":\"lookup\",\"name\":\"a\",\"env\":[{\"a\":10}]}\n",
+      "key": "quote-returns-data",
+      "name": "quote returns data printed with strings quoted and symbols bare",
+      "stdin": "'(a \"b\" (c #t) ())\n'sym\n(quote \"sym\")\n",
       "expect": {
-        "stdout_equals": "{\"value\":10}\n",
+        "stdout_equals": "(a \"b\" (c #t) ())\nsym\n\"sym\"\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "búsqueda en ámbito exterior cuando no está en el local",
-      "stdin": "{\"op\":\"lookup\",\"name\":\"b\",\"env\":[{\"a\":1},{\"b\":20}]}\n",
+      "key": "printer-escapes-strings",
+      "name": "the printer re-escapes quotes, backslashes, newlines and tabs",
+      "stdin": "\"say \\\"hi\\\"\\n\\ttab\\\\\"\n\"two\nlines\"\n",
       "expect": {
-        "stdout_equals": "{\"value\":20}\n",
+        "stdout_equals": "\"say \\\"hi\\\"\\n\\ttab\\\\\"\n\"two\\nlines\"\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "búsqueda a través de tres niveles de ámbitos anidados",
-      "stdin": "{\"op\":\"lookup\",\"name\":\"c\",\"env\":[{\"a\":1},{\"b\":2},{\"c\":300}]}\n",
+      "key": "define-prints-nothing",
+      "name": "define binds silently and the symbol evaluates to the value",
+      "stdin": "(define x 10)\nx\n",
       "expect": {
-        "stdout_equals": "{\"value\":300}\n",
+        "stdout_equals": "10\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "sombreado de variables en tres niveles",
-      "stdin": "{\"op\":\"lookup\",\"name\":\"x\",\"env\":[{\"x\":10},{\"x\":20},{\"x\":30}]}\n",
+      "key": "redefine-replaces-binding",
+      "name": "a second define in the same frame replaces the value",
+      "stdin": "(define x 1)\n(define x \"one\")\nx\n",
       "expect": {
-        "stdout_equals": "{\"value\":10}\n",
+        "stdout_equals": "\"one\"\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "búsqueda con valor booleano true",
-      "stdin": "{\"op\":\"lookup\",\"name\":\"flag\",\"env\":[{\"flag\":true}]}\n",
+      "key": "let-binds-in-new-frame",
+      "name": "let evaluates its body with new bindings",
+      "stdin": "(let ((x 1) (y 2)) y)\n(let () 'empty)\n",
       "expect": {
-        "stdout_equals": "{\"value\":true}\n",
+        "stdout_equals": "2\nempty\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "búsqueda con valor booleano false",
-      "stdin": "{\"op\":\"lookup\",\"name\":\"flag\",\"env\":[{\"flag\":false}]}\n",
+      "key": "inner-binding-shadows-outer",
+      "name": "the innermost binding wins and outer ones survive",
+      "stdin": "(define x \"global\")\n(let ((x \"outer\")) (let ((x \"inner\")) x))\nx\n",
       "expect": {
-        "stdout_equals": "{\"value\":false}\n",
+        "stdout_equals": "\"inner\"\n\"global\"\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "búsqueda con valor numérico cero",
-      "stdin": "{\"op\":\"lookup\",\"name\":\"zero\",\"env\":[{\"zero\":0}]}\n",
+      "key": "lookup-walks-outer-frames",
+      "name": "lookup continues through parent frames",
+      "stdin": "(define a 1)\n(let ((b 2)) (let ((c 3)) a))\n(let ((b 2)) (let ((c 3)) b))\n",
       "expect": {
-        "stdout_equals": "{\"value\":0}\n",
+        "stdout_equals": "1\n2\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "búsqueda con valor de cadena",
-      "stdin": "{\"op\":\"lookup\",\"name\":\"msg\",\"env\":[{\"msg\":\"hello\"}]}\n",
+      "key": "let-inits-use-outer-scope",
+      "name": "let initializers are evaluated in the enclosing environment",
+      "stdin": "(define x 1)\n(let ((x 2) (y x)) y)\n",
       "expect": {
-        "stdout_equals": "{\"value\":\"hello\"}\n",
+        "stdout_equals": "1\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "búsqueda con valor de lista",
-      "stdin": "{\"op\":\"lookup\",\"name\":\"nums\",\"env\":[{\"nums\":[1,2,3]}]}\n",
+      "key": "define-inside-let-is-local",
+      "name": "define inside let binds in the let frame",
+      "stdin": "(let ((x 1)) (define y 2) y)\ny\n",
       "expect": {
-        "stdout_equals": "{\"value\":[1,2,3]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "búsqueda de identificador con guion medio",
-      "stdin": "{\"op\":\"lookup\",\"name\":\"my-var\",\"env\":[{\"my-var\":99}]}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":99}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "búsqueda de segunda variable dentro del mismo marco",
-      "stdin": "{\"op\":\"lookup\",\"name\":\"y\",\"env\":[{\"x\":1,\"y\":2,\"z\":3}]}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":2}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "búsqueda de tercera variable dentro del mismo marco",
-      "stdin": "{\"op\":\"lookup\",\"name\":\"z\",\"env\":[{\"x\":1,\"y\":2,\"z\":3}]}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":3}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "búsqueda saltando marco intermedio vacío",
-      "stdin": "{\"op\":\"lookup\",\"name\":\"val\",\"env\":[{},{},{\"val\":42}]}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":42}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "búsqueda en entorno con cuatro marcos",
-      "stdin": "{\"op\":\"lookup\",\"name\":\"target\",\"env\":[{\"a\":1},{\"b\":2},{\"target\":777},{\"c\":3}]}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":777}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "búsqueda con número negativo como valor",
-      "stdin": "{\"op\":\"lookup\",\"name\":\"neg\",\"env\":[{\"neg\":-50}]}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":-50}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "búsqueda con valor nulo",
-      "stdin": "{\"op\":\"lookup\",\"name\":\"empty\",\"env\":[{\"empty\":null}]}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":null}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "búsqueda de nombre de un solo carácter",
-      "stdin": "{\"op\":\"lookup\",\"name\":\"k\",\"env\":[{\"k\":12345}]}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":12345}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza variable no definida en el entorno",
-      "stdin": "{\"op\":\"lookup\",\"name\":\"missing\",\"env\":[{\"x\":1}]}\n",
-      "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "2\n",
+        "stderr_contains": "error: unbound symbol: y\n",
         "exit_code": 1
       }
     },
     {
-      "key": "case-20",
-      "name": "rechaza falta de env",
-      "stdin": "{\"op\":\"lookup\",\"name\":\"x\"}\n",
+      "key": "unbound-symbol-stops-program",
+      "name": "a runtime error keeps earlier output and stops",
+      "stdin": "1\nmissing\n2\n",
       "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "1\n",
+        "stderr_contains": "error: unbound symbol: missing\n",
         "exit_code": 1
       }
     },
     {
-      "key": "case-21",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"lookup\",",
+      "key": "syntax-error-prevents-evaluation",
+      "name": "the whole program is read before evaluation",
+      "stdin": "(define x 1)\nx\n(x\n",
       "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": "syntax error at 3:1: unclosed parenthesis\n",
+        "exit_code": 2
+      }
+    },
+    {
+      "key": "malformed-define",
+      "name": "define without a value",
+      "stdin": "(define x)\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error: malformed define\n",
         "exit_code": 1
+      }
+    },
+    {
+      "key": "malformed-let",
+      "name": "a let binding without an initializer",
+      "stdin": "(let ((x)) x)\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error: malformed let\n",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "comment-only-program",
+      "name": "a program with only comments prints nothing",
+      "stdin": "; nothing to evaluate\n",
+      "expect": {
+        "stdout_equals": "",
+        "exit_code": 0
       }
     }
   ]

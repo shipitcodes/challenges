@@ -1,4 +1,4 @@
 {
   "title": "Aislar el proceso",
-  "description": "Lanza un hijo con namespaces propios de PID, UTS y mount."
+  "description": "Ejecuta el comando como PID 1 en namespaces nuevos y resuelve los problemas del PID 1 con un init mínimo."
 }

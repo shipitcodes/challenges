@@ -1,74 +1,103 @@
-## El contrato del proyecto
+## Lo que ya tienes y lo que sigue
 
-Tu programa debe leer **un documento JSON por la entrada estándar**. Si es válido, escribe en la salida estándar el mismo valor serializado como JSON compacto y termina con código 0. Si no es válido, no escribas nada en stdout, explica el error en stderr y termina con un código distinto de 0.
-
-El tester ejecuta desde la raíz del proyecto los comandos que declares en `shipcode.yml`:
-
-```yaml
-challenge: json-parser
-build: tu-comando-de-build # opcional
-run: tu-comando-de-ejecucion
-```
-
-No uses el parser JSON de la biblioteca estándar ni una dependencia equivalente. Sí puedes usar sus tipos de datos y un serializador al final: lo que estás construyendo es el análisis léxico y sintáctico.
-
-## Tu objetivo
-
-Añade arrays. Después de `[` puede venir `]` o una secuencia de valores separados por comas. Cada elemento vuelve a llamar a tu función general de parseo: ahí aparece la recursión que sostendrá el documento completo.
-
-## Evita la coma permisiva
-
-Modela explícitamente los estados «espero un valor» y «espero coma o cierre». Así rechazarás de forma natural `[1,]`, `[,1]` y `[1 2]`. Salta espacio en cada frontera, no dentro de tokens como los números.
-
-Define también una profundidad máxima razonable o convierte el desbordamiento en un error controlado. La entrada es externa y no debería poder derribar el proceso.
+Ya sabes leer todos los valores sencillos: literales, números exactos y cadenas. Ahora llega la primera estructura que contiene otros valores: el [array](https://www.rfc-editor.org/rfc/rfc8259#section-5 "RFC 8259, sección 5: arrays"). Después de `[` puede venir `]` o una secuencia de valores separados por comas.
 
 ## Aquí aparece la recursión
 
-Un array no necesita una función distinta para cada tipo de elemento. Necesita llamar a la misma operación que ya sabe leer «un valor JSON». Esa función decidirá si el siguiente elemento es literal, número, cadena u otro array. Esto se llama **descenso recursivo**: la estructura de las funciones sigue la estructura de la gramática.
+Un array no necesita una función distinta para cada tipo de elemento. Llama a la misma operación que ya sabe leer «un valor JSON», y esa función decide si el siguiente elemento es un literal, un número, una cadena u **otro array**. Esto se llama **descenso recursivo**: la estructura de tus funciones sigue la estructura de la gramática.
 
-Empieza por el caso vacío porque evita muchos condicionales:
+```mermaid
+---
+title: Recorrido de un array
+---
+flowchart LR
+  abre["consume el corchete inicial"] --> vacio{"¿sigue un corchete de cierre?"}
+  vacio -- "sí" --> listo["array vacío"]
+  vacio -- "no" --> valor["exige un valor"]
+  valor --> separador{"¿coma o cierre?"}
+  separador -- "coma" --> valor
+  separador -- "cierre" --> completo["array completo"]
+  separador -- "otro" --> error["error"]
+```
 
-1. consume `[` e ignora espacio;
-2. si el siguiente carácter es `]`, devuelve un array vacío;
-3. de lo contrario, exige un valor y añádelo;
-4. ignora espacio y exige una coma o `]`;
-5. después de una coma, vuelve a exigir un valor.
-
-Fíjate en la palabra «exige». Después de una coma no puedes aceptar inmediatamente el cierre; por eso `[1,]` falla de forma natural.
-
-## Estado esperado
-
-Pensar «ahora espero un valor» o «ahora espero separador o cierre» hace el bucle más fácil de razonar. No necesitas una máquina de estados formal: basta con que cada rama deje claro qué símbolo puede venir después.
+Fíjate en la palabra «exige». Después de una coma no puedes aceptar el cierre de inmediato; por eso `[1,]` falla de forma natural. Piensa en dos estados: «espero un valor» y «espero una coma o el cierre».
 
 ## Espacio y separadores
 
-El espacio puede aparecer entre tokens: después de `[`, alrededor de un valor, junto a una coma o antes de `]`. No puede aparecer dentro de un número o literal. Centraliza la operación de saltar espacio y úsala en esas fronteras.
+El espacio puede aparecer entre tokens: después de `[`, alrededor de cada valor, junto a una coma y antes de `]`. Nunca aparece dentro de un número o un literal. Usa tu operación de saltar espacio en esas fronteras y en ningún otro lugar.
+
+No dividas el texto por comas: una coma puede estar dentro de una cadena, como en `["a,b"]`, o de un array anidado.
+
+## La forma canónica de un array
+
+La impresora escribe `[`, los elementos **en su orden original** separados por `,` y `]`, sin espacios. Cada elemento usa su propia forma canónica. Los arrays no se ordenan y conservan los elementos repetidos:
+
+```text
+entrada: [ null , true,false , -1.50 , "x" ]
+salida:  [null,true,false,-1.5,"x"]
+```
+
+## Mensajes de error de esta etapa
+
+| Situación                                    | Mensaje                          | Dónde se detecta |
+| -------------------------------------------- | -------------------------------- | ---------------- |
+| Después de `[` o de una coma no hay un valor | `expected a value, found <c>`    | en ese carácter  |
+| Después de un elemento no hay coma ni cierre | `expected ',' or ']', found <c>` | en ese carácter  |
+
+`<c>` puede ser `end of input`, por ejemplo en `[1, 2`. Un corchete de cierre que sobra al final del documento ya lo cubre la regla de la primera etapa: `[1]]` falla con `expected end of input, found ']'`.
 
 ## Profundidad
 
-Cada array anidado añade una llamada pendiente. Una entrada creada para abusar del programa podría contener miles de niveles. Define un límite razonable y pasa la profundidad actual a las llamadas recursivas. Superar el límite debe producir un error normal, no derribar el proceso.
+Cada array anidado añade una llamada recursiva pendiente. En la última etapa limitarás la profundidad para que una entrada hostil con miles de `[` no derribe tu programa. Por ahora basta con que la recursión funcione para unos cuantos niveles.
+
+## Construye una pieza a la vez
+
+1. Envía `[` desde tu función de valor a una nueva función de arrays.
+2. Resuelve primero el array vacío: evita muchos condicionales.
+3. Lee un elemento con tu función general de valor y guárdalo solo si se pudo leer.
+4. Exige una coma o el cierre; después de una coma, exige otro valor.
+5. Escribe la parte de `canonical` que imprime arrays llamándose a sí misma para cada elemento.
 
 ## Errores comunes
 
-- Dividir la entrada por comas. Una coma puede pertenecer a un array u objeto anidado.
-- Aceptar una coma final.
+- Aceptar una coma final o una coma inicial.
 - Olvidar el array vacío.
-- Añadir el elemento al resultado antes de saber que se pudo parsear.
-- Saltar espacios dentro de la función de números y aceptar `1 2` como uno solo.
+- Saltar espacio dentro de la función de números y aceptar `[1 2]` como un solo número.
+- Ordenar o eliminar duplicados: los arrays conservan su orden.
+
+## Cómo probar en tu computadora
+
+Cambia `python3 main.py` por el `run` de tu track:
+
+```sh
+printf '%s' '[ [], [1, [2, [3]]], [[]] ]' | python3 main.py
+printf '%s' '["a,b", "]"]' | python3 main.py
+printf '%s' '[1 2]' | python3 main.py; echo "exit=$?"
+```
+
+Las salidas esperadas son `[[],[1,[2,[3]]],[[]]]`, `["a,b","]"]` y el error `expected ',' or ']', found '2'` con `exit=1`. Después ejecuta `shipcode test`.
 
 ## Cómo depurarlo
 
-Dibuja el árbol de `[1,[true,null]]`: un array raíz con dos elementos; el segundo es otro array con dos elementos. Si falla, registra profundidad, cursor y estado esperado en cada entrada y salida de la función de array.
+Dibuja el árbol de `[1,[true,null]]`: un array raíz con dos elementos; el segundo es otro array con dos elementos. Si algo falla, escribe en stderr la profundidad, el cursor y el estado esperado al entrar y salir de tu función de arrays.
 
-## Checklist antes de los tests
-
-Prueba `[]`, `[1]`, `[null, true, "x"]`, `[[1], []]`, `[1,]`, `[,1]`, `[1 2]` y `[1}`.
+- **`trailing-comma` pasa como válido**: después de la coma aceptas el cierre.
+- **`delimiters-inside-strings` falla**: estás buscando comas o corchetes en el texto en lugar de usar el parser de cadenas.
+- **`multiline-whitespace` falla**: te falta saltar espacio en alguna frontera.
 
 ## Criterios de aceptación
 
-- Acepta el array vacío, valores mezclados y anidamiento.
-- Permite espacio alrededor de valores, comas y corchetes.
-- Rechaza comas finales, elementos ausentes y cierres incorrectos.
-- Conserva el orden de los elementos.
+- `[]` produce `[]`.
+- Un array con todos los valores anteriores se escribe sin espacios y con números canónicos.
+- Los arrays anidados en varios niveles se conservan.
+- El espacio y los saltos de línea entre tokens se ignoran.
+- Se conservan el orden y los elementos repetidos.
+- Las comas y los corchetes dentro de cadenas no se confunden con separadores.
+- `[1,]` falla con `expected a value, found ']'`.
+- `[,1]` falla con `expected a value, found ','`.
+- `[1 2]` falla con `expected ',' or ']', found '2'`.
+- `[1, 2` falla con `expected ',' or ']', found end of input`.
+- `[1}` falla con `expected ',' or ']', found '}'`.
+- `[1]]` falla con `expected end of input, found ']'`.
 
-Ejecuta `shipcode test --stage 04-arrays`.
+En todos los errores stdout queda vacío y el código de salida es 1. Las pruebas de las etapas anteriores deben seguir pasando.

@@ -1,15 +1,16 @@
 {
-  "title": "Edición quirúrgica por búsqueda y reemplazo",
-  "summary": "Implementa el mecanismo de parcheo del agente, sustituyendo fragmentos exactos y rechazando coincidencias ambiguas o inexistentes.",
+  "title": "Edición quirúrgica: patch_file",
+  "summary": "Implementa patch_file: reemplaza una única coincidencia exacta de old_str de forma literal, conserva el resto del archivo byte a byte y explica al modelo por qué rechaza un parche ambiguo o inexistente.",
   "testLabels": {
-    "patch-single-line": "Reemplaza una línea de código específica",
-    "patch-multiline-block": "Aplica un parche a un bloque multilínea completo",
-    "patch-with-indentation": "Conserva la indentación al sustituir bloques de código",
-    "patch-at-beginning": "Permite sustituir la primera línea o cabecera del archivo",
-    "reject-old-str-not-found": "Rechaza la operación si el texto a reemplazar no existe",
-    "reject-ambiguous-match": "Rechaza si el texto coincide más de una vez para evitar ediciones ambiguas",
-    "reject-missing-file": "Rechaza si el archivo objetivo no existe en el workspace",
-    "reject-unknown-op": "Rechaza operaciones distintas a patch_file",
-    "reject-malformed-json": "Rechaza entradas con JSON mal formado"
+    "replaces-unique-match": "Reemplaza la única coincidencia y responde File patched",
+    "replaces-multiline-block": "Reemplaza un bloque de varias líneas",
+    "deletes-with-empty-new-str": "Borra el fragmento cuando new_str está vacío",
+    "inserts-replacement-literally": "Inserta new_str literalmente, incluidos los signos $",
+    "preserves-crlf-line-endings": "Conserva los finales de línea CRLF del resto del archivo",
+    "reports-old-str-not-found": "Informa que old_str no aparece y no toca el archivo",
+    "reports-ambiguous-match": "Rechaza un old_str ambiguo indicando cuántas veces aparece",
+    "reports-missing-file": "Informa que el archivo a parchear no existe",
+    "rejects-empty-old-str": "Rechaza un old_str vacío",
+    "refuses-paths-outside-workspace": "No modifica archivos fuera del workspace"
   }
 }

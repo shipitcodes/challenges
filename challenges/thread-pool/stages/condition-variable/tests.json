@@ -1,211 +1,87 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 2000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Condition variables representative case",
-      "stdin": "{\"op\":\"wake-plan\",\"waiting\":3,\"enqueued\":2}\n",
+      "key": "open-wakes-every-waiter",
+      "name": "one open releases three waiting tasks",
+      "stdin": "pool 4\nsubmit 1 wait=a fib=1\nsubmit 2 wait=a fib=2\nsubmit 3 wait=a fib=3\nwait-started 1 2 3\nopen a\nwait-finished 1 2 3\nstats\n",
       "expect": {
-        "stdout_equals": "{\"notify\":2,\"runnable\":2,\"stillWaiting\":1}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "stats queued=0 running=0 finished=3\ntask 1 ok 1\ntask 2 ok 1\ntask 3 ok 2\nsummary ok=3 error=0 panic=0 rejected=0 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "Plan de despertar con 0 esperando y 0 encolados",
-      "stdin": "{\"op\":\"wake-plan\",\"waiting\":0,\"enqueued\":0}\n",
+      "key": "task-open-wakes-every-waiter",
+      "name": "a task opening a gate wakes all waiters",
+      "stdin": "pool 5\nsubmit 1 wait=a\nsubmit 2 wait=a\nsubmit 3 wait=a\nsubmit 4 wait=a\nsubmit 5 wait=b open=a\nwait-started 1 2 3 4 5\nopen b\nwait-finished 1 2 3 4 5\nstats\n",
       "expect": {
-        "stdout_equals": "{\"notify\":0,\"runnable\":0,\"stillWaiting\":0}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "stats queued=0 running=0 finished=5\ntask 1 ok -\ntask 2 ok -\ntask 3 ok -\ntask 4 ok -\ntask 5 ok -\nsummary ok=5 error=0 panic=0 rejected=0 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "Plan de despertar con 0 esperando y 5 encolados",
-      "stdin": "{\"op\":\"wake-plan\",\"waiting\":0,\"enqueued\":5}\n",
+      "key": "open-releases-only-its-waiters",
+      "name": "waking for one gate must not release waiters of other gates",
+      "stdin": "pool 4\nsubmit 1 wait=a\nsubmit 2 wait=b\nsubmit 3 wait=c\nwait-started 1 2 3\nopen c\nwait-finished 3\nstats\nopen a\nwait-finished 1\nstats\nopen b\nwait-finished 2\nstats\n",
       "expect": {
-        "stdout_equals": "{\"notify\":0,\"runnable\":0,\"stillWaiting\":0}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "stats queued=0 running=2 finished=1\nstats queued=0 running=1 finished=2\nstats queued=0 running=0 finished=3\ntask 1 ok -\ntask 2 ok -\ntask 3 ok -\nsummary ok=3 error=0 panic=0 rejected=0 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "Plan de despertar con 5 esperando y 0 encolados",
-      "stdin": "{\"op\":\"wake-plan\",\"waiting\":5,\"enqueued\":0}\n",
+      "key": "idle-workers-wake-for-new-work",
+      "name": "workers asleep on an empty queue pick up later submissions",
+      "stdin": "pool 3\nsubmit 1 fib=10\nwait-finished 1\nstats\nsubmit 2 fib=11\nsubmit 3 fib=12\nwait-finished 2 3\nwait-finished 1\nstats\nsubmit 4 wait=a\nwait-started 4\nstats\nopen a\n",
       "expect": {
-        "stdout_equals": "{\"notify\":0,\"runnable\":0,\"stillWaiting\":5}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "stats queued=0 running=0 finished=1\nstats queued=0 running=0 finished=3\nstats queued=0 running=1 finished=3\ntask 1 ok 55\ntask 2 ok 89\ntask 3 ok 144\ntask 4 ok -\nsummary ok=4 error=0 panic=0 rejected=0 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "Plan de despertar con 1 esperando y 1 encolados",
-      "stdin": "{\"op\":\"wake-plan\",\"waiting\":1,\"enqueued\":1}\n",
+      "key": "snapshots-between-gate-openings",
+      "name": "wait-finished and wait-started give stable snapshots",
+      "stdin": "pool 2\nsubmit 1 wait=a\nsubmit 2 wait=b\nsubmit 3 wait=c\nwait-started 1 2\nstats\nopen b\nwait-finished 2\nwait-started 3\nstats\nopen a\nwait-finished 1\nstats\nopen c\nwait-finished 3\nstats\n",
       "expect": {
-        "stdout_equals": "{\"notify\":1,\"runnable\":1,\"stillWaiting\":0}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "stats queued=1 running=2 finished=0\nstats queued=0 running=2 finished=1\nstats queued=0 running=1 finished=2\nstats queued=0 running=0 finished=3\ntask 1 ok -\ntask 2 ok -\ntask 3 ok -\nsummary ok=3 error=0 panic=0 rejected=0 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "Plan de despertar con 1 esperando y 2 encolados",
-      "stdin": "{\"op\":\"wake-plan\",\"waiting\":1,\"enqueued\":2}\n",
+      "key": "fifteen-waiters-one-gate",
+      "name": "broadcast to fifteen waiters",
+      "stdin": "pool 16\nsubmit 1 wait=go fib=1\nsubmit 2 wait=go fib=2\nsubmit 3 wait=go fib=3\nsubmit 4 wait=go fib=4\nsubmit 5 wait=go fib=5\nsubmit 6 wait=go fib=6\nsubmit 7 wait=go fib=7\nsubmit 8 wait=go fib=8\nsubmit 9 wait=go fib=9\nsubmit 10 wait=go fib=10\nsubmit 11 wait=go fib=11\nsubmit 12 wait=go fib=12\nsubmit 13 wait=go fib=13\nsubmit 14 wait=go fib=14\nsubmit 15 wait=go fib=15\nsubmit 16 fib=16\nwait-started 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15\nopen go\nwait-finished 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16\nstats\n",
       "expect": {
-        "stdout_equals": "{\"notify\":1,\"runnable\":1,\"stillWaiting\":0}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "stats queued=0 running=0 finished=16\ntask 1 ok 1\ntask 2 ok 1\ntask 3 ok 2\ntask 4 ok 3\ntask 5 ok 5\ntask 6 ok 8\ntask 7 ok 13\ntask 8 ok 21\ntask 9 ok 34\ntask 10 ok 55\ntask 11 ok 89\ntask 12 ok 144\ntask 13 ok 233\ntask 14 ok 377\ntask 15 ok 610\ntask 16 ok 987\nsummary ok=16 error=0 panic=0 rejected=0 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "Plan de despertar con 2 esperando y 1 encolados",
-      "stdin": "{\"op\":\"wake-plan\",\"waiting\":2,\"enqueued\":1}\n",
+      "key": "ping-pong-wakeups-are-prompt",
+      "name": "200 gate handoffs between two workers well within the time limit",
+      "stdin": "pool 2\nsubmit 1 wait=a1 open=b1 wait=a2 open=b2 wait=a3 open=b3 wait=a4 open=b4 wait=a5 open=b5 wait=a6 open=b6 wait=a7 open=b7 wait=a8 open=b8 wait=a9 open=b9 wait=a10 open=b10 wait=a11 open=b11 wait=a12 open=b12 wait=a13 open=b13 wait=a14 open=b14 wait=a15 open=b15 wait=a16 open=b16 wait=a17 open=b17 wait=a18 open=b18 wait=a19 open=b19 wait=a20 open=b20 wait=a21 open=b21 wait=a22 open=b22 wait=a23 open=b23 wait=a24 open=b24 wait=a25 open=b25 wait=a26 open=b26 wait=a27 open=b27 wait=a28 open=b28 wait=a29 open=b29 wait=a30 open=b30 wait=a31 open=b31 wait=a32 open=b32 wait=a33 open=b33 wait=a34 open=b34 wait=a35 open=b35 wait=a36 open=b36 wait=a37 open=b37 wait=a38 open=b38 wait=a39 open=b39 wait=a40 open=b40 wait=a41 open=b41 wait=a42 open=b42 wait=a43 open=b43 wait=a44 open=b44 wait=a45 open=b45 wait=a46 open=b46 wait=a47 open=b47 wait=a48 open=b48 wait=a49 open=b49 wait=a50 open=b50 wait=a51 open=b51 wait=a52 open=b52 wait=a53 open=b53 wait=a54 open=b54 wait=a55 open=b55 wait=a56 open=b56 wait=a57 open=b57 wait=a58 open=b58 wait=a59 open=b59 wait=a60 open=b60 wait=a61 open=b61 wait=a62 open=b62 wait=a63 open=b63 wait=a64 open=b64 wait=a65 open=b65 wait=a66 open=b66 wait=a67 open=b67 wait=a68 open=b68 wait=a69 open=b69 wait=a70 open=b70 wait=a71 open=b71 wait=a72 open=b72 wait=a73 open=b73 wait=a74 open=b74 wait=a75 open=b75 wait=a76 open=b76 wait=a77 open=b77 wait=a78 open=b78 wait=a79 open=b79 wait=a80 open=b80 wait=a81 open=b81 wait=a82 open=b82 wait=a83 open=b83 wait=a84 open=b84 wait=a85 open=b85 wait=a86 open=b86 wait=a87 open=b87 wait=a88 open=b88 wait=a89 open=b89 wait=a90 open=b90 wait=a91 open=b91 wait=a92 open=b92 wait=a93 open=b93 wait=a94 open=b94 wait=a95 open=b95 wait=a96 open=b96 wait=a97 open=b97 wait=a98 open=b98 wait=a99 open=b99 wait=a100 open=b100\nsubmit 2 open=a1 wait=b1 open=a2 wait=b2 open=a3 wait=b3 open=a4 wait=b4 open=a5 wait=b5 open=a6 wait=b6 open=a7 wait=b7 open=a8 wait=b8 open=a9 wait=b9 open=a10 wait=b10 open=a11 wait=b11 open=a12 wait=b12 open=a13 wait=b13 open=a14 wait=b14 open=a15 wait=b15 open=a16 wait=b16 open=a17 wait=b17 open=a18 wait=b18 open=a19 wait=b19 open=a20 wait=b20 open=a21 wait=b21 open=a22 wait=b22 open=a23 wait=b23 open=a24 wait=b24 open=a25 wait=b25 open=a26 wait=b26 open=a27 wait=b27 open=a28 wait=b28 open=a29 wait=b29 open=a30 wait=b30 open=a31 wait=b31 open=a32 wait=b32 open=a33 wait=b33 open=a34 wait=b34 open=a35 wait=b35 open=a36 wait=b36 open=a37 wait=b37 open=a38 wait=b38 open=a39 wait=b39 open=a40 wait=b40 open=a41 wait=b41 open=a42 wait=b42 open=a43 wait=b43 open=a44 wait=b44 open=a45 wait=b45 open=a46 wait=b46 open=a47 wait=b47 open=a48 wait=b48 open=a49 wait=b49 open=a50 wait=b50 open=a51 wait=b51 open=a52 wait=b52 open=a53 wait=b53 open=a54 wait=b54 open=a55 wait=b55 open=a56 wait=b56 open=a57 wait=b57 open=a58 wait=b58 open=a59 wait=b59 open=a60 wait=b60 open=a61 wait=b61 open=a62 wait=b62 open=a63 wait=b63 open=a64 wait=b64 open=a65 wait=b65 open=a66 wait=b66 open=a67 wait=b67 open=a68 wait=b68 open=a69 wait=b69 open=a70 wait=b70 open=a71 wait=b71 open=a72 wait=b72 open=a73 wait=b73 open=a74 wait=b74 open=a75 wait=b75 open=a76 wait=b76 open=a77 wait=b77 open=a78 wait=b78 open=a79 wait=b79 open=a80 wait=b80 open=a81 wait=b81 open=a82 wait=b82 open=a83 wait=b83 open=a84 wait=b84 open=a85 wait=b85 open=a86 wait=b86 open=a87 wait=b87 open=a88 wait=b88 open=a89 wait=b89 open=a90 wait=b90 open=a91 wait=b91 open=a92 wait=b92 open=a93 wait=b93 open=a94 wait=b94 open=a95 wait=b95 open=a96 wait=b96 open=a97 wait=b97 open=a98 wait=b98 open=a99 wait=b99 open=a100 wait=b100 fib=50\n",
       "expect": {
-        "stdout_equals": "{\"notify\":1,\"runnable\":1,\"stillWaiting\":1}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "task 1 ok -\ntask 2 ok 12586269025\nsummary ok=2 error=0 panic=0 rejected=0 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "Plan de despertar con 5 esperando y 5 encolados",
-      "stdin": "{\"op\":\"wake-plan\",\"waiting\":5,\"enqueued\":5}\n",
+      "key": "error-wait-finished-without-ids",
+      "name": "wait-finished needs ids",
+      "stdin": "pool 2\nsubmit 1 fib=1\nwait-finished\n",
       "expect": {
-        "stdout_equals": "{\"notify\":5,\"runnable\":5,\"stillWaiting\":0}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-09",
-      "name": "Plan de despertar con 10 esperando y 3 encolados",
-      "stdin": "{\"op\":\"wake-plan\",\"waiting\":10,\"enqueued\":3}\n",
-      "expect": {
-        "stdout_equals": "{\"notify\":3,\"runnable\":3,\"stillWaiting\":7}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-10",
-      "name": "Plan de despertar con 3 esperando y 10 encolados",
-      "stdin": "{\"op\":\"wake-plan\",\"waiting\":3,\"enqueued\":10}\n",
-      "expect": {
-        "stdout_equals": "{\"notify\":3,\"runnable\":3,\"stillWaiting\":0}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "Plan de despertar con 8 esperando y 4 encolados",
-      "stdin": "{\"op\":\"wake-plan\",\"waiting\":8,\"enqueued\":4}\n",
-      "expect": {
-        "stdout_equals": "{\"notify\":4,\"runnable\":4,\"stillWaiting\":4}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "Plan de despertar con 4 esperando y 8 encolados",
-      "stdin": "{\"op\":\"wake-plan\",\"waiting\":4,\"enqueued\":8}\n",
-      "expect": {
-        "stdout_equals": "{\"notify\":4,\"runnable\":4,\"stillWaiting\":0}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "Plan de despertar con 15 esperando y 7 encolados",
-      "stdin": "{\"op\":\"wake-plan\",\"waiting\":15,\"enqueued\":7}\n",
-      "expect": {
-        "stdout_equals": "{\"notify\":7,\"runnable\":7,\"stillWaiting\":8}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "Plan de despertar con 20 esperando y 20 encolados",
-      "stdin": "{\"op\":\"wake-plan\",\"waiting\":20,\"enqueued\":20}\n",
-      "expect": {
-        "stdout_equals": "{\"notify\":20,\"runnable\":20,\"stillWaiting\":0}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "Plan de despertar con 50 esperando y 10 encolados",
-      "stdin": "{\"op\":\"wake-plan\",\"waiting\":50,\"enqueued\":10}\n",
-      "expect": {
-        "stdout_equals": "{\"notify\":10,\"runnable\":10,\"stillWaiting\":40}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "Plan de despertar con 12 esperando y 18 encolados",
-      "stdin": "{\"op\":\"wake-plan\",\"waiting\":12,\"enqueued\":18}\n",
-      "expect": {
-        "stdout_equals": "{\"notify\":12,\"runnable\":12,\"stillWaiting\":0}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "Plan de despertar con 100 esperando y 25 encolados",
-      "stdin": "{\"op\":\"wake-plan\",\"waiting\":100,\"enqueued\":25}\n",
-      "expect": {
-        "stdout_equals": "{\"notify\":25,\"runnable\":25,\"stillWaiting\":75}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "Plan de despertar con 1 esperando y 0 encolados",
-      "stdin": "{\"op\":\"wake-plan\",\"waiting\":1,\"enqueued\":0}\n",
-      "expect": {
-        "stdout_equals": "{\"notify\":0,\"runnable\":0,\"stillWaiting\":1}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza valores negativos",
-      "stdin": "{\"op\":\"wake-plan\",\"waiting\":-1,\"enqueued\":2}\n",
-      "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": "error: line 3:",
         "exit_code": 1
       }
     },
     {
-      "key": "case-20",
-      "name": "rechaza falta de enqueued",
-      "stdin": "{\"op\":\"wake-plan\",\"waiting\":5}\n",
+      "key": "error-wait-finished-before-submit",
+      "name": "wait-finished on an id submitted later",
+      "stdin": "pool 2\nwait-finished 3\nsubmit 3 fib=1\n",
       "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"wake-plan\",",
-      "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": "error: line 2:",
         "exit_code": 1
       }
     }

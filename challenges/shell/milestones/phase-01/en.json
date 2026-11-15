@@ -1,4 +1,4 @@
 {
   "title": "The minimal loop",
-  "description": "Read a line, run a binary and wait for it to finish. Your first child process."
+  "description": "Read a script line by line, run real programs with fork and exec, and propagate their exit status."
 }

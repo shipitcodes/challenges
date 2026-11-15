@@ -1,0 +1,7 @@
+{
+  "env": {
+    "go": "https://pkg.go.dev/os#LookupEnv",
+    "python": "https://docs.python.org/3/library/os.html#os.environ",
+    "rust": "https://doc.rust-lang.org/std/env/fn.var.html"
+  }
+}

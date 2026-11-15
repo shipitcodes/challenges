@@ -1,95 +1,146 @@
-## Minimal HTTP response
+## Your first response
 
-In this stage you will construct a complete HTTP/1.1 response from its core building blocks: status code, headers, and body. You will learn how an HTTP response travels across the network as raw text.
+In this project you build a real HTTP/1.1 server: a program that listens on a TCP port, reads the bytes a client sends, and answers with bytes that curl or your browser understand. No frameworks and no HTTP library from your language: just sockets.
 
-### Mental Model: Anatomy of an HTTP Response
+In this first stage the server does not look at what it is asked yet. It always answers the same thing, but it does so with the exact bytes of an HTTP response and survives several clients in a row.
 
-An HTTP response is a structured text sequence divided into three parts separated by **CRLF** (`\r\n`):
+### Where you start
+
+The starter already has three pieces:
+
+- your program (`main.py`, `main.go`, `src/main.rs`, or `main.c`), which for now only reads the `--port N` and `--directory DIR` options and exits with `error: implementa el servidor HTTP…`;
+- the test harness in `harness/`, which you must not modify;
+- `shipcode.yml`, with the `build` command (if your language compiles) and the `run` command that executes each test.
+
+The tests do not write to your server's standard input or read its output. Each test gives the harness a **scenario**; the harness starts your server with `--port N --directory DIR` on a free port, connects as a client, sends bytes, and records what it receives. The starter README documents every scenario command and the transcript format. Because the starter does not listen yet, **every test fails on purpose** at first, with a message like this on stderr:
 
 ```text
-HTTP/1.1 <status> <reason>
-        <-- Status line
-<Header-Name>: <value>
-           <-- Headers
-Content-Length: <length_in_bytes>
- <-- Mandatory length
-
-                                 <-- Mandatory empty line separator
-<message_body>                       <-- Body (optional)
+error: implementa el servidor HTTP: escucha en 127.0.0.1:41234
+error: el servidor terminó (código 1) antes de aceptar conexiones en 127.0.0.1:41234
 ```
 
-### Your Goal in this Stage
+(“implement the HTTP server: listen on …” and “the server exited with status 1 before accepting connections on …”.) `--directory` is not used yet: it is the folder you will serve in the static files stage. Accept it from now on because the harness always passes it.
 
-Your program must read a JSON object from **stdin** with the operation `"respond"` and print a compact JSON object to **stdout** containing the raw HTTP response string in the `"raw"` field.
+### Mental model: one socket that listens, many that talk
 
-#### Input Format
+A TCP server uses two kinds of socket. The **listening socket** is created once: you attach it to an address with [bind](ref:bind "Attaches the socket to a local IP address and port"), make it wait with [listen](ref:listen "Marks the socket as passive: the system accepts connections and queues them"), and ask it for each new connection with [accept](ref:accept "Takes the next connection from the queue and returns a new socket to talk to that client"). Each `accept` returns a different **connection socket**: you read the request from it, write the response, and close it. The listening socket stays open and you call `accept` again.
 
-```json
-{
-  "op": "respond",
-  "status": 200,
-  "body": "hello",
-  "headers": { "Content-Type": "text/plain" }
-}
+```mermaid
+---
+title: Server life cycle in stage 1
+---
+flowchart TD
+  create["socket"] --> reuse["SO_REUSEADDR"]
+  reuse --> bind["bind 127.0.0.1:N"]
+  bind --> listen["listen"]
+  listen --> accept["accept"]
+  accept --> read["read until the blank line or the close"]
+  read -->|"a request arrived"| write["write the response"]
+  read -->|"the client closed without sending"| close["close the connection"]
+  write --> close
+  close --> accept
 ```
 
-- `op`: Must be exactly `"respond"`.
-- `status` (integer): The HTTP status code (e.g. 200, 404).
-- `body` (string): The response body content.
-- `headers` (object): Key-value pairs for additional HTTP headers.
+While you serve one client, the operating system already accepts and queues the next ones (the queue that `listen` configures). That is why a server that serves one client at a time works in this stage: the second client waits in the queue until you call `accept` again.
 
-#### Output Format
+### What a request is, for now
 
-```json
-{
-  "raw": "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 5\r\nConnection: close\r\n\r\nhello"
-}
+[HTTP/1.1](https://www.rfc-editor.org/rfc/rfc9112 "RFC 9112: the syntax of HTTP/1.1 messages") is text with lines that end in CRLF (`\r\n`). A request without a body ends with an empty line, that is, with the four bytes `\r\n\r\n`:
+
+```text
+GET / HTTP/1.1\r\n
+Host: localhost\r\n
+Connection: close\r\n
+\r\n
 ```
 
-### Step-by-Step Implementation Guide
+In this stage you do not need to understand those lines: read from the socket until you find `\r\n\r\n` or until the client closes. The tests in this stage send each request in a single write, so one read usually works, but TCP does not guarantee it; in the “Requests in pieces” stage they will arrive fragmented and your read loop will have to join them.
 
-1. **Read and validate input**: Parse JSON from stdin. If the JSON is invalid or if `op` is not `"respond"`, output a diagnostic message containing `error` to stderr and exit with status 1.
-2. **Map the status code to its standard reason phrase**: If the status code is not supported, write an `error` to stderr and exit with status 1:
-   - `200` -> `"OK"`
-   - `201` -> `"Created"`
-   - `204` -> `"No Content"`
-   - `301` -> `"Moved Permanently"`
-   - `302` -> `"Found"`
-   - `400` -> `"Bad Request"`
-   - `403` -> `"Forbidden"`
-   - `404` -> `"Not Found"`
-   - `405` -> `"Method Not Allowed"`
-   - `500` -> `"Internal Server Error"`
-   - `503` -> `"Service Unavailable"`
-3. **Calculate `Content-Length` in bytes**: Measure the length of `body` in **UTF-8 bytes**. Note that multi-byte characters like accented letters or emojis take more than 1 byte (e.g. `¡Éxito!` has 7 characters but 9 bytes).
-4. **Prepare headers**:
-   - Include all key-value pairs from `headers`.
-   - Add `Content-Length: <bytes>`.
-   - If `headers` does not explicitly specify `Connection`, default to `Connection: close`.
-5. **Assemble the raw response**:
-   - Status line: `HTTP/1.1 <status> <reason>\r\n`
-   - Headers: each on its own line ending with `\r\n`.
-   - An extra empty line (`\r\n`) separating headers from the body.
-   - The content of `body`.
-6. **Print the final JSON**: Emit `{"raw": "<raw_response_string>"}` to stdout followed by a newline.
+### This stage's contract
 
-### Common Pitfalls to Avoid
+1. Listen on `127.0.0.1` and on the port from `--port`. Never use a fixed port: tests run in parallel.
+2. Enable `SO_REUSEADDR` on the listening socket **before** `bind`. When a connection closes, the system keeps it around for a while in the TIME_WAIT state; without this option, restarting the server on the same port fails with “address already in use”. In Go (`net.Listen`) and Rust (`TcpListener::bind`) the standard library already enables it; in Python and C you do it yourself with [setsockopt](ref:reuseaddr "Changes a socket option; SO_REUSEADDR lets you reuse a port that has connections in TIME_WAIT").
+3. Serve connections in an infinite loop. For each one, read until `\r\n\r\n` or until a read returns 0 bytes (the client closed).
+4. If the client closed without sending a request, close the connection without answering and move on to the next one. The harness does exactly that at the beginning: it opens a connection to check that you are listening and closes it without sending anything.
+5. If a request arrived, any request, answer exactly these bytes and close the connection:
 
-- **Using `\n` instead of `\r\n`**: The HTTP protocol strictly requires CRLF carriage returns.
-- **Counting characters instead of bytes**: Using character length on UTF-8 strings produces incorrect `Content-Length`.
-- **Forgetting the trailing separator line**: There must always be a double CRLF (`\r\n\r\n`) between headers and body.
+```text
+HTTP/1.1 200 OK\r\n
+Content-Type: text/plain; charset=utf-8\r\n
+Content-Length: 14\r\n
+Connection: close\r\n
+\r\n
+Hello, world!\n
+```
 
-### Acceptance Criteria
+The first line is the **status line**: version, code, and reason phrase. Then come the headers, each with its CRLF, an empty line, and the **body**: `Hello, world!` followed by a newline, 14 bytes. `Content-Length` says how many body bytes follow; `Connection: close` announces that you will close the connection after the response. The project sends neither `Date` nor `Server`: that keeps transcripts deterministic (a production server should send `Date`, as [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110#section-6.6.1 "HTTP semantics: a server with a clock must send Date") requires).
 
-- ✅ Status line uses HTTP/1.1 and the standard reason phrase.
-- ✅ `Content-Length` matches the exact byte count of the body.
-- ✅ Defaults to `Connection: close` when no connection header is given.
-- ✅ Unknown status codes or invalid operations produce `error` on stderr and exit code 1.
+For now every request gets this response, whatever its method or path. The tests only use `GET /`, which will keep returning exactly this until the end of the project.
 
-## Starting and checking progress
+### What a test looks like
 
-Open your language starter’s README. From its root, execute the `build` command in `shipcode.yml` if present, then `run`. The scaffold is intentionally unfinished and initially reports missing implementation. After developing this stage, run `shipcode test`; preserve earlier stages’ behavior and use `shipcode submit` after passing.
+Scenario (`recv a eof` reads until your server closes the connection):
 
-You may use a JSON library for the input/output envelope, but not to implement the project’s algorithm. If your language has no built-in JSON support, document the dependency and update the shipcode.yml build command; verify installation in a clean directory.
+```text
+start
+connect a
+send a "GET / HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n"
+recv a eof
+```
 
-Snippets using `Math`, `.shift()`, or similar notation illustrate algorithm ideas; they do not require JavaScript. Adapt them to your language. A byte is not always a character: count bytes in binary formats and specify the encoding.
+Expected transcript:
+
+```text
+server start
+a connect
+a > GET / HTTP/1.1\r\n
+a > Host: localhost\r\n
+a > Connection: close\r\n
+a > \r\n
+a < HTTP/1.1 200 OK\r\n
+a < Content-Type: text/plain; charset=utf-8\r\n
+a < Content-Length: 14\r\n
+a < Connection: close\r\n
+a < \r\n
+a < Hello, world!\n
+a eof
+```
+
+`a >` lines are what the client sent and `a <` lines what it received; every real `\n` ends a transcript line. `a eof` means your server closed the connection. The restart test uses `stop` and `start`: the harness stops your server with SIGTERM and starts it again **on the same port**.
+
+### Implementation hints
+
+- Create the listening socket once, outside the loop. Only `accept`, the read, the write, and closing that connection go inside the loop.
+- Keep what you read in a byte buffer and search for `\r\n\r\n` in the whole buffer, not just in the last fragment.
+- A read that returns 0 bytes means the client closed its side. It is not an error: close and go back to `accept`.
+- Write the whole response. A single write call may send fewer bytes than requested; use the variant that sends everything (`sendall`, `write_all`) or repeat until done. In Go, `conn.Write` already writes everything or returns an error.
+- An error while serving a client (for example, it closes in the middle of your write) must not end the server: close that connection and continue.
+- In C, the starter ignores `SIGPIPE`; that way writing to a socket that is already closed returns `EPIPE` instead of killing the process.
+
+### How to test locally
+
+Start your server and talk to it with curl:
+
+```sh
+curl -i http://127.0.0.1:8080/
+```
+
+To replay an exact test, save its scenario to a file and run the `run` command from `shipcode.yml` with that file on stdin (the README has the command for your language). Then use `shipcode test`; once it passes, `shipcode submit`.
+
+### When something fails
+
+- **`el servidor terminó (código 1) antes de aceptar conexiones`** (the server exited before accepting connections): your program exited before listening. Check stderr: whatever your server printed shows up there.
+- **`el servidor no aceptó conexiones … en 10000 ms`** (the server did not accept connections within 10000 ms): you are listening on another address or port. Use `127.0.0.1` and the value of `--port`.
+- **`a timeout` with no response**: your server is still waiting for bytes. Do you search for `\r\n\r\n` in everything you read? Do you answer when you find it?
+- **`a timeout` after the response**: you did not close the connection, so the client never sees `eof`.
+- **The second connection, or the one after a silent client, fails**: your server ended or got stuck after the first client; serve in a loop and handle the 0-byte read.
+- **The restart test says “activa SO_REUSEADDR”** (enable SO_REUSEADDR): enable the option before `bind`.
+- **One-byte differences**: `\n` instead of `\r\n`, one header too many, or a `Content-Length` that does not match the body.
+
+### Acceptance criteria
+
+- `GET /` gets exactly the response above and then your server closes the connection.
+- Three consecutive clients get the same response without restarting the server.
+- A client that connects and closes without sending anything does not prevent serving the next one.
+- A second client that connected early waits its turn and gets its response.
+- After `stop` and `start`, the server listens again on the same port (SO_REUSEADDR).

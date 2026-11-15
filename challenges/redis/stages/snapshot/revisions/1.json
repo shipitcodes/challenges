@@ -1,0 +1,195 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Persistent snapshot representative case",
+      "stdin": "{\"op\":\"snapshot\",\"nowMs\":100,\"entries\":[[\"b\",\"2\",null],[\"a\",\"1\",200]]}\n",
+      "expect": {
+        "stdout_equals": "{\"records\":[[\"a\",\"1\",200],[\"b\",\"2\",null]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "filtra entradas ya expiradas",
+      "stdin": "{\"op\":\"snapshot\",\"nowMs\":500,\"entries\":[[\"expirada\",\"val1\",400],[\"vigente\",\"val2\",600]]}\n",
+      "expect": {
+        "stdout_equals": "{\"records\":[[\"vigente\",\"val2\",600]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "clave que expira en nowMs exacto se descarta",
+      "stdin": "{\"op\":\"snapshot\",\"nowMs\":1000,\"entries\":[[\"exact\",\"v\",1000]]}\n",
+      "expect": {
+        "stdout_equals": "{\"records\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "orden lexicográfico de registros por clave",
+      "stdin": "{\"op\":\"snapshot\",\"nowMs\":100,\"entries\":[[\"z\",\"3\",null],[\"a\",\"1\",null],[\"m\",\"2\",null]]}\n",
+      "expect": {
+        "stdout_equals": "{\"records\":[[\"a\",\"1\",null],[\"m\",\"2\",null],[\"z\",\"3\",null]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "todas las claves expiradas",
+      "stdin": "{\"op\":\"snapshot\",\"nowMs\":2000,\"entries\":[[\"k1\",\"v1\",1000],[\"k2\",\"v2\",1500]]}\n",
+      "expect": {
+        "stdout_equals": "{\"records\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "lista de entradas vacía",
+      "stdin": "{\"op\":\"snapshot\",\"nowMs\":100,\"entries\":[]}\n",
+      "expect": {
+        "stdout_equals": "{\"records\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "múltiples claves persistentes sin ttl",
+      "stdin": "{\"op\":\"snapshot\",\"nowMs\":10000,\"entries\":[[\"x\",\"uno\",null],[\"y\",\"dos\",null]]}\n",
+      "expect": {
+        "stdout_equals": "{\"records\":[[\"x\",\"uno\",null],[\"y\",\"dos\",null]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "valores con espacios y caracteres especiales",
+      "stdin": "{\"op\":\"snapshot\",\"nowMs\":50,\"entries\":[[\"saludo\",\"hola mundo con espacios\",null]]}\n",
+      "expect": {
+        "stdout_equals": "{\"records\":[[\"saludo\",\"hola mundo con espacios\",null]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "valores con cadenas vacías",
+      "stdin": "{\"op\":\"snapshot\",\"nowMs\":100,\"entries\":[[\"vacio\",\"\",null]]}\n",
+      "expect": {
+        "stdout_equals": "{\"records\":[[\"vacio\",\"\",null]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "claves con prefijos numéricos",
+      "stdin": "{\"op\":\"snapshot\",\"nowMs\":100,\"entries\":[[\"10\",\"diez\",null],[\"2\",\"dos\",null],[\"1\",\"uno\",null]]}\n",
+      "expect": {
+        "stdout_equals": "{\"records\":[[\"1\",\"uno\",null],[\"10\",\"diez\",null],[\"2\",\"dos\",null]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "expiración con marcas de tiempo grandes",
+      "stdin": "{\"op\":\"snapshot\",\"nowMs\":1700000000000,\"entries\":[[\"futuro\",\"ok\",1800000000000],[\"pasado\",\"no\",1600000000000]]}\n",
+      "expect": {
+        "stdout_equals": "{\"records\":[[\"futuro\",\"ok\",1800000000000]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "un solo registro válido",
+      "stdin": "{\"op\":\"snapshot\",\"nowMs\":50,\"entries\":[[\"unico\",\"valor\",100]]}\n",
+      "expect": {
+        "stdout_equals": "{\"records\":[[\"unico\",\"valor\",100]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "preserva mayúsculas y minúsculas en claves ordenadas",
+      "stdin": "{\"op\":\"snapshot\",\"nowMs\":10,\"entries\":[[\"b\",\"lower_b\",null],[\"A\",\"upper_a\",null],[\"a\",\"lower_a\",null]]}\n",
+      "expect": {
+        "stdout_equals": "{\"records\":[[\"A\",\"upper_a\",null],[\"a\",\"lower_a\",null],[\"b\",\"lower_b\",null]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "cinco registros con mezcla de persistencia y expiración",
+      "stdin": "{\"op\":\"snapshot\",\"nowMs\":150,\"entries\":[[\"e1\",\"v\",100],[\"p1\",\"v\",null],[\"e2\",\"v\",200],[\"e3\",\"v\",150],[\"p2\",\"v\",null]]}\n",
+      "expect": {
+        "stdout_equals": "{\"records\":[[\"e2\",\"v\",200],[\"p1\",\"v\",null],[\"p2\",\"v\",null]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "claves con dos puntos y nombres estructurados",
+      "stdin": "{\"op\":\"snapshot\",\"nowMs\":10,\"entries\":[[\"user:2\",\"bob\",null],[\"user:1\",\"alice\",null]]}\n",
+      "expect": {
+        "stdout_equals": "{\"records\":[[\"user:1\",\"alice\",null],[\"user:2\",\"bob\",null]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "valores con caracteres numéricos",
+      "stdin": "{\"op\":\"snapshot\",\"nowMs\":100,\"entries\":[[\"contador\",\"42\",null]]}\n",
+      "expect": {
+        "stdout_equals": "{\"records\":[[\"contador\",\"42\",null]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "nowMs en 0 preserva claves con expiración positiva",
+      "stdin": "{\"op\":\"snapshot\",\"nowMs\":0,\"entries\":[[\"k\",\"v\",1]]}\n",
+      "expect": {
+        "stdout_equals": "{\"records\":[[\"k\",\"v\",1]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "instantánea con valores unicode",
+      "stdin": "{\"op\":\"snapshot\",\"nowMs\":50,\"entries\":[[\"estrella\",\"⭐\",null]]}\n",
+      "expect": {
+        "stdout_equals": "{\"records\":[[\"estrella\",\"⭐\",null]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza JSON malformado",
+      "stdin": "{\"op\":\"snapshot\",\"nowMs\":100,",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza entries si no es lista",
+      "stdin": "{\"op\":\"snapshot\",\"nowMs\":100,\"entries\":\"invalid\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza tupla de registro incompleta",
+      "stdin": "{\"op\":\"snapshot\",\"nowMs\":100,\"entries\":[[\"k\",\"v\"]]}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}

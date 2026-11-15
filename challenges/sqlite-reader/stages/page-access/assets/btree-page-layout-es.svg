@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="t d">
+  <title id="t">Estructura de una página de B-tree</title>
+  <desc id="d">Una página contiene la cabecera de B-tree, el arreglo de punteros que crece hacia adelante, espacio sin asignar, el área de contenido que crece hacia atrás y los bytes reservados al final. La página 1 empieza con la cabecera de 100 bytes del archivo.</desc>
+  <style>
+    text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #e6e8eb; font-size: 13px; }
+    .small { font-size: 11px; fill: #aab2bd; }
+    .box { stroke: #8b95a3; stroke-width: 1.2; }
+  </style>
+  <rect x="0" y="0" width="760" height="230" fill="#0a0b0c"/>
+  <text x="20" y="28">página N  ·  empieza en el byte (N - 1) × tamaño de página</text>
+  <rect class="box" x="20" y="50" width="80" height="70" fill="#3a2f55"/>
+  <text x="28" y="80">cabecera</text>
+  <text x="28" y="98">archivo</text>
+  <text class="small" x="24" y="140">100 bytes</text>
+  <text class="small" x="24" y="155">(pág. 1)</text>
+  <rect class="box" x="100" y="50" width="100" height="70" fill="#1f4e5f"/>
+  <text x="108" y="80">cabecera</text>
+  <text x="108" y="98">b-tree</text>
+  <text class="small" x="104" y="140">8 bytes (hoja)</text>
+  <text class="small" x="104" y="155">12 (interior)</text>
+  <rect class="box" x="200" y="50" width="140" height="70" fill="#22563b"/>
+  <text x="208" y="80">punteros a</text>
+  <text x="208" y="98">celdas →</text>
+  <text class="small" x="204" y="140">2 bytes por celda</text>
+  <text class="small" x="204" y="155">en orden de clave</text>
+  <rect class="box" x="340" y="50" width="140" height="70" fill="#15181c"/>
+  <text x="352" y="88">sin asignar</text>
+  <rect class="box" x="480" y="50" width="200" height="70" fill="#5a4320"/>
+  <text x="488" y="80">← área de</text>
+  <text x="488" y="98">contenido</text>
+  <text class="small" x="484" y="140">desde "cell content area"</text>
+  <text class="small" x="484" y="155">con bloques libres</text>
+  <rect class="box" x="680" y="50" width="60" height="70" fill="#4a2228"/>
+  <text x="688" y="88">rsv</text>
+  <text class="small" x="686" y="140">bytes</text>
+  <text class="small" x="686" y="155">reserv.</text>
+  <text class="small" x="20" y="195">Los punteros son offsets desde el inicio de la página (también en la página 1).</text>
+  <text class="small" x="20" y="213">Tamaño útil = tamaño de página - bytes reservados. Las celdas se escriben desde el final hacia atrás.</text>
+</svg>

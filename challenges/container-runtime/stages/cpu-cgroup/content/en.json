@@ -1,27 +1,14 @@
 {
   "title": "CPU limit",
-  "summary": "Convert a relative quota into cpu.max and define behaviour when exhausted.",
+  "summary": "Turn --cpu into cpu.max and watch the quota throttle the container instead of killing it.",
   "testLabels": {
-    "representative-case": "CPU cgroup limit representative case",
-    "case-02": "Writing to cpu.max and cgroup.procs pseudo-files with quota calculation",
-    "case-03": "Writing to cpu.max and cgroup.procs pseudo-files with quota calculation",
-    "case-04": "Writing to cpu.max and cgroup.procs pseudo-files with quota calculation",
-    "case-05": "Writing to cpu.max and cgroup.procs pseudo-files with quota calculation",
-    "case-06": "Writing to cpu.max and cgroup.procs pseudo-files with quota calculation",
-    "case-07": "Writing to cpu.max and cgroup.procs pseudo-files with quota calculation",
-    "case-08": "Writing to cpu.max and cgroup.procs pseudo-files with quota calculation",
-    "case-09": "Writing to cpu.max and cgroup.procs pseudo-files with quota calculation",
-    "case-10": "Writing to cpu.max and cgroup.procs pseudo-files with quota calculation",
-    "case-11": "Writing to cpu.max and cgroup.procs pseudo-files with quota calculation",
-    "case-12": "Writing to cpu.max and cgroup.procs pseudo-files with quota calculation",
-    "case-13": "Writing to cpu.max and cgroup.procs pseudo-files with quota calculation",
-    "case-14": "Writing to cpu.max and cgroup.procs pseudo-files with quota calculation",
-    "case-15": "Writing to cpu.max and cgroup.procs pseudo-files with quota calculation",
-    "case-16": "Writing to cpu.max and cgroup.procs pseudo-files with quota calculation",
-    "case-17": "Writing to cpu.max and cgroup.procs pseudo-files with quota calculation",
-    "case-18": "Writing to cpu.max and cgroup.procs pseudo-files with quota calculation",
-    "case-19": "Rejects negative quota",
-    "case-20": "Rejects non-positive periodUs",
-    "case-21": "Rejects malformed syntax"
+    "cpu-max-visible": "--cpu 0.5 gives cpu.max = 50000 100000",
+    "cpu-quota-conversion": "CPU counts convert exactly to a quota per 100 000 µs period",
+    "no-quota-by-default": "Without --cpu, cpu.max is max 100000",
+    "quota-throttles": "A busy loop under --cpu 0.1 gets throttled",
+    "no-throttling-without-quota": "The same loop without --cpu is never throttled",
+    "cpu-seen-from-host": "From outside, the container's cgroup has the cpu.max",
+    "combined-limits": "CPU, memory and process limits work together",
+    "rejects-bad-cpu": "Invalid --cpu values exit with 125"
   }
 }

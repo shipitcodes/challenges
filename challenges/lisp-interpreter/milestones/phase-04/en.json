@@ -1,4 +1,4 @@
 {
   "title": "Code that writes code",
-  "description": "Quote, macros, errors with a trace, and a small library."
+  "description": "Quasiquote, macros, a prelude written in Lisp, and errors with a trace."
 }

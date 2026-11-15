@@ -1,0 +1,7 @@
+{
+  "floor": {
+    "cpp": "https://en.cppreference.com/w/cpp/numeric/math/floor",
+    "rust": "https://doc.rust-lang.org/std/primitive.f64.html#method.floor",
+    "ts": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/floor"
+  }
+}

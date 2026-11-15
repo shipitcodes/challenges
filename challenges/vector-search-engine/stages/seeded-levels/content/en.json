@@ -1,0 +1,18 @@
+{
+  "title": "Generate reproducible randomness",
+  "summary": "Implement splitmix64 with 64-bit arithmetic, assign integer levels, and generate deterministic vectors from a seed.",
+  "testLabels": {
+    "splitmix64-seed-zero": "Reproduces the published splitmix64 sequence for seed 0",
+    "splitmix64-wraparound": "Applies 64-bit wraparound",
+    "random-restarts-per-command": "Restarts the generator on every command",
+    "levels-base-four": "Computes levels in base 4",
+    "levels-base-two": "Computes levels in base 2",
+    "levels-respect-cap": "Caps levels with maxLevel",
+    "levels-large-base": "A large base makes high levels rare",
+    "generate-vectors": "Generates vectors from the sequence",
+    "generate-buckets-metadata": "Assigns bucket metadata to generated vectors",
+    "generate-upserts-existing-ids": "Replaces existing ids and respects the dimension",
+    "generate-single-value-range": "With low equal to high every component is the same",
+    "invalid-generator-fields": "Validates random, levels, and generate fields"
+  }
+}

@@ -1,10 +1,18 @@
 {
-  "title": "Consulta y evalúa el índice",
-  "summary": "Navega el grafo con efSearch y compara recall contra la referencia exacta.",
+  "title": "Consulta el índice aproximado",
+  "summary": "Desciende por las capas con haz 1, explora la capa 0 con max(efSearch, k) y reporta cuántas distancias calculó en visited.",
   "testLabels": {
-    "approximate-query": "Consulta el índice aproximado",
-    "exact-mode-preserved": "Conserva el modo exacto",
-    "recall-report": "Mide recall contra k-NN exacto",
-    "requires-index": "Exige un índice vigente"
+    "matches-exact-on-grid": "Con un haz amplio coincide con la búsqueda exacta",
+    "local-minimum-with-small-beam": "Un haz de 1 se detiene en un mínimo local",
+    "visited-counts-every-layer": "visited suma los visitados de cada capa",
+    "beam-width-at-least-k": "La capa 0 usa max(efSearch, k)",
+    "k-larger-than-index": "Con k mayor que el índice devuelve todos los nodos alcanzables",
+    "empty-index": "Un índice vacío responde results 0 visited=0",
+    "large-dataset-visits-few-nodes": "En 1500 vectores calcula muchas menos distancias que un recorrido completo",
+    "small-beam-misses-neighbours": "Con efSearch igual a k se pierden algunos vecinos reales",
+    "requires-current-index": "Exige un índice vigente",
+    "metric-must-match-index": "La métrica de la consulta debe coincidir con la del índice",
+    "invalid-ef-search": "efSearch es obligatorio en modo aproximado e ignorado en exacto",
+    "cosine-approximate": "Busca de forma aproximada en un índice coseno"
   }
 }

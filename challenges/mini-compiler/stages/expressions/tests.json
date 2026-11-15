@@ -1,212 +1,136 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 10000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "Expressions capability contract",
-      "stdin": "{\"op\":\"expressions\",\"fixture\":\"representative\"}\n",
+      "key": "multiplication-binds-tighter",
+      "name": "Groups * before +",
+      "stdin": "ast\nprint 1 + 2 * 3;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"expressions\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "(print (+ 1 (* 2 3)))\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "expressions with minimal fixture",
-      "stdin": "{\"op\":\"expressions\",\"fixture\":\"minimal\"}\n",
+      "key": "left-associativity",
+      "name": "Associates - and / to the left",
+      "stdin": "ast\nprint 10 - 4 - 3;\nprint 100 / 10 / 5;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"expressions\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "(print (- (- 10 4) 3))\n(print (/ (/ 100 10) 5))\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "expressions with empty fixture",
-      "stdin": "{\"op\":\"expressions\",\"fixture\":\"empty\"}\n",
+      "key": "parentheses-override",
+      "name": "Parentheses change grouping and disappear from the tree",
+      "stdin": "ast\nprint (1 + 2) * (3 - (4 + 5));\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"expressions\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "(print (* (+ 1 2) (- 3 (+ 4 5))))\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "expressions with default fixture",
-      "stdin": "{\"op\":\"expressions\",\"fixture\":\"default\"}\n",
+      "key": "unary-operators",
+      "name": "Nests unary - and ! and binds them tighter than *",
+      "stdin": "ast\nprint -x * -(-y);\nprint !!done;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"expressions\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "(print (* (- x) (- (- y))))\n(print (! (! done)))\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "expressions with boundary fixture",
-      "stdin": "{\"op\":\"expressions\",\"fixture\":\"boundary\"}\n",
+      "key": "comparison-below-arithmetic",
+      "name": "Puts comparison below arithmetic and equality below comparison",
+      "stdin": "ast\nprint a + 1 < b * 2 == c >= d;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"expressions\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "(print (== (< (+ a 1) (* b 2)) (>= c d)))\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "expressions with composite fixture",
-      "stdin": "{\"op\":\"expressions\",\"fixture\":\"composite\"}\n",
+      "key": "logical-operators",
+      "name": "Gives && higher precedence than ||",
+      "stdin": "ast\nprint a || b && c || !d;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"expressions\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "(print (|| (|| a (&& b c)) (! d)))\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "expressions with nested fixture",
-      "stdin": "{\"op\":\"expressions\",\"fixture\":\"nested\"}\n",
+      "key": "full-precedence-ladder",
+      "name": "Applies all six binary precedence levels",
+      "stdin": "ast\nprint 1 || 2 && 3 == 4 < 5 + 6 * 7 % 8;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"expressions\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "(print (|| 1 (&& 2 (== 3 (< 4 (+ 5 (% (* 6 7) 8)))))))\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "expressions with sequential fixture",
-      "stdin": "{\"op\":\"expressions\",\"fixture\":\"sequential\"}\n",
+      "key": "expression-statements",
+      "name": "Prints expression statements as (expr ...)",
+      "stdin": "ast\nx;\n42;\ntrue == false;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"expressions\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "(expr x)\n(expr 42)\n(expr (== true false))\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "expressions with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"expressions\",\"fixture\":\"concurrency\"}\n",
+      "key": "empty-program",
+      "name": "An empty program prints nothing",
+      "stdin": "ast\n// nada que imprimir\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"expressions\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "expressions with resilience fixture",
-      "stdin": "{\"op\":\"expressions\",\"fixture\":\"resilience\"}\n",
+      "key": "missing-operand",
+      "name": "Reports a missing operand",
+      "stdin": "ast\nprint 1 + ;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"expressions\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "1:11: error: expected expression, found ';'\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-11",
-      "name": "expressions with large payload fixture",
-      "stdin": "{\"op\":\"expressions\",\"fixture\":\"large-payload\"}\n",
+      "key": "unclosed-parenthesis",
+      "name": "Reports a missing closing parenthesis",
+      "stdin": "ast\nprint (1 + 2;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"expressions\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "1:13: error: expected ')', found ';'\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-12",
-      "name": "expressions with unicode fixture",
-      "stdin": "{\"op\":\"expressions\",\"fixture\":\"unicode\"}\n",
+      "key": "missing-semicolon",
+      "name": "Reports a missing ';' at the next token",
+      "stdin": "ast\nprint 1 + 2\nprint 3;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"expressions\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "2:1: error: expected ';', found 'print'\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-13",
-      "name": "expressions with lower bound fixture",
-      "stdin": "{\"op\":\"expressions\",\"fixture\":\"edge-min\"}\n",
+      "key": "operator-at-statement-start",
+      "name": "Rejects a statement that starts with a binary operator",
+      "stdin": "ast\n* 3;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"expressions\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "1:1: error: expected expression, found '*'\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-14",
-      "name": "expressions with upper bound fixture",
-      "stdin": "{\"op\":\"expressions\",\"fixture\":\"edge-max\"}\n",
+      "key": "lexer-error-in-ast-mode",
+      "name": "Lexical errors also stop the ast mode",
+      "stdin": "ast\nprint 1 # 2;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"expressions\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "expressions with idempotent fixture",
-      "stdin": "{\"op\":\"expressions\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"expressions\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "expressions with isolated fixture",
-      "stdin": "{\"op\":\"expressions\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"expressions\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "expressions with warmup fixture",
-      "stdin": "{\"op\":\"expressions\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"expressions\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "expressions with teardown fixture",
-      "stdin": "{\"op\":\"expressions\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"expressions\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "expressions rejects malformed JSON",
-      "stdin": "{\"op\":\"expressions\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "expressions rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "expressions rejects missing fixture",
-      "stdin": "{\"op\":\"expressions\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "",
+        "stderr_contains": "1:9: error: unexpected character '#'\n",
+        "exit_code": 65
       }
     }
   ]

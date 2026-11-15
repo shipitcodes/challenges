@@ -1,7 +1,8 @@
 {
   "stableKey": "headers",
   "slug": "headers",
-  "position": 4,
+  "position": 3,
   "milestoneKey": "phase-02",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }

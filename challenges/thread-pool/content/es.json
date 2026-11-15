@@ -1,22 +1,27 @@
 {
   "title": "Construye tu propio pool de hilos",
-  "summary": "Construye un pool de hilos desde cero. Coordina colas, mutexes y variables de condición para distribuir trabajo de forma segura y medir su rendimiento.",
+  "summary": "Construye un pool de hilos desde cero. Protege una cola con mutex y variables de condición, aplica contrapresión, propaga errores, apaga sin perder trabajo y roba tareas entre hilos.",
   "overview": [
-    "Proyecto en preparación: estamos completando y verificando el recorrido de implementación y sus pruebas. Las capacidades descritas son el objetivo del proyecto; todavía no está habilitado para comenzar.",
-    "La concurrencia se aprende mal leyendo: hay que verla fallar. Este reto está diseñado para que la veas fallar en un entorno controlado y aprendas a arreglarla con las herramientas correctas.",
-    "Construirás un pool de hilos reutilizable, desde la versión ingenua con un mutex hasta una con robo de trabajo, apagado ordenado y propagación de errores. Y medirás cada versión, porque en concurrencia la intuición miente."
+    "La concurrencia se aprende mal leyendo: hay que verla fallar. En este proyecto cada propiedad tiene un escenario que la delata: si tu pool reparte mal el trabajo, se bloquea; si despierta a quien no debe, deja tareas colgadas; si el apagado pierde trabajo, el reporte lo muestra.",
+    "Construirás un pool de hilos reutilizable y un pequeño intérprete que lo pone a prueba. Tu programa lee por la entrada estándar un guion de tareas (calcular, dormir, esperar o abrir compuertas, fallar, crear subtareas), las ejecuta en hilos de trabajo reales e imprime un reporte determinista. Empiezas con N trabajadores y una cola compartida, y terminas con colas locales y robo de trabajo.",
+    "Las pruebas no aceptan declaraciones: el paralelismo se demuestra con límites de tiempo, el reparto dinámico y el robo con escenarios que solo terminan si tu pool hace lo correcto, y la contrapresión y el apagado con instantáneas exactas de la cola."
   ],
-  "whatYouBuild": "Una librería de pool de hilos lista para usar: cola de tareas protegida por mutex y variable de condición, número configurable de trabajadores, envío de tareas con resultado, apagado ordenado sin perder trabajo, propagación de pánicos o errores y una variante con colas locales y robo de trabajo.",
+  "whatYouBuild": "Un pool de hilos con un número fijo de trabajadores, una cola compartida protegida por mutex y variables de condición, compuertas para coordinar tareas, instantáneas consistentes de su estado (en cola, corriendo, terminadas), una cola acotada que bloquea o rechaza envíos, resultados que se esperan con await, errores y pánicos que llegan a su tarea sin tumbar al pool, apagado ordenado (drenar o cancelar lo pendiente y unir los hilos) y una variante con colas locales, robo de trabajo y un contador de robos. Todo se controla con un guion de tareas por stdin y se comprueba con un reporte exacto por stdout.",
   "whatYouLearn": [
-    "Qué es una condición de carrera y por qué el compilador y la CPU pueden reordenar tu código.",
-    "El uso correcto de mutex y variables de condición: esperar sin quemar CPU y sin perder señales.",
-    "Cómo se apaga un sistema concurrente sin dejar tareas a medias ni hilos colgados.",
-    "A medir concurrencia de verdad: latencia, throughput y contención, no impresiones."
+    "Qué es una condición de carrera y por qué una cola compartida necesita exclusión mutua.",
+    "Qué va dentro de una sección crítica y qué nunca: ejecutar una tarea con el candado tomado congela todo el pool.",
+    "El uso correcto de las variables de condición: esperar sin consumir CPU, revalidar el predicado y despertar a todos los interesados.",
+    "Cómo limitar una cola (bloquear o rechazar) y por qué la contrapresión protege a un servicio bajo carga.",
+    "Cómo entregar resultados y propagar errores o pánicos al consumidor correcto sin perder trabajadores.",
+    "Cómo apagar un sistema concurrente sin dejar tareas a medias ni hilos colgados, y cuándo puede salir un trabajador.",
+    "Cómo funciona el robo de trabajo: el dueño toma su tarea más reciente, el ladrón la más antigua del trabajador más cargado.",
+    "Cómo comprobar afirmaciones concurrentes con escenarios reproducibles en lugar de impresiones: límites de tiempo, instantáneas y contadores."
   ],
-  "whyItMatters": "Casi todo el software que escribes corre sobre un pool de hilos: tu servidor web, tu runtime, tu framework de tareas. Saber cómo está hecho por dentro es la diferencia entre configurar sus parámetros a ciegas y saber por qué tu servicio se degrada bajo carga.",
+  "whyItMatters": "Casi todo el software que escribes corre sobre un pool de hilos: tu servidor web, tu runtime asíncrono, tu framework de tareas. Saber cómo está hecho por dentro es la diferencia entre ajustar sus parámetros a ciegas y entender por qué tu servicio se degrada, se bloquea o pierde trabajo bajo carga.",
   "prerequisites": [
-    "Saber lanzar un hilo en tu lenguaje y compartir datos entre ellos.",
-    "Recomendable haber hecho antes un reto con E/S concurrente (servidor HTTP o Redis).",
-    "La teoría de sincronización se explica con ejemplos que fallan primero."
+    "Programar con soltura en Rust, C++ o Go, incluyendo funciones o closures como valores.",
+    "Saber lanzar un hilo (o una goroutine) en tu lenguaje. La sincronización se explica desde cero, con escenarios que primero fallan.",
+    "Recomendable: haber hecho antes un reto con E/S concurrente (servidor HTTP o Redis).",
+    "Linux o macOS con el compilador de tu track: rustc, un compilador de C++20 o Go 1.22 o posterior."
   ]
 }

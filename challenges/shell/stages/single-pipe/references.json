@@ -1,0 +1,14 @@
+{
+  "create-pipe": {
+    "c": "https://man7.org/linux/man-pages/man2/pipe.2.html",
+    "rust": "https://doc.rust-lang.org/std/io/fn.pipe.html",
+    "go": "https://pkg.go.dev/os#Pipe",
+    "zig": "https://ziglang.org/documentation/0.15.2/std/#std.posix.pipe2"
+  },
+  "duplicate-descriptor": {
+    "c": "https://man7.org/linux/man-pages/man2/dup2.2.html",
+    "rust": "https://doc.rust-lang.org/std/process/struct.Stdio.html",
+    "go": "https://pkg.go.dev/syscall#ProcAttr",
+    "zig": "https://ziglang.org/documentation/0.15.2/std/#std.posix.dup2"
+  }
+}

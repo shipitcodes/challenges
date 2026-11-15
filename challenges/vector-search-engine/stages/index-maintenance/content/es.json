@@ -1,0 +1,16 @@
+{
+  "title": "Borra y filtra sobre el índice",
+  "summary": "Marca los borrados como lápidas que siguen enrutando y aplica filtros después de la búsqueda por haz, aunque queden menos de k resultados.",
+  "testLabels": {
+    "delete-marks-tombstone": "Un nodo borrado queda en el grafo marcado como deleted",
+    "tombstones-never-returned": "Las búsquedas nunca devuelven ids borrados",
+    "tombstones-still-route": "La búsqueda sigue pasando por un nodo borrado",
+    "deleted-entry-point-still-enters": "Un punto de entrada borrado sigue iniciando la búsqueda",
+    "post-filter-may-return-fewer": "El filtro se aplica después del haz y puede dejar menos de k",
+    "filter-and-tombstones-combined": "Combina lápidas y filtros",
+    "all-nodes-deleted": "Con todos los nodos borrados no devuelve nada pero sí visita",
+    "rebuild-clears-tombstones": "Reconstruir elimina las lápidas",
+    "delete-missing-keeps-index": "Un borrado fallido no altera el índice",
+    "large-filtered-search": "Un filtro selectivo en 1500 vectores necesita un haz más amplio"
+  }
+}

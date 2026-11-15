@@ -1,4 +1,4 @@
 {
   "title": "Running it",
-  "description": "Stack virtual machine, call frames, functions and optimisations."
+  "description": "Stack virtual machine, call frames, first-class functions, and measurable optimisations."
 }

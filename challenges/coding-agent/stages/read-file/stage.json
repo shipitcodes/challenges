@@ -1,7 +1,8 @@
 {
   "stableKey": "read-file",
   "slug": "read-file",
-  "position": 3,
+  "position": 4,
   "milestoneKey": "herramientas-del-workspace",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }

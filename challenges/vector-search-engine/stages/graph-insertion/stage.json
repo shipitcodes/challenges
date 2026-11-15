@@ -1,0 +1,7 @@
+{
+  "stableKey": "graph-insertion",
+  "slug": "graph-insertion",
+  "position": 6,
+  "milestoneKey": "graph-construction",
+  "optional": false
+}

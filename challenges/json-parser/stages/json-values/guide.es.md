@@ -1,88 +1,148 @@
-## El contrato del proyecto
+## Tu punto de partida
 
-Tu programa debe leer **un documento JSON por la entrada estándar**. Si es válido, escribe en la salida estándar el mismo valor serializado como JSON compacto y termina con código 0. Si no es válido, no escribas nada en stdout, explica el error en stderr y termina con un código distinto de 0.
+Esta es la primera etapa práctica. Al terminarla tendrás el esqueleto que sostendrá todo el parser: un cursor que recorre la entrada, el manejo del espacio en blanco, los tres literales `null`, `true` y `false`, y errores con mensajes exactos.
 
-El tester ejecuta desde la raíz del proyecto los comandos que declares en `shipcode.yml`:
+## El contrato de entrada y salida
 
-```yaml
-challenge: json-parser
-build: tu-comando-de-build # opcional
-run: tu-comando-de-ejecucion
-```
+Tu programa recibe **un documento JSON completo por stdin**, en UTF-8. No recibe argumentos ni archivos.
 
-No uses el parser JSON de la biblioteca estándar ni una dependencia equivalente. Sí puedes usar sus tipos de datos y un serializador al final: lo que estás construyendo es el análisis léxico y sintáctico.
+- **Documento válido**: escribe su forma canónica en stdout, seguida de un salto de línea (`\n`), y termina con código 0. En esta etapa la forma canónica de un literal es el propio literal: la entrada `true` produce exactamente `true` y un salto de línea.
+- **Documento inválido**: no escribe nada en stdout, escribe una línea en stderr con el formato `error: <mensaje>` y termina con código 1.
 
-## Tu objetivo
+| stdin                    | stdout | stderr                                        | código |
+| ------------------------ | ------ | --------------------------------------------- | ------ |
+| `null`                   | `null` |                                               | 0      |
+| espacio, `true`, espacio | `true` |                                               | 0      |
+| `nul`                    |        | `error: invalid literal`                      | 1      |
+| `null true`              |        | `error: expected end of input, found 't'`     | 1      |
+| (vacío)                  |        | `error: expected a value, found end of input` | 1      |
 
-Construye el cursor que recorrerá toda la entrada y reconoce los literales `null`, `true` y `false`. Esta etapa parece pequeña a propósito: aquí decides cómo representar posición, fin de entrada y errores sin mezclar todavía números o estructuras recursivas.
+Las pruebas de esta etapa revisan stdout completo, el código de salida y que stderr contenga el mensaje con su salto de línea final. En la última etapa añadirás la posición (`error: line 1, column 1: invalid literal`); como el mensaje sigue al final de la línea, estas pruebas seguirán pasando.
 
-## Modelo mental
+## Tu starter
 
-Un parser no pregunta si la entrada _contiene_ una palabra. Consume caracteres desde una posición y solo tiene éxito si reconoce el token completo. Después del valor puede haber espacio en blanco, pero ningún otro carácter.
+La plantilla de tu lenguaje ya hace el trabajo de entrada y salida:
 
-Mantén separadas dos responsabilidades: saltar espacio JSON (solo espacio, tabulador, retorno de carro y salto de línea) y consumir un token exacto. Esa frontera evitará errores cuando lleguen arrays y objetos.
+1. lee todos los bytes de stdin y los decodifica como UTF-8;
+2. llama a `parse`, que debe convertir el texto en tus propios valores;
+3. llama a `canonical`, que debe escribir un valor en forma canónica;
+4. imprime el resultado con un salto de línea, o bien captura el error del proyecto y escribe `error: <mensaje>` en stderr con código 1.
+
+`parse` y `canonical` todavía no hacen nada: lanzan un error `implementa ...`. Por eso **todas las pruebas fallan al principio, a propósito**. El README de la plantilla explica sus archivos.
+
+| Track      | Archivo principal | build (una vez)                                                                   | run                             |
+| ---------- | ----------------- | --------------------------------------------------------------------------------- | ------------------------------- |
+| TypeScript | `src/index.ts`    | (ninguno)                                                                         | `node src/index.ts`             |
+| Python     | `main.py`         | (ninguno)                                                                         | `python3 main.py`               |
+| Go         | `main.go`         | `go build -o .shipcode/json-parser .`                                             | `./.shipcode/json-parser`       |
+| Java       | `src/Main.java`   | `mkdir -p .shipcode/build && javac -encoding UTF-8 -d .shipcode/build src/*.java` | `java -cp .shipcode/build Main` |
+
+Shipcode ejecuta esos mismos comandos, declarados en `shipcode.yml`, desde la raíz del proyecto.
+
+## Modelo mental: un cursor sobre caracteres
+
+Un parser no pregunta si la entrada _contiene_ una palabra. Consume caracteres desde una posición y solo tiene éxito si reconoce el token completo.
+
+Guarda el texto y un **cursor**: el número del carácter que estás leyendo. Te conviene trabajar sobre una lista de [puntos de código](ref:code-points "Cómo obtener los caracteres Unicode de una cadena en tu lenguaje"), es decir, caracteres Unicode, y no sobre bytes ni sobre unidades UTF-16. Así cada carácter ocupa una sola posición, y la columna que calcularás al final saldrá sola:
+
+- Python: un `str` ya se indexa por puntos de código.
+- Go: convierte con `[]rune(texto)`.
+- Java: usa `texto.codePoints().toArray()`.
+- TypeScript: usa `Array.from(texto)`.
 
 ## Palabras nuevas de esta etapa
 
 - **Literal**: un valor que se escribe exactamente como lo define el lenguaje. En JSON son `null`, `true` y `false`.
-- **Cursor**: el número que indica qué carácter estás leyendo. Si el cursor vale 0, estás al principio; cuando coincide con la longitud del texto, llegaste al final.
+- **Cursor**: el índice del carácter actual. Cuando coincide con la longitud del texto, llegaste al final.
 - **Consumir**: comprobar uno o varios caracteres y mover el cursor después de ellos.
-- **Token**: una unidad reconocible del texto, como `true` o `[`. Más adelante combinarás tokens para formar estructuras.
+- **Token**: una unidad reconocible del texto, como `true` o `[`.
+
+## Las reglas de esta etapa
+
+**Espacio en blanco.** JSON solo permite cuatro caracteres de [espacio](https://www.rfc-editor.org/rfc/rfc8259#section-2 "RFC 8259, sección 2: espacio permitido entre tokens"): espacio (U+0020), tabulador (U+0009), salto de línea (U+000A) y retorno de carro (U+000D). Puede aparecer antes y después del valor raíz. Cualquier otro carácter invisible, como el salto de página U+000C, no es espacio.
+
+**Literales.** Si el carácter actual es `t`, `f` o `n`, la palabra que empieza ahí debe ser exactamente `true`, `false` o `null`, según esa letra. Si no lo es, el error es `invalid literal` y se detecta en la **primera letra** de la palabra. Las mayúsculas cuentan: `True` no empieza con `t`, así que su error es otro (ver la tabla).
+
+**Fin del documento.** Después del valor, salta el espacio. Si todavía queda un carácter, el documento tiene contenido sobrante.
+
+## Mensajes de error de esta etapa
+
+| Situación                                  | Mensaje                                | Dónde se detecta               |
+| ------------------------------------------ | -------------------------------------- | ------------------------------ |
+| Se esperaba un valor y la entrada terminó  | `expected a value, found end of input` | al final de la entrada         |
+| Se esperaba un valor y hay otro carácter   | `expected a value, found <c>`          | en ese carácter                |
+| La palabra no es `true`, `false` ni `null` | `invalid literal`                      | en la primera letra            |
+| Quedan caracteres después del valor raíz   | `expected end of input, found <c>`     | en el primer carácter sobrante |
+
+`<c>` describe lo que encontraste, siempre con la misma regla:
+
+- un carácter de control, de U+0000 a U+001F, se escribe como `U+` y cuatro dígitos hexadecimales en mayúsculas: `U+000C`;
+- cualquier otro carácter se escribe completo entre comillas simples, sin escaparlo: `'T'`, `'x'`, `'é'`.
+
+Guarda desde ahora la posición donde detectas cada error. La usarás en la última etapa para calcular línea y columna.
 
 ## Construye una pieza a la vez
 
-1. Guarda el texto de entrada y un cursor que comience en 0.
-2. Crea una operación para mirar el carácter actual sin avanzar. Debe poder responder «fin de entrada» sin fallar.
-3. Crea otra operación para ignorar únicamente los cuatro espacios permitidos por JSON: espacio, tabulador, retorno de carro y salto de línea.
-4. Reconoce primero un solo literal, por ejemplo `null`. Comprueba cada carácter desde el cursor y avanza solo cuando coincida la palabra completa.
-5. Repite la misma idea para `true` y `false`.
-6. Después de leer el valor, ignora espacio final y exige que no quede ningún carácter.
-7. Conecta los errores con stderr y un código de salida distinto de 0.
-
-Este orden evita mezclar lectura, validación y presentación del error en un único bloque difícil de depurar.
+1. Convierte el texto en una lista de caracteres y crea un cursor que empiece en 0.
+2. Crea una operación que mire el carácter actual sin avanzar y que responda «fin de entrada» sin fallar.
+3. Crea otra que salte únicamente los cuatro espacios de JSON.
+4. Reconoce `null`: compara la palabra completa desde el cursor y avanza solo cuando coincida.
+5. Repite la idea para `true` y `false`.
+6. Después del valor, salta el espacio y exige el final del texto.
+7. Lanza tus errores con el tipo de error del starter para que lleguen a stderr con código 1.
+8. Escribe la parte de `canonical` que imprime los tres literales.
 
 ## Sigue el cursor en papel
 
-Para `  true  `, el cursor puede recorrer estas posiciones:
+Para `true` (espacio, `true`, espacio):
 
 - empieza en 0;
-- salta dos espacios y queda en 2;
-- consume cuatro caracteres de `true` y queda en 6;
-- salta los dos espacios finales y queda en 8, justo al final.
+- salta un espacio y queda en 1;
+- reconoce `true` y queda en 5;
+- salta el espacio final y queda en 6, justo al final: éxito.
 
-Haz el mismo ejercicio con `true!`. El cursor se detendrá antes de `!`; eso te permite detectar contenido sobrante en lugar de aceptar accidentalmente un prefijo válido.
+Haz el mismo ejercicio con `truex`. El cursor se detiene en 4, delante de `x`. Como ya no hay espacio que saltar y no llegaste al final, el error es `expected end of input, found 'x'`.
 
 ## Errores comunes
 
-- Usar una búsqueda como «el texto contiene `true`». Eso aceptaría entradas inválidas como `xtrue`.
+- Usar una búsqueda como «el texto contiene `true`». Eso aceptaría `xtrue`.
+- Usar `strip()`, `trim()`, `TrimSpace` o `isspace()`: quitan más caracteres que los cuatro de JSON, incluido U+000C.
 - Aceptar `True` o `NULL`. JSON distingue mayúsculas de minúsculas.
-- Mover el cursor antes de saber que el literal está completo. Un fallo dejaría el estado a medias.
-- Tratar cualquier carácter invisible como espacio. JSON solo permite cuatro.
-- Imprimir el mensaje de error en stdout. Eso mezcla diagnósticos con resultados válidos.
+- Mover el cursor antes de saber que el literal está completo.
+- Imprimir el mensaje de error en stdout o imprimir algo en stdout antes de fallar.
+
+## Cómo probar en tu computadora
+
+Desde la raíz del proyecto, después del `build` si tu lenguaje lo tiene, envía una entrada con `printf` y revisa el código de salida. Ejemplo con Python; cambia `python3 main.py` por el `run` de tu track:
+
+```sh
+printf ' true ' | python3 main.py; echo "exit=$?"
+printf 'truex' | python3 main.py; echo "exit=$?"
+printf '\fnull' | python3 main.py; echo "exit=$?"
+printf '' | python3 main.py; echo "exit=$?"
+```
+
+Cuando todo se comporte como en las tablas, ejecuta `shipcode test`.
 
 ## Cómo depurarlo
 
-Mientras desarrollas, registra temporalmente el cursor, el carácter actual y la operación que intentas. Hazlo en stderr para no alterar stdout. Si un caso falla, pregunta primero: «¿en qué posición esperaba terminar?» y «¿qué carácter quedó sin consumir?». Retira esos mensajes temporales cuando termines.
-
-## Checklist antes de los tests
-
-Comprueba manualmente `null`, `true`, `FALSE`, `nul`, `true!` y una entrada vacía. Para cada caso inválido revisa las tres condiciones: código distinto de 0, stdout vacío y un mensaje con `error` en stderr.
+- **stdout no coincide** aunque el valor sea correcto: revisa que imprimas exactamente un salto de línea al final y nada más.
+- **Falla `form-feed-is-not-whitespace`**: estás saltando más que los cuatro espacios de JSON.
+- **El mensaje casi coincide**: compara letra por letra, incluidas las comillas simples alrededor del carácter.
+- Mientras desarrollas, escribe en stderr el cursor y el carácter actual; retira esos mensajes antes de entregar.
 
 ## Criterios de aceptación
 
-- Los tres literales se aceptan y se escriben en su forma canónica.
-- El espacio permitido antes y después del documento se ignora.
-- Mayúsculas, literales incompletos y contenido sobrante fallan.
-- Un fallo devuelve código distinto de 0 y no contamina stdout.
+- `null` produce `null`.
+- `true` produce `true`.
+- `false` seguido de un salto de línea produce `false`.
+- Los cuatro espacios de JSON alrededor del valor se ignoran.
+- Un documento vacío falla con `expected a value, found end of input`.
+- Un documento que solo tiene espacios falla con el mismo mensaje.
+- `nul` falla con `invalid literal`.
+- `True` falla con `expected a value, found 'T'`.
+- `null true` falla con `expected end of input, found 't'`.
+- `truex` falla con `expected end of input, found 'x'`.
+- Un salto de página antes de `null` falla con `expected a value, found U+000C`.
 
-## Antes de ejecutar
-
-Prueba a mano entradas como `true`, `nul` y `false!`. Cuando el comportamiento sea estable, ejecuta `shipcode test --stage 01-valores`.
-
-## Cómo empezar y comprobar tu avance
-
-Abre el README de la plantilla de tu lenguaje y ejecuta desde su raíz el comando `build` de `shipcode.yml`, si existe, seguido de `run`. La plantilla está incompleta: al principio debe fallar con un diagnóstico de implementación pendiente. Después de desarrollar esta etapa, usa `shipcode test`; conserva los comportamientos de las etapas anteriores y usa `shipcode submit` cuando pasen.
-
-No uses bibliotecas para parsear el documento JSON; ese es el objetivo de este proyecto.
-
-Los fragmentos con `Math`, `.shift()` o notación similar expresan ideas de algoritmo; no requieren JavaScript. Adáptalos a los tipos y bibliotecas de tu lenguaje. Un byte no equivale siempre a un carácter: en formatos binarios cuenta bytes y declara la codificación.
+En todos los errores stdout queda vacío y el código de salida es 1.

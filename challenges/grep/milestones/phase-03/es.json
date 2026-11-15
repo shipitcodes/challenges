@@ -1,4 +1,4 @@
 {
-  "title": "Patrones y recursión",
-  "description": "Clases de caracteres, anclas y búsqueda recursiva por directorios."
+  "title": "Tu propio motor de patrones",
+  "description": "Un matcher propio para la sintaxis básica y la extendida (-E): punto, anclas, corchetes, repetición, alternancia y grupos."
 }

@@ -1,4 +1,4 @@
 {
   "title": "Evaluating",
-  "description": "Environments, variables, arithmetic, conditionals and special forms."
+  "description": "Top-level evaluation and printing, environments, integer and list primitives, conditionals, and assignment."
 }

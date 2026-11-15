@@ -1,212 +1,78 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 20000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "Bloom filter capability contract",
-      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\"representative\"}\n",
+      "key": "full-table-bytes",
+      "name": "the complete table: data, index, Bloom filter and footer",
+      "stdin": "kv data <<'EOF'\nput ant 1\nput bee 22\ndelete cat\nput dog 4444\nEOF\nprintf '7\\000\\000\\000\\001\\003\\000\\000\\000\\001\\000\\000\\000ant1\\001\\003\\000\\000\\000\\002\\000\\000\\000bee22\\002\\003\\000\\000\\000\\000\\000\\000\\000cat\\001\\003\\000\\000\\000\\004\\000\\000\\000dog4444E\\220w\\344\\003\\000\\000\\000ant\\000\\000\\000\\000\\077\\000\\000\\000\\213n\\335\\235\\251\\022m\\216\\026\\011\\315\\336P\\077\\000\\000\\000R\\000\\000\\000\\004\\000\\000\\000\\000\\000\\000\\000LSM1' > want\ncmp -s data/000001.sst want && echo \"000001.sst same\" || echo \"000001.sst different\"\necho \"000001.sst=$(( $(wc -c < data/000001.sst) ))\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\n000001.sst same\n000001.sst=111\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "bloom-filter with minimal fixture",
-      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\"minimal\"}\n",
+      "key": "bloom-negative-skips-table",
+      "name": "a missing key rejected by the filter reads no block",
+      "stdin": "kv data <<'EOF'\nput a 1\nput b 2\nput c 3\nput d 4\nEOF\nkv data <<'EOF'\nget b0\nstat blocks_read\nstat bloom_negatives\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nnot_found\nblocks_read 0\nbloom_negatives 1\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "bloom-filter with empty fixture",
-      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\"empty\"}\n",
+      "key": "false-positive-reads-block",
+      "name": "a false positive costs one block read and still answers not_found",
+      "stdin": "kv data <<'EOF'\nput a 1\nput b 2\nput c 3\nput d 4\nEOF\nkv data <<'EOF'\nget b4\nstat blocks_read\nstat bloom_negatives\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nnot_found\nblocks_read 1\nbloom_negatives 0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "bloom-filter with default fixture",
-      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\"default\"}\n",
+      "key": "present-key-passes-filter",
+      "name": "a present key always passes the filter",
+      "stdin": "kv data <<'EOF'\nput a 1\nput b 2\nput c 3\nput d 4\nEOF\nkv data <<'EOF'\nget a\nget b\nget c\nget d\nstat blocks_read\nstat bloom_negatives\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nvalue 1\nvalue 2\nvalue 3\nvalue 4\nblocks_read 4\nbloom_negatives 0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "bloom-filter with boundary fixture",
-      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\"boundary\"}\n",
+      "key": "tombstones-in-filter",
+      "name": "tombstone keys are added to the filter so deletes are found",
+      "stdin": "kv data <<'EOF'\nput x old\nput p 1\nput q 1\nput r 1\nEOF\nkv data <<'EOF'\ndelete x\nput s 2\nput t 2\nput u 2\nEOF\nkv data <<'EOF'\nget x\nstat blocks_read\nstat bloom_negatives\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nok\nok\nok\nok\nnot_found\nblocks_read 1\nbloom_negatives 0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "bloom-filter with composite fixture",
-      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\"composite\"}\n",
+      "key": "negatives-across-tables",
+      "name": "every table that rejects the key counts one bloom negative",
+      "stdin": "kv data <<'EOF'\nput k1 1\nput k3 3\nput k5 5\nput k7 7\nEOF\nkv data <<'EOF'\nput k2 2\nput k4 4\nput k6 6\nput k8 8\nEOF\nkv data <<'EOF'\nput k1 x\nput k4 x\nput k5 x\nput k9 9\nEOF\nkv data <<'EOF'\nget k10\nstat blocks_read\nstat bloom_negatives\nget k2\nstat blocks_read\nstat bloom_negatives\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nok\nok\nok\nok\nok\nok\nok\nok\nnot_found\nblocks_read 0\nbloom_negatives 3\nvalue 2\nblocks_read 1\nbloom_negatives 4\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "bloom-filter with nested fixture",
-      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\"nested\"}\n",
+      "key": "corrupt-filter-fatal",
+      "name": "a damaged filter block stops startup",
+      "stdin": "kv data <<'EOF'\nput a 1\nput b 2\nput c 3\nput d 4\nEOF\nprintf '\\377' | dd of=data/000001.sst bs=1 seek=69 conv=notrunc 2>/dev/null\nkv data <<'EOF' || echo \"exit=$?\"\nget a\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nexit=1\n",
+        "exit_code": 0,
+        "stderr_contains": "error: corrupt table 000001.sst"
+      }
+    },
+    {
+      "key": "bloom-counter-per-session",
+      "name": "bloom_negatives starts at 0 in every session",
+      "stdin": "kv data <<'EOF'\nput a 1\nput b 2\nput c 3\nput d 4\nEOF\nkv data <<'EOF'\nget b0\nstat bloom_negatives\nEOF\nkv data <<'EOF'\nstat bloom_negatives\nEOF\n",
+      "expect": {
+        "stdout_equals": "ok\nok\nok\nok\nnot_found\nbloom_negatives 1\nbloom_negatives 0\n",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "case-08",
-      "name": "bloom-filter with sequential fixture",
-      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\"sequential\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-09",
-      "name": "bloom-filter with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\"concurrency\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-10",
-      "name": "bloom-filter with resilience fixture",
-      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\"resilience\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "bloom-filter with large payload fixture",
-      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\"large-payload\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "bloom-filter with unicode fixture",
-      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\"unicode\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "bloom-filter with lower bound fixture",
-      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "bloom-filter with upper bound fixture",
-      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "bloom-filter with idempotent fixture",
-      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "bloom-filter with isolated fixture",
-      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "bloom-filter with warmup fixture",
-      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "bloom-filter with teardown fixture",
-      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"bloom-filter\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "bloom-filter rejects malformed JSON",
-      "stdin": "{\"op\":\"bloom-filter\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "bloom-filter rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "bloom-filter rejects missing fixture",
-      "stdin": "{\"op\":\"bloom-filter\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]

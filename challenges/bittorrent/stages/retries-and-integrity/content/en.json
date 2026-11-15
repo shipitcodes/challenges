@@ -1,27 +1,12 @@
 {
   "title": "Retries and integrity",
-  "summary": "Reassign timeouts and corrupt pieces without immediately trusting the same peer.",
+  "summary": "Drop peers that lie, leave or stop answering, and reassign their pending pieces to the others.",
   "testLabels": {
-    "representative-case": "Retries and integrity representative case",
-    "case-02": "Penalizing faulty peer and reassigning to next available candidate",
-    "case-03": "Penalizing faulty peer and reassigning to next available candidate",
-    "case-04": "Penalizing faulty peer and reassigning to next available candidate",
-    "case-05": "Penalizing faulty peer and reassigning to next available candidate",
-    "case-06": "Penalizing faulty peer and reassigning to next available candidate",
-    "case-07": "Penalizing faulty peer and reassigning to next available candidate",
-    "case-08": "Penalizing faulty peer and reassigning to next available candidate",
-    "case-09": "Penalizing faulty peer and reassigning to next available candidate",
-    "case-10": "Penalizing faulty peer and reassigning to next available candidate",
-    "case-11": "Penalizing faulty peer and reassigning to next available candidate",
-    "case-12": "Penalizing faulty peer and reassigning to next available candidate",
-    "case-13": "Penalizing faulty peer and reassigning to next available candidate",
-    "case-14": "Penalizing faulty peer and reassigning to next available candidate",
-    "case-15": "Penalizing faulty peer and reassigning to next available candidate",
-    "case-16": "Penalizing faulty peer and reassigning to next available candidate",
-    "case-17": "Penalizing faulty peer and reassigning to next available candidate",
-    "case-18": "Penalizing faulty peer and reassigning to next available candidate",
-    "case-19": "Rejects negative piece",
-    "case-20": "Rejects request missing failedPeer",
-    "case-21": "Rejects malformed syntax"
+    "corrupt-piece-retried-elsewhere": "Downloads a corrupt piece again from another peer",
+    "peer-disconnects-mid-piece": "Reassigns the work of a peer that disconnects",
+    "reassignment-balances-peers": "Spreads reassigned pieces over the remaining peers",
+    "silent-peer-times-out": "Gives up on a peer silent for 5 seconds",
+    "chained-failures": "Never uses a peer that already failed",
+    "only-source-corrupt": "Fails when no other peer has the corrupt piece"
   }
 }

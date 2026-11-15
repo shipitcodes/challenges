@@ -1,212 +1,90 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 10000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "Restore the worktree capability contract",
-      "stdin": "{\"op\":\"restore-worktree\",\"fixture\":\"representative\"}\n",
+      "key": "restores-modified-file",
+      "name": "undo an edit",
+      "stdin": "export GIT_AUTHOR_NAME='Ada Lovelace' GIT_AUTHOR_EMAIL='ada@example.com' GIT_AUTHOR_DATE='1700000000 +0000'\nexport GIT_COMMITTER_NAME='Ada Lovelace' GIT_COMMITTER_EMAIL='ada@example.com' GIT_COMMITTER_DATE='1700000000 +0000'\nmygit init\nprintf 'draft\\n' > notes.txt\nmkdir -p src/lib\nprintf 'main\\n' > src/main.c\nprintf 'util\\n' > src/lib/util.c\nprintf '#!/bin/sh\\necho run\\n' > run.sh\nchmod +x run.sh\nmygit commit -m 'First' > /dev/null\nexport GIT_AUTHOR_DATE='1700000100 +0000' GIT_COMMITTER_DATE='1700000100 +0000'\nprintf 'final\\n' > notes.txt\nmygit commit -m 'Second' > /dev/null\nprintf 'oops\\n' > notes.txt\nmygit restore notes.txt\ncat notes.txt\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"restore-worktree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\nfinal\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "restore-worktree with minimal fixture",
-      "stdin": "{\"op\":\"restore-worktree\",\"fixture\":\"minimal\"}\n",
+      "key": "restores-deleted-file",
+      "name": "bring back a deleted file",
+      "stdin": "export GIT_AUTHOR_NAME='Ada Lovelace' GIT_AUTHOR_EMAIL='ada@example.com' GIT_AUTHOR_DATE='1700000000 +0000'\nexport GIT_COMMITTER_NAME='Ada Lovelace' GIT_COMMITTER_EMAIL='ada@example.com' GIT_COMMITTER_DATE='1700000000 +0000'\nmygit init\nprintf 'draft\\n' > notes.txt\nmkdir -p src/lib\nprintf 'main\\n' > src/main.c\nprintf 'util\\n' > src/lib/util.c\nprintf '#!/bin/sh\\necho run\\n' > run.sh\nchmod +x run.sh\nmygit commit -m 'First' > /dev/null\nexport GIT_AUTHOR_DATE='1700000100 +0000' GIT_COMMITTER_DATE='1700000100 +0000'\nprintf 'final\\n' > notes.txt\nmygit commit -m 'Second' > /dev/null\nrm notes.txt\nmygit restore notes.txt\ncat notes.txt\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"restore-worktree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\nfinal\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "restore-worktree with empty fixture",
-      "stdin": "{\"op\":\"restore-worktree\",\"fixture\":\"empty\"}\n",
+      "key": "restores-directory",
+      "name": "pathspec naming a directory",
+      "stdin": "export GIT_AUTHOR_NAME='Ada Lovelace' GIT_AUTHOR_EMAIL='ada@example.com' GIT_AUTHOR_DATE='1700000000 +0000'\nexport GIT_COMMITTER_NAME='Ada Lovelace' GIT_COMMITTER_EMAIL='ada@example.com' GIT_COMMITTER_DATE='1700000000 +0000'\nmygit init\nprintf 'draft\\n' > notes.txt\nmkdir -p src/lib\nprintf 'main\\n' > src/main.c\nprintf 'util\\n' > src/lib/util.c\nprintf '#!/bin/sh\\necho run\\n' > run.sh\nchmod +x run.sh\nmygit commit -m 'First' > /dev/null\nexport GIT_AUTHOR_DATE='1700000100 +0000' GIT_COMMITTER_DATE='1700000100 +0000'\nprintf 'final\\n' > notes.txt\nmygit commit -m 'Second' > /dev/null\nrm -r src\nmygit restore src\nfind src | sort\ncat src/lib/util.c\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"restore-worktree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\nsrc\nsrc/lib\nsrc/lib/util.c\nsrc/main.c\nutil\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "restore-worktree with default fixture",
-      "stdin": "{\"op\":\"restore-worktree\",\"fixture\":\"default\"}\n",
+      "key": "restore-dot-keeps-untracked",
+      "name": "restore . restores all, deletes nothing",
+      "stdin": "export GIT_AUTHOR_NAME='Ada Lovelace' GIT_AUTHOR_EMAIL='ada@example.com' GIT_AUTHOR_DATE='1700000000 +0000'\nexport GIT_COMMITTER_NAME='Ada Lovelace' GIT_COMMITTER_EMAIL='ada@example.com' GIT_COMMITTER_DATE='1700000000 +0000'\nmygit init\nprintf 'draft\\n' > notes.txt\nmkdir -p src/lib\nprintf 'main\\n' > src/main.c\nprintf 'util\\n' > src/lib/util.c\nprintf '#!/bin/sh\\necho run\\n' > run.sh\nchmod +x run.sh\nmygit commit -m 'First' > /dev/null\nexport GIT_AUTHOR_DATE='1700000100 +0000' GIT_COMMITTER_DATE='1700000100 +0000'\nprintf 'final\\n' > notes.txt\nmygit commit -m 'Second' > /dev/null\nprintf 'oops\\n' > notes.txt\nrm src/main.c\nprintf 'scratch\\n' > scratch.txt\nmygit restore .\nls\ncat notes.txt src/main.c scratch.txt\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"restore-worktree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\nnotes.txt\nrun.sh\nscratch.txt\nsrc\nfinal\nmain\nscratch\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "restore-worktree with boundary fixture",
-      "stdin": "{\"op\":\"restore-worktree\",\"fixture\":\"boundary\"}\n",
+      "key": "restores-file-modes",
+      "name": "100755 and 100644 come back",
+      "stdin": "export GIT_AUTHOR_NAME='Ada Lovelace' GIT_AUTHOR_EMAIL='ada@example.com' GIT_AUTHOR_DATE='1700000000 +0000'\nexport GIT_COMMITTER_NAME='Ada Lovelace' GIT_COMMITTER_EMAIL='ada@example.com' GIT_COMMITTER_DATE='1700000000 +0000'\nmygit init\nprintf 'draft\\n' > notes.txt\nmkdir -p src/lib\nprintf 'main\\n' > src/main.c\nprintf 'util\\n' > src/lib/util.c\nprintf '#!/bin/sh\\necho run\\n' > run.sh\nchmod +x run.sh\nmygit commit -m 'First' > /dev/null\nexport GIT_AUTHOR_DATE='1700000100 +0000' GIT_COMMITTER_DATE='1700000100 +0000'\nprintf 'final\\n' > notes.txt\nmygit commit -m 'Second' > /dev/null\nchmod -x run.sh\nchmod +x notes.txt\nmygit restore run.sh notes.txt\ntest -x run.sh && echo \"run.sh is executable\"\ntest -x notes.txt || echo \"notes.txt is not executable\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"restore-worktree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "Initialized empty Git repository in .git/\nrun.sh is executable\nnotes.txt is not executable\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "restore-worktree with composite fixture",
-      "stdin": "{\"op\":\"restore-worktree\",\"fixture\":\"composite\"}\n",
+      "key": "unknown-pathspec-changes-nothing",
+      "name": "one bad path aborts all",
+      "stdin": "export GIT_AUTHOR_NAME='Ada Lovelace' GIT_AUTHOR_EMAIL='ada@example.com' GIT_AUTHOR_DATE='1700000000 +0000'\nexport GIT_COMMITTER_NAME='Ada Lovelace' GIT_COMMITTER_EMAIL='ada@example.com' GIT_COMMITTER_DATE='1700000000 +0000'\nmygit init\nprintf 'draft\\n' > notes.txt\nmkdir -p src/lib\nprintf 'main\\n' > src/main.c\nprintf 'util\\n' > src/lib/util.c\nprintf '#!/bin/sh\\necho run\\n' > run.sh\nchmod +x run.sh\nmygit commit -m 'First' > /dev/null\nexport GIT_AUTHOR_DATE='1700000100 +0000' GIT_COMMITTER_DATE='1700000100 +0000'\nprintf 'final\\n' > notes.txt\nmygit commit -m 'Second' > /dev/null\nprintf 'oops\\n' > notes.txt\nmygit restore notes.txt missing.txt || echo \"exit=$?\"\ncat notes.txt\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"restore-worktree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "Initialized empty Git repository in .git/\nexit=1\noops\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
       }
     },
     {
-      "key": "case-07",
-      "name": "restore-worktree with nested fixture",
-      "stdin": "{\"op\":\"restore-worktree\",\"fixture\":\"nested\"}\n",
+      "key": "pathspec-matches-whole-components",
+      "name": "src/l is not src/lib",
+      "stdin": "export GIT_AUTHOR_NAME='Ada Lovelace' GIT_AUTHOR_EMAIL='ada@example.com' GIT_AUTHOR_DATE='1700000000 +0000'\nexport GIT_COMMITTER_NAME='Ada Lovelace' GIT_COMMITTER_EMAIL='ada@example.com' GIT_COMMITTER_DATE='1700000000 +0000'\nmygit init\nprintf 'draft\\n' > notes.txt\nmkdir -p src/lib\nprintf 'main\\n' > src/main.c\nprintf 'util\\n' > src/lib/util.c\nprintf '#!/bin/sh\\necho run\\n' > run.sh\nchmod +x run.sh\nmygit commit -m 'First' > /dev/null\nexport GIT_AUTHOR_DATE='1700000100 +0000' GIT_COMMITTER_DATE='1700000100 +0000'\nprintf 'final\\n' > notes.txt\nmygit commit -m 'Second' > /dev/null\nrm src/lib/util.c\nmygit restore src/l || echo \"exit=$?\"\ntest -f src/lib/util.c || echo \"util.c still missing\"\nmygit restore src/lib/\ncat src/lib/util.c\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"restore-worktree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "Initialized empty Git repository in .git/\nexit=1\nutil.c still missing\nutil\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
       }
     },
     {
-      "key": "case-08",
-      "name": "restore-worktree with sequential fixture",
-      "stdin": "{\"op\":\"restore-worktree\",\"fixture\":\"sequential\"}\n",
+      "key": "no-commit-fails",
+      "name": "nothing to restore from",
+      "stdin": "mygit init\nprintf 'x\\n' > x.txt\nmygit restore x.txt || echo \"exit=$?\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"restore-worktree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "Initialized empty Git repository in .git/\nexit=1\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
       }
     },
     {
-      "key": "case-09",
-      "name": "restore-worktree with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"restore-worktree\",\"fixture\":\"concurrency\"}\n",
+      "key": "pathspec-is-required",
+      "name": "no paths",
+      "stdin": "export GIT_AUTHOR_NAME='Ada Lovelace' GIT_AUTHOR_EMAIL='ada@example.com' GIT_AUTHOR_DATE='1700000000 +0000'\nexport GIT_COMMITTER_NAME='Ada Lovelace' GIT_COMMITTER_EMAIL='ada@example.com' GIT_COMMITTER_DATE='1700000000 +0000'\nmygit init\nprintf 'draft\\n' > notes.txt\nmkdir -p src/lib\nprintf 'main\\n' > src/main.c\nprintf 'util\\n' > src/lib/util.c\nprintf '#!/bin/sh\\necho run\\n' > run.sh\nchmod +x run.sh\nmygit commit -m 'First' > /dev/null\nexport GIT_AUTHOR_DATE='1700000100 +0000' GIT_COMMITTER_DATE='1700000100 +0000'\nprintf 'final\\n' > notes.txt\nmygit commit -m 'Second' > /dev/null\nmygit restore || echo \"exit=$?\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"restore-worktree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-10",
-      "name": "restore-worktree with resilience fixture",
-      "stdin": "{\"op\":\"restore-worktree\",\"fixture\":\"resilience\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"restore-worktree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "restore-worktree with large payload fixture",
-      "stdin": "{\"op\":\"restore-worktree\",\"fixture\":\"large-payload\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"restore-worktree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "restore-worktree with unicode fixture",
-      "stdin": "{\"op\":\"restore-worktree\",\"fixture\":\"unicode\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"restore-worktree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "restore-worktree with lower bound fixture",
-      "stdin": "{\"op\":\"restore-worktree\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"restore-worktree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "restore-worktree with upper bound fixture",
-      "stdin": "{\"op\":\"restore-worktree\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"restore-worktree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "restore-worktree with idempotent fixture",
-      "stdin": "{\"op\":\"restore-worktree\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"restore-worktree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "restore-worktree with isolated fixture",
-      "stdin": "{\"op\":\"restore-worktree\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"restore-worktree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "restore-worktree with warmup fixture",
-      "stdin": "{\"op\":\"restore-worktree\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"restore-worktree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "restore-worktree with teardown fixture",
-      "stdin": "{\"op\":\"restore-worktree\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"restore-worktree\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "restore-worktree rejects malformed JSON",
-      "stdin": "{\"op\":\"restore-worktree\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "restore-worktree rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "restore-worktree rejects missing fixture",
-      "stdin": "{\"op\":\"restore-worktree\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "Initialized empty Git repository in .git/\nexit=1\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
       }
     }
   ]

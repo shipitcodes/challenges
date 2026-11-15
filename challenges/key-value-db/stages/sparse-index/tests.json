@@ -1,212 +1,105 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 20000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "Sparse index capability contract",
-      "stdin": "{\"op\":\"sparse-index\",\"fixture\":\"representative\"}\n",
+      "key": "index-block-bytes",
+      "name": "the index block lists first key, offset and size of every data block",
+      "stdin": "kv data <<'EOF'\nput a AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nput b BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\nput c 1\nput d 2\nEOF\ndd if=data/000001.sst of=got bs=1 count=216 2>/dev/null\nprintf '\\100\\000\\000\\000\\001\\001\\000\\000\\0006\\000\\000\\000aAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\\324\\052wTJ\\000\\000\\000\\001\\001\\000\\000\\0005\\000\\000\\000bBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\\001\\001\\000\\000\\000\\001\\000\\000\\000c1s\\015U\\325\\013\\000\\000\\000\\001\\001\\000\\000\\000\\001\\000\\000\\000d2\\224\\051\\321G\\001\\000\\000\\000a\\000\\000\\000\\000H\\000\\000\\000\\001\\000\\000\\000bH\\000\\000\\000R\\000\\000\\000\\001\\000\\000\\000d\\232\\000\\000\\000\\023\\000\\000\\000M0o\\276' > want\ncmp -s got want && echo \"data and index same\" || echo \"data and index different\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"sparse-index\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\ndata and index same\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "sparse-index with minimal fixture",
-      "stdin": "{\"op\":\"sparse-index\",\"fixture\":\"minimal\"}\n",
+      "key": "one-block-per-lookup",
+      "name": "a lookup in the last block reads exactly one block",
+      "stdin": "kv data <<'EOF'\nput a AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nput b BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\nput c CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC\nput d DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD\nEOF\nkv data <<'EOF'\nget d\nstat blocks_read\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"sparse-index\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nvalue DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD\nblocks_read 1\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "sparse-index with empty fixture",
-      "stdin": "{\"op\":\"sparse-index\",\"fixture\":\"empty\"}\n",
+      "key": "blocks-read-accumulates",
+      "name": "every table lookup adds one block to the session counter",
+      "stdin": "kv data <<'EOF'\nput a AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nput b BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\nput c CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC\nput d DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD\nEOF\nkv data <<'EOF'\nget a\nget c\nget b\nstat blocks_read\nget d\nstat blocks_read\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"sparse-index\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nvalue AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nvalue CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC\nvalue BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\nblocks_read 3\nvalue DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD\nblocks_read 4\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "sparse-index with default fixture",
-      "stdin": "{\"op\":\"sparse-index\",\"fixture\":\"default\"}\n",
+      "key": "key-before-first-reads-nothing",
+      "name": "a key smaller than the first indexed key reads no block",
+      "stdin": "kv data <<'EOF'\nput a AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nput b BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\nput c CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC\nput d DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD\nEOF\nkv data <<'EOF'\nget 0\nget A\nstat blocks_read\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"sparse-index\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nnot_found\nnot_found\nblocks_read 0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "sparse-index with boundary fixture",
-      "stdin": "{\"op\":\"sparse-index\",\"fixture\":\"boundary\"}\n",
+      "key": "memtable-hit-reads-nothing",
+      "name": "a key answered by the memtable reads no block",
+      "stdin": "kv data <<'EOF'\nput a AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nput b BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\nput c CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC\nput d DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD\nEOF\nkv data <<'EOF'\nput e 5\nget e\nstat blocks_read\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"sparse-index\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nok\nvalue 5\nblocks_read 0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "sparse-index with composite fixture",
-      "stdin": "{\"op\":\"sparse-index\",\"fixture\":\"composite\"}\n",
+      "key": "newest-table-hit-stops",
+      "name": "a key found in the newest table does not touch older tables",
+      "stdin": "kv data <<'EOF'\nput a AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nput b BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\nput c CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC\nput d DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD\nEOF\nkv data <<'EOF'\nput a new\nput b new\nput c new\nput d new\nEOF\nkv data <<'EOF'\nget d\nstat blocks_read\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"sparse-index\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nok\nok\nok\nok\nvalue new\nblocks_read 1\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "sparse-index with nested fixture",
-      "stdin": "{\"op\":\"sparse-index\",\"fixture\":\"nested\"}\n",
+      "key": "older-table-outside-range",
+      "name": "a newer table whose keys are all larger is skipped without reading",
+      "stdin": "kv data <<'EOF'\nput a AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nput b BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\nput c CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC\nput d DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD\nEOF\nkv data <<'EOF'\nput w 1\nput x 2\nput y 3\nput z 4\nEOF\nkv data <<'EOF'\nget b\nstat blocks_read\nget y\nstat blocks_read\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"sparse-index\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nok\nok\nok\nok\nvalue BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\nblocks_read 1\nvalue 3\nblocks_read 2\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "sparse-index with sequential fixture",
-      "stdin": "{\"op\":\"sparse-index\",\"fixture\":\"sequential\"}\n",
+      "key": "unread-block-damage-harmless",
+      "name": "damage in a block the index skips does not affect the lookup",
+      "stdin": "kv data <<'EOF'\nput a AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nput b BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\nput c CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC\nput d DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD\nEOF\nprintf '\\043' | dd of=data/000001.sst bs=1 seek=20 conv=notrunc 2>/dev/null\nkv data <<'EOF'\nget d\nget c\nstat blocks_read\nget a\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"sparse-index\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nvalue DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD\nvalue CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC\nblocks_read 2\nerror corruption\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "sparse-index with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"sparse-index\",\"fixture\":\"concurrency\"}\n",
+      "key": "counter-per-session",
+      "name": "blocks_read starts at 0 in every session",
+      "stdin": "kv data <<'EOF'\nput a AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nput b BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\nput c CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC\nput d DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD\nEOF\nkv data <<'EOF'\nstat blocks_read\nget a\nstat blocks_read\nEOF\nkv data <<'EOF'\nstat blocks_read\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"sparse-index\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nok\nblocks_read 0\nvalue AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nblocks_read 1\nblocks_read 0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "sparse-index with resilience fixture",
-      "stdin": "{\"op\":\"sparse-index\",\"fixture\":\"resilience\"}\n",
+      "key": "stat-arguments-rejected",
+      "name": "stat takes exactly one known counter name",
+      "stdin": "kv data <<'EOF'\nstat\nstat nope\nstat blocks_read extra\nstat blocks_read\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"sparse-index\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "error bad arguments\nerror bad arguments\nerror bad arguments\nblocks_read 0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-11",
-      "name": "sparse-index with large payload fixture",
-      "stdin": "{\"op\":\"sparse-index\",\"fixture\":\"large-payload\"}\n",
+      "key": "corrupt-index-fatal",
+      "name": "a damaged index block stops startup",
+      "stdin": "kv data <<'EOF'\nput a AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nput b BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\nput c CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC\nput d DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD\nEOF\nprintf 'z' | dd of=data/000001.sst bs=1 seek=296 conv=notrunc 2>/dev/null\nkv data <<'EOF' || echo \"exit=$?\"\nget a\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"sparse-index\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "sparse-index with unicode fixture",
-      "stdin": "{\"op\":\"sparse-index\",\"fixture\":\"unicode\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"sparse-index\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "sparse-index with lower bound fixture",
-      "stdin": "{\"op\":\"sparse-index\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"sparse-index\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "sparse-index with upper bound fixture",
-      "stdin": "{\"op\":\"sparse-index\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"sparse-index\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "sparse-index with idempotent fixture",
-      "stdin": "{\"op\":\"sparse-index\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"sparse-index\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "sparse-index with isolated fixture",
-      "stdin": "{\"op\":\"sparse-index\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"sparse-index\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "sparse-index with warmup fixture",
-      "stdin": "{\"op\":\"sparse-index\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"sparse-index\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "sparse-index with teardown fixture",
-      "stdin": "{\"op\":\"sparse-index\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"sparse-index\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "sparse-index rejects malformed JSON",
-      "stdin": "{\"op\":\"sparse-index\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "sparse-index rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "sparse-index rejects missing fixture",
-      "stdin": "{\"op\":\"sparse-index\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "ok\nok\nok\nok\nexit=1\n",
+        "exit_code": 0,
+        "stderr_contains": "error: corrupt table 000001.sst"
       }
     }
   ]

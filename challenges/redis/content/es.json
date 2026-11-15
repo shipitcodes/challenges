@@ -1,22 +1,23 @@
 {
   "title": "Construye tu propio Redis",
-  "summary": "Construye un servidor compatible con Redis desde cero. Implementa RESP, un bucle de eventos y expiración de claves, y conéctate con redis-cli.",
+  "summary": "Construye un servidor compatible con Redis desde cero. Implementa RESP sobre TCP, clientes concurrentes, expiración de claves, transacciones y snapshots, y conéctate con redis-cli.",
   "overview": [
-    "Proyecto en preparación: estamos completando y verificando el recorrido de implementación y sus pruebas. Las capacidades descritas son el objetivo del proyecto; todavía no está habilitado para comenzar.",
     "Redis es rápido porque es simple: un proceso, estructuras en memoria y un protocolo tan sencillo que se puede leer a ojo. Es el servidor perfecto para reimplementar.",
-    "Vas a hablar RESP, el protocolo de Redis, y a construir un servidor al que el `redis-cli` oficial se conecta sin notar la diferencia. Empezarás con PING y terminarás con expiración de claves, transacciones y persistencia."
+    "Vas a construir un servidor TCP real que habla RESP, el protocolo de Redis, para que el `redis-cli` oficial pueda hablar con él. Desde la primera etapa, las pruebas arrancan tu servidor en un puerto local y hablan con él por sockets mediante clientes independientes: comandos fragmentados y en pipeline, varias conexiones a la vez, expiración medida con un reloj real y reinicios que deben encontrar los datos en disco.",
+    "Empezarás con PING y terminarás con listas, TTL, transacciones MULTI/EXEC y snapshots con SAVE, BGSAVE y reglas de guardado automático."
   ],
-  "whatYouBuild": "Un servidor compatible con Redis: parser y serializador del protocolo RESP, comandos de cadenas y listas, TTL con expiración perezosa y activa, bucle de eventos que atiende a muchos clientes, transacciones MULTI/EXEC y volcado periódico a disco.",
+  "whatYouBuild": "Un servidor compatible con Redis que se arranca con --port, --dir y --dbfilename: un parser incremental de RESP2, muchos clientes concurrentes por TCP, comandos de cadenas y listas con las respuestas y errores exactos de Redis, TTL con expiración perezosa y activa, transacciones MULTI/EXEC por conexión y snapshots en disco con SAVE, BGSAVE y reglas --save que sobreviven a un reinicio.",
   "whatYouLearn": [
-    "A implementar un protocolo binario-textual con longitudes explícitas, sin ambigüedades.",
-    "Cómo un solo hilo atiende miles de conexiones con un bucle de eventos y multiplexado.",
+    "A delimitar un protocolo con longitudes explícitas sobre un flujo de bytes TCP, con fragmentos y pipelining.",
+    "Cómo un servidor mantiene avanzando muchas conexiones a la vez con un bucle de eventos o con hilos, sin que un cliente bloquee a los demás.",
     "Dos estrategias de expiración (perezosa y activa) y por qué hacen falta las dos.",
-    "El compromiso entre velocidad y durabilidad al persistir datos que viven en memoria."
+    "Cómo las transacciones encolan comandos por conexión y los ejecutan sin otros comandos en medio.",
+    "El compromiso entre velocidad y durabilidad al persistir datos que viven en memoria con snapshots de un instante."
   ],
-  "whyItMatters": "Redis está en casi todas las arquitecturas modernas. Después de escribir uno sabrás por qué un comando lento bloquea a todo el mundo, qué te estás jugando al configurar la persistencia y cómo se comporta tu caché cuando la memoria se acaba.",
+  "whyItMatters": "Redis está en casi todas las arquitecturas modernas. Después de escribir uno sabrás por qué un comando lento bloquea a todo el mundo, qué te estás jugando al configurar la persistencia y cómo se comporta tu caché cuando las claves expiran.",
   "prerequisites": [
-    "Haber trabajado antes con sockets TCP (el reto de servidor HTTP encaja perfecto).",
-    "Saber usar mapas y listas de tu lenguaje con soltura.",
-    "El protocolo RESP y el bucle de eventos se explican desde cero."
+    "Soltura para programar en Go, Rust o Python, incluidos mapas, listas y cadenas de bytes.",
+    "Ayuda haber trabajado antes con sockets TCP (el proyecto de servidor HTTP encaja bien); el protocolo RESP, el bucle de eventos y la persistencia se explican desde cero.",
+    "Linux o macOS con la herramienta de tu lenguaje y sh. redis-cli es opcional, para probar tu servidor a mano."
   ]
 }

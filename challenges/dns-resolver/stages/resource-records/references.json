@@ -1,0 +1,7 @@
+{
+  "read-be": {
+    "go": "https://pkg.go.dev/encoding/binary#ByteOrder",
+    "rust": "https://doc.rust-lang.org/std/primitive.u16.html#method.from_be_bytes",
+    "python": "https://docs.python.org/3/library/struct.html#struct.unpack_from"
+  }
+}

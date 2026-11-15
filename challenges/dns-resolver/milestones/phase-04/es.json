@@ -1,4 +1,4 @@
 {
   "title": "Caché",
-  "description": "Respeta los TTL y evita consultas repetidas."
+  "description": "Reutiliza las respuestas hasta que expire su TTL, medido con un reloj simulado."
 }

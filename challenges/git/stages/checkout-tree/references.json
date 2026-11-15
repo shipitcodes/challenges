@@ -1,0 +1,7 @@
+{
+  "remove-dir": {
+    "go": "https://pkg.go.dev/os#Remove",
+    "python": "https://docs.python.org/3/library/os.html#os.rmdir",
+    "rust": "https://doc.rust-lang.org/std/fs/fn.remove_dir.html"
+  }
+}

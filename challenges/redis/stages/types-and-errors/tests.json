@@ -1,194 +1,104 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 10000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Types and errors representative case",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"SET\",\"a\",\"x\"],[\"LPUSH\",\"a\",\"y\"],[\"GET\",\"a\"]]}\n",
+      "key": "type-reports-each-kind",
+      "name": "TYPE reports string, list or none",
+      "stdin": "A: SET s v\nA: RPUSH l a\nA: TYPE s\nA: TYPE l\nA: TYPE missing\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\"-WRONGTYPE Operation against a key holding the wrong kind of value\\r\\n\",\"$1\\r\\nx\\r\\n\"]}\n",
+        "stdout_equals": "A> SET s v\nA< +OK\\r\\n\nA> RPUSH l a\nA< :1\\r\\n\nA> TYPE s\nA< +string\\r\\n\nA> TYPE l\nA< +list\\r\\n\nA> TYPE missing\nA< +none\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "get sobre una lista produce WRONGTYPE",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"RPUSH\",\"l\",\"item\"],[\"GET\",\"l\"]]}\n",
+      "key": "get-on-list-is-wrongtype",
+      "name": "GET on a list fails with WRONGTYPE",
+      "stdin": "A: RPUSH l a\nA: GET l\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\":1\\r\\n\",\"-WRONGTYPE Operation against a key holding the wrong kind of value\\r\\n\"]}\n",
+        "stdout_equals": "A> RPUSH l a\nA< :1\\r\\n\nA> GET l\nA< -WRONGTYPE Operation against a key holding the wrong kind of value\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "lpop sobre una cadena produce WRONGTYPE",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"SET\",\"s\",\"str\"],[\"LPOP\",\"s\"]]}\n",
+      "key": "list-commands-on-string-are-wrongtype",
+      "name": "Every list command on a string fails with WRONGTYPE",
+      "stdin": "A: SET s v\nA: LPUSH s x\nA: RPUSH s x\nA: LPOP s\nA: RPOP s\nA: LLEN s\nA: LRANGE s 0 -1\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\"-WRONGTYPE Operation against a key holding the wrong kind of value\\r\\n\"]}\n",
+        "stdout_equals": "A> SET s v\nA< +OK\\r\\n\nA> LPUSH s x\nA< -WRONGTYPE Operation against a key holding the wrong kind of value\\r\\n\nA> RPUSH s x\nA< -WRONGTYPE Operation against a key holding the wrong kind of value\\r\\n\nA> LPOP s\nA< -WRONGTYPE Operation against a key holding the wrong kind of value\\r\\n\nA> RPOP s\nA< -WRONGTYPE Operation against a key holding the wrong kind of value\\r\\n\nA> LLEN s\nA< -WRONGTYPE Operation against a key holding the wrong kind of value\\r\\n\nA> LRANGE s 0 -1\nA< -WRONGTYPE Operation against a key holding the wrong kind of value\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "rpop sobre una cadena produce WRONGTYPE",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"SET\",\"s\",\"str\"],[\"RPOP\",\"s\"]]}\n",
+      "key": "failed-command-changes-nothing",
+      "name": "A WRONGTYPE error leaves the data unchanged",
+      "stdin": "A: RPUSH l a b\nA: GET l\nA: LRANGE l 0 -1\nA: SET s v\nA: RPUSH s x\nA: GET s\nA: DBSIZE\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\"-WRONGTYPE Operation against a key holding the wrong kind of value\\r\\n\"]}\n",
+        "stdout_equals": "A> RPUSH l a b\nA< :2\\r\\n\nA> GET l\nA< -WRONGTYPE Operation against a key holding the wrong kind of value\\r\\n\nA> LRANGE l 0 -1\nA< *2\\r\\n$1\\r\\na\\r\\n$1\\r\\nb\\r\\n\nA> SET s v\nA< +OK\\r\\n\nA> RPUSH s x\nA< -WRONGTYPE Operation against a key holding the wrong kind of value\\r\\n\nA> GET s\nA< $1\\r\\nv\\r\\n\nA> DBSIZE\nA< :2\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "llen sobre una cadena produce WRONGTYPE",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"SET\",\"s\",\"str\"],[\"LLEN\",\"s\"]]}\n",
+      "key": "set-replaces-a-list",
+      "name": "SET replaces a list with a string",
+      "stdin": "A: RPUSH l a b\nA: SET l v\nA: TYPE l\nA: GET l\nA: LLEN l\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\"-WRONGTYPE Operation against a key holding the wrong kind of value\\r\\n\"]}\n",
+        "stdout_equals": "A> RPUSH l a b\nA< :2\\r\\n\nA> SET l v\nA< +OK\\r\\n\nA> TYPE l\nA< +string\\r\\n\nA> GET l\nA< $1\\r\\nv\\r\\n\nA> LLEN l\nA< -WRONGTYPE Operation against a key holding the wrong kind of value\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "lrange sobre una cadena produce WRONGTYPE",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"SET\",\"s\",\"str\"],[\"LRANGE\",\"s\",\"0\",\"-1\"]]}\n",
+      "key": "set-nx-and-xx-see-lists",
+      "name": "SET NX and XX treat a list as an existing key",
+      "stdin": "A: RPUSH l a\nA: SET l v NX\nA: TYPE l\nA: SET l v XX\nA: TYPE l\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\"-WRONGTYPE Operation against a key holding the wrong kind of value\\r\\n\"]}\n",
+        "stdout_equals": "A> RPUSH l a\nA< :1\\r\\n\nA> SET l v NX\nA< $-1\\r\\n\nA> TYPE l\nA< +list\\r\\n\nA> SET l v XX\nA< +OK\\r\\n\nA> TYPE l\nA< +string\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "set sobre una lista existente sobrescribe con cadena",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"RPUSH\",\"k\",\"a\",\"b\"],[\"SET\",\"k\",\"nuevo\"],[\"GET\",\"k\"]]}\n",
+      "key": "emptied-list-has-no-type",
+      "name": "An emptied list has type none and can become a string",
+      "stdin": "A: RPUSH l a\nA: LPOP l\nA: TYPE l\nA: SET l text\nA: TYPE l\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\":2\\r\\n\",\"+OK\\r\\n\",\"$5\\r\\nnuevo\\r\\n\"]}\n",
+        "stdout_equals": "A> RPUSH l a\nA< :1\\r\\n\nA> LPOP l\nA< $1\\r\\na\\r\\n\nA> TYPE l\nA< +none\\r\\n\nA> SET l text\nA< +OK\\r\\n\nA> TYPE l\nA< +string\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "del sobre una lista funciona correctamente",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"RPUSH\",\"k\",\"val\"],[\"DEL\",\"k\"],[\"EXISTS\",\"k\"]]}\n",
+      "key": "lrange-checks-indexes-before-type",
+      "name": "LRANGE validates its indexes before the key type",
+      "stdin": "A: SET s v\nA: LRANGE s a b\nA: LRANGE s 0 -1\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\":1\\r\\n\",\":1\\r\\n\",\":0\\r\\n\"]}\n",
+        "stdout_equals": "A> SET s v\nA< +OK\\r\\n\nA> LRANGE s a b\nA< -ERR value is not an integer or out of range\\r\\n\nA> LRANGE s 0 -1\nA< -WRONGTYPE Operation against a key holding the wrong kind of value\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "type de clave inexistente",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"TYPE\",\"missing\"]]}\n",
+      "key": "type-arity",
+      "name": "TYPE with zero or two keys is an arity error",
+      "stdin": "A: TYPE\nA: TYPE a b\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\"+none\\r\\n\"]}\n",
+        "stdout_equals": "A> TYPE\nA< -ERR wrong number of arguments for 'type' command\\r\\n\nA> TYPE a b\nA< -ERR wrong number of arguments for 'type' command\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "type de clave cadena",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"SET\",\"s\",\"hola\"],[\"TYPE\",\"s\"]]}\n",
+      "key": "wrongtype-in-pipeline",
+      "name": "A WRONGTYPE error inside a pipeline keeps the order",
+      "stdin": "send A RPUSH l a\nsend A GET l\nsend A LLEN l\nsend A TYPE l\nread A 4\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\"+string\\r\\n\"]}\n",
+        "stdout_equals": "A> RPUSH l a\nA> GET l\nA> LLEN l\nA> TYPE l\nA< :1\\r\\n\nA< -WRONGTYPE Operation against a key holding the wrong kind of value\\r\\n\nA< :1\\r\\n\nA< +list\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-11",
-      "name": "type de clave lista",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"RPUSH\",\"l\",\"item\"],[\"TYPE\",\"l\"]]}\n",
+      "key": "del-and-exists-across-types",
+      "name": "DEL and EXISTS work for strings and lists together",
+      "stdin": "A: SET s v\nA: RPUSH l a\nA: EXISTS s l\nA: DEL s l\nA: DBSIZE\nA: TYPE s\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\":1\\r\\n\",\"+list\\r\\n\"]}\n",
+        "stdout_equals": "A> SET s v\nA< +OK\\r\\n\nA> RPUSH l a\nA< :1\\r\\n\nA> EXISTS s l\nA< :2\\r\\n\nA> DEL s l\nA< :2\\r\\n\nA> DBSIZE\nA< :0\\r\\n\nA> TYPE s\nA< +none\\r\\n\n",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "fallo de tipo no corrompe el valor previo",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"RPUSH\",\"l\",\"v1\"],[\"GET\",\"l\"],[\"LRANGE\",\"l\",\"0\",\"-1\"]]}\n",
-      "expect": {
-        "stdout_equals": "{\"replies\":[\":1\\r\\n\",\"-WRONGTYPE Operation against a key holding the wrong kind of value\\r\\n\",\"*1\\r\\n$2\\r\\nv1\\r\\n\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "fallo de tipo con rpush sobre string",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"SET\",\"s\",\"val\"],[\"RPUSH\",\"s\",\"extra\"]]}\n",
-      "expect": {
-        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\"-WRONGTYPE Operation against a key holding the wrong kind of value\\r\\n\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "del de claves de tipos mezclados",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"SET\",\"s\",\"1\"],[\"RPUSH\",\"l\",\"2\"],[\"DEL\",\"s\",\"l\"]]}\n",
-      "expect": {
-        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\":1\\r\\n\",\":2\\r\\n\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "exists con mezcla de tipos",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"SET\",\"s\",\"1\"],[\"RPUSH\",\"l\",\"2\"],[\"EXISTS\",\"s\",\"l\"]]}\n",
-      "expect": {
-        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\":1\\r\\n\",\":2\\r\\n\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "type en minúsculas",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"set\",\"k\",\"v\"],[\"type\",\"k\"]]}\n",
-      "expect": {
-        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\"+string\\r\\n\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "comando type sin argumentos",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"TYPE\"]]}\n",
-      "expect": {
-        "stdout_equals": "{\"replies\":[\"-ERR wrong number of arguments for 'type' command\\r\\n\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "comando type con argumentos extras",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"TYPE\",\"a\",\"b\"]]}\n",
-      "expect": {
-        "stdout_equals": "{\"replies\":[\"-ERR wrong number of arguments for 'type' command\\r\\n\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"TYPE\"",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza op inválido",
-      "stdin": "{\"op\":\"unknown-type-op\",\"commands\":[]}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza comando vacío",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[]]}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]

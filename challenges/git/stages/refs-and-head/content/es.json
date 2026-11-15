@@ -1,27 +1,16 @@
 {
   "title": "Refs y HEAD",
-  "summary": "Resuelve referencias simbólicas y actualizaciones atómicas.",
+  "summary": "Mueve ramas con update-ref, lee y cambia HEAD con symbolic-ref y resuelve nombres con rev-parse.",
   "testLabels": {
-    "capability-contract": "Valida refs y head",
-    "case-02": "Valida Refs y HEAD con fixture mínimo",
-    "case-03": "Valida Refs y HEAD con fixture vacío",
-    "case-04": "Valida Refs y HEAD con fixture por defecto",
-    "case-05": "Valida Refs y HEAD con fixture de valores límite",
-    "case-06": "Valida Refs y HEAD con fixture compuesto",
-    "case-07": "Valida Refs y HEAD con fixture anidado",
-    "case-08": "Valida Refs y HEAD con fixture secuencial",
-    "case-09": "Valida Refs y HEAD con fixture de concurrencia y orden",
-    "case-10": "Valida Refs y HEAD con fixture de resiliencia",
-    "case-11": "Valida Refs y HEAD con fixture de gran volumen",
-    "case-12": "Valida Refs y HEAD con fixture unicode e internacionalización",
-    "case-13": "Valida Refs y HEAD con fixture de límite inferior",
-    "case-14": "Valida Refs y HEAD con fixture de límite superior",
-    "case-15": "Valida Refs y HEAD con fixture de idempotencia",
-    "case-16": "Valida Refs y HEAD con fixture en aislamiento",
-    "case-17": "Valida Refs y HEAD con fixture de calentamiento",
-    "case-18": "Valida Refs y HEAD con fixture de cierre y limpieza",
-    "case-19": "Rechaza JSON malformado en Refs y HEAD",
-    "case-20": "Rechaza operación desconocida en Refs y HEAD",
-    "case-21": "Rechaza solicitud sin fixture en Refs y HEAD"
+    "update-ref-writes-branch-file": "update-ref escribe el id del commit y un salto de línea en .git/refs/heads/main",
+    "rev-parse-resolves-names": "rev-parse resuelve HEAD, un nombre de rama, un nombre de ref completo y un id completo",
+    "symbolic-ref-reads-head": "symbolic-ref HEAD imprime la ref de rama a la que apunta HEAD",
+    "update-ref-moves-branch": "Actualizar la rama otra vez la mueve; HEAD la sigue porque apunta a la rama",
+    "nested-branch-names": "Los nombres de rama con '/' crean subdirectorios en refs/heads",
+    "switch-head-to-unborn-branch": "symbolic-ref HEAD refs/heads/dev reescribe HEAD; luego rev-parse HEAD falla (rama sin commits)",
+    "detached-head": "Un HEAD con un id se resuelve directamente; symbolic-ref HEAD entonces falla",
+    "update-ref-rejects-missing-object": "update-ref con un id sin objeto falla con código 1 y no crea la ref",
+    "update-ref-rejects-non-commit": "Una rama solo puede apuntar a un commit: el id de un tree falla con código 1",
+    "rev-parse-unknown-name-fails": "rev-parse de un nombre desconocido falla con código 1"
   }
 }

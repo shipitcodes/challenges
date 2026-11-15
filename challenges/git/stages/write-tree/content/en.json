@@ -1,27 +1,16 @@
 {
   "title": "Write the working tree",
-  "summary": "Implement write the working tree as one cumulative capability of the project.",
+  "summary": "Snapshot the working directory recursively into blobs and trees with write-tree.",
   "testLabels": {
-    "capability-contract": "Validates write the working tree",
-    "case-02": "Validates Write the working tree with minimal fixture",
-    "case-03": "Validates Write the working tree with empty fixture",
-    "case-04": "Validates Write the working tree with default fixture",
-    "case-05": "Validates Write the working tree with boundary fixture",
-    "case-06": "Validates Write the working tree with composite fixture",
-    "case-07": "Validates Write the working tree with nested fixture",
-    "case-08": "Validates Write the working tree with sequential fixture",
-    "case-09": "Validates Write the working tree with concurrency and ordering fixture",
-    "case-10": "Validates Write the working tree with resilience fixture",
-    "case-11": "Validates Write the working tree with large payload fixture",
-    "case-12": "Validates Write the working tree with unicode fixture",
-    "case-13": "Validates Write the working tree with lower bound fixture",
-    "case-14": "Validates Write the working tree with upper bound fixture",
-    "case-15": "Validates Write the working tree with idempotent fixture",
-    "case-16": "Validates Write the working tree with isolated fixture",
-    "case-17": "Validates Write the working tree with warmup fixture",
-    "case-18": "Validates Write the working tree with teardown fixture",
-    "case-19": "Rejects malformed JSON in Write the working tree",
-    "case-20": "Rejects unknown operation in Write the working tree",
-    "case-21": "Rejects request without fixture in Write the working tree"
+    "single-file-snapshot": "write-tree stores the blob and the root tree and prints the tree id",
+    "nested-directories": "Nested directories become subtrees (same ids as git)",
+    "git-sort-order": "Directories sort as name + '/' among files (foo-bar, foo.txt, foo, foo0)",
+    "executable-files": "Files with the owner execute bit get mode 100755; the rest 100644",
+    "includes-hidden-files-skips-git": "Hidden files are included; the .git directory never is",
+    "skips-empty-directories": "Empty directories (even nested ones) produce no entry, as in git",
+    "empty-worktree-is-empty-tree": "An empty working directory gives the empty tree 4b825dc…",
+    "identical-content-stored-once": "Two files with identical content share one blob object",
+    "snapshot-changes-with-content": "Same files give the same id; after an edit the id changes and old objects stay",
+    "outside-repository-fails": "write-tree works inside a repository and fails with exit code 1 in a directory without .git"
   }
 }

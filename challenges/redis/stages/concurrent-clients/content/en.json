@@ -1,0 +1,13 @@
+{
+  "title": "Many clients at once",
+  "summary": "Serve many connections concurrently with an event loop or threads, so no client blocks the others.",
+  "testLabels": {
+    "idle-connection-does-not-block": "An idle connection does not block another client",
+    "partial-command-does-not-block": "A half-sent command does not block another client",
+    "replies-go-to-their-connection": "Each reply goes back to the connection that asked",
+    "twenty-connections-at-once": "Twenty open connections are served in any order",
+    "closing-one-client-keeps-others": "Closing one client leaves the others working",
+    "abrupt-disconnect-with-unread-replies": "A client that disconnects with unread replies does not crash the server",
+    "interleaved-partial-pipelines": "Two clients interleave pipelines and fragments without mixing them"
+  }
+}

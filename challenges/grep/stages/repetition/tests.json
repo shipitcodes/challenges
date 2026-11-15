@@ -1,0 +1,105 @@
+{
+  "format_version": 1,
+  "timeout_ms": 8000,
+  "tests": [
+    {
+      "key": "star-zero-or-more",
+      "name": "ab*c",
+      "stdin": "printf 'ac\\nabc\\nabbbc\\nadc\\n' | mygrep 'ab*c'\n",
+      "expect": {
+        "stdout_equals": "ac\nabc\nabbbc\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "dot-star",
+      "name": "^a.*z$",
+      "stdin": "printf 'a..z\\naz\\nazb\\nza\\n' | mygrep '^a.*z$'\n",
+      "expect": {
+        "stdout_equals": "a..z\naz\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "star-needs-backtracking",
+      "name": "^x=.*;$ and a.*X.*c",
+      "stdin": "printf 'x=1;y=2;\\nx=1\\n' | mygrep '^x=.*;$'\nprintf 'aXbXc\\naXc\\nacX\\n' | mygrep 'a.*X.*c'\n",
+      "expect": {
+        "stdout_equals": "x=1;y=2;\naXbXc\naXc\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "star-on-bracket-and-escape",
+      "name": "[0-9][0-9]* and \\.*",
+      "stdin": "printf '42\\n4a2\\n\\n7\\n' | mygrep -n '^[0-9][0-9]*$'\nprintf 'a...b\\nab\\naxb\\n' | mygrep 'a\\.*b'\n",
+      "expect": {
+        "stdout_equals": "1:42\n4:7\na...b\nab\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "star-can-match-empty",
+      "name": "z* selects every line",
+      "stdin": "printf 'uno\\n\\ntres\\n' | mygrep -c 'z*'\n",
+      "expect": {
+        "stdout_equals": "3\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "plus-and-question-are-literal-in-basic",
+      "name": "a+b and ab? without -E",
+      "stdin": "printf 'a+b\\naab\\nab?\\nab\\n' > f.txt\nmygrep 'a+b' f.txt\nmygrep 'ab?' f.txt\n",
+      "expect": {
+        "stdout_equals": "a+b\nab?\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "extended-plus",
+      "name": "-E a+b and [0-9]+",
+      "stdin": "printf 'a+b\\naab\\nab\\nb\\n' | mygrep -E 'a+b'\nprintf 'id 12\\nid x\\nid 7\\nid \\n' | mygrep -E 'id [0-9]+$'\n",
+      "expect": {
+        "stdout_equals": "aab\nab\nid 12\nid 7\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "extended-question",
+      "name": "-E colou?r",
+      "stdin": "printf 'color\\ncolour\\ncolouur\\n' | mygrep -E '^colou?r$'\n",
+      "expect": {
+        "stdout_equals": "color\ncolour\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "extended-escaped-operators",
+      "name": "-E a\\+b and why\\?",
+      "stdin": "printf 'a+b\\naab\\n' | mygrep -E 'a\\+b'\nprintf 'why?\\nwhy\\n' | mygrep -E 'why\\?'\n",
+      "expect": {
+        "stdout_equals": "a+b\nwhy?\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "extended-with-other-flags",
+      "name": "-Eic, -Evn",
+      "stdin": "printf 'ERROR 500\\nerror 404\\nok 200\\n' > log.txt\nmygrep -Eic 'error [0-9]+' log.txt\nmygrep -Evn '[45][0-9]+' log.txt\n",
+      "expect": {
+        "stdout_equals": "2\n3:ok 200\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "conflicting-matchers",
+      "name": "-E with -F",
+      "stdin": "printf 'x\\n' > f.txt\nmygrep -E -F x f.txt 2>e1.txt || echo \"exit=$?\"\nmygrep -FE x f.txt 2>e2.txt || echo \"exit=$?\"\ntest -s e1.txt && test -s e2.txt && echo \"stderr: not empty\"\n",
+      "expect": {
+        "stdout_equals": "exit=2\nexit=2\nstderr: not empty\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

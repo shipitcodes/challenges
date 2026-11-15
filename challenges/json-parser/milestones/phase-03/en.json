@@ -1,4 +1,4 @@
 {
-  "title": "The full specification",
-  "description": "Unicode escapes, scientific notation, and errors with line and column."
+  "title": "A tool you can trust",
+  "description": "Errors with line, column and context, plus depth and size limits against hostile input."
 }

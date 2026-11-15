@@ -1,9 +1,0 @@
-{
-  "blockers": [
-    {
-      "key": "observable-contracts",
-      "reason": "Current success tests only acknowledge capability names and do not supply concrete fixtures or observe the promised result.",
-      "exitCriteria": "Replace every acknowledgement-only stage with explicit input data and observable results under a new revision; document each fixture and verify representative implementations. Preserve archived contracts and existing identities."
-    }
-  ]
-}

@@ -1,59 +1,41 @@
 {
   "format_version": 1,
-  "timeout_ms": 2000,
+  "timeout_ms": 20000,
   "tests": [
     {
-      "key": "schema-read-file",
-      "name": "Genera el esquema de read_file",
-      "stdin": "{\"op\": \"tool_schema\", \"tool\": \"read_file\"}\n",
+      "key": "declares-three-tools",
+      "name": "Declara read_file, write_file y patch_file en orden",
+      "stdin": "model-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Say done\"\nmodel-requests tools\n",
       "expect": {
-        "stdout_equals": "{\"function\":{\"description\":\"Lee el contenido de un archivo con numeración de líneas y soporte de rangos.\",\"name\":\"read_file\",\"parameters\":{\"properties\":{\"end_line\":{\"description\":\"Línea final inclusiva (1-indexada)\",\"type\":\"integer\"},\"path\":{\"description\":\"Ruta relativa del archivo\",\"type\":\"string\"},\"start_line\":{\"description\":\"Línea inicial inclusiva (1-indexada)\",\"type\":\"integer\"}},\"required\":[\"path\"],\"type\":\"object\"}},\"type\":\"function\"}\n",
+        "stdout_equals": "Done.\nrequest 1: read_file, write_file, patch_file\n",
         "exit_code": 0
       }
     },
     {
-      "key": "schema-write-file",
-      "name": "Genera el esquema de write_file",
-      "stdin": "{\"op\": \"tool_schema\", \"tool\": \"write_file\"}\n",
+      "key": "read-file-schema",
+      "name": "Declara el esquema exacto de read_file",
+      "stdin": "model-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Say done\"\nmodel-requests tools read_file\n",
       "expect": {
-        "stdout_equals": "{\"function\":{\"description\":\"Crea o sobreescribe un archivo en el espacio de trabajo.\",\"name\":\"write_file\",\"parameters\":{\"properties\":{\"content\":{\"description\":\"Contenido completo a escribir en el archivo\",\"type\":\"string\"},\"path\":{\"description\":\"Ruta relativa del archivo a crear o sobreescribir\",\"type\":\"string\"}},\"required\":[\"content\",\"path\"],\"type\":\"object\"}},\"type\":\"function\"}\n",
+        "stdout_equals": "Done.\nrequest 1: read_file, write_file, patch_file\n  {\"function\":{\"description\":\"Read a text file from the workspace. Returns its lines numbered as 'N: text'. Use start_line and end_line (1-based, inclusive) to read only part of it.\",\"name\":\"read_file\",\"parameters\":{\"properties\":{\"end_line\":{\"description\":\"Last line to return (1-based, inclusive)\",\"type\":\"integer\"},\"path\":{\"description\":\"File path relative to the workspace root\",\"type\":\"string\"},\"start_line\":{\"description\":\"First line to return (1-based, inclusive)\",\"type\":\"integer\"}},\"required\":[\"path\"],\"type\":\"object\"}},\"type\":\"function\"}\n",
         "exit_code": 0
       }
     },
     {
-      "key": "schema-patch-file",
-      "name": "Genera el esquema de patch_file",
-      "stdin": "{\"op\": \"tool_schema\", \"tool\": \"patch_file\"}\n",
+      "key": "write-file-schema",
+      "name": "Declara el esquema exacto de write_file",
+      "stdin": "model-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Say done\"\nmodel-requests tools write_file\n",
       "expect": {
-        "stdout_equals": "{\"function\":{\"description\":\"Aplica una edición quirúrgica sustituyendo una ocurrencia única de texto.\",\"name\":\"patch_file\",\"parameters\":{\"properties\":{\"new_str\":{\"description\":\"Nuevo texto de reemplazo\",\"type\":\"string\"},\"old_str\":{\"description\":\"Texto exacto a buscar y reemplazar (debe ser único)\",\"type\":\"string\"},\"path\":{\"description\":\"Ruta relativa del archivo a editar\",\"type\":\"string\"}},\"required\":[\"new_str\",\"old_str\",\"path\"],\"type\":\"object\"}},\"type\":\"function\"}\n",
+        "stdout_equals": "Done.\nrequest 1: read_file, write_file, patch_file\n  {\"function\":{\"description\":\"Create a file or replace its whole content. Parent directories are created as needed.\",\"name\":\"write_file\",\"parameters\":{\"properties\":{\"content\":{\"description\":\"Complete new content of the file\",\"type\":\"string\"},\"path\":{\"description\":\"File path relative to the workspace root\",\"type\":\"string\"}},\"required\":[\"path\",\"content\"],\"type\":\"object\"}},\"type\":\"function\"}\n",
         "exit_code": 0
       }
     },
     {
-      "key": "reject-unknown-tool",
-      "name": "Rechaza herramienta no soportada",
-      "stdin": "{\"op\": \"tool_schema\", \"tool\": \"run_bash\"}\n",
+      "key": "patch-file-schema",
+      "name": "Declara el esquema exacto de patch_file",
+      "stdin": "model-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Say done\"\nmodel-requests tools patch_file\n",
       "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "reject-unknown-op",
-      "name": "Rechaza operación distinta a tool_schema",
-      "stdin": "{\"op\": \"bad_op\", \"tool\": \"read_file\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "reject-malformed-json",
-      "name": "Rechaza JSON mal formado",
-      "stdin": "{\"op\": \"tool_schema\",\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "Done.\nrequest 1: read_file, write_file, patch_file\n  {\"function\":{\"description\":\"Replace one exact, unique occurrence of old_str with new_str in a file. Copy old_str from the file without the line-number prefixes.\",\"name\":\"patch_file\",\"parameters\":{\"properties\":{\"new_str\":{\"description\":\"Replacement text\",\"type\":\"string\"},\"old_str\":{\"description\":\"Exact text to replace; it must appear exactly once\",\"type\":\"string\"},\"path\":{\"description\":\"File path relative to the workspace root\",\"type\":\"string\"}},\"required\":[\"path\",\"old_str\",\"new_str\"],\"type\":\"object\"}},\"type\":\"function\"}\n",
+        "exit_code": 0
       }
     }
   ]

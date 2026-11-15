@@ -1,4 +1,4 @@
 {
-  "title": "Concurrencia y persistencia",
-  "description": "Bucle de eventos con muchos clientes, MULTI/EXEC y volcado a disco."
+  "title": "Transacciones y persistencia",
+  "description": "MULTI/EXEC por conexión y snapshots en disco con SAVE, BGSAVE y reglas --save que sobreviven a un reinicio."
 }

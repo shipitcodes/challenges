@@ -1,4 +1,4 @@
 {
   "title": "Trabajo en paralelo",
-  "description": "Lanza hilos, reparte tareas con una cola y observa la primera carrera."
+  "description": "Lanza N trabajadores, reparte tareas desde una cola compartida y demuestra que de verdad corren a la vez."
 }

@@ -1,0 +1,7 @@
+{
+  "stableKey": "chat-completions",
+  "slug": "chat-completions",
+  "position": 2,
+  "milestoneKey": "fundamentos-y-modelos",
+  "optional": false
+}

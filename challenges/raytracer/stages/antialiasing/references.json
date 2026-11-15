@@ -1,0 +1,12 @@
+{
+  "wrapping-mul": {
+    "cpp": "https://en.cppreference.com/w/cpp/language/operator_arithmetic#Overflows",
+    "rust": "https://doc.rust-lang.org/std/primitive.u32.html#method.wrapping_mul",
+    "ts": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/imul"
+  },
+  "unsigned-shift": {
+    "cpp": "https://en.cppreference.com/w/cpp/language/operator_arithmetic#Bitwise_shift_operators",
+    "rust": "https://doc.rust-lang.org/std/ops/trait.Shr.html",
+    "ts": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Unsigned_right_shift"
+  }
+}

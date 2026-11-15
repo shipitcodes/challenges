@@ -1,212 +1,113 @@
 {
   "format_version": 1,
-  "timeout_ms": 2000,
+  "timeout_ms": 8000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "stdin and exit status representative case",
-      "stdin": "{\"op\":\"search\",\"pattern\":\"x\",\"text\":\"a\\nb\\n\"}\n",
+      "key": "searches-one-file",
+      "name": "single file operand",
+      "stdin": "printf 'TODO: tests\\nlisto\\nTODO: docs\\n' > notas.txt\nmygrep TODO notas.txt\n",
       "expect": {
-        "stdout_equals": "{\"matches\":[],\"exit\":1}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "TODO: tests\nTODO: docs\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "coincidencia simple",
-      "stdin": "{\"op\":\"search\",\"pattern\":\"hola\",\"text\":\"hola mundo\\nadios\\n\"}\n",
+      "key": "prefixes-names-with-several-files",
+      "name": "name:line with two files",
+      "stdin": "printf 'uno\\nTODO a\\n' > a.txt\nprintf 'TODO b\\n' > b.txt\nmygrep TODO b.txt a.txt\n",
       "expect": {
-        "stdout_equals": "{\"matches\":[\"hola mundo\"],\"exit\":0}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "b.txt:TODO b\na.txt:TODO a\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "múltiples coincidencias",
-      "stdin": "{\"op\":\"search\",\"pattern\":\"test\",\"text\":\"test 1\\nno\\ntest 2\\n\"}\n",
+      "key": "file-without-matches-among-several",
+      "name": "only matching files print",
+      "stdin": "printf 'nada\\n' > a.txt\nprintf 'clave=1\\n' > b.txt\nprintf 'otra\\n' > c.txt\nmygrep clave a.txt b.txt c.txt\n",
       "expect": {
-        "stdout_equals": "{\"matches\":[\"test 1\",\"test 2\"],\"exit\":0}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "b.txt:clave=1\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "coincidencia al inicio",
-      "stdin": "{\"op\":\"search\",\"pattern\":\"primero\",\"text\":\"primero\\nsegundo\\ntercero\\n\"}\n",
+      "key": "no-match-in-any-file",
+      "name": "exit 1 across files",
+      "stdin": "printf 'uno\\n' > a.txt\nprintf 'dos\\n' > b.txt\nmygrep uno a.txt b.txt\nmygrep tres a.txt b.txt || echo \"exit=$?\"\n",
       "expect": {
-        "stdout_equals": "{\"matches\":[\"primero\"],\"exit\":0}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "a.txt:uno\nexit=1\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "coincidencia al final",
-      "stdin": "{\"op\":\"search\",\"pattern\":\"fin\",\"text\":\"inicio\\nmedio\\nfin\\n\"}\n",
+      "key": "ignores-stdin-when-files-given",
+      "name": "files replace stdin",
+      "stdin": "printf 'desde archivo\\n' > a.txt\nprintf 'desde stdin\\n' | mygrep desde a.txt\n",
       "expect": {
-        "stdout_equals": "{\"matches\":[\"fin\"],\"exit\":0}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "desde archivo\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "texto vacío",
-      "stdin": "{\"op\":\"search\",\"pattern\":\"buscar\",\"text\":\"\"}\n",
+      "key": "dash-reads-stdin",
+      "name": "- operand",
+      "stdin": "printf 'x en archivo\\n' > a.txt\nprintf 'x en stdin\\n' | mygrep x a.txt -\n",
       "expect": {
-        "stdout_equals": "{\"matches\":[],\"exit\":1}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "a.txt:x en archivo\n(standard input):x en stdin\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "patrón igual a línea entera",
-      "stdin": "{\"op\":\"search\",\"pattern\":\"exacto\",\"text\":\"exacto\\notro\\n\"}\n",
+      "key": "missing-file-exits-2",
+      "name": "nonexistent file",
+      "stdin": "mygrep x no-existe.txt 2>err.txt || echo \"exit=$?\"\ncat err.txt\n",
       "expect": {
-        "stdout_equals": "{\"matches\":[\"exacto\"],\"exit\":0}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "exit=2\nmygrep: no-existe.txt: No such file or directory\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "sin coincidencias texto largo",
-      "stdin": "{\"op\":\"search\",\"pattern\":\"noexiste\",\"text\":\"linea 1\\nlinea 2\\nlinea 3\\n\"}\n",
+      "key": "error-wins-over-match",
+      "name": "error and match give 2",
+      "stdin": "printf 'x\\n' > a.txt\nmygrep x falta.txt a.txt 2>err.txt || echo \"exit=$?\"\ncat err.txt\n",
       "expect": {
-        "stdout_equals": "{\"matches\":[],\"exit\":1}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "a.txt:x\nexit=2\nmygrep: falta.txt: No such file or directory\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "subcadena en medio de palabra",
-      "stdin": "{\"op\":\"search\",\"pattern\":\"gato\",\"text\":\"los gatos juegan\\nperro\\n\"}\n",
+      "key": "directory-operand-is-an-error",
+      "name": "directory without -r",
+      "stdin": "mkdir docs\nprintf 'x\\n' > docs/a.txt\nprintf 'x\\n' > b.txt\nmygrep x docs b.txt 2>err.txt || echo \"exit=$?\"\ncat err.txt\n",
       "expect": {
-        "stdout_equals": "{\"matches\":[\"los gatos juegan\"],\"exit\":0}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "b.txt:x\nexit=2\nmygrep: docs: Is a directory\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "líneas con espacios en blanco",
-      "stdin": "{\"op\":\"search\",\"pattern\":\"clave\",\"text\":\"  clave = valor\\notra linea\\n\"}\n",
+      "key": "paths-are-shown-as-given",
+      "name": "names exactly as typed",
+      "stdin": "mkdir -p src/util\nprintf 'func main\\n' > src/main.go\nprintf 'func ayuda\\n' > src/util/ayuda.go\nmygrep func src/main.go ./src/util/ayuda.go\n",
       "expect": {
-        "stdout_equals": "{\"matches\":[\"  clave = valor\"],\"exit\":0}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "src/main.go:func main\n./src/util/ayuda.go:func ayuda\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-11",
-      "name": "todas las líneas coinciden",
-      "stdin": "{\"op\":\"search\",\"pattern\":\"a\",\"text\":\"manzana\\npera\\nnaranja\\n\"}\n",
+      "key": "missing-pattern-is-usage-error",
+      "name": "no arguments",
+      "stdin": "mygrep 2>err.txt || echo \"exit=$?\"\ntest -s err.txt && echo \"stderr: not empty\"\n",
       "expect": {
-        "stdout_equals": "{\"matches\":[\"manzana\",\"pera\",\"naranja\"],\"exit\":0}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "exit=2\nstderr: not empty\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-12",
-      "name": "texto sin salto final",
-      "stdin": "{\"op\":\"search\",\"pattern\":\"uno\",\"text\":\"uno\"}\n",
+      "key": "empty-file",
+      "name": "empty file operand",
+      "stdin": "printf '' > vacio.txt\nprintf 'x\\n' > x.txt\nmygrep x vacio.txt x.txt\nmygrep x vacio.txt || echo \"exit=$?\"\n",
       "expect": {
-        "stdout_equals": "{\"matches\":[\"uno\"],\"exit\":0}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "x.txt:x\nexit=1\n",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "texto sin salto final sin coincidencia",
-      "stdin": "{\"op\":\"search\",\"pattern\":\"dos\",\"text\":\"uno\"}\n",
-      "expect": {
-        "stdout_equals": "{\"matches\":[],\"exit\":1}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "patrón con dígitos",
-      "stdin": "{\"op\":\"search\",\"pattern\":\"404\",\"text\":\"200 OK\\n404 Not Found\\n500 Error\\n\"}\n",
-      "expect": {
-        "stdout_equals": "{\"matches\":[\"404 Not Found\"],\"exit\":0}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "patrón con caracteres de puntuación",
-      "stdin": "{\"op\":\"search\",\"pattern\":\"foo.bar\",\"text\":\"import foo.bar\\nimport baz\\n\"}\n",
-      "expect": {
-        "stdout_equals": "{\"matches\":[\"import foo.bar\"],\"exit\":0}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "líneas vacías intermedias",
-      "stdin": "{\"op\":\"search\",\"pattern\":\"val\",\"text\":\"\\nval\\n\\notro\\n\"}\n",
-      "expect": {
-        "stdout_equals": "{\"matches\":[\"val\"],\"exit\":0}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "múltiples apariciones en una misma línea",
-      "stdin": "{\"op\":\"search\",\"pattern\":\"la\",\"text\":\"la casa de la vecina\\notro sitio\\n\"}\n",
-      "expect": {
-        "stdout_equals": "{\"matches\":[\"la casa de la vecina\"],\"exit\":0}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "coincidencia insensible a mayúsculas ausente por defecto",
-      "stdin": "{\"op\":\"search\",\"pattern\":\"error\",\"text\":\"ERROR: fallo\\nerror detectado\\n\"}\n",
-      "expect": {
-        "stdout_equals": "{\"matches\":[\"error detectado\"],\"exit\":0}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza JSON malformado",
-      "stdin": "{op: search, pattern: \"x\"\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza operación inválida",
-      "stdin": "{\"op\":\"unknown\",\"pattern\":\"a\",\"text\":\"a\\n\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza solicitud sin campos requeridos",
-      "stdin": "{\"op\":\"search\",\"text\":\"texto\\n\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]

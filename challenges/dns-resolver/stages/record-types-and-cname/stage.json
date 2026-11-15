@@ -3,5 +3,6 @@
   "slug": "record-types-and-cname",
   "position": 7,
   "milestoneKey": "phase-03",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }

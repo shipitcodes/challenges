@@ -1,4 +1,4 @@
 {
   "title": "Understanding the program",
-  "description": "Name resolution, scopes, type checking and useful errors."
+  "description": "Name resolution and scopes, type checking, flow analysis, and useful diagnostics."
 }

@@ -1,27 +1,12 @@
 {
   "title": "Namespace de red",
-  "summary": "Planea veth, direcciones, ruta y loopback para conectar el contenedor.",
+  "summary": "Aísla la red: solo lo, abajo por omisión o levantada con --net loopback, o la red del host con --net host.",
   "testLabels": {
-    "representative-case": "Prueba representativa de configuración de red en namespace",
-    "case-02": "Creación de par veth, movimiento de interfaz, loopback up, asignación CIDR y ruta por defecto",
-    "case-03": "Creación de par veth, movimiento de interfaz, loopback up, asignación CIDR y ruta por defecto",
-    "case-04": "Creación de par veth, movimiento de interfaz, loopback up, asignación CIDR y ruta por defecto",
-    "case-05": "Creación de par veth, movimiento de interfaz, loopback up, asignación CIDR y ruta por defecto",
-    "case-06": "Creación de par veth, movimiento de interfaz, loopback up, asignación CIDR y ruta por defecto",
-    "case-07": "Creación de par veth, movimiento de interfaz, loopback up, asignación CIDR y ruta por defecto",
-    "case-08": "Creación de par veth, movimiento de interfaz, loopback up, asignación CIDR y ruta por defecto",
-    "case-09": "Creación de par veth, movimiento de interfaz, loopback up, asignación CIDR y ruta por defecto",
-    "case-10": "Creación de par veth, movimiento de interfaz, loopback up, asignación CIDR y ruta por defecto",
-    "case-11": "Creación de par veth, movimiento de interfaz, loopback up, asignación CIDR y ruta por defecto",
-    "case-12": "Creación de par veth, movimiento de interfaz, loopback up, asignación CIDR y ruta por defecto",
-    "case-13": "Creación de par veth, movimiento de interfaz, loopback up, asignación CIDR y ruta por defecto",
-    "case-14": "Creación de par veth, movimiento de interfaz, loopback up, asignación CIDR y ruta por defecto",
-    "case-15": "Creación de par veth, movimiento de interfaz, loopback up, asignación CIDR y ruta por defecto",
-    "case-16": "Creación de par veth, movimiento de interfaz, loopback up, asignación CIDR y ruta por defecto",
-    "case-17": "Creación de par veth, movimiento de interfaz, loopback up, asignación CIDR y ruta por defecto",
-    "case-18": "Creación de par veth, movimiento de interfaz, loopback up, asignación CIDR y ruta por defecto",
-    "case-19": "Rechaza IP sin formato CIDR",
-    "case-20": "Rechaza solicitud sin guestCidr",
-    "case-21": "Rechaza sintaxis inválida"
+    "only-loopback-interface": "El contenedor solo tiene la interfaz lo",
+    "loopback-down-by-default": "Por omisión (--net none), lo queda abajo y sin 127.0.0.1",
+    "loopback-up": "--net loopback levanta lo con 127.0.0.1",
+    "new-network-namespace": "none y loopback crean un namespace de red; host comparte el del host",
+    "host-network": "--net host muestra exactamente las interfaces del host",
+    "rejects-bad-network": "Un modo de --net desconocido termina con 125"
   }
 }

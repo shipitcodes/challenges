@@ -1,0 +1,195 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "CPU cgroup limit representative case",
+      "stdin": "{\"op\":\"cpu-limit\",\"name\":\"demo\",\"pid\":42,\"quota\":0.5,\"periodUs\":100000}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"demo/cpu.max\",\"50000 100000\"],[\"demo/cgroup.procs\",\"42\"]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "Límite de CPU cgroup v2: quota 1 sobre periodo 100000us para PID 100",
+      "stdin": "{\"op\":\"cpu-limit\",\"name\":\"c1\",\"pid\":100,\"quota\":1,\"periodUs\":100000}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"c1/cpu.max\",\"100000 100000\"],[\"c1/cgroup.procs\",\"100\"]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "Límite de CPU cgroup v2: quota 0.25 sobre periodo 100000us para PID 200",
+      "stdin": "{\"op\":\"cpu-limit\",\"name\":\"c2\",\"pid\":200,\"quota\":0.25,\"periodUs\":100000}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"c2/cpu.max\",\"25000 100000\"],[\"c2/cgroup.procs\",\"200\"]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "Límite de CPU cgroup v2: quota 2 sobre periodo 100000us para PID 300",
+      "stdin": "{\"op\":\"cpu-limit\",\"name\":\"c3\",\"pid\":300,\"quota\":2,\"periodUs\":100000}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"c3/cpu.max\",\"200000 100000\"],[\"c3/cgroup.procs\",\"300\"]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "Límite de CPU cgroup v2: quota 0.1 sobre periodo 100000us para PID 400",
+      "stdin": "{\"op\":\"cpu-limit\",\"name\":\"app\",\"pid\":400,\"quota\":0.1,\"periodUs\":100000}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"app/cpu.max\",\"10000 100000\"],[\"app/cgroup.procs\",\"400\"]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "Límite de CPU cgroup v2: quota 0.75 sobre periodo 100000us para PID 500",
+      "stdin": "{\"op\":\"cpu-limit\",\"name\":\"worker\",\"pid\":500,\"quota\":0.75,\"periodUs\":100000}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"worker/cpu.max\",\"75000 100000\"],[\"worker/cgroup.procs\",\"500\"]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "Límite de CPU cgroup v2: quota 0.5 sobre periodo 50000us para PID 1001",
+      "stdin": "{\"op\":\"cpu-limit\",\"name\":\"sandbox\",\"pid\":1001,\"quota\":0.5,\"periodUs\":50000}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"sandbox/cpu.max\",\"25000 50000\"],[\"sandbox/cgroup.procs\",\"1001\"]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "Límite de CPU cgroup v2: quota 1.5 sobre periodo 100000us para PID 1234",
+      "stdin": "{\"op\":\"cpu-limit\",\"name\":\"box\",\"pid\":1234,\"quota\":1.5,\"periodUs\":100000}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"box/cpu.max\",\"150000 100000\"],[\"box/cgroup.procs\",\"1234\"]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "Límite de CPU cgroup v2: quota 0.05 sobre periodo 100000us para PID 50",
+      "stdin": "{\"op\":\"cpu-limit\",\"name\":\"limit1\",\"pid\":50,\"quota\":0.05,\"periodUs\":100000}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"limit1/cpu.max\",\"5000 100000\"],[\"limit1/cgroup.procs\",\"50\"]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "Límite de CPU cgroup v2: quota 4 sobre periodo 100000us para PID 60",
+      "stdin": "{\"op\":\"cpu-limit\",\"name\":\"limit2\",\"pid\":60,\"quota\":4,\"periodUs\":100000}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"limit2/cpu.max\",\"400000 100000\"],[\"limit2/cgroup.procs\",\"60\"]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "Límite de CPU cgroup v2: quota 0.5 sobre periodo 200000us para PID 70",
+      "stdin": "{\"op\":\"cpu-limit\",\"name\":\"limit3\",\"pid\":70,\"quota\":0.5,\"periodUs\":200000}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"limit3/cpu.max\",\"100000 200000\"],[\"limit3/cgroup.procs\",\"70\"]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "Límite de CPU cgroup v2: quota 1 sobre periodo 10000us para PID 8888",
+      "stdin": "{\"op\":\"cpu-limit\",\"name\":\"dev\",\"pid\":8888,\"quota\":1,\"periodUs\":10000}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"dev/cpu.max\",\"10000 10000\"],[\"dev/cgroup.procs\",\"8888\"]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "Límite de CPU cgroup v2: quota 0.2 sobre periodo 50000us para PID 9999",
+      "stdin": "{\"op\":\"cpu-limit\",\"name\":\"test\",\"pid\":9999,\"quota\":0.2,\"periodUs\":50000}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"test/cpu.max\",\"10000 50000\"],[\"test/cgroup.procs\",\"9999\"]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "Límite de CPU cgroup v2: quota 0.8 sobre periodo 100000us para PID 2026",
+      "stdin": "{\"op\":\"cpu-limit\",\"name\":\"ci\",\"pid\":2026,\"quota\":0.8,\"periodUs\":100000}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"ci/cpu.max\",\"80000 100000\"],[\"ci/cgroup.procs\",\"2026\"]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "Límite de CPU cgroup v2: quota 0.33 sobre periodo 100000us para PID 3000",
+      "stdin": "{\"op\":\"cpu-limit\",\"name\":\"node\",\"pid\":3000,\"quota\":0.33,\"periodUs\":100000}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"node/cpu.max\",\"33000 100000\"],[\"node/cgroup.procs\",\"3000\"]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "Límite de CPU cgroup v2: quota 2.5 sobre periodo 100000us para PID 4242",
+      "stdin": "{\"op\":\"cpu-limit\",\"name\":\"runner\",\"pid\":4242,\"quota\":2.5,\"periodUs\":100000}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"runner/cpu.max\",\"250000 100000\"],[\"runner/cgroup.procs\",\"4242\"]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "Límite de CPU cgroup v2: quota 0.6 sobre periodo 100000us para PID 777",
+      "stdin": "{\"op\":\"cpu-limit\",\"name\":\"pod\",\"pid\":777,\"quota\":0.6,\"periodUs\":100000}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"pod/cpu.max\",\"60000 100000\"],[\"pod/cgroup.procs\",\"777\"]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "Límite de CPU cgroup v2: quota 0.1 sobre periodo 10000us para PID 1",
+      "stdin": "{\"op\":\"cpu-limit\",\"name\":\"isolated\",\"pid\":1,\"quota\":0.1,\"periodUs\":10000}\n",
+      "expect": {
+        "stdout_equals": "{\"writes\":[[\"isolated/cpu.max\",\"1000 10000\"],[\"isolated/cgroup.procs\",\"1\"]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza quota negativa",
+      "stdin": "{\"op\":\"cpu-limit\",\"name\":\"bad\",\"pid\":1,\"quota\":-0.5,\"periodUs\":100000}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza periodUs negativo o cero",
+      "stdin": "{\"op\":\"cpu-limit\",\"name\":\"bad\",\"pid\":1,\"quota\":1,\"periodUs\":0}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza JSON malformado",
+      "stdin": "{\"op\":\"cpu-limit\",",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}

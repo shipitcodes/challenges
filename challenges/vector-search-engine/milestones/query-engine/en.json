@@ -1,4 +1,4 @@
 {
-  "title": "Query engine",
-  "description": "Add filters, replacements, and deterministic query rules."
+  "title": "Exact query engine",
+  "description": "Scan the whole store to get the exact k nearest neighbours with stable ties and metadata filters."
 }

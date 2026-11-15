@@ -1,212 +1,86 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 10000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "Jumps and patching capability contract",
-      "stdin": "{\"op\":\"jumps\",\"fixture\":\"representative\"}\n",
+      "key": "if-without-else",
+      "name": "JUMP_IF_FALSE skips the then branch",
+      "stdin": "bytecode\nlet x = 1;\nif x > 0 {\n  print x;\n}\nprint 0;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"jumps\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "chunk <main> params=0 locals=1 instructions=11 bytes=25\n0000 CONST 0 ; 1\n0003 SET_LOCAL 0 ; x\n0006 GET_LOCAL 0 ; x\n0009 CONST 1 ; 0\n0012 GT\n0013 JUMP_IF_FALSE 0020\n0016 GET_LOCAL 0 ; x\n0019 PRINT\n0020 CONST 1 ; 0\n0023 PRINT\n0024 HALT\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "jumps with minimal fixture",
-      "stdin": "{\"op\":\"jumps\",\"fixture\":\"minimal\"}\n",
+      "key": "if-else",
+      "name": "The then branch jumps over the else branch",
+      "stdin": "bytecode\nlet x = 1;\nif x > 0 {\n  print 1;\n} else {\n  print 2;\n}\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"jumps\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "chunk <main> params=0 locals=1 instructions=12 bytes=28\n0000 CONST 0 ; 1\n0003 SET_LOCAL 0 ; x\n0006 GET_LOCAL 0 ; x\n0009 CONST 1 ; 0\n0012 GT\n0013 JUMP_IF_FALSE 0023\n0016 CONST 0 ; 1\n0019 PRINT\n0020 JUMP 0027\n0023 CONST 2 ; 2\n0026 PRINT\n0027 HALT\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "jumps with empty fixture",
-      "stdin": "{\"op\":\"jumps\",\"fixture\":\"empty\"}\n",
+      "key": "else-if-chain",
+      "name": "Patches every jump of an else-if chain",
+      "stdin": "bytecode\nlet n = 0;\nif n < 0 {\n  print -1;\n} else if n == 0 {\n  print 0;\n} else {\n  print 1;\n}\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"jumps\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "chunk <main> params=0 locals=1 instructions=20 bytes=46\n0000 CONST 0 ; 0\n0003 SET_LOCAL 0 ; n\n0006 GET_LOCAL 0 ; n\n0009 CONST 0 ; 0\n0012 LT\n0013 JUMP_IF_FALSE 0024\n0016 CONST 1 ; 1\n0019 NEG\n0020 PRINT\n0021 JUMP 0045\n0024 GET_LOCAL 0 ; n\n0027 CONST 0 ; 0\n0030 EQ\n0031 JUMP_IF_FALSE 0041\n0034 CONST 0 ; 0\n0037 PRINT\n0038 JUMP 0045\n0041 CONST 1 ; 1\n0044 PRINT\n0045 HALT\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "jumps with default fixture",
-      "stdin": "{\"op\":\"jumps\",\"fixture\":\"default\"}\n",
+      "key": "while-loop",
+      "name": "A loop jumps back to its condition and exits forward",
+      "stdin": "bytecode\nlet i = 0;\nwhile i < 3 {\n  i = i + 1;\n}\nprint i;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"jumps\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "chunk <main> params=0 locals=1 instructions=14 bytes=34\n0000 CONST 0 ; 0\n0003 SET_LOCAL 0 ; i\n0006 GET_LOCAL 0 ; i\n0009 CONST 1 ; 3\n0012 LT\n0013 JUMP_IF_FALSE 0029\n0016 GET_LOCAL 0 ; i\n0019 CONST 2 ; 1\n0022 ADD\n0023 SET_LOCAL 0 ; i\n0026 JUMP 0006\n0029 GET_LOCAL 0 ; i\n0032 PRINT\n0033 HALT\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "jumps with boundary fixture",
-      "stdin": "{\"op\":\"jumps\",\"fixture\":\"boundary\"}\n",
+      "key": "nested-loops",
+      "name": "Nested loops patch their own targets",
+      "stdin": "bytecode\nlet i = 0;\nwhile i < 2 {\n  let j = 0;\n  while j < 2 {\n    if i == j { print i; }\n    j = j + 1;\n  }\n  i = i + 1;\n}\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"jumps\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "chunk <main> params=0 locals=2 instructions=29 bytes=73\n0000 CONST 0 ; 0\n0003 SET_LOCAL 0 ; i\n0006 GET_LOCAL 0 ; i\n0009 CONST 1 ; 2\n0012 LT\n0013 JUMP_IF_FALSE 0072\n0016 CONST 0 ; 0\n0019 SET_LOCAL 1 ; j\n0022 GET_LOCAL 1 ; j\n0025 CONST 1 ; 2\n0028 LT\n0029 JUMP_IF_FALSE 0059\n0032 GET_LOCAL 0 ; i\n0035 GET_LOCAL 1 ; j\n0038 EQ\n0039 JUMP_IF_FALSE 0046\n0042 GET_LOCAL 0 ; i\n0045 PRINT\n0046 GET_LOCAL 1 ; j\n0049 CONST 2 ; 1\n0052 ADD\n0053 SET_LOCAL 1 ; j\n0056 JUMP 0022\n0059 GET_LOCAL 0 ; i\n0062 CONST 2 ; 1\n0065 ADD\n0066 SET_LOCAL 0 ; i\n0069 JUMP 0006\n0072 HALT\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "jumps with composite fixture",
-      "stdin": "{\"op\":\"jumps\",\"fixture\":\"composite\"}\n",
+      "key": "and-short-circuit",
+      "name": "Compiles && as a conditional that pushes false",
+      "stdin": "bytecode\nlet a = true;\nlet b = false;\nprint a && b;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"jumps\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "chunk <main> params=0 locals=2 instructions=11 bytes=23\n0000 TRUE\n0001 SET_LOCAL 0 ; a\n0004 FALSE\n0005 SET_LOCAL 1 ; b\n0008 GET_LOCAL 0 ; a\n0011 JUMP_IF_FALSE 0020\n0014 GET_LOCAL 1 ; b\n0017 JUMP 0021\n0020 FALSE\n0021 PRINT\n0022 HALT\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "jumps with nested fixture",
-      "stdin": "{\"op\":\"jumps\",\"fixture\":\"nested\"}\n",
+      "key": "or-short-circuit",
+      "name": "Compiles || as a conditional that pushes true",
+      "stdin": "bytecode\nlet a = true;\nlet b = false;\nprint a || b;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"jumps\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "chunk <main> params=0 locals=2 instructions=11 bytes=23\n0000 TRUE\n0001 SET_LOCAL 0 ; a\n0004 FALSE\n0005 SET_LOCAL 1 ; b\n0008 GET_LOCAL 0 ; a\n0011 JUMP_IF_FALSE 0018\n0014 TRUE\n0015 JUMP 0021\n0018 GET_LOCAL 1 ; b\n0021 PRINT\n0022 HALT\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "jumps with sequential fixture",
-      "stdin": "{\"op\":\"jumps\",\"fixture\":\"sequential\"}\n",
+      "key": "logical-condition-in-loop",
+      "name": "Combines short-circuit jumps with loop jumps",
+      "stdin": "bytecode\nlet i = 0;\nlet done = false;\nwhile i < 10 && !done {\n  i = i + 3;\n  done = i > 5;\n}\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"jumps\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "chunk <main> params=0 locals=2 instructions=23 bytes=55\n0000 CONST 0 ; 0\n0003 SET_LOCAL 0 ; i\n0006 FALSE\n0007 SET_LOCAL 1 ; done\n0010 GET_LOCAL 0 ; i\n0013 CONST 1 ; 10\n0016 LT\n0017 JUMP_IF_FALSE 0027\n0020 GET_LOCAL 1 ; done\n0023 NOT\n0024 JUMP 0028\n0027 FALSE\n0028 JUMP_IF_FALSE 0054\n0031 GET_LOCAL 0 ; i\n0034 CONST 2 ; 3\n0037 ADD\n0038 SET_LOCAL 0 ; i\n0041 GET_LOCAL 0 ; i\n0044 CONST 3 ; 5\n0047 GT\n0048 SET_LOCAL 1 ; done\n0051 JUMP 0010\n0054 HALT\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "jumps with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"jumps\",\"fixture\":\"concurrency\"}\n",
+      "key": "jump-to-halt",
+      "name": "A forward jump may target HALT",
+      "stdin": "bytecode\nlet x = 1;\nif x == 1 {\n  print x;\n}\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"jumps\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "chunk <main> params=0 locals=1 instructions=9 bytes=21\n0000 CONST 0 ; 1\n0003 SET_LOCAL 0 ; x\n0006 GET_LOCAL 0 ; x\n0009 CONST 0 ; 1\n0012 EQ\n0013 JUMP_IF_FALSE 0020\n0016 GET_LOCAL 0 ; x\n0019 PRINT\n0020 HALT\n",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "case-10",
-      "name": "jumps with resilience fixture",
-      "stdin": "{\"op\":\"jumps\",\"fixture\":\"resilience\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"jumps\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "jumps with large payload fixture",
-      "stdin": "{\"op\":\"jumps\",\"fixture\":\"large-payload\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"jumps\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "jumps with unicode fixture",
-      "stdin": "{\"op\":\"jumps\",\"fixture\":\"unicode\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"jumps\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "jumps with lower bound fixture",
-      "stdin": "{\"op\":\"jumps\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"jumps\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "jumps with upper bound fixture",
-      "stdin": "{\"op\":\"jumps\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"jumps\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "jumps with idempotent fixture",
-      "stdin": "{\"op\":\"jumps\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"jumps\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "jumps with isolated fixture",
-      "stdin": "{\"op\":\"jumps\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"jumps\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "jumps with warmup fixture",
-      "stdin": "{\"op\":\"jumps\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"jumps\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "jumps with teardown fixture",
-      "stdin": "{\"op\":\"jumps\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"jumps\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "jumps rejects malformed JSON",
-      "stdin": "{\"op\":\"jumps\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "jumps rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "jumps rejects missing fixture",
-      "stdin": "{\"op\":\"jumps\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]

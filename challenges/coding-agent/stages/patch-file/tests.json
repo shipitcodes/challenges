@@ -1,86 +1,95 @@
 {
   "format_version": 1,
-  "timeout_ms": 2000,
+  "timeout_ms": 20000,
   "tests": [
     {
-      "key": "patch-single-line",
-      "name": "Reemplaza una línea errónea",
-      "stdin": "{\"op\": \"patch_file\", \"workspace\": {\"calc.py\": \"def add(a, b):\\n    return a - b\\n\\ndef multiply(a, b):\\n    return a * b\\n\", \"ambig.txt\": \"foo bar foo\\n\", \"indented.py\": \"class Worker:\\n    def start(self):\\n        # TODO: init\\n        pass\\n\"}, \"path\": \"calc.py\", \"old_str\": \"    return a - b\", \"new_str\": \"    return a + b\"}\n",
+      "key": "replaces-unique-match",
+      "name": "Reemplaza la única coincidencia y confirma el parche",
+      "stdin": "printf 'def add(a, b):\\n    return a - b\\n\\n\\ndef multiply(a, b):\\n    return a * b\\n' > calc.py\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_p\",\"type\":\"function\",\"function\":{\"name\":\"patch_file\",\"arguments\":\"{\\\"path\\\":\\\"calc.py\\\",\\\"old_str\\\":\\\"return a - b\\\",\\\"new_str\\\":\\\"return a + b\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Fixed add().\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Fix add in calc.py\"\ncat calc.py\nmodel-requests messages 2\n",
       "expect": {
-        "stdout_equals": "{\"content\":\"def add(a, b):\\n    return a + b\\n\\ndef multiply(a, b):\\n    return a * b\\n\",\"path\":\"calc.py\",\"status\":\"ok\"}\n",
+        "stdout_equals": "Fixed add().\ndef add(a, b):\n    return a + b\n\n\ndef multiply(a, b):\n    return a * b\nrequest 2: 4 messages\n  {\"role\":\"system\",\"content\":\"You are a coding agent. Use the tools to read and edit files in the workspace (the current directory). When you are done, reply with a short summary.\"}\n  {\"role\":\"user\",\"content\":\"Fix add in calc.py\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_p\",\"type\":\"function\",\"function\":{\"name\":\"patch_file\",\"arguments\":\"{\\\"path\\\":\\\"calc.py\\\",\\\"old_str\\\":\\\"return a - b\\\",\\\"new_str\\\":\\\"return a + b\\\"}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"call_p\",\"content\":\"File patched: calc.py\"}\n",
         "exit_code": 0
       }
     },
     {
-      "key": "patch-multiline-block",
-      "name": "Reemplaza una función completa",
-      "stdin": "{\"op\": \"patch_file\", \"workspace\": {\"calc.py\": \"def add(a, b):\\n    return a - b\\n\\ndef multiply(a, b):\\n    return a * b\\n\", \"ambig.txt\": \"foo bar foo\\n\", \"indented.py\": \"class Worker:\\n    def start(self):\\n        # TODO: init\\n        pass\\n\"}, \"path\": \"calc.py\", \"old_str\": \"def multiply(a, b):\\n    return a * b\", \"new_str\": \"def multiply(a, b):\\n    return a * b  # verified\"}\n",
+      "key": "replaces-multiline-block",
+      "name": "Reemplaza un bloque de varias líneas",
+      "stdin": "printf 'def add(a, b):\\n    return a - b\\n\\n\\ndef multiply(a, b):\\n    return a * b\\n' > calc.py\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_p\",\"type\":\"function\",\"function\":{\"name\":\"patch_file\",\"arguments\":\"{\\\"path\\\":\\\"calc.py\\\",\\\"old_str\\\":\\\"def multiply(a, b):\\\\n    return a * b\\\\n\\\",\\\"new_str\\\":\\\"def multiply(a, b):\\\\n    \\\\\\\"\\\\\\\"\\\\\\\"Return a times b.\\\\\\\"\\\\\\\"\\\\\\\"\\\\n    return a * b\\\\n\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Documented multiply().\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Document multiply\"\ncat calc.py\n",
       "expect": {
-        "stdout_equals": "{\"content\":\"def add(a, b):\\n    return a - b\\n\\ndef multiply(a, b):\\n    return a * b  # verified\\n\",\"path\":\"calc.py\",\"status\":\"ok\"}\n",
+        "stdout_equals": "Documented multiply().\ndef add(a, b):\n    return a - b\n\n\ndef multiply(a, b):\n    \"\"\"Return a times b.\"\"\"\n    return a * b\n",
         "exit_code": 0
       }
     },
     {
-      "key": "patch-with-indentation",
-      "name": "Reemplaza bloque indentado",
-      "stdin": "{\"op\": \"patch_file\", \"workspace\": {\"calc.py\": \"def add(a, b):\\n    return a - b\\n\\ndef multiply(a, b):\\n    return a * b\\n\", \"ambig.txt\": \"foo bar foo\\n\", \"indented.py\": \"class Worker:\\n    def start(self):\\n        # TODO: init\\n        pass\\n\"}, \"path\": \"indented.py\", \"old_str\": \"        # TODO: init\\n        pass\", \"new_str\": \"        self.running = True\"}\n",
+      "key": "deletes-with-empty-new-str",
+      "name": "Borra el texto cuando new_str está vacío",
+      "stdin": "printf 'const debug = true;\\nconsole.log('\\''debug on'\\'');\\nstart();\\n' > app.js\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_p\",\"type\":\"function\",\"function\":{\"name\":\"patch_file\",\"arguments\":\"{\\\"path\\\":\\\"app.js\\\",\\\"old_str\\\":\\\"console.log('debug on');\\\\n\\\",\\\"new_str\\\":\\\"\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Removed the log line.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Remove the debug log\"\ncat app.js\n",
       "expect": {
-        "stdout_equals": "{\"content\":\"class Worker:\\n    def start(self):\\n        self.running = True\\n\",\"path\":\"indented.py\",\"status\":\"ok\"}\n",
+        "stdout_equals": "Removed the log line.\nconst debug = true;\nstart();\n",
         "exit_code": 0
       }
     },
     {
-      "key": "patch-at-beginning",
-      "name": "Reemplaza cabecera de archivo",
-      "stdin": "{\"op\": \"patch_file\", \"workspace\": {\"calc.py\": \"def add(a, b):\\n    return a - b\\n\\ndef multiply(a, b):\\n    return a * b\\n\", \"ambig.txt\": \"foo bar foo\\n\", \"indented.py\": \"class Worker:\\n    def start(self):\\n        # TODO: init\\n        pass\\n\"}, \"path\": \"calc.py\", \"old_str\": \"def add(a, b):\", \"new_str\": \"# Calculator\\ndef add(a, b):\"}\n",
+      "key": "inserts-replacement-literally",
+      "name": "Inserta new_str literalmente, incluidos los signos $",
+      "stdin": "printf '#!/bin/sh\\necho \"deploying\"\\n' > deploy.sh\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_p\",\"type\":\"function\",\"function\":{\"name\":\"patch_file\",\"arguments\":\"{\\\"path\\\":\\\"deploy.sh\\\",\\\"old_str\\\":\\\"echo \\\\\\\"deploying\\\\\\\"\\\",\\\"new_str\\\":\\\"echo \\\\\\\"deploying $1 as $USER (pid $$)\\\\\\\" # cost: $& 5\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Updated the message.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Show more details in deploy.sh\"\ncat deploy.sh\n",
       "expect": {
-        "stdout_equals": "{\"content\":\"# Calculator\\ndef add(a, b):\\n    return a - b\\n\\ndef multiply(a, b):\\n    return a * b\\n\",\"path\":\"calc.py\",\"status\":\"ok\"}\n",
+        "stdout_equals": "Updated the message.\n#!/bin/sh\necho \"deploying $1 as $USER (pid $$)\" # cost: $& 5\n",
         "exit_code": 0
       }
     },
     {
-      "key": "reject-old-str-not-found",
-      "name": "Rechaza si old_str no existe en archivo",
-      "stdin": "{\"op\": \"patch_file\", \"workspace\": {\"calc.py\": \"def add(a, b):\\n    return a - b\\n\\ndef multiply(a, b):\\n    return a * b\\n\", \"ambig.txt\": \"foo bar foo\\n\", \"indented.py\": \"class Worker:\\n    def start(self):\\n        # TODO: init\\n        pass\\n\"}, \"path\": \"calc.py\", \"old_str\": \"def divide():\", \"new_str\": \"something\"}\n",
+      "key": "preserves-crlf-line-endings",
+      "name": "Conserva intactos los finales de línea CRLF",
+      "stdin": "printf 'first\\r\\nsecond\\r\\nthird\\r\\n' > win.txt\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_p\",\"type\":\"function\",\"function\":{\"name\":\"patch_file\",\"arguments\":\"{\\\"path\\\":\\\"win.txt\\\",\\\"old_str\\\":\\\"second\\\",\\\"new_str\\\":\\\"2nd\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Patched.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Shorten the second line\"\ntr '\\015' '#' < win.txt\necho \"bytes=$(( $(wc -c < win.txt) ))\"\n",
       "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "Patched.\nfirst#\n2nd#\nthird#\nbytes=19\n",
+        "exit_code": 0
       }
     },
     {
-      "key": "reject-ambiguous-match",
-      "name": "Rechaza si old_str coincide múltiples veces",
-      "stdin": "{\"op\": \"patch_file\", \"workspace\": {\"calc.py\": \"def add(a, b):\\n    return a - b\\n\\ndef multiply(a, b):\\n    return a * b\\n\", \"ambig.txt\": \"foo bar foo\\n\", \"indented.py\": \"class Worker:\\n    def start(self):\\n        # TODO: init\\n        pass\\n\"}, \"path\": \"ambig.txt\", \"old_str\": \"foo\", \"new_str\": \"baz\"}\n",
+      "key": "reports-old-str-not-found",
+      "name": "Informa que old_str no aparece y no modifica el archivo",
+      "stdin": "printf 'def add(a, b):\\n    return a - b\\n\\n\\ndef multiply(a, b):\\n    return a * b\\n' > calc.py\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_p\",\"type\":\"function\",\"function\":{\"name\":\"patch_file\",\"arguments\":\"{\\\"path\\\":\\\"calc.py\\\",\\\"old_str\\\":\\\"def divide(a, b):\\\",\\\"new_str\\\":\\\"def div(a, b):\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"That function does not exist.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Rename divide\"\ncat calc.py\nmodel-requests messages 2\n",
       "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "That function does not exist.\ndef add(a, b):\n    return a - b\n\n\ndef multiply(a, b):\n    return a * b\nrequest 2: 4 messages\n  {\"role\":\"system\",\"content\":\"You are a coding agent. Use the tools to read and edit files in the workspace (the current directory). When you are done, reply with a short summary.\"}\n  {\"role\":\"user\",\"content\":\"Rename divide\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_p\",\"type\":\"function\",\"function\":{\"name\":\"patch_file\",\"arguments\":\"{\\\"path\\\":\\\"calc.py\\\",\\\"old_str\\\":\\\"def divide(a, b):\\\",\\\"new_str\\\":\\\"def div(a, b):\\\"}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"call_p\",\"content\":\"error: old_str not found in calc.py\"}\n",
+        "exit_code": 0
       }
     },
     {
-      "key": "reject-missing-file",
-      "name": "Rechaza si el archivo no existe",
-      "stdin": "{\"op\": \"patch_file\", \"workspace\": {\"calc.py\": \"def add(a, b):\\n    return a - b\\n\\ndef multiply(a, b):\\n    return a * b\\n\", \"ambig.txt\": \"foo bar foo\\n\", \"indented.py\": \"class Worker:\\n    def start(self):\\n        # TODO: init\\n        pass\\n\"}, \"path\": \"nonexistent.py\", \"old_str\": \"a\", \"new_str\": \"b\"}\n",
+      "key": "reports-ambiguous-match",
+      "name": "Rechaza old_str ambiguo indicando cuántas coincidencias hay",
+      "stdin": "printf 'def add(a, b):\\n    return a - b\\n\\n\\ndef multiply(a, b):\\n    return a * b\\n' > calc.py\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_p\",\"type\":\"function\",\"function\":{\"name\":\"patch_file\",\"arguments\":\"{\\\"path\\\":\\\"calc.py\\\",\\\"old_str\\\":\\\"(a, b):\\\",\\\"new_str\\\":\\\"(x, y):\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"I need more context.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Rename the parameters\"\ncat calc.py\nmodel-requests messages 2\n",
       "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "I need more context.\ndef add(a, b):\n    return a - b\n\n\ndef multiply(a, b):\n    return a * b\nrequest 2: 4 messages\n  {\"role\":\"system\",\"content\":\"You are a coding agent. Use the tools to read and edit files in the workspace (the current directory). When you are done, reply with a short summary.\"}\n  {\"role\":\"user\",\"content\":\"Rename the parameters\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_p\",\"type\":\"function\",\"function\":{\"name\":\"patch_file\",\"arguments\":\"{\\\"path\\\":\\\"calc.py\\\",\\\"old_str\\\":\\\"(a, b):\\\",\\\"new_str\\\":\\\"(x, y):\\\"}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"call_p\",\"content\":\"error: old_str matches 2 times in calc.py; add surrounding lines to make it unique\"}\n",
+        "exit_code": 0
       }
     },
     {
-      "key": "reject-unknown-op",
-      "name": "Rechaza operación distinta a patch_file",
-      "stdin": "{\"op\": \"unknown\", \"workspace\": {\"calc.py\": \"def add(a, b):\\n    return a - b\\n\\ndef multiply(a, b):\\n    return a * b\\n\", \"ambig.txt\": \"foo bar foo\\n\", \"indented.py\": \"class Worker:\\n    def start(self):\\n        # TODO: init\\n        pass\\n\"}, \"path\": \"calc.py\", \"old_str\": \"a\", \"new_str\": \"b\"}\n",
+      "key": "reports-missing-file",
+      "name": "Informa que el archivo a parchear no existe",
+      "stdin": "printf 'def add(a, b):\\n    return a - b\\n\\n\\ndef multiply(a, b):\\n    return a * b\\n' > calc.py\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_p\",\"type\":\"function\",\"function\":{\"name\":\"patch_file\",\"arguments\":\"{\\\"path\\\":\\\"calc_test.py\\\",\\\"old_str\\\":\\\"x\\\",\\\"new_str\\\":\\\"y\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"calc_test.py does not exist.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Patch calc_test.py\"\nmodel-requests messages 2\n",
       "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "calc_test.py does not exist.\nrequest 2: 4 messages\n  {\"role\":\"system\",\"content\":\"You are a coding agent. Use the tools to read and edit files in the workspace (the current directory). When you are done, reply with a short summary.\"}\n  {\"role\":\"user\",\"content\":\"Patch calc_test.py\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_p\",\"type\":\"function\",\"function\":{\"name\":\"patch_file\",\"arguments\":\"{\\\"path\\\":\\\"calc_test.py\\\",\\\"old_str\\\":\\\"x\\\",\\\"new_str\\\":\\\"y\\\"}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"call_p\",\"content\":\"error: file not found: calc_test.py\"}\n",
+        "exit_code": 0
       }
     },
     {
-      "key": "reject-malformed-json",
-      "name": "Rechaza JSON mal formado",
-      "stdin": "{\"op\": \"patch_file\",\n",
+      "key": "rejects-empty-old-str",
+      "name": "Rechaza old_str vacío",
+      "stdin": "printf 'def add(a, b):\\n    return a - b\\n\\n\\ndef multiply(a, b):\\n    return a * b\\n' > calc.py\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_p\",\"type\":\"function\",\"function\":{\"name\":\"patch_file\",\"arguments\":\"{\\\"path\\\":\\\"calc.py\\\",\\\"old_str\\\":\\\"\\\",\\\"new_str\\\":\\\"# header\\\\n\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"I need some text to replace.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Add a header\"\ncat calc.py\nmodel-requests messages 2\n",
       "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "I need some text to replace.\ndef add(a, b):\n    return a - b\n\n\ndef multiply(a, b):\n    return a * b\nrequest 2: 4 messages\n  {\"role\":\"system\",\"content\":\"You are a coding agent. Use the tools to read and edit files in the workspace (the current directory). When you are done, reply with a short summary.\"}\n  {\"role\":\"user\",\"content\":\"Add a header\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_p\",\"type\":\"function\",\"function\":{\"name\":\"patch_file\",\"arguments\":\"{\\\"path\\\":\\\"calc.py\\\",\\\"old_str\\\":\\\"\\\",\\\"new_str\\\":\\\"# header\\\\n\\\"}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"call_p\",\"content\":\"error: old_str must not be empty\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "refuses-paths-outside-workspace",
+      "name": "No parchea archivos fuera del workspace",
+      "stdin": "printf 'token = \"abc\"\\n' > ../settings.py\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_p\",\"type\":\"function\",\"function\":{\"name\":\"patch_file\",\"arguments\":\"{\\\"path\\\":\\\"../settings.py\\\",\\\"old_str\\\":\\\"abc\\\",\\\"new_str\\\":\\\"xyz\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"I cannot edit that file.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Patch ../settings.py\"\ncat ../settings.py\nmodel-requests messages 2\n",
+      "expect": {
+        "stdout_equals": "I cannot edit that file.\ntoken = \"abc\"\nrequest 2: 4 messages\n  {\"role\":\"system\",\"content\":\"You are a coding agent. Use the tools to read and edit files in the workspace (the current directory). When you are done, reply with a short summary.\"}\n  {\"role\":\"user\",\"content\":\"Patch ../settings.py\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_p\",\"type\":\"function\",\"function\":{\"name\":\"patch_file\",\"arguments\":\"{\\\"path\\\":\\\"../settings.py\\\",\\\"old_str\\\":\\\"abc\\\",\\\"new_str\\\":\\\"xyz\\\"}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"call_p\",\"content\":\"error: path must stay inside the workspace: ../settings.py\"}\n",
+        "exit_code": 0
       }
     }
   ]

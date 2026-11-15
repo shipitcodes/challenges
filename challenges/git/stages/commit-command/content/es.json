@@ -1,27 +1,14 @@
 {
-  "title": "Comando commit",
-  "summary": "Conecta índice, árbol, commit y rama actual.",
+  "title": "El comando commit",
+  "summary": "Combina write-tree, commit-tree y la actualización de la rama en mygit commit -m.",
   "testLabels": {
-    "capability-contract": "Valida comando commit",
-    "case-02": "Valida Comando commit con fixture mínimo",
-    "case-03": "Valida Comando commit con fixture vacío",
-    "case-04": "Valida Comando commit con fixture por defecto",
-    "case-05": "Valida Comando commit con fixture de valores límite",
-    "case-06": "Valida Comando commit con fixture compuesto",
-    "case-07": "Valida Comando commit con fixture anidado",
-    "case-08": "Valida Comando commit con fixture secuencial",
-    "case-09": "Valida Comando commit con fixture de concurrencia y orden",
-    "case-10": "Valida Comando commit con fixture de resiliencia",
-    "case-11": "Valida Comando commit con fixture de gran volumen",
-    "case-12": "Valida Comando commit con fixture unicode e internacionalización",
-    "case-13": "Valida Comando commit con fixture de límite inferior",
-    "case-14": "Valida Comando commit con fixture de límite superior",
-    "case-15": "Valida Comando commit con fixture de idempotencia",
-    "case-16": "Valida Comando commit con fixture en aislamiento",
-    "case-17": "Valida Comando commit con fixture de calentamiento",
-    "case-18": "Valida Comando commit con fixture de cierre y limpieza",
-    "case-19": "Rechaza JSON malformado en Comando commit",
-    "case-20": "Rechaza operación desconocida en Comando commit",
-    "case-21": "Rechaza solicitud sin fixture en Comando commit"
+    "first-commit": "commit -m toma la foto de los archivos, imprime [main (root-commit) <7 hex>] y crea refs/heads/main",
+    "second-commit-links-parent": "El siguiente commit usa el commit de la rama actual como padre y mueve la rama",
+    "snapshots-whole-worktree": "Sin área de preparación, cada commit registra todo el directorio de trabajo: archivos nuevos, cambiados y borrados",
+    "commits-on-current-branch": "commit actualiza la rama a la que apunta HEAD e imprime su nombre corto",
+    "detached-head-commit": "Con HEAD separado, el nuevo id se escribe en HEAD y ninguna rama se mueve",
+    "nothing-to-commit": "Hacer commit de un árbol sin cambios falla con código 1 y no mueve la rama",
+    "empty-worktree-nothing-to-commit": "Un primer commit con el directorio de trabajo vacío falla con código 1",
+    "message-is-required": "commit sin -m falla con código 1"
   }
 }

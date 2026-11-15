@@ -1,0 +1,8 @@
+{
+  "decode-status": {
+    "c": "https://man7.org/linux/man-pages/man2/wait.2.html",
+    "rust": "https://doc.rust-lang.org/std/os/unix/process/trait.ExitStatusExt.html",
+    "go": "https://pkg.go.dev/syscall#WaitStatus",
+    "zig": "https://ziglang.org/documentation/0.15.2/std/#std.posix.W"
+  }
+}

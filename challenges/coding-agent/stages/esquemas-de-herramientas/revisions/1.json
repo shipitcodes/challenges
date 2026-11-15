@@ -1,0 +1,60 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "schema-read-file",
+      "name": "Genera el esquema de read_file",
+      "stdin": "{\"op\": \"tool_schema\", \"tool\": \"read_file\"}\n",
+      "expect": {
+        "stdout_equals": "{\"function\":{\"description\":\"Lee el contenido de un archivo con numeración de líneas y soporte de rangos.\",\"name\":\"read_file\",\"parameters\":{\"properties\":{\"end_line\":{\"description\":\"Línea final inclusiva (1-indexada)\",\"type\":\"integer\"},\"path\":{\"description\":\"Ruta relativa del archivo\",\"type\":\"string\"},\"start_line\":{\"description\":\"Línea inicial inclusiva (1-indexada)\",\"type\":\"integer\"}},\"required\":[\"path\"],\"type\":\"object\"}},\"type\":\"function\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "schema-write-file",
+      "name": "Genera el esquema de write_file",
+      "stdin": "{\"op\": \"tool_schema\", \"tool\": \"write_file\"}\n",
+      "expect": {
+        "stdout_equals": "{\"function\":{\"description\":\"Crea o sobreescribe un archivo en el espacio de trabajo.\",\"name\":\"write_file\",\"parameters\":{\"properties\":{\"content\":{\"description\":\"Contenido completo a escribir en el archivo\",\"type\":\"string\"},\"path\":{\"description\":\"Ruta relativa del archivo a crear o sobreescribir\",\"type\":\"string\"}},\"required\":[\"content\",\"path\"],\"type\":\"object\"}},\"type\":\"function\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "schema-patch-file",
+      "name": "Genera el esquema de patch_file",
+      "stdin": "{\"op\": \"tool_schema\", \"tool\": \"patch_file\"}\n",
+      "expect": {
+        "stdout_equals": "{\"function\":{\"description\":\"Aplica una edición quirúrgica sustituyendo una ocurrencia única de texto.\",\"name\":\"patch_file\",\"parameters\":{\"properties\":{\"new_str\":{\"description\":\"Nuevo texto de reemplazo\",\"type\":\"string\"},\"old_str\":{\"description\":\"Texto exacto a buscar y reemplazar (debe ser único)\",\"type\":\"string\"},\"path\":{\"description\":\"Ruta relativa del archivo a editar\",\"type\":\"string\"}},\"required\":[\"new_str\",\"old_str\",\"path\"],\"type\":\"object\"}},\"type\":\"function\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "reject-unknown-tool",
+      "name": "Rechaza herramienta no soportada",
+      "stdin": "{\"op\": \"tool_schema\", \"tool\": \"run_bash\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "reject-unknown-op",
+      "name": "Rechaza operación distinta a tool_schema",
+      "stdin": "{\"op\": \"bad_op\", \"tool\": \"read_file\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "reject-malformed-json",
+      "name": "Rechaza JSON mal formado",
+      "stdin": "{\"op\": \"tool_schema\",\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}

@@ -1,1 +1,5 @@
-{ "stableKey": "approximate-index", "position": 3, "stageCount": 2 }
+{
+  "stableKey": "approximate-index",
+  "position": 4,
+  "stageCount": 3
+}

@@ -1,4 +1,4 @@
 {
-  "title": "From text to tokens",
-  "description": "Walk the input character by character and emit tokens: braces, commas, literals."
+  "title": "From text to values",
+  "description": "Walk the input with a cursor and turn literals, exact numbers and escaped strings into your own values, with their canonical form."
 }

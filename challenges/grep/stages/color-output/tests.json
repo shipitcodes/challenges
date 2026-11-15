@@ -1,0 +1,132 @@
+{
+  "format_version": 1,
+  "timeout_ms": 8000,
+  "tests": [
+    {
+      "key": "color-always-highlights-match",
+      "name": "--color=always",
+      "stdin": "printf 'hola mundo\\nadios\\n' | mygrep --color=always mundo | tr '\\033' '~'\n",
+      "expect": {
+        "stdout_equals": "hola ~[01;31m~[Kmundo~[m~[K\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "every-match-in-line",
+      "name": "several matches",
+      "stdin": "printf 'abc abc xabc\\n' | mygrep --color=always abc | tr '\\033' '~'\n",
+      "expect": {
+        "stdout_equals": "~[01;31m~[Kabc~[m~[K ~[01;31m~[Kabc~[m~[K x~[01;31m~[Kabc~[m~[K\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "filename-and-line-number-colors",
+      "name": "name, number, separators",
+      "stdin": "printf 'uno\\nTODO aqui\\n' > a.txt\nprintf 'TODO\\n' > b.txt\nmygrep --color=always -n TODO a.txt b.txt | tr '\\033' '~'\n",
+      "expect": {
+        "stdout_equals": "~[35m~[Ka.txt~[m~[K~[36m~[K:~[m~[K~[32m~[K2~[m~[K~[36m~[K:~[m~[K~[01;31m~[KTODO~[m~[K aqui\n~[35m~[Kb.txt~[m~[K~[36m~[K:~[m~[K~[32m~[K1~[m~[K~[36m~[K:~[m~[K~[01;31m~[KTODO~[m~[K\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "never-and-auto-print-plain-text",
+      "name": "never, auto, --color, default",
+      "stdin": "printf 'hola mundo\\n' > f.txt\nmygrep --color=never mundo f.txt | tr '\\033' '~'\nmygrep --color=auto mundo f.txt | tr '\\033' '~'\nmygrep --color mundo f.txt | tr '\\033' '~'\nmygrep mundo f.txt | tr '\\033' '~'\n",
+      "expect": {
+        "stdout_equals": "hola mundo\nhola mundo\nhola mundo\nhola mundo\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "ignore-case-keeps-original-text",
+      "name": "-i highlight",
+      "stdin": "printf 'Hola HOLA hola\\n' | mygrep --color=always -i hola | tr '\\033' '~'\n",
+      "expect": {
+        "stdout_equals": "~[01;31m~[KHola~[m~[K ~[01;31m~[KHOLA~[m~[K ~[01;31m~[Khola~[m~[K\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "inverted-lines-are-not-highlighted",
+      "name": "-v",
+      "stdin": "printf 'si\\nno\\n' | mygrep --color=always -vn si | tr '\\033' '~'\n",
+      "expect": {
+        "stdout_equals": "~[32m~[K2~[m~[K~[36m~[K:~[m~[Kno\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "count-and-list-colors",
+      "name": "-c and -l",
+      "stdin": "printf 'x\\n' > a.txt\nprintf 'y\\n' > b.txt\nmygrep --color=always -c x a.txt b.txt | tr '\\033' '~'\nmygrep --color=always -l x a.txt b.txt | tr '\\033' '~'\nmygrep --color=always -c x a.txt | tr '\\033' '~'\n",
+      "expect": {
+        "stdout_equals": "~[35m~[Ka.txt~[m~[K~[36m~[K:~[m~[K1\n~[35m~[Kb.txt~[m~[K~[36m~[K:~[m~[K0\n~[35m~[Ka.txt~[m~[K\n1\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "anchored-pattern-highlights-once",
+      "name": "^a and a$",
+      "stdin": "printf 'aaa\\n' | mygrep --color=always '^a' | tr '\\033' '~'\nprintf 'aaa\\n' | mygrep --color=always 'a$' | tr '\\033' '~'\n",
+      "expect": {
+        "stdout_equals": "~[01;31m~[Ka~[m~[Kaa\naa~[01;31m~[Ka~[m~[K\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "empty-matches-are-not-highlighted",
+      "name": "x* and ''",
+      "stdin": "printf 'abxxc\\n' | mygrep --color=always 'x*' | tr '\\033' '~'\nprintf 'abc\\n' | mygrep --color=always '' | tr '\\033' '~'\n",
+      "expect": {
+        "stdout_equals": "ab~[01;31m~[Kxx~[m~[Kc\nabc\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "leftmost-longest-highlight",
+      "name": "a|ab and a*y",
+      "stdin": "printf 'abcd\\n' | mygrep -E --color=always 'a|ab' | tr '\\033' '~'\nprintf 'xaaay\\n' | mygrep --color=always 'a*y' | tr '\\033' '~'\n",
+      "expect": {
+        "stdout_equals": "~[01;31m~[Kab~[m~[Kcd\nx~[01;31m~[Kaaay~[m~[K\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "non-overlapping-matches",
+      "name": "aa in aaaa",
+      "stdin": "printf 'aaaa a\\n' | mygrep --color=always aa | tr '\\033' '~'\n",
+      "expect": {
+        "stdout_equals": "~[01;31m~[Kaa~[m~[K~[01;31m~[Kaa~[m~[K a\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "multiple-patterns-highlight",
+      "name": "-e rojo -e azul",
+      "stdin": "printf 'rojo y azul\\n' | mygrep --color=always -e rojo -e azul | tr '\\033' '~'\n",
+      "expect": {
+        "stdout_equals": "~[01;31m~[Krojo~[m~[K y ~[01;31m~[Kazul~[m~[K\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "invalid-color-value",
+      "name": "--color=sometimes",
+      "stdin": "printf 'x\\n' > f.txt\nmygrep --color=sometimes x f.txt 2>err.txt || echo \"exit=$?\"\ntest -s err.txt && echo \"stderr: not empty\"\n",
+      "expect": {
+        "stdout_equals": "exit=2\nstderr: not empty\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "color-in-pipelines",
+      "name": "-rn --color=always | ...",
+      "stdin": "mkdir src\nprintf 'int main\\n' > src/a.c\nprintf 'void main2\\n' > src/b.c\nmygrep -rn --color=always main src | tr '\\033' '~' | mygrep -c '~\\[01;31m'\nmygrep -rn --color=auto main src\n",
+      "expect": {
+        "stdout_equals": "2\nsrc/a.c:1:int main\nsrc/b.c:1:void main2\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

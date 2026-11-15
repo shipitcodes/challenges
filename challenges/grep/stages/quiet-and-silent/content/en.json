@@ -1,0 +1,17 @@
+{
+  "title": "Quiet mode and exit precedence",
+  "summary": "Add -q and -s, and define which status wins when matches and errors happen together.",
+  "testLabels": {
+    "quiet-match-exit-0": "-q prints nothing and exits 0 on a match",
+    "quiet-no-match-exit-1": "-q without matches exits 1",
+    "quiet-match-beats-earlier-error": "With -q a match beats an earlier error: exit 0",
+    "quiet-stops-at-first-match": "-q stops at the first match and opens no more files",
+    "quiet-error-without-match-exits-2": "With -q, an error and no match exits 2",
+    "silent-hides-missing-file-message": "-s hides the missing-file message; the status stays 2",
+    "silent-keeps-output-and-status": "-s keeps normal output and exit 2",
+    "silent-hides-directory-message": "-s also hides Is a directory",
+    "silent-does-not-hide-usage-errors": "-s does not hide usage errors",
+    "quiet-overrides-other-output": "-q suppresses the output of -c, -l and -n",
+    "quiet-in-shell-condition": "mygrep -qs in an if tells found, absent and error apart"
+  }
+}

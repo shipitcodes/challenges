@@ -1,4 +1,4 @@
 {
   "title": "Entender el .torrent",
-  "description": "Decodificador de bencode, metadatos del fichero e infohash."
+  "description": "Un decodificador estricto de bencode, los metadatos del torrent y su info hash exacto."
 }

@@ -3,210 +3,140 @@
   "timeout_ms": 3000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Generational collection representative case",
-      "stdin": "{\"op\":\"minor-gc\",\"young\":[[1,1],[2,3]],\"oldRefs\":[[10,2]],\"roots\":[1]}\n",
+      "key": "new-objects-are-young",
+      "name": "New objects start young with age 0",
+      "stdin": "heap 128 promote=2\nnew r0 pi\nstr r1 kid\nprint r0\nprint r1\npeek @0\nwalk\n",
       "expect": {
-        "stdout_equals": "{\"promoted\":[1,2],\"collected\":[],\"remembered\":[10]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "r0 = @0 record 24 [nil, 0] (age 0)\nr1 = @24 string 16 \"kid\" (age 0)\n@0: 0000010201000018\nwalk: used=40/128\n  @0 record 24 [nil, 0] (age 0)\n  @24 string 16 \"kid\" (age 0)\n  @40 free 88\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "Minor GC con 1 objetos jóvenes y 0 referencias desde vieja generación",
-      "stdin": "{\"op\":\"minor-gc\",\"young\":[[1,1]],\"oldRefs\":[],\"roots\":[1]}\n",
+      "key": "rooted-young-object-survives-minor",
+      "name": "A rooted age-0 object survives a minor collection and ages",
+      "stdin": "heap 128 promote=2\nnew r0 ii\nstore r0.0 11\nnew r1 ii\nstore r1.0 22\nmov r1 nil\nroots\nremembered\nwalk\nminor\nwalk\npeek @0\nprint r0\n",
       "expect": {
-        "stdout_equals": "{\"promoted\":[1],\"collected\":[],\"remembered\":[]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "roots: r0=@0\nremembered: none\nwalk: used=48/128\n  @0 record 24 [11, 0] (age 0)\n  @24 record 24 [22, 0] (age 0)\n  @48 free 80\ngc 1 minor manual: marked=1/24 freed=1/24 promoted=0 used=24/128\nwalk: used=24/128\n  @0 record 24 [11, 0] (age 1)\n  @24 free 104\n@0: 0200000201000018\nr0 = @0 record 24 [11, 0] (age 1)\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "Minor GC con 1 objetos jóvenes y 1 referencias desde vieja generación",
-      "stdin": "{\"op\":\"minor-gc\",\"young\":[[1,3]],\"oldRefs\":[[10,1]],\"roots\":[]}\n",
+      "key": "age-does-not-keep-garbage-alive",
+      "name": "An unreachable young object is freed whatever its age",
+      "stdin": "heap 128 promote=3\nnew r0 i\nnew r1 i\nminor\nminor\nmov r1 nil\nroots\nremembered\nwalk\nminor\nwalk\n",
       "expect": {
-        "stdout_equals": "{\"promoted\":[1],\"collected\":[],\"remembered\":[10]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "gc 1 minor manual: marked=2/32 freed=0/0 promoted=0 used=32/128\ngc 2 minor manual: marked=2/32 freed=0/0 promoted=0 used=32/128\nroots: r0=@0\nremembered: none\nwalk: used=32/128\n  @0 record 16 [0] (age 2)\n  @16 record 16 [0] (age 2)\n  @32 free 96\ngc 3 minor manual: marked=1/16 freed=1/16 promoted=1 used=16/128\nwalk: used=16/128\n  @0 record 16 [0] (old)\n  @16 free 112\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "Minor GC con 2 objetos jóvenes y 0 referencias desde vieja generación",
-      "stdin": "{\"op\":\"minor-gc\",\"young\":[[1,2],[2,2]],\"oldRefs\":[],\"roots\":[1,2]}\n",
+      "key": "promotion-after-promote-collections",
+      "name": "An object becomes old after surviving promote collections and is no longer traced by minor",
+      "stdin": "heap 128 promote=2\nnew r0 ii\nminor\npeek @0\nroots\nremembered\nwalk\nminor\nwalk\npeek @0\nminor\n",
       "expect": {
-        "stdout_equals": "{\"promoted\":[1,2],\"collected\":[],\"remembered\":[]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "gc 1 minor manual: marked=1/24 freed=0/0 promoted=0 used=24/128\n@0: 0200000201000018\nroots: r0=@0\nremembered: none\nwalk: used=24/128\n  @0 record 24 [0, 0] (age 1)\n  @24 free 104\ngc 2 minor manual: marked=1/24 freed=0/0 promoted=1 used=24/128\nwalk: used=24/128\n  @0 record 24 [0, 0] (old)\n  @24 free 104\n@0: 0400000201000018\ngc 3 minor manual: marked=0/0 freed=0/0 promoted=0 used=24/128\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "Minor GC con 2 objetos jóvenes y 1 referencias desde vieja generación",
-      "stdin": "{\"op\":\"minor-gc\",\"young\":[[1,3],[2,1]],\"oldRefs\":[[20,1]],\"roots\":[2]}\n",
+      "key": "old-garbage-waits-for-full-collection",
+      "name": "Unreachable old objects survive minor collections until a full gc",
+      "stdin": "heap 64 promote=1\nnew r0 i\nminor\nmov r0 nil\nroots\nremembered\nwalk\nminor\nwalk\ngc\nwalk\n",
       "expect": {
-        "stdout_equals": "{\"promoted\":[1,2],\"collected\":[],\"remembered\":[20]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "gc 1 minor manual: marked=1/16 freed=0/0 promoted=1 used=16/64\nroots: none\nremembered: none\nwalk: used=16/64\n  @0 record 16 [0] (old)\n  @16 free 48\ngc 2 minor manual: marked=0/0 freed=0/0 promoted=0 used=16/64\nwalk: used=16/64\n  @0 record 16 [0] (old)\n  @16 free 48\ngc 3 full manual: marked=0/0 freed=1/16 promoted=0 used=0/64\nwalk: used=0/64\n  @0 free 64\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "Minor GC con 2 objetos jóvenes y 2 referencias desde vieja generación",
-      "stdin": "{\"op\":\"minor-gc\",\"young\":[[1,3],[2,3]],\"oldRefs\":[[10,1],[20,2]],\"roots\":[]}\n",
+      "key": "write-barrier-remembers-old-to-young-store",
+      "name": "Storing a young reference into an old object records it and keeps the target alive",
+      "stdin": "heap 128 promote=1\nnew r0 p\nminor\nnew r1 ii\nstore r1.0 5\nremembered\nstore r0.0 r1\nmov r1 nil\nroots\nremembered\nwalk\nminor\nwalk\nremembered\nmov r2 r0.0\nprint r2\n",
       "expect": {
-        "stdout_equals": "{\"promoted\":[1,2],\"collected\":[],\"remembered\":[10,20]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "gc 1 minor manual: marked=1/16 freed=0/0 promoted=1 used=16/128\nremembered: none\nroots: r0=@0\nremembered: @0\nwalk: used=40/128\n  @0 record 16 [@16] (old)\n  @16 record 24 [5, 0] (age 0)\n  @40 free 88\ngc 2 minor manual: marked=1/24 freed=0/0 promoted=1 used=40/128\nwalk: used=40/128\n  @0 record 16 [@16] (old)\n  @16 record 24 [5, 0] (old)\n  @40 free 88\nremembered: none\nr2 = @16 record 24 [5, 0] (old)\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "Minor GC con 1 objetos jóvenes y 0 referencias desde vieja generación",
-      "stdin": "{\"op\":\"minor-gc\",\"young\":[[1,0]],\"oldRefs\":[],\"roots\":[1]}\n",
+      "key": "overwritten-field-stays-remembered",
+      "name": "A remembered object stays recorded until the next collection even if overwritten",
+      "stdin": "heap 128 promote=1\nnew r0 p\nminor\nnew r1 i\nstore r0.0 r1\nstore r0.0 nil\nmov r1 nil\nroots\nremembered\nwalk\nminor\nwalk\nremembered\n",
       "expect": {
-        "stdout_equals": "{\"promoted\":[],\"collected\":[],\"remembered\":[]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "gc 1 minor manual: marked=1/16 freed=0/0 promoted=1 used=16/128\nroots: r0=@0\nremembered: @0\nwalk: used=32/128\n  @0 record 16 [nil] (old)\n  @16 record 16 [0] (age 0)\n  @32 free 96\ngc 2 minor manual: marked=0/0 freed=1/16 promoted=0 used=16/128\nwalk: used=16/128\n  @0 record 16 [nil] (old)\n  @16 free 112\nremembered: none\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "Minor GC con 1 objetos jóvenes y 1 referencias desde vieja generación",
-      "stdin": "{\"op\":\"minor-gc\",\"young\":[[1,4]],\"oldRefs\":[[30,1]],\"roots\":[]}\n",
+      "key": "stores-that-need-no-barrier",
+      "name": "Young-to-young, young-to-old, old-to-old and nil stores are not remembered",
+      "stdin": "heap 256 promote=1\nnew r0 p\nnew r1 p\nminor\nnew r2 p\nnew r3 p\nstore r2.0 r3\nstore r3.0 r0\nstore r0.0 r1\nstore r1.0 nil\nremembered\nprint r2\nprint r0\n",
       "expect": {
-        "stdout_equals": "{\"promoted\":[1],\"collected\":[],\"remembered\":[30]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "gc 1 minor manual: marked=2/32 freed=0/0 promoted=2 used=32/256\nremembered: none\nr2 = @32 record 16 [@48] (age 0)\nr0 = @0 record 16 [@16] (old)\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "Minor GC con 3 objetos jóvenes y 1 referencias desde vieja generación",
-      "stdin": "{\"op\":\"minor-gc\",\"young\":[[1,1],[2,2],[3,3]],\"oldRefs\":[[50,3]],\"roots\":[1]}\n",
+      "key": "promoted-parent-of-young-child-is-remembered",
+      "name": "Promoting a parent that still points to a young child records it",
+      "stdin": "heap 128 promote=2\nnew r0 p\nminor\nnew r1 i\nstore r0.0 r1\nmov r1 nil\nremembered\nroots\nremembered\nwalk\nminor\nremembered\nroots\nremembered\nwalk\nminor\nremembered\nwalk\n",
       "expect": {
-        "stdout_equals": "{\"promoted\":[1,3],\"collected\":[2],\"remembered\":[50]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "gc 1 minor manual: marked=1/16 freed=0/0 promoted=0 used=16/128\nremembered: none\nroots: r0=@0\nremembered: none\nwalk: used=32/128\n  @0 record 16 [@16] (age 1)\n  @16 record 16 [0] (age 0)\n  @32 free 96\ngc 2 minor manual: marked=2/32 freed=0/0 promoted=1 used=32/128\nremembered: @0\nroots: r0=@0\nremembered: @0\nwalk: used=32/128\n  @0 record 16 [@16] (old)\n  @16 record 16 [0] (age 1)\n  @32 free 96\ngc 3 minor manual: marked=1/16 freed=0/0 promoted=1 used=32/128\nremembered: none\nwalk: used=32/128\n  @0 record 16 [@16] (old)\n  @16 record 16 [0] (old)\n  @32 free 96\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "Minor GC con 2 objetos jóvenes y 1 referencias desde vieja generación",
-      "stdin": "{\"op\":\"minor-gc\",\"young\":[[1,1],[2,1]],\"oldRefs\":[[10,1]],\"roots\":[2]}\n",
+      "key": "dead-remembered-object-keeps-target-until-full",
+      "name": "A remembered object keeps its young target alive in a minor even if unreachable",
+      "stdin": "heap 128 promote=2\nnew r0 p\nminor\nminor\nnew r1 i\nstore r0.0 r1\nmov r0 nil\nmov r1 nil\nroots\nremembered\nwalk\nminor\nwalk\ngc\nwalk\n",
       "expect": {
-        "stdout_equals": "{\"promoted\":[1,2],\"collected\":[],\"remembered\":[10]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "gc 1 minor manual: marked=1/16 freed=0/0 promoted=0 used=16/128\ngc 2 minor manual: marked=1/16 freed=0/0 promoted=1 used=16/128\nroots: none\nremembered: @0\nwalk: used=32/128\n  @0 record 16 [@16] (old)\n  @16 record 16 [0] (age 0)\n  @32 free 96\ngc 3 minor manual: marked=1/16 freed=0/0 promoted=0 used=32/128\nwalk: used=32/128\n  @0 record 16 [@16] (old)\n  @16 record 16 [0] (age 1)\n  @32 free 96\ngc 4 full manual: marked=0/0 freed=2/32 promoted=0 used=0/128\nwalk: used=0/128\n  @0 free 128\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-11",
-      "name": "Minor GC con 3 objetos jóvenes y 2 referencias desde vieja generación",
-      "stdin": "{\"op\":\"minor-gc\",\"young\":[[1,3],[2,3],[3,1]],\"oldRefs\":[[10,1],[10,2]],\"roots\":[3]}\n",
+      "key": "full-collection-ages-young-survivors",
+      "name": "Full collections also age and promote young survivors",
+      "stdin": "heap 128 promote=2\nnew r0 p\nnew r1 i\nstore r0.0 r1\nnew r1 i\ngc\nwalk\nminor\nremembered\nwalk\n",
       "expect": {
-        "stdout_equals": "{\"promoted\":[1,2,3],\"collected\":[],\"remembered\":[10]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "gc 1 full manual: marked=3/48 freed=0/0 promoted=0 used=48/128\nwalk: used=48/128\n  @0 record 16 [@16] (age 1)\n  @16 record 16 [0] (age 1)\n  @32 record 16 [0] (age 1)\n  @48 free 80\ngc 2 minor manual: marked=3/48 freed=0/0 promoted=3 used=48/128\nremembered: none\nwalk: used=48/128\n  @0 record 16 [@16] (old)\n  @16 record 16 [0] (old)\n  @32 record 16 [0] (old)\n  @48 free 80\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-12",
-      "name": "Minor GC con 1 objetos jóvenes y 1 referencias desde vieja generación",
-      "stdin": "{\"op\":\"minor-gc\",\"young\":[[1,2]],\"oldRefs\":[[10,1]],\"roots\":[1]}\n",
+      "key": "nursery-budget-triggers-minor",
+      "name": "Exceeding the nursery budget runs an automatic minor collection",
+      "stdin": "heap 256 promote=2 nursery=48\nnew r0 ii\nnew r1 ii\nmov r1 nil\nnew r2 ii\nwalk\nnew r3 ii\nnew r4 ii\nwalk\n",
       "expect": {
-        "stdout_equals": "{\"promoted\":[1],\"collected\":[],\"remembered\":[10]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "gc 1 minor auto: marked=1/24 freed=1/24 promoted=0 used=24/256\nwalk: used=48/256\n  @0 record 24 [0, 0] (age 1)\n  @24 record 24 [0, 0] (age 0)\n  @48 free 208\ngc 2 minor auto: marked=2/48 freed=0/0 promoted=1 used=48/256\ngc 3 minor auto: marked=2/48 freed=0/0 promoted=1 used=72/256\nwalk: used=96/256\n  @0 record 24 [0, 0] (old)\n  @24 record 24 [0, 0] (old)\n  @48 record 24 [0, 0] (age 1)\n  @72 record 24 [0, 0] (age 0)\n  @96 free 160\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-13",
-      "name": "Minor GC con 2 objetos jóvenes y 1 referencias desde vieja generación",
-      "stdin": "{\"op\":\"minor-gc\",\"young\":[[1,5],[2,5]],\"oldRefs\":[[100,1]],\"roots\":[2]}\n",
+      "key": "minor-marks-only-young-objects",
+      "name": "A minor collection marks only young objects; a full one marks everything",
+      "stdin": "heap 512 promote=1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nnew r1 pi\nstore r1.0 r0\nmov r0 r1\nmov r1 nil\nminor\nnew r2 ii\nnew r3 i\nstore r2.0 1\nnew r4 i\nmov r4 nil\nroots\nremembered\nwalk\nminor\ngc\nstats\n",
       "expect": {
-        "stdout_equals": "{\"promoted\":[1,2],\"collected\":[],\"remembered\":[100]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "gc 1 minor manual: marked=6/144 freed=0/0 promoted=6 used=144/512\nroots: r0=@120 r2=@144 r3=@168\nremembered: none\nwalk: used=200/512\n  @0 record 24 [nil, 0] (old)\n  @24 record 24 [@0, 0] (old)\n  @48 record 24 [@24, 0] (old)\n  @72 record 24 [@48, 0] (old)\n  @96 record 24 [@72, 0] (old)\n  @120 record 24 [@96, 0] (old)\n  @144 record 24 [1, 0] (age 0)\n  @168 record 16 [0] (age 0)\n  @184 record 16 [0] (age 0)\n  @200 free 312\ngc 2 minor manual: marked=2/40 freed=1/16 promoted=2 used=184/512\ngc 3 full manual: marked=8/184 freed=0/0 promoted=0 used=184/512\nstats: allocated=9/200 collections=3 marked=16/368 freed=1/16 used=184/512\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-14",
-      "name": "Minor GC con 2 objetos jóvenes y 2 referencias desde vieja generación",
-      "stdin": "{\"op\":\"minor-gc\",\"young\":[[1,1],[2,3]],\"oldRefs\":[[10,2],[20,2]],\"roots\":[]}\n",
+      "key": "minor-requires-generational-mode",
+      "name": "Rejects minor when the heap is not generational",
+      "stdin": "heap 64\nnew r0 i\nminor\n",
       "expect": {
-        "stdout_equals": "{\"promoted\":[2],\"collected\":[1],\"remembered\":[10,20]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "exit_code": 1,
+        "stderr_contains": "error: line 3:"
       }
     },
     {
-      "key": "case-15",
-      "name": "Minor GC con 1 objetos jóvenes y 0 referencias desde vieja generación",
-      "stdin": "{\"op\":\"minor-gc\",\"young\":[[1,3]],\"oldRefs\":[],\"roots\":[1]}\n",
+      "key": "rejects-nursery-without-promote",
+      "name": "Rejects nursery without promote",
+      "stdin": "heap 64 nursery=32\nnew r0 i\n",
       "expect": {
-        "stdout_equals": "{\"promoted\":[1],\"collected\":[],\"remembered\":[]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "Minor GC con 1 objetos jóvenes y 1 referencias desde vieja generación",
-      "stdin": "{\"op\":\"minor-gc\",\"young\":[[1,1]],\"oldRefs\":[[10,1]],\"roots\":[]}\n",
-      "expect": {
-        "stdout_equals": "{\"promoted\":[1],\"collected\":[],\"remembered\":[10]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "Minor GC con 3 objetos jóvenes y 3 referencias desde vieja generación",
-      "stdin": "{\"op\":\"minor-gc\",\"young\":[[1,3],[2,3],[3,3]],\"oldRefs\":[[10,1],[20,2],[30,3]],\"roots\":[]}\n",
-      "expect": {
-        "stdout_equals": "{\"promoted\":[1,2,3],\"collected\":[],\"remembered\":[10,20,30]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "Minor GC con 0 objetos jóvenes y 0 referencias desde vieja generación",
-      "stdin": "{\"op\":\"minor-gc\",\"young\":[],\"oldRefs\":[],\"roots\":[]}\n",
-      "expect": {
-        "stdout_equals": "{\"promoted\":[],\"collected\":[],\"remembered\":[]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza falta de young",
-      "stdin": "{\"op\":\"minor-gc\",\"oldRefs\":[],\"roots\":[]}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza falta de oldRefs",
-      "stdin": "{\"op\":\"minor-gc\",\"young\":[],\"roots\":[]}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"minor-gc\",",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "",
+        "exit_code": 1,
+        "stderr_contains": "error: line 1:"
       }
     }
   ]

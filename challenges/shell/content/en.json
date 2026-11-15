@@ -1,22 +1,23 @@
 {
   "title": "Build your own shell",
-  "summary": "Build a POSIX shell from scratch. Use fork, exec, pipes and redirection to write a command interpreter that runs real programs.",
+  "summary": "Build a POSIX-style shell from scratch. Use fork, exec, pipes, dup2 and signals to write a command interpreter that runs real programs, pipelines and background jobs.",
   "overview": [
-    "Project in preparation: we are completing and verifying the implementation path and its tests. The capabilities below describe the project goal; starting the project is not enabled yet.",
     "A shell is the program you talk to your operating system with every single day: it reads a line, works out what it means and puts the kernel to work. Inside it is surprisingly small, and understanding it changes how you read a terminal error forever.",
-    "In this challenge you build your own: an interpreter that spawns real processes, chains commands with pipes, redirects input and output and returns correct exit codes. By the end you'll run `ls | grep .txt > out.txt` in a shell you wrote yourself."
+    "In this challenge you build your own: an interpreter that reads scripts or an interactive prompt, spawns real processes, chains commands with pipes, redirects input and output, propagates exit codes, survives Ctrl-C and runs jobs in the background. By the end you'll run `ls | grep .txt > out.txt` in a shell you wrote yourself.",
+    "Every stage is checked by running real scenarios through your shell in a temporary folder: the programs it launches, the files it creates and the exit codes it returns."
   ],
-  "whatYouBuild": "An interactive command interpreter covering the essentials of POSIX: a prompt, command line parsing, built-ins (cd, exit, pwd), running binaries found on the PATH, chained pipes, input and output redirection, and foreground and background process management.",
+  "whatYouBuild": "A command interpreter for scripts and interactive sessions: word splitting with quotes and escapes; `$?`, `$NAME`, `$$` and `$!`; built-ins (echo, cd, pwd, exit, export, jobs and wait); your own PATH lookup with 126 and 127 errors; pipelines of any length; `<`, `>`, `>>`, `2>` and `2>&1` redirection; SIGINT forwarding to the foreground process group; and background jobs reaped without leaving zombies.",
   "whatYouLearn": [
-    "How a Unix system creates processes: fork, exec, wait, and what a child really inherits from its parent.",
-    "What a file descriptor is, and how dup2 turns a pipe into “standard output”.",
-    "How to write a parser that tolerates human input: quotes, escapes and stray whitespace.",
-    "How signals (Ctrl-C, Ctrl-Z) travel, and why your shell must not die with them."
+    "How a Unix system creates processes: fork, exec, wait, and what a child really inherits from its parent: directory, descriptors, environment and signal dispositions.",
+    "What a file descriptor is, how dup2 turns a pipe or a file into “standard output”, and why a single forgotten descriptor hangs a whole pipeline.",
+    "How to write a reader that tolerates human input: quotes, escapes, operators without spaces and clear syntax errors.",
+    "How SIGINT (Ctrl-C) travels to the foreground job through process groups, and why your shell must not die with it."
   ],
   "whyItMatters": "After building a shell you stop seeing the terminal as a black box. You know why `cd` cannot be a binary, what exactly happens when you add an `&`, and where to look when a process turns into a zombie. It is the best way into systems programming.",
   "prerequisites": [
     "Comfort with a compiled language (C, Rust, Go or Zig) and its error handling.",
     "Finding your way around a Unix terminal: paths, permissions and environment variables.",
+    "Linux or macOS with your track's compiler and `sh`. `shipcode test` runs on Linux; two background-job tests read `/proc` and only pass locally on Linux.",
     "No prior experience with syscalls needed: they're introduced from scratch."
   ]
 }

@@ -1,0 +1,114 @@
+{
+  "format_version": 1,
+  "timeout_ms": 8000,
+  "tests": [
+    {
+      "key": "alternation",
+      "name": "gato|pez",
+      "stdin": "printf 'gato\\nperro\\npez\\n' | mygrep -E 'gato|pez'\n",
+      "expect": {
+        "stdout_equals": "gato\npez\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "alternation-has-lowest-precedence",
+      "name": "^ab|cd$",
+      "stdin": "printf 'abX\\nXcd\\nXabX\\ncdX\\n' | mygrep -E '^ab|cd$'\n",
+      "expect": {
+        "stdout_equals": "abX\nXcd\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "groups-with-quantifiers",
+      "name": "^(ab)+$",
+      "stdin": "printf 'ab\\nabab\\naba\\n\\n' | mygrep -nE '^(ab)+$'\n",
+      "expect": {
+        "stdout_equals": "1:ab\n2:abab\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "alternation-inside-group",
+      "name": "gr(a|e)y",
+      "stdin": "printf 'gray\\ngrey\\ngriy\\n' | mygrep -E 'gr(a|e)y'\n",
+      "expect": {
+        "stdout_equals": "gray\ngrey\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "optional-group",
+      "name": "^(https?://)?[a-z]+$",
+      "stdin": "printf 'http://a\\nhttps://b\\nftp://c\\nlocal\\n' | mygrep -E '^(https?://)?[a-z]+$'\n",
+      "expect": {
+        "stdout_equals": "http://a\nhttps://b\nlocal\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "nested-groups",
+      "name": "^((a|b)c)*d$",
+      "stdin": "printf 'acbcd\\nd\\nabd\\ncd\\n' | mygrep -E '^((a|b)c)*d$'\n",
+      "expect": {
+        "stdout_equals": "acbcd\nd\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "basic-syntax-keeps-them-literal",
+      "name": "a|b and (x) without -E",
+      "stdin": "printf 'a|b\\na\\n(x)\\nx\\n' > f.txt\nmygrep 'a|b' f.txt\nmygrep '(x)' f.txt\n",
+      "expect": {
+        "stdout_equals": "a|b\n(x)\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "escaped-group-characters",
+      "name": "-E f\\(x\\)|a\\|b",
+      "stdin": "printf 'f(x)\\nfx\\na|b\\nab\\n' | mygrep -E 'f\\(x\\)|a\\|b'\n",
+      "expect": {
+        "stdout_equals": "f(x)\na|b\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "unbalanced-parenthesis",
+      "name": "-E (ab",
+      "stdin": "printf 'x\\n' > f.txt\nmygrep -E '(ab' f.txt 2>err.txt || echo \"exit=$?\"\ntest -s err.txt && echo \"stderr: not empty\"\n",
+      "expect": {
+        "stdout_equals": "exit=2\nstderr: not empty\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "alternation-with-ignore-case-and-anchors",
+      "name": "-iE ^(get|post) ",
+      "stdin": "printf 'GET /\\npost /x\\nPUT /y\\nget\\n' | mygrep -iE '^(get|post) '\n",
+      "expect": {
+        "stdout_equals": "GET /\npost /x\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "several-e-patterns-combine",
+      "name": "-E -e 'a|b' -e '4$'",
+      "stdin": "printf 'a1\\nb2\\nc3\\nd4\\n' | mygrep -E -e 'a|b' -e '4$'\n",
+      "expect": {
+        "stdout_equals": "a1\nb2\nd4\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "no-exponential-blowup",
+      "name": "(a|aa)*c on 60 a",
+      "stdin": "printf 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\n' > a60.txt\nmygrep -E '(a|aa)*c' a60.txt || echo \"exit=$?\"\nmygrep -cE '^(a|aa)*$' a60.txt\n",
+      "expect": {
+        "stdout_equals": "exit=1\n1\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

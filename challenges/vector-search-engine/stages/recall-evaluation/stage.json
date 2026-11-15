@@ -1,0 +1,7 @@
+{
+  "stableKey": "recall-evaluation",
+  "slug": "recall-evaluation",
+  "position": 10,
+  "milestoneKey": "approximate-index",
+  "optional": false
+}

@@ -1,212 +1,95 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 20000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "Write-ahead log capability contract",
-      "stdin": "{\"op\":\"write-ahead-log\",\"fixture\":\"representative\"}\n",
+      "key": "value-survives-restart",
+      "name": "a put is visible from a new process",
+      "stdin": "kv data <<'EOF'\nput city lima\nEOF\nkv data <<'EOF'\nget city\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"write-ahead-log\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nvalue lima\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "write-ahead-log with minimal fixture",
-      "stdin": "{\"op\":\"write-ahead-log\",\"fixture\":\"minimal\"}\n",
+      "key": "creates-directory-and-wal",
+      "name": "the first session creates the directory and an empty wal.log",
+      "stdin": "kv data </dev/null\nls\nls data\necho \"wal.log=$(( $(wc -c < data/wal.log) ))\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"write-ahead-log\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "data\nwal.log\nwal.log=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "write-ahead-log with empty fixture",
-      "stdin": "{\"op\":\"write-ahead-log\",\"fixture\":\"empty\"}\n",
+      "key": "put-record-bytes",
+      "name": "a put appends one exact checksummed record",
+      "stdin": "kv data <<'EOF'\nput a 1\nEOF\nprintf 'k\\214\\257\\243\\001\\001\\000\\000\\000\\001\\000\\000\\000a1' > want\ncmp -s data/wal.log want && echo \"wal.log same\" || echo \"wal.log different\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"write-ahead-log\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nwal.log same\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "write-ahead-log with default fixture",
-      "stdin": "{\"op\":\"write-ahead-log\",\"fixture\":\"default\"}\n",
+      "key": "delete-record-bytes",
+      "name": "a delete appends a record of kind 2 without value",
+      "stdin": "kv data <<'EOF'\nput key value\ndelete key\nEOF\nprintf '\\223\\325U\\134\\001\\003\\000\\000\\000\\005\\000\\000\\000keyvalueJL\\335\\173\\002\\003\\000\\000\\000\\000\\000\\000\\000key' > want\ncmp -s data/wal.log want && echo \"wal.log same\" || echo \"wal.log different\"\nkv data <<'EOF'\nget key\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"write-ahead-log\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nwal.log same\nnot_found\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "write-ahead-log with boundary fixture",
-      "stdin": "{\"op\":\"write-ahead-log\",\"fixture\":\"boundary\"}\n",
+      "key": "wal-grows-per-mutation",
+      "name": "every mutation appends 13 + key + value bytes, overwrites included",
+      "stdin": "kv data <<'EOF'\nput a 1\nEOF\necho \"wal.log=$(( $(wc -c < data/wal.log) ))\"\nkv data <<'EOF'\nput a 22\nEOF\necho \"wal.log=$(( $(wc -c < data/wal.log) ))\"\nkv data <<'EOF'\ndelete a\nEOF\necho \"wal.log=$(( $(wc -c < data/wal.log) ))\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"write-ahead-log\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nwal.log=15\nok\nwal.log=31\nok\nwal.log=45\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "write-ahead-log with composite fixture",
-      "stdin": "{\"op\":\"write-ahead-log\",\"fixture\":\"composite\"}\n",
+      "key": "overwrite-survives-restart",
+      "name": "replay applies records in order so the last put wins",
+      "stdin": "kv data <<'EOF'\nput a 1\nput a 2\nEOF\nkv data <<'EOF'\nget a\nput a 3\nEOF\nkv data <<'EOF'\nget a\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"write-ahead-log\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nvalue 2\nok\nvalue 3\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "write-ahead-log with nested fixture",
-      "stdin": "{\"op\":\"write-ahead-log\",\"fixture\":\"nested\"}\n",
+      "key": "delete-survives-restart",
+      "name": "a delete is replayed after restart",
+      "stdin": "kv data <<'EOF'\nput a 1\nput b 2\ndelete a\nEOF\nkv data <<'EOF'\nget a\nget b\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"write-ahead-log\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nnot_found\nvalue 2\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "write-ahead-log with sequential fixture",
-      "stdin": "{\"op\":\"write-ahead-log\",\"fixture\":\"sequential\"}\n",
+      "key": "reads-and-errors-not-logged",
+      "name": "get and rejected commands write nothing to the WAL",
+      "stdin": "kv data <<'EOF'\nput a 1\nEOF\nkv data <<'EOF'\nget a\nget b\nbogus\nput x\nEOF\necho \"wal.log=$(( $(wc -c < data/wal.log) ))\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"write-ahead-log\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nvalue 1\nnot_found\nerror unknown command\nerror bad arguments\nwal.log=15\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "write-ahead-log with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"write-ahead-log\",\"fixture\":\"concurrency\"}\n",
+      "key": "empty-value-survives-restart",
+      "name": "an empty value is logged with length 0 and replayed",
+      "stdin": "printf 'put e \\n' | kv data\necho \"wal.log=$(( $(wc -c < data/wal.log) ))\"\nprintf 'get e\\nget f\\n' | kv data\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"write-ahead-log\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nwal.log=14\nvalue \nnot_found\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "write-ahead-log with resilience fixture",
-      "stdin": "{\"op\":\"write-ahead-log\",\"fixture\":\"resilience\"}\n",
+      "key": "sessions-append",
+      "name": "each session appends to the same log",
+      "stdin": "kv data <<'EOF'\nput a 1\nEOF\nkv data <<'EOF'\nput b 2\nEOF\nkv data <<'EOF'\nput c 3\nEOF\nkv data <<'EOF'\nget a\nget b\nget c\nEOF\necho \"wal.log=$(( $(wc -c < data/wal.log) ))\"\nprintf 'k\\214\\257\\243\\001\\001\\000\\000\\000\\001\\000\\000\\000a1\\022\\216\\213\\021\\001\\001\\000\\000\\000\\001\\000\\000\\000b2\\305\\217\\227\\177\\001\\001\\000\\000\\000\\001\\000\\000\\000c3' > want\ncmp -s data/wal.log want && echo \"wal.log same\" || echo \"wal.log different\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"write-ahead-log\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nvalue 1\nvalue 2\nvalue 3\nwal.log=45\nwal.log same\n",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "write-ahead-log with large payload fixture",
-      "stdin": "{\"op\":\"write-ahead-log\",\"fixture\":\"large-payload\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"write-ahead-log\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "write-ahead-log with unicode fixture",
-      "stdin": "{\"op\":\"write-ahead-log\",\"fixture\":\"unicode\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"write-ahead-log\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "write-ahead-log with lower bound fixture",
-      "stdin": "{\"op\":\"write-ahead-log\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"write-ahead-log\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "write-ahead-log with upper bound fixture",
-      "stdin": "{\"op\":\"write-ahead-log\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"write-ahead-log\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "write-ahead-log with idempotent fixture",
-      "stdin": "{\"op\":\"write-ahead-log\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"write-ahead-log\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "write-ahead-log with isolated fixture",
-      "stdin": "{\"op\":\"write-ahead-log\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"write-ahead-log\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "write-ahead-log with warmup fixture",
-      "stdin": "{\"op\":\"write-ahead-log\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"write-ahead-log\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "write-ahead-log with teardown fixture",
-      "stdin": "{\"op\":\"write-ahead-log\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"write-ahead-log\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "write-ahead-log rejects malformed JSON",
-      "stdin": "{\"op\":\"write-ahead-log\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "write-ahead-log rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "write-ahead-log rejects missing fixture",
-      "stdin": "{\"op\":\"write-ahead-log\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]

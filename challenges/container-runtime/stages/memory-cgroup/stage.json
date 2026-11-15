@@ -3,5 +3,6 @@
   "slug": "memory-cgroup",
   "position": 5,
   "milestoneKey": "phase-03",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }

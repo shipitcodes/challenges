@@ -1,0 +1,7 @@
+{
+  "heap": {
+    "python": "https://docs.python.org/3/library/heapq.html",
+    "ts": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array",
+    "go": "https://pkg.go.dev/container/heap"
+  }
+}

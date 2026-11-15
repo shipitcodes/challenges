@@ -1,15 +1,14 @@
 {
-  "title": "Despachador de herramientas y protocolo de ejecución",
-  "summary": "Unifica la ejecución de read_file, write_file y patch_file bajo un despachador que convierte fallos de ejecución en observaciones recuperables.",
+  "title": "Despachador de herramientas robusto",
+  "summary": "Generaliza la ejecución de herramientas: varias llamadas por turno en orden, cada una con su respuesta, y errores recuperables para herramientas desconocidas y argumentos inválidos.",
   "testLabels": {
-    "dispatch-read-file": "Despacha la herramienta read_file y retorna la observación numerada",
-    "dispatch-write-file": "Despacha write_file y retorna el workspace actualizado",
-    "dispatch-patch-file": "Despacha patch_file y aplica la sustitución en el workspace",
-    "dispatch-read-missing-file": "Retorna el fallo de lectura como una observación recuperable para el modelo",
-    "dispatch-patch-ambiguous": "Retorna el error de coincidencia ambigua como observación recuperable",
-    "dispatch-patch-not-found": "Retorna el error de texto no encontrado como observación recuperable",
-    "reject-unsupported-tool": "Rechaza la invocación de herramientas no reconocidas por el protocolo",
-    "reject-unknown-op": "Rechaza operaciones distintas a dispatch",
-    "reject-malformed-json": "Rechaza entradas con JSON mal formado"
+    "runs-calls-in-order": "Ejecuta varias llamadas de un turno en orden, con una respuesta por id",
+    "keeps-assistant-content": "Conserva en el historial el texto que acompaña a las tool_calls",
+    "reports-unknown-tool": "Devuelve un error al modelo ante una herramienta desconocida",
+    "rejects-non-object-arguments": "Rechaza arguments que no son un objeto JSON",
+    "reports-missing-required-argument": "Informa el primer argumento obligatorio que falta",
+    "reports-wrong-argument-types": "Informa argumentos de tipo incorrecto: texto, número, booleano o decimal",
+    "treats-null-as-omitted": "Trata null en un argumento opcional como si no estuviera",
+    "continues-after-failed-call": "Un fallo no impide ejecutar las demás llamadas del turno"
   }
 }

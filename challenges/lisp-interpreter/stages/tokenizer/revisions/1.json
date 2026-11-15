@@ -1,0 +1,195 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Tokenizer representative case",
+      "stdin": "{\"op\":\"tokenize\",\"source\":\"(list 12 \\\"a b\\\") ; fin\"}\n",
+      "expect": {
+        "stdout_equals": "{\"tokens\":[\"(\",\"list\",\"12\",\"\\\"a b\\\"\",\")\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "tokenización de lista vacía ()",
+      "stdin": "{\"op\":\"tokenize\",\"source\":\"()\"}\n",
+      "expect": {
+        "stdout_equals": "{\"tokens\":[\"(\",\")\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "tokenización de un solo número",
+      "stdin": "{\"op\":\"tokenize\",\"source\":\"42\"}\n",
+      "expect": {
+        "stdout_equals": "{\"tokens\":[\"42\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "tokenización de un símbolo",
+      "stdin": "{\"op\":\"tokenize\",\"source\":\"foo\"}\n",
+      "expect": {
+        "stdout_equals": "{\"tokens\":[\"foo\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "tokenización de cadena con espacios",
+      "stdin": "{\"op\":\"tokenize\",\"source\":\"\\\"hello world\\\"\"}\n",
+      "expect": {
+        "stdout_equals": "{\"tokens\":[\"\\\"hello world\\\"\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "tokenización de operación aritmética simple",
+      "stdin": "{\"op\":\"tokenize\",\"source\":\"(+ 1 2)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"tokens\":[\"(\",\"+\",\"1\",\"2\",\")\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "tokenización con espacios y tabuladores múltiples",
+      "stdin": "{\"op\":\"tokenize\",\"source\":\"  (  define   x   10  )  \"}\n",
+      "expect": {
+        "stdout_equals": "{\"tokens\":[\"(\",\"define\",\"x\",\"10\",\")\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "tokenización con comentarios de fin de línea",
+      "stdin": "{\"op\":\"tokenize\",\"source\":\"(+ 1 2) ; comentario aquí\\n(* 3 4)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"tokens\":[\"(\",\"+\",\"1\",\"2\",\")\",\"(\",\"*\",\"3\",\"4\",\")\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "tokenización de listas anidadas",
+      "stdin": "{\"op\":\"tokenize\",\"source\":\"((a b) (c (d)))\"}\n",
+      "expect": {
+        "stdout_equals": "{\"tokens\":[\"(\",\"(\",\"a\",\"b\",\")\",\"(\",\"c\",\"(\",\"d\",\")\",\")\",\")\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "tokenización de números negativos",
+      "stdin": "{\"op\":\"tokenize\",\"source\":\"(- 10 -5)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"tokens\":[\"(\",\"-\",\"10\",\"-5\",\")\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "tokenización con comilla de quote simple",
+      "stdin": "{\"op\":\"tokenize\",\"source\":\"'(1 2 3)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"tokens\":[\"'\",\"(\",\"1\",\"2\",\"3\",\")\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "tokenización de booleanos #t y #f",
+      "stdin": "{\"op\":\"tokenize\",\"source\":\"(if #t 1 #f)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"tokens\":[\"(\",\"if\",\"#t\",\"1\",\"#f\",\")\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "tokenización de símbolos con guiones",
+      "stdin": "{\"op\":\"tokenize\",\"source\":\"(define-macro my-macro (lambda (x) x))\"}\n",
+      "expect": {
+        "stdout_equals": "{\"tokens\":[\"(\",\"define-macro\",\"my-macro\",\"(\",\"lambda\",\"(\",\"x\",\")\",\"x\",\")\",\")\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "tokenización de símbolos con interrogación",
+      "stdin": "{\"op\":\"tokenize\",\"source\":\"(null? '())\"}\n",
+      "expect": {
+        "stdout_equals": "{\"tokens\":[\"(\",\"null?\",\"'\",\"(\",\")\",\")\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "tokenización de saltos de línea continuos",
+      "stdin": "{\"op\":\"tokenize\",\"source\":\"\\n\\n(+ 1\\n  2\\n  3)\\n\\n\"}\n",
+      "expect": {
+        "stdout_equals": "{\"tokens\":[\"(\",\"+\",\"1\",\"2\",\"3\",\")\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "tokenización de cadena vacía",
+      "stdin": "{\"op\":\"tokenize\",\"source\":\"\"}\n",
+      "expect": {
+        "stdout_equals": "{\"tokens\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "tokenización de solo comentarios",
+      "stdin": "{\"op\":\"tokenize\",\"source\":\"; todo este archivo es un comentario\"}\n",
+      "expect": {
+        "stdout_equals": "{\"tokens\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "tokenización de operadores de comparación",
+      "stdin": "{\"op\":\"tokenize\",\"source\":\"(<= x 100)\"}\n",
+      "expect": {
+        "stdout_equals": "{\"tokens\":[\"(\",\"<=\",\"x\",\"100\",\")\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza cadena sin cerrar",
+      "stdin": "{\"op\":\"tokenize\",\"source\":\"(list \\\"unclosed string)\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza falta de source",
+      "stdin": "{\"op\":\"tokenize\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza JSON malformado",
+      "stdin": "{\"op\":\"tokenize\",",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}

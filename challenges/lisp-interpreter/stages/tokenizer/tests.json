@@ -1,194 +1,163 @@
 {
   "format_version": 1,
-  "timeout_ms": 2000,
+  "timeout_ms": 5000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Tokenizer representative case",
-      "stdin": "{\"op\":\"tokenize\",\"source\":\"(list 12 \\\"a b\\\") ; fin\"}\n",
+      "key": "list-with-string-and-comment",
+      "name": "tokens of a list with a string and a trailing comment",
+      "stdin": ";; mode: tokens\n(list 12 \"a b\") ; fin\n",
       "expect": {
-        "stdout_equals": "{\"tokens\":[\"(\",\"list\",\"12\",\"\\\"a b\\\"\",\")\"]}\n",
+        "stdout_equals": "2:1 open (\n2:2 symbol list\n2:7 integer 12\n2:10 string \"a b\"\n2:15 close )\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "tokenización de lista vacía ()",
-      "stdin": "{\"op\":\"tokenize\",\"source\":\"()\"}\n",
+      "key": "positions-across-lines",
+      "name": "line and column advance across newlines, tabs and CRLF",
+      "stdin": ";; mode: tokens\n(define x\r\n\t42)\n\n   y\n",
       "expect": {
-        "stdout_equals": "{\"tokens\":[\"(\",\")\"]}\n",
+        "stdout_equals": "2:1 open (\n2:2 symbol define\n2:9 symbol x\n3:2 integer 42\n3:4 close )\n5:4 symbol y\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "tokenización de un solo número",
-      "stdin": "{\"op\":\"tokenize\",\"source\":\"42\"}\n",
+      "key": "comments-are-skipped",
+      "name": "comments end at the newline and do not start inside strings",
+      "stdin": ";; mode: tokens\n; whole line\n(a ; trailing\n b \"c;d\")\n",
       "expect": {
-        "stdout_equals": "{\"tokens\":[\"42\"]}\n",
+        "stdout_equals": "3:1 open (\n3:2 symbol a\n4:2 symbol b\n4:4 string \"c;d\"\n4:9 close )\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "tokenización de un símbolo",
-      "stdin": "{\"op\":\"tokenize\",\"source\":\"foo\"}\n",
+      "key": "integer-tokens",
+      "name": "integers with signs and leading zeros are canonical",
+      "stdin": ";; mode: tokens\n42 -7 +3 007 -0\n",
       "expect": {
-        "stdout_equals": "{\"tokens\":[\"foo\"]}\n",
+        "stdout_equals": "2:1 integer 42\n2:4 integer -7\n2:7 integer 3\n2:10 integer 7\n2:14 integer 0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "tokenización de cadena con espacios",
-      "stdin": "{\"op\":\"tokenize\",\"source\":\"\\\"hello world\\\"\"}\n",
+      "key": "number-like-symbols",
+      "name": "tokens that only look numeric are symbols",
+      "stdin": ";; mode: tokens\n- + 1+ 1.5 1e3 0x1F 1_000 -x\n",
       "expect": {
-        "stdout_equals": "{\"tokens\":[\"\\\"hello world\\\"\"]}\n",
+        "stdout_equals": "2:1 symbol -\n2:3 symbol +\n2:5 symbol 1+\n2:8 symbol 1.5\n2:12 symbol 1e3\n2:16 symbol 0x1F\n2:21 symbol 1_000\n2:27 symbol -x\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "tokenización de operación aritmética simple",
-      "stdin": "{\"op\":\"tokenize\",\"source\":\"(+ 1 2)\"}\n",
+      "key": "string-escapes",
+      "name": "string escapes decode and re-print canonically",
+      "stdin": ";; mode: tokens\n\"say \\\"hi\\\"\\n\" \"tab\\there\" \"back\\\\slash\"\n",
       "expect": {
-        "stdout_equals": "{\"tokens\":[\"(\",\"+\",\"1\",\"2\",\")\"]}\n",
+        "stdout_equals": "2:1 string \"say \\\"hi\\\"\\n\"\n2:16 string \"tab\\there\"\n2:28 string \"back\\\\slash\"\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "tokenización con espacios y tabuladores múltiples",
-      "stdin": "{\"op\":\"tokenize\",\"source\":\"  (  define   x   10  )  \"}\n",
+      "key": "multiline-string-literal",
+      "name": "a raw newline inside a string advances the line",
+      "stdin": ";; mode: tokens\n\"line one\nline two\" next\n",
       "expect": {
-        "stdout_equals": "{\"tokens\":[\"(\",\"define\",\"x\",\"10\",\")\"]}\n",
+        "stdout_equals": "2:1 string \"line one\\nline two\"\n3:11 symbol next\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "tokenización con comentarios de fin de línea",
-      "stdin": "{\"op\":\"tokenize\",\"source\":\"(+ 1 2) ; comentario aquí\\n(* 3 4)\"}\n",
+      "key": "quote-prefix-tokens",
+      "name": "quote, quasiquote, unquote and unquote-splicing tokens",
+      "stdin": ";; mode: tokens\n'a `(b ,c ,@d) , @e\n",
       "expect": {
-        "stdout_equals": "{\"tokens\":[\"(\",\"+\",\"1\",\"2\",\")\",\"(\",\"*\",\"3\",\"4\",\")\"]}\n",
+        "stdout_equals": "2:1 quote '\n2:2 symbol a\n2:4 quasiquote `\n2:5 open (\n2:6 symbol b\n2:8 unquote ,\n2:9 symbol c\n2:11 unquote-splicing ,@\n2:13 symbol d\n2:14 close )\n2:16 unquote ,\n2:18 symbol @e\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "tokenización de listas anidadas",
-      "stdin": "{\"op\":\"tokenize\",\"source\":\"((a b) (c (d)))\"}\n",
+      "key": "delimiters-split-atoms",
+      "name": "parens, quotes, string quotes and semicolons end atoms",
+      "stdin": ";; mode: tokens\nabc\"def\"#t(x)'y;z\n#f\n",
       "expect": {
-        "stdout_equals": "{\"tokens\":[\"(\",\"(\",\"a\",\"b\",\")\",\"(\",\"c\",\"(\",\"d\",\")\",\")\",\")\"]}\n",
+        "stdout_equals": "2:1 symbol abc\n2:4 string \"def\"\n2:9 boolean #t\n2:11 open (\n2:12 symbol x\n2:13 close )\n2:14 quote '\n2:15 symbol y\n3:1 boolean #f\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "tokenización de números negativos",
-      "stdin": "{\"op\":\"tokenize\",\"source\":\"(- 10 -5)\"}\n",
+      "key": "columns-count-code-points",
+      "name": "columns count Unicode code points, not UTF-16 units",
+      "stdin": ";; mode: tokens\n\"ñ😀\" λ\n",
       "expect": {
-        "stdout_equals": "{\"tokens\":[\"(\",\"-\",\"10\",\"-5\",\")\"]}\n",
+        "stdout_equals": "2:1 string \"ñ😀\"\n2:6 symbol λ\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-11",
-      "name": "tokenización con comilla de quote simple",
-      "stdin": "{\"op\":\"tokenize\",\"source\":\"'(1 2 3)\"}\n",
+      "key": "unbalanced-parens-are-tokens",
+      "name": "tokenizing does not check structure",
+      "stdin": ";; mode: tokens\n)(\n",
       "expect": {
-        "stdout_equals": "{\"tokens\":[\"'\",\"(\",\"1\",\"2\",\"3\",\")\"]}\n",
+        "stdout_equals": "2:1 close )\n2:2 open (\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-12",
-      "name": "tokenización de booleanos #t y #f",
-      "stdin": "{\"op\":\"tokenize\",\"source\":\"(if #t 1 #f)\"}\n",
+      "key": "comment-only-source",
+      "name": "a source with only comments has no tokens",
+      "stdin": ";; mode: tokens\n; nothing to see\n",
       "expect": {
-        "stdout_equals": "{\"tokens\":[\"(\",\"if\",\"#t\",\"1\",\"#f\",\")\"]}\n",
+        "stdout_equals": "",
         "exit_code": 0
       }
     },
     {
-      "key": "case-13",
-      "name": "tokenización de símbolos con guiones",
-      "stdin": "{\"op\":\"tokenize\",\"source\":\"(define-macro my-macro (lambda (x) x))\"}\n",
+      "key": "rejects-unterminated-string",
+      "name": "unterminated string is a syntax error at the opening quote",
+      "stdin": ";; mode: tokens\n(display \"oops)\n",
       "expect": {
-        "stdout_equals": "{\"tokens\":[\"(\",\"define-macro\",\"my-macro\",\"(\",\"lambda\",\"(\",\"x\",\")\",\"x\",\")\",\")\"]}\n",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "syntax error at 2:10: unterminated string\n",
+        "exit_code": 2
       }
     },
     {
-      "key": "case-14",
-      "name": "tokenización de símbolos con interrogación",
-      "stdin": "{\"op\":\"tokenize\",\"source\":\"(null? '())\"}\n",
+      "key": "rejects-invalid-escape",
+      "name": "unknown escape is a syntax error at the backslash",
+      "stdin": ";; mode: tokens\n\"bad \\q\"\n",
       "expect": {
-        "stdout_equals": "{\"tokens\":[\"(\",\"null?\",\"'\",\"(\",\")\",\")\"]}\n",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "syntax error at 2:6: invalid escape\n",
+        "exit_code": 2
       }
     },
     {
-      "key": "case-15",
-      "name": "tokenización de saltos de línea continuos",
-      "stdin": "{\"op\":\"tokenize\",\"source\":\"\\n\\n(+ 1\\n  2\\n  3)\\n\\n\"}\n",
+      "key": "rejects-invalid-hash-literal",
+      "name": "only #t and #f are valid # literals",
+      "stdin": ";; mode: tokens\n(#true)\n",
       "expect": {
-        "stdout_equals": "{\"tokens\":[\"(\",\"+\",\"1\",\"2\",\"3\",\")\"]}\n",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "syntax error at 2:2: invalid literal\n",
+        "exit_code": 2
       }
     },
     {
-      "key": "case-16",
-      "name": "tokenización de cadena vacía",
-      "stdin": "{\"op\":\"tokenize\",\"source\":\"\"}\n",
+      "key": "rejects-integer-out-of-range",
+      "name": "integers beyond 2^53-1 are syntax errors and nothing is printed",
+      "stdin": ";; mode: tokens\n9007199254740991 9007199254740992\n",
       "expect": {
-        "stdout_equals": "{\"tokens\":[]}\n",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "syntax error at 2:18: integer out of range\n",
+        "exit_code": 2
       }
     },
     {
-      "key": "case-17",
-      "name": "tokenización de solo comentarios",
-      "stdin": "{\"op\":\"tokenize\",\"source\":\"; todo este archivo es un comentario\"}\n",
+      "key": "first-lexical-error-wins",
+      "name": "the first lexical error in text order is reported",
+      "stdin": ";; mode: tokens\n\"\\x\" \"unclosed\n",
       "expect": {
-        "stdout_equals": "{\"tokens\":[]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "tokenización de operadores de comparación",
-      "stdin": "{\"op\":\"tokenize\",\"source\":\"(<= x 100)\"}\n",
-      "expect": {
-        "stdout_equals": "{\"tokens\":[\"(\",\"<=\",\"x\",\"100\",\")\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza cadena sin cerrar",
-      "stdin": "{\"op\":\"tokenize\",\"source\":\"(list \\\"unclosed string)\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza falta de source",
-      "stdin": "{\"op\":\"tokenize\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"tokenize\",",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "",
+        "stderr_contains": "syntax error at 2:2: invalid escape\n",
+        "exit_code": 2
       }
     }
   ]

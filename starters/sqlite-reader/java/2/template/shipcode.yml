@@ -1,0 +1,3 @@
+challenge: {{challenge_slug}}
+build: mkdir -p .shipcode/build && javac -d .shipcode/build src/*.java
+run: sh harness/run.sh

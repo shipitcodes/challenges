@@ -1,4 +1,4 @@
 {
   "title": "Rayos y geometría",
-  "description": "Cámara, rayos, intersección con esferas y normales."
+  "description": "Cámara y rayos, intersección con esferas y planos, normales, el impacto más cercano y antialiasing con un generador con semilla."
 }

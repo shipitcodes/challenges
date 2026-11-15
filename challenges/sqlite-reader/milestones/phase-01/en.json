@@ -1,4 +1,4 @@
 {
-  "title": "Opening the file",
-  "description": "Header, page size, schema and table listing."
+  "title": "Open the file",
+  "description": "Validate the 100-byte header, print its fields with .dbinfo, and locate and decode any B-tree page with .page."
 }

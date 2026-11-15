@@ -1,0 +1,17 @@
+{
+  "title": "Archivos binarios",
+  "summary": "Detecta un byte NUL en los primeros 8192 bytes y cambia las líneas por un aviso.",
+  "testLabels": {
+    "binary-match-message": "Archivo con NUL: sin líneas, mensaje exacto en stderr y exit 0",
+    "binary-without-match": "Archivo binario sin coincidencias: sin mensaje y exit 1",
+    "text-and-binary-files": "Los archivos de texto se imprimen y el binario solo avisa",
+    "nul-after-matching-line": "Se decide antes de imprimir: un NUL posterior también cuenta",
+    "window-is-first-8192-bytes": "Solo cuentan los primeros 8192 bytes: NUL en 8191 sí, en 8192 no",
+    "count-and-list-ignore-binary-mode": "-c y -l funcionan igual con archivos binarios",
+    "quiet-binary": "-q sobre un binario no imprime el aviso",
+    "binary-stdin": "Stdin binario se reporta como (standard input)",
+    "inverted-binary": "-v también usa el aviso de binario",
+    "silent-keeps-binary-message": "-s no oculta el aviso de binario",
+    "binary-in-recursive-search": "-r imprime los textos y avisa por cada binario"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "format_version": 1,
+  "timeout_ms": 20000,
+  "tests": [
+    {
+      "key": "bgsave-replies-and-persists",
+      "name": "BGSAVE answers at once and writes the snapshot in the background",
+      "stdin": "A: SET a 1\nA: RPUSH l x y\nA: BGSAVE\nB: GET a\nsleep 1000\nrestart\nA: GET a\nA: LRANGE l 0 -1\n",
+      "expect": {
+        "stdout_equals": "A> SET a 1\nA< +OK\\r\\n\nA> RPUSH l x y\nA< :2\\r\\n\nA> BGSAVE\nA< +Background saving started\\r\\n\nB> GET a\nB< $1\\r\\n1\\r\\n\n-- sleep 1000\n-- restart\nA> GET a\nA< $1\\r\\n1\\r\\n\nA> LRANGE l 0 -1\nA< *2\\r\\n$1\\r\\nx\\r\\n$1\\r\\ny\\r\\n\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "bgsave-is-point-in-time",
+      "name": "BGSAVE saves the data as it was when the command ran",
+      "stdin": "A: SET a 1\nA: BGSAVE\nA: SET a 2\nA: SET b new\nsleep 1000\nrestart\nA: GET a\nA: EXISTS b\n",
+      "expect": {
+        "stdout_equals": "A> SET a 1\nA< +OK\\r\\n\nA> BGSAVE\nA< +Background saving started\\r\\n\nA> SET a 2\nA< +OK\\r\\n\nA> SET b new\nA< +OK\\r\\n\n-- sleep 1000\n-- restart\nA> GET a\nA< $1\\r\\n1\\r\\n\nA> EXISTS b\nA< :0\\r\\n\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "save-rule-triggers-snapshot",
+      "name": "A --save rule writes a snapshot automatically",
+      "stdin": "restart --save \"1 1\"\nA: SET a 1\nsleep 3500\nrestart\nA: GET a\n",
+      "expect": {
+        "stdout_equals": "-- restart --save \"1 1\"\nA> SET a 1\nA< +OK\\r\\n\n-- sleep 3500\n-- restart\nA> GET a\nA< $1\\r\\n1\\r\\n\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "save-rule-needs-enough-changes",
+      "name": "A --save rule waits for its number of changes",
+      "stdin": "restart --save \"3600 1 1 3\"\nA: SET a 1\nA: SET b 2\nsleep 2500\nrestart\nA: DBSIZE\nA: SET a 1\nA: SET b 2\nA: SET c 3\nsleep 3500\nrestart\nA: DBSIZE\n",
+      "expect": {
+        "stdout_equals": "-- restart --save \"3600 1 1 3\"\nA> SET a 1\nA< +OK\\r\\n\nA> SET b 2\nA< +OK\\r\\n\n-- sleep 2500\n-- restart\nA> DBSIZE\nA< :0\\r\\n\nA> SET a 1\nA< +OK\\r\\n\nA> SET b 2\nA< +OK\\r\\n\nA> SET c 3\nA< +OK\\r\\n\n-- sleep 3500\n-- restart\nA> DBSIZE\nA< :3\\r\\n\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "change-count-resets-after-save",
+      "name": "The change count starts over after each snapshot",
+      "stdin": "restart --save \"1 3\"\nA: SET a 1\nA: SET b 2\nA: SET c 3\nsleep 3500\nA: SET d 4\nsleep 2500\nrestart\nA: DBSIZE\nA: EXISTS d\n",
+      "expect": {
+        "stdout_equals": "-- restart --save \"1 3\"\nA> SET a 1\nA< +OK\\r\\n\nA> SET b 2\nA< +OK\\r\\n\nA> SET c 3\nA< +OK\\r\\n\n-- sleep 3500\nA> SET d 4\nA< +OK\\r\\n\n-- sleep 2500\n-- restart\nA> DBSIZE\nA< :3\\r\\n\nA> EXISTS d\nA< :0\\r\\n\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

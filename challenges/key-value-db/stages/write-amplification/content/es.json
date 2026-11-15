@@ -1,27 +1,15 @@
 {
   "title": "Medir el costo",
-  "summary": "Reporta bytes escritos y amplificación.",
+  "summary": "Cuenta los bytes del usuario, del WAL, de los volcados y de la compactación, y calcula la amplificación.",
   "testLabels": {
-    "capability-contract": "Valida medir el costo",
-    "case-02": "Valida Medir el costo con fixture mínimo",
-    "case-03": "Valida Medir el costo con fixture vacío",
-    "case-04": "Valida Medir el costo con fixture por defecto",
-    "case-05": "Valida Medir el costo con fixture de valores límite",
-    "case-06": "Valida Medir el costo con fixture compuesto",
-    "case-07": "Valida Medir el costo con fixture anidado",
-    "case-08": "Valida Medir el costo con fixture secuencial",
-    "case-09": "Valida Medir el costo con fixture de concurrencia y orden",
-    "case-10": "Valida Medir el costo con fixture de resiliencia",
-    "case-11": "Valida Medir el costo con fixture de gran volumen",
-    "case-12": "Valida Medir el costo con fixture unicode e internacionalización",
-    "case-13": "Valida Medir el costo con fixture de límite inferior",
-    "case-14": "Valida Medir el costo con fixture de límite superior",
-    "case-15": "Valida Medir el costo con fixture de idempotencia",
-    "case-16": "Valida Medir el costo con fixture en aislamiento",
-    "case-17": "Valida Medir el costo con fixture de calentamiento",
-    "case-18": "Valida Medir el costo con fixture de cierre y limpieza",
-    "case-19": "Rechaza JSON malformado en Medir el costo",
-    "case-20": "Rechaza operación desconocida en Medir el costo",
-    "case-21": "Rechaza solicitud sin fixture en Medir el costo"
+    "user-and-wal-bytes": "user_bytes cuenta bytes de clave y valor; wal_bytes cuenta registros completos",
+    "flush-bytes-equal-table-size": "flush_bytes coincide con el tamaño de la tabla volcada",
+    "compaction-bytes-equal-output": "compaction_bytes coincide con el tamaño de la salida de la compactación",
+    "no-writes-zero": "Una sesión sin escrituras reporta cero y 0.00",
+    "counters-per-session": "Los contadores de bytes empiezan en cero en cada sesión",
+    "rejected-commands-not-counted": "Los comandos rechazados y las lecturas no escriben ni cuentan nada",
+    "cascades-amplify": "Las cascadas entre niveles reescriben datos y elevan la amplificación",
+    "overwrites-shrink-compaction": "Sobrescribir las mismas claves mantiene pequeña la salida de compactación",
+    "crash-recovery-end-to-end": "Una carga mixta sobrevive a una cola de WAL rota y reporta un estado consistente"
   }
 }

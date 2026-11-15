@@ -1,4 +1,4 @@
 {
   "title": "Functions and closures",
-  "description": "Lambdas, lexical scope, recursion and optimised tail calls."
+  "description": "Lambdas, lexical scope, closures with state, and tail calls in constant stack."
 }

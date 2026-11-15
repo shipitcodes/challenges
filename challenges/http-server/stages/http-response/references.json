@@ -1,0 +1,26 @@
+{
+  "bind": {
+    "default": "https://man7.org/linux/man-pages/man2/bind.2.html",
+    "python": "https://docs.python.org/3/library/socket.html#socket.socket.bind",
+    "go": "https://pkg.go.dev/net#Listen",
+    "rust": "https://doc.rust-lang.org/std/net/struct.TcpListener.html#method.bind"
+  },
+  "listen": {
+    "default": "https://man7.org/linux/man-pages/man2/listen.2.html",
+    "python": "https://docs.python.org/3/library/socket.html#socket.socket.listen",
+    "go": "https://pkg.go.dev/net#Listen",
+    "rust": "https://doc.rust-lang.org/std/net/struct.TcpListener.html"
+  },
+  "accept": {
+    "default": "https://man7.org/linux/man-pages/man2/accept.2.html",
+    "python": "https://docs.python.org/3/library/socket.html#socket.socket.accept",
+    "go": "https://pkg.go.dev/net#Listener",
+    "rust": "https://doc.rust-lang.org/std/net/struct.TcpListener.html#method.accept"
+  },
+  "reuseaddr": {
+    "default": "https://man7.org/linux/man-pages/man7/socket.7.html",
+    "python": "https://docs.python.org/3/library/socket.html#socket.socket.setsockopt",
+    "go": "https://pkg.go.dev/net#ListenConfig",
+    "rust": "https://doc.rust-lang.org/std/net/struct.TcpListener.html#method.bind"
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "format_version": 1,
+  "timeout_ms": 5000,
+  "tests": [
+    {
+      "key": "splitmix64-seed-zero",
+      "name": "first outputs for seed 0 match the published sequence",
+      "stdin": "{\"op\":\"random\",\"seed\":0,\"count\":5}\n",
+      "expect": {
+        "stdout_equals": "random 16294208416658607535 7960286522194355700 487617019471545679 17909611376780542444 1961750202426094747\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "splitmix64-wraparound",
+      "name": "large seed exercises 64-bit wraparound",
+      "stdin": "{\"op\":\"random\",\"seed\":4294967295,\"count\":3}\n{\"op\":\"random\",\"seed\":1,\"count\":3}\n",
+      "expect": {
+        "stdout_equals": "random 8336509955162079680 6998667510010663860 17170758627551043187\nrandom 10451216379200822465 13757245211066428519 17911839290282890590\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "random-restarts-per-command",
+      "name": "each command starts a fresh generator",
+      "stdin": "{\"op\":\"random\",\"seed\":42,\"count\":2}\n{\"op\":\"random\",\"seed\":42,\"count\":2}\n{\"op\":\"random\",\"seed\":43,\"count\":2}\n",
+      "expect": {
+        "stdout_equals": "random 13679457532755275413 2949826092126892291\nrandom 13679457532755275413 2949826092126892291\nrandom 13432527470776545160 11303639812522640203\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "levels-base-four",
+      "name": "levels as trailing base-4 zero digits",
+      "stdin": "{\"op\":\"levels\",\"seed\":1,\"m\":4,\"count\":40}\n",
+      "expect": {
+        "stdout_equals": "levels 0 0 0 0 0 3 0 0 1 0 0 0 3 0 1 0 0 0 0 1 0 1 0 1 0 0 0 0 0 0 1 0 0 1 0 1 0 0 1 1\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "levels-base-two",
+      "name": "levels as trailing zero bits",
+      "stdin": "{\"op\":\"levels\",\"seed\":3,\"m\":2,\"count\":32}\n",
+      "expect": {
+        "stdout_equals": "levels 0 0 0 0 1 0 3 1 1 1 2 0 2 0 2 1 1 0 3 0 1 1 0 0 2 0 2 0 0 4 0 0\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "levels-respect-cap",
+      "name": "maxLevel caps the level",
+      "stdin": "{\"op\":\"levels\",\"seed\":3,\"m\":2,\"count\":32,\"maxLevel\":1}\n{\"op\":\"levels\",\"seed\":3,\"m\":2,\"count\":32,\"maxLevel\":0}\n{\"op\":\"levels\",\"seed\":3,\"m\":2,\"count\":32,\"maxLevel\":16}\n",
+      "expect": {
+        "stdout_equals": "levels 0 0 0 0 1 0 1 1 1 1 1 0 1 0 1 1 1 0 1 0 1 1 0 0 1 0 1 0 0 1 0 0\nlevels 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\nlevels 0 0 0 0 1 0 3 1 1 1 2 0 2 0 2 1 1 0 3 0 1 1 0 0 2 0 2 0 0 4 0 0\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "levels-large-base",
+      "name": "a large base makes upper levels rare",
+      "stdin": "{\"op\":\"levels\",\"seed\":0,\"m\":16,\"count\":64}\n",
+      "expect": {
+        "stdout_equals": "levels 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2 1 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "generate-vectors",
+      "name": "components are low + r mod (high - low + 1)",
+      "stdin": "{\"op\":\"random\",\"seed\":9,\"count\":12}\n{\"op\":\"generate\",\"prefix\":\"g\",\"count\":3,\"dim\":4,\"low\":-5,\"high\":5,\"seed\":9}\n{\"op\":\"get\",\"id\":\"g0000\"}\n{\"op\":\"get\",\"id\":\"g0001\"}\n{\"op\":\"get\",\"id\":\"g0002\"}\n{\"op\":\"stats\"}\n",
+      "expect": {
+        "stdout_equals": "random 12587370737594032228 13847876567842155106 4894335158745139638 14477257330446655584 4843255778055325601 2114146066760625150 11913068463950444748 18143267973713359165 4040493311852077417 14557450600514164083 10878741101378410912 3961813278987999897\ngenerated 3\nvector g0000 -3 -1 -2 -1\nvector g0001 -2 -5 -4 2\nvector g0002 2 -1 -2 -5\nstats vectors=3 dimension=4\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "generate-buckets-metadata",
+      "name": "buckets assigns metadata bucket = i mod buckets",
+      "stdin": "{\"op\":\"generate\",\"prefix\":\"doc\",\"count\":6,\"dim\":2,\"low\":0,\"high\":9,\"seed\":4,\"buckets\":3}\n{\"op\":\"search\",\"vector\":[0,0],\"k\":10,\"metric\":\"euclidean\",\"filter\":{\"bucket\":\"1\"}}\n{\"op\":\"search\",\"vector\":[0,0],\"k\":10,\"metric\":\"euclidean\",\"filter\":{\"bucket\":\"0\"}}\n",
+      "expect": {
+        "stdout_equals": "generated 6\nresults 2 doc0001:7.280110 doc0004:12.727922\nresults 2 doc0003:7.211103 doc0000:8.944272\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "generate-upserts-existing-ids",
+      "name": "generate replaces existing ids and respects the dimension",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"g0001\",\"vector\":[0,0]}\n{\"op\":\"generate\",\"prefix\":\"g\",\"count\":3,\"dim\":2,\"low\":10,\"high\":20,\"seed\":5}\n{\"op\":\"get\",\"id\":\"g0001\"}\n{\"op\":\"stats\"}\n{\"op\":\"generate\",\"prefix\":\"g\",\"count\":3,\"dim\":3,\"low\":10,\"high\":20,\"seed\":5}\n{\"op\":\"stats\"}\n",
+      "expect": {
+        "stdout_equals": "inserted g0001\ngenerated 3\nvector g0001 15 10\nstats vectors=3 dimension=2\nerror dimension mismatch: expected 2, got 3\nstats vectors=3 dimension=2\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "generate-single-value-range",
+      "name": "low equal to high yields constant components",
+      "stdin": "{\"op\":\"generate\",\"prefix\":\"c\",\"count\":2,\"dim\":3,\"low\":7,\"high\":7,\"seed\":123}\n{\"op\":\"get\",\"id\":\"c0000\"}\n{\"op\":\"get\",\"id\":\"c0001\"}\n",
+      "expect": {
+        "stdout_equals": "generated 2\nvector c0000 7 7 7\nvector c0001 7 7 7\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "invalid-generator-fields",
+      "name": "seed, count, m, maxLevel, prefix, dim, low/high and buckets are validated",
+      "stdin": "{\"op\":\"random\",\"seed\":-1,\"count\":2}\n{\"op\":\"random\",\"seed\":4294967296,\"count\":2}\n{\"op\":\"random\",\"seed\":1.5,\"count\":2}\n{\"op\":\"random\",\"seed\":1,\"count\":0}\n{\"op\":\"random\",\"seed\":1,\"count\":1001}\n{\"op\":\"levels\",\"seed\":1,\"m\":1,\"count\":3}\n{\"op\":\"levels\",\"seed\":1,\"m\":65,\"count\":3}\n{\"op\":\"levels\",\"seed\":1,\"m\":2,\"count\":3,\"maxLevel\":17}\n{\"op\":\"generate\",\"prefix\":\"a b\",\"count\":1,\"dim\":2,\"low\":0,\"high\":1,\"seed\":1}\n{\"op\":\"generate\",\"prefix\":\"ppppppppppppppppp\",\"count\":1,\"dim\":2,\"low\":0,\"high\":1,\"seed\":1}\n{\"op\":\"generate\",\"prefix\":\"g\",\"count\":10001,\"dim\":2,\"low\":0,\"high\":1,\"seed\":1}\n{\"op\":\"generate\",\"prefix\":\"g\",\"count\":1,\"dim\":0,\"low\":0,\"high\":1,\"seed\":1}\n{\"op\":\"generate\",\"prefix\":\"g\",\"count\":1,\"dim\":2,\"low\":-1001,\"high\":1,\"seed\":1}\n{\"op\":\"generate\",\"prefix\":\"g\",\"count\":1,\"dim\":2,\"low\":5,\"high\":4,\"seed\":1}\n{\"op\":\"generate\",\"prefix\":\"g\",\"count\":1,\"dim\":2,\"low\":0,\"high\":1,\"seed\":1,\"buckets\":0}\n{\"op\":\"stats\"}\n",
+      "expect": {
+        "stdout_equals": "error invalid seed\nerror invalid seed\nerror invalid seed\nerror invalid count\nerror invalid count\nerror invalid m\nerror invalid m\nerror invalid maxLevel\nerror invalid prefix\nerror invalid prefix\nerror invalid count\nerror invalid dim\nerror invalid low\nerror invalid high\nerror invalid buckets\nstats vectors=0 dimension=none\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

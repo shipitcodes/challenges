@@ -1,7 +1,8 @@
 {
   "stableKey": "diffuse-metal",
   "slug": "diffuse-metal",
-  "position": 6,
+  "position": 7,
   "milestoneKey": "phase-03",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }

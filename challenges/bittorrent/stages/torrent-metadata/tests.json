@@ -1,212 +1,109 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 20000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Torrent metadata representative case",
-      "stdin": "{\"op\":\"piece-layout\",\"length\":10,\"pieceLength\":4,\"piecesHex\":\"000000000000000000000000000000000000000011111111111111111111111111111111111111112222222222222222222222222222222222222222\"}\n",
+      "key": "single-piece-torrent",
+      "name": "single piece metadata and info hash",
+      "stdin": "printf 'd6:lengthi12e4:name9:hello.txt12:piece lengthi16384e6:pieces20:\"Ycc\\263\\336@\\260o\\230\\037\\270]\\2021.\\214\\016\\325\\021e' > info.bin\n{ printf 'd8:announce31:http://tracker.example/announce4:info'; cat info.bin; printf 'e'; } > t.torrent\nbt info t.torrent\n",
       "expect": {
-        "stdout_equals": "{\"pieceLengths\":[4,4,2],\"pieceHashes\":[\"0000000000000000000000000000000000000000\",\"1111111111111111111111111111111111111111\",\"2222222222222222222222222222222222222222\"]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "announce: http://tracker.example/announce\nname: hello.txt\nlength: 12\npiece length: 16384\ninfo hash: 7b5e918f364908afab937ecdd84059dfb61102b7\npieces: 1\n  0 12 22596363b3de40b06f981fb85d82312e8c0ed511\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "Distribución de piezas para archivo de 16B con pieceLength 4B",
-      "stdin": "{\"op\":\"piece-layout\",\"length\":16,\"pieceLength\":4,\"piecesHex\":\"0000000000000000000000000000000000000000010101010101010101010101010101010101010102020202020202020202020202020202020202020303030303030303030303030303030303030303\"}\n",
+      "key": "last-piece-shorter",
+      "name": "the last piece takes the remainder",
+      "stdin": "printf 'd6:lengthi40000e4:name9:notes.txt12:piece lengthi16384e6:pieces60:\\310/\\236\\020\\362w\\364\\232\\006\\221\\020\\211bka\\267\\0146\\272\\234\\210\\371KOH\\015]\\325v\\207Dq#\\021\\373*\\315r\\343\\045\\237\\272\\332q\\010\\014\\240\\201\\134\\263\\230)\\365\\317\\313\\342\\315\\245}\\000e' > info.bin\n{ printf 'd8:announce31:http://tracker.example/announce4:info'; cat info.bin; printf 'e'; } > t.torrent\nbt info t.torrent\n",
       "expect": {
-        "stdout_equals": "{\"pieceLengths\":[4,4,4,4],\"pieceHashes\":[\"0000000000000000000000000000000000000000\",\"0101010101010101010101010101010101010101\",\"0202020202020202020202020202020202020202\",\"0303030303030303030303030303030303030303\"]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "announce: http://tracker.example/announce\nname: notes.txt\nlength: 40000\npiece length: 16384\ninfo hash: eefcbd8b7e58fa4969b24bac4bfe906c05d67ae9\npieces: 3\n  0 16384 c82f9e10f277f49a06911089626b61b70c36ba9c\n  1 16384 88f94b4f480d5dd5768744712311fb2acd72e325\n  2 7232 9fbada71080ca0815cb39829f5cfcbe2cda57d00\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "Distribución de piezas para archivo de 20B con pieceLength 5B",
-      "stdin": "{\"op\":\"piece-layout\",\"length\":20,\"pieceLength\":5,\"piecesHex\":\"0000000000000000000000000000000000000000010101010101010101010101010101010101010102020202020202020202020202020202020202020303030303030303030303030303030303030303\"}\n",
+      "key": "length-multiple-of-piece-length",
+      "name": "every piece is full when the length divides evenly",
+      "stdin": "printf 'd6:lengthi65536e4:name8:even.bin12:piece lengthi32768e6:pieces40:\\260\\232A\\374\\275\\245\\332\\263k\\374\\362\\230\\266\\375\\217W\\352\\225\\030h\\225\\301\\322\\275oA\\246\\334\\253\\333n\\365\\370\\333\\374\\201k\\225A\\016e' > info.bin\n{ printf 'd8:announce30:http://127.0.0.1:6969/announce4:info'; cat info.bin; printf 'e'; } > t.torrent\nbt info t.torrent\n",
       "expect": {
-        "stdout_equals": "{\"pieceLengths\":[5,5,5,5],\"pieceHashes\":[\"0000000000000000000000000000000000000000\",\"0101010101010101010101010101010101010101\",\"0202020202020202020202020202020202020202\",\"0303030303030303030303030303030303030303\"]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "announce: http://127.0.0.1:6969/announce\nname: even.bin\nlength: 65536\npiece length: 32768\ninfo hash: 4156a0c10f5ec65d211ed2c42d4634876dc1dbb2\npieces: 2\n  0 32768 b09a41fcbda5dab36bfcf298b6fd8f57ea951868\n  1 32768 95c1d2bd6f41a6dcabdb6ef5f8dbfc816b95410e\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "Distribución de piezas para archivo de 100B con pieceLength 32B",
-      "stdin": "{\"op\":\"piece-layout\",\"length\":100,\"pieceLength\":32,\"piecesHex\":\"0000000000000000000000000000000000000000010101010101010101010101010101010101010102020202020202020202020202020202020202020303030303030303030303030303030303030303\"}\n",
+      "key": "info-hash-covers-every-key",
+      "name": "keys the client does not use still change the info hash",
+      "stdin": "printf 'd6:lengthi40000e4:name9:notes.txt12:piece lengthi16384e6:pieces60:\\310/\\236\\020\\362w\\364\\232\\006\\221\\020\\211bka\\267\\0146\\272\\234\\210\\371KOH\\015]\\325v\\207Dq#\\021\\373*\\315r\\343\\045\\237\\272\\332q\\010\\014\\240\\201\\134\\263\\230)\\365\\317\\313\\342\\315\\245}\\0007:privatei1e6:source8:shipcodee' > info.bin\n{ printf 'd8:announce31:http://tracker.example/announce4:info'; cat info.bin; printf 'e'; } > t.torrent\nbt info t.torrent\n",
       "expect": {
-        "stdout_equals": "{\"pieceLengths\":[32,32,32,4],\"pieceHashes\":[\"0000000000000000000000000000000000000000\",\"0101010101010101010101010101010101010101\",\"0202020202020202020202020202020202020202\",\"0303030303030303030303030303030303030303\"]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "announce: http://tracker.example/announce\nname: notes.txt\nlength: 40000\npiece length: 16384\ninfo hash: 51c1d13a5de49fd7d7286bafc5f3aa18609fce35\npieces: 3\n  0 16384 c82f9e10f277f49a06911089626b61b70c36ba9c\n  1 16384 88f94b4f480d5dd5768744712311fb2acd72e325\n  2 7232 9fbada71080ca0815cb39829f5cfcbe2cda57d00\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "Distribución de piezas para archivo de 64B con pieceLength 64B",
-      "stdin": "{\"op\":\"piece-layout\",\"length\":64,\"pieceLength\":64,\"piecesHex\":\"0000000000000000000000000000000000000000\"}\n",
+      "key": "keys-after-info",
+      "name": "info is hashed exactly even when keys follow it",
+      "stdin": "printf 'd6:lengthi20000e4:name9:later.iso12:piece lengthi16384e6:pieces40:\\015\\220\\335\\262\\220\\275\\002\\267\\332*N\\323\\232<WS\\3772eJ\\226V<F\\270\\363\\2211\\343\\242\\012\\305\\323!\\235d\\251\\370\\307fe' > info.bin\nprintf 'd8:announce31:http://tracker.example/announce7:comment14:made for tests10:created by8:shipcode13:creation datei1767225600e4:infod6:lengthi20000e4:name9:later.iso12:piece lengthi16384e6:pieces40:\\015\\220\\335\\262\\220\\275\\002\\267\\332*N\\323\\232<WS\\3772eJ\\226V<F\\270\\363\\2211\\343\\242\\012\\305\\323!\\235d\\251\\370\\307fe8:url-listl31:http://mirror.example/later.isoee' > t.torrent\nbt info t.torrent\n",
       "expect": {
-        "stdout_equals": "{\"pieceLengths\":[64],\"pieceHashes\":[\"0000000000000000000000000000000000000000\"]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "announce: http://tracker.example/announce\nname: later.iso\nlength: 20000\npiece length: 16384\ninfo hash: 5deb09eb5762988dc358f0a23a4dcb93521801e8\npieces: 2\n  0 16384 0d90ddb290bd02b7da2a4ed39a3c5753ff32654a\n  1 3616 96563c46b8f39131e3a20ac5d3219d64a9f8c766\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "Distribución de piezas para archivo de 65B con pieceLength 64B",
-      "stdin": "{\"op\":\"piece-layout\",\"length\":65,\"pieceLength\":64,\"piecesHex\":\"00000000000000000000000000000000000000000101010101010101010101010101010101010101\"}\n",
+      "key": "binary-safe-fields",
+      "name": "pieces with delimiter bytes and a UTF-8 name",
+      "stdin": "printf 'd6:lengthi30000e4:name9:caf\\303\\251.txt12:piece lengthi16384e6:pieces40:e:i0el4:spamde\\000\\377\\200\\015\\012:\\021\\366\\255\\216\\305*)\\204\\253\\252\\375|;Qe\\003x\\134 re' > info.bin\n{ printf 'd8:announce31:http://tracker.example/announce4:info'; cat info.bin; printf 'e'; } > t.torrent\nbt info t.torrent\n",
       "expect": {
-        "stdout_equals": "{\"pieceLengths\":[64,1],\"pieceHashes\":[\"0000000000000000000000000000000000000000\",\"0101010101010101010101010101010101010101\"]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "announce: http://tracker.example/announce\nname: café.txt\nlength: 30000\npiece length: 16384\ninfo hash: a8e057989dbf153456c7e841f86fa0f9b115436c\npieces: 2\n  0 16384 653a6930656c343a7370616d646500ff800d0a3a\n  1 13616 11f6ad8ec52a2984abaafd7c3b516503785c2072\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "Distribución de piezas para archivo de 50B con pieceLength 10B",
-      "stdin": "{\"op\":\"piece-layout\",\"length\":50,\"pieceLength\":10,\"piecesHex\":\"00000000000000000000000000000000000000000101010101010101010101010101010101010101020202020202020202020202020202020202020203030303030303030303030303030303030303030404040404040404040404040404040404040404\"}\n",
+      "key": "pieces-not-multiple-of-20",
+      "name": "rejects a pieces string with a partial hash",
+      "stdin": "printf 'd8:announce31:http://tracker.example/announce4:infod6:lengthi40000e4:name6:ok.bin12:piece lengthi16384e6:pieces60:\\333#\\241_\\302\\263\\260\\372oPu\\033\\005\"k4\\336\\250W\\016\\327=\\347\\350G\\020\\242\\347nc\\217c\\361\\0354\\2425d\\3460\\256\\301^\\363\\022v\\213y\\213T \\003@C6\\211\\243\\352\\366~ee' > ok.torrent\nprintf 'd6:lengthi40000e4:name7:bad.bin12:piece lengthi16384e6:pieces59:aBDpa\\013\\273\\324\\006\\022\\343\\262w\\221\\034\\266\\356\\045\\311\\351\\004\\355@&\\303\\013n\\273\\007\\031\\316\\3606\\212D\\320\\240\\003\\226^\\276\\222\\034V\\205\\211\\034\\361\\352\\3618\\270*\\006\\134\\204\\260\\310\\342e' > info.bin\n{ printf 'd8:announce31:http://tracker.example/announce4:info'; cat info.bin; printf 'e'; } > t.torrent\nbt info ok.torrent > /dev/null && echo \"ok.torrent: accepted\"\nbt info t.torrent || echo \"exit=$?\"\n",
       "expect": {
-        "stdout_equals": "{\"pieceLengths\":[10,10,10,10,10],\"pieceHashes\":[\"0000000000000000000000000000000000000000\",\"0101010101010101010101010101010101010101\",\"0202020202020202020202020202020202020202\",\"0303030303030303030303030303030303030303\",\"0404040404040404040404040404040404040404\"]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "ok.torrent: accepted\nexit=1\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
       }
     },
     {
-      "key": "case-08",
-      "name": "Distribución de piezas para archivo de 15B con pieceLength 5B",
-      "stdin": "{\"op\":\"piece-layout\",\"length\":15,\"pieceLength\":5,\"piecesHex\":\"000000000000000000000000000000000000000001010101010101010101010101010101010101010202020202020202020202020202020202020202\"}\n",
+      "key": "piece-count-mismatch",
+      "name": "rejects a hash count that does not match the length",
+      "stdin": "printf 'd8:announce31:http://tracker.example/announce4:infod6:lengthi40000e4:name6:ok.bin12:piece lengthi16384e6:pieces60:\\333#\\241_\\302\\263\\260\\372oPu\\033\\005\"k4\\336\\250W\\016\\327=\\347\\350G\\020\\242\\347nc\\217c\\361\\0354\\2425d\\3460\\256\\301^\\363\\022v\\213y\\213T \\003@C6\\211\\243\\352\\366~ee' > ok.torrent\nprintf 'd6:lengthi40000e4:name9:short.bin12:piece lengthi16384e6:pieces40:\\007\\3140\\247\\326S5hf\\203\\0155\\2243\\010\\212P\\357\\3311\\315;~\\206L\\017\\243\\231\\363\\024\\364\\266X\\3252\\004\\213F\\045\\373e' > info.bin\n{ printf 'd8:announce31:http://tracker.example/announce4:info'; cat info.bin; printf 'e'; } > t.torrent\nbt info ok.torrent > /dev/null && echo \"ok.torrent: accepted\"\nbt info t.torrent || echo \"exit=$?\"\n",
       "expect": {
-        "stdout_equals": "{\"pieceLengths\":[5,5,5],\"pieceHashes\":[\"0000000000000000000000000000000000000000\",\"0101010101010101010101010101010101010101\",\"0202020202020202020202020202020202020202\"]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "ok.torrent: accepted\nexit=1\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
       }
     },
     {
-      "key": "case-09",
-      "name": "Distribución de piezas para archivo de 8B con pieceLength 3B",
-      "stdin": "{\"op\":\"piece-layout\",\"length\":8,\"pieceLength\":3,\"piecesHex\":\"000000000000000000000000000000000000000001010101010101010101010101010101010101010202020202020202020202020202020202020202\"}\n",
+      "key": "non-positive-piece-length",
+      "name": "rejects a piece length of zero",
+      "stdin": "printf 'd8:announce31:http://tracker.example/announce4:infod6:lengthi40000e4:name6:ok.bin12:piece lengthi16384e6:pieces60:\\333#\\241_\\302\\263\\260\\372oPu\\033\\005\"k4\\336\\250W\\016\\327=\\347\\350G\\020\\242\\347nc\\217c\\361\\0354\\2425d\\3460\\256\\301^\\363\\022v\\213y\\213T \\003@C6\\211\\243\\352\\366~ee' > ok.torrent\nprintf 'd6:lengthi40000e4:name8:zero.bin12:piece lengthi0e6:pieces0:e' > info.bin\n{ printf 'd8:announce31:http://tracker.example/announce4:info'; cat info.bin; printf 'e'; } > t.torrent\nbt info ok.torrent > /dev/null && echo \"ok.torrent: accepted\"\nbt info t.torrent || echo \"exit=$?\"\n",
       "expect": {
-        "stdout_equals": "{\"pieceLengths\":[3,3,2],\"pieceHashes\":[\"0000000000000000000000000000000000000000\",\"0101010101010101010101010101010101010101\",\"0202020202020202020202020202020202020202\"]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "ok.torrent: accepted\nexit=1\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
       }
     },
     {
-      "key": "case-10",
-      "name": "Distribución de piezas para archivo de 7B con pieceLength 2B",
-      "stdin": "{\"op\":\"piece-layout\",\"length\":7,\"pieceLength\":2,\"piecesHex\":\"0000000000000000000000000000000000000000010101010101010101010101010101010101010102020202020202020202020202020202020202020303030303030303030303030303030303030303\"}\n",
+      "key": "multi-file-rejected",
+      "name": "rejects multi-file torrents",
+      "stdin": "printf 'd8:announce31:http://tracker.example/announce4:infod6:lengthi40000e4:name6:ok.bin12:piece lengthi16384e6:pieces60:\\333#\\241_\\302\\263\\260\\372oPu\\033\\005\"k4\\336\\250W\\016\\327=\\347\\350G\\020\\242\\347nc\\217c\\361\\0354\\2425d\\3460\\256\\301^\\363\\022v\\213y\\213T \\003@C6\\211\\243\\352\\366~ee' > ok.torrent\nprintf 'd5:filesld6:lengthi10e4:pathl5:a.txteed6:lengthi20e4:pathl5:b.txteee4:name5:album12:piece lengthi16384e6:pieces20:\\230I\\267#\\257\\205\\356\\302xp\\221AK\\023\\004\\340(\"iQe' > info.bin\n{ printf 'd8:announce31:http://tracker.example/announce4:info'; cat info.bin; printf 'e'; } > t.torrent\nbt info ok.torrent > /dev/null && echo \"ok.torrent: accepted\"\nbt info t.torrent || echo \"exit=$?\"\n",
       "expect": {
-        "stdout_equals": "{\"pieceLengths\":[2,2,2,1],\"pieceHashes\":[\"0000000000000000000000000000000000000000\",\"0101010101010101010101010101010101010101\",\"0202020202020202020202020202020202020202\",\"0303030303030303030303030303030303030303\"]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "ok.torrent: accepted\nexit=1\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
       }
     },
     {
-      "key": "case-11",
-      "name": "Distribución de piezas para archivo de 1000B con pieceLength 256B",
-      "stdin": "{\"op\":\"piece-layout\",\"length\":1000,\"pieceLength\":256,\"piecesHex\":\"0000000000000000000000000000000000000000010101010101010101010101010101010101010102020202020202020202020202020202020202020303030303030303030303030303030303030303\"}\n",
+      "key": "missing-fields-rejected",
+      "name": "rejects torrents without info or announce",
+      "stdin": "printf 'd8:announce31:http://tracker.example/announcee' > a.torrent\nprintf 'd4:infod6:lengthi5e4:name5:x.bin12:piece lengthi16384e6:pieces20:\\264`p\\273_\\354\\265 \\234x\\0016rX\\340\\342\\253\\241\\037Hee' > b.torrent\n\nprintf 'd8:announce31:http://tracker.example/announce4:infod6:lengthi40000e4:name6:ok.bin12:piece lengthi16384e6:pieces60:\\333#\\241_\\302\\263\\260\\372oPu\\033\\005\"k4\\336\\250W\\016\\327=\\347\\350G\\020\\242\\347nc\\217c\\361\\0354\\2425d\\3460\\256\\301^\\363\\022v\\213y\\213T \\003@C6\\211\\243\\352\\366~ee' > ok.torrent\nbt info ok.torrent > /dev/null && echo \"ok.torrent: accepted\"\nbt info a.torrent || echo \"exit=$?\"\nbt info b.torrent || echo \"exit=$?\"\n",
       "expect": {
-        "stdout_equals": "{\"pieceLengths\":[256,256,256,232],\"pieceHashes\":[\"0000000000000000000000000000000000000000\",\"0101010101010101010101010101010101010101\",\"0202020202020202020202020202020202020202\",\"0303030303030303030303030303030303030303\"]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "Distribución de piezas para archivo de 128B con pieceLength 16B",
-      "stdin": "{\"op\":\"piece-layout\",\"length\":128,\"pieceLength\":16,\"piecesHex\":\"00000000000000000000000000000000000000000101010101010101010101010101010101010101020202020202020202020202020202020202020203030303030303030303030303030303030303030404040404040404040404040404040404040404050505050505050505050505050505050505050506060606060606060606060606060606060606060707070707070707070707070707070707070707\"}\n",
-      "expect": {
-        "stdout_equals": "{\"pieceLengths\":[16,16,16,16,16,16,16,16],\"pieceHashes\":[\"0000000000000000000000000000000000000000\",\"0101010101010101010101010101010101010101\",\"0202020202020202020202020202020202020202\",\"0303030303030303030303030303030303030303\",\"0404040404040404040404040404040404040404\",\"0505050505050505050505050505050505050505\",\"0606060606060606060606060606060606060606\",\"0707070707070707070707070707070707070707\"]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "Distribución de piezas para archivo de 512B con pieceLength 128B",
-      "stdin": "{\"op\":\"piece-layout\",\"length\":512,\"pieceLength\":128,\"piecesHex\":\"0000000000000000000000000000000000000000010101010101010101010101010101010101010102020202020202020202020202020202020202020303030303030303030303030303030303030303\"}\n",
-      "expect": {
-        "stdout_equals": "{\"pieceLengths\":[128,128,128,128],\"pieceHashes\":[\"0000000000000000000000000000000000000000\",\"0101010101010101010101010101010101010101\",\"0202020202020202020202020202020202020202\",\"0303030303030303030303030303030303030303\"]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "Distribución de piezas para archivo de 25B con pieceLength 10B",
-      "stdin": "{\"op\":\"piece-layout\",\"length\":25,\"pieceLength\":10,\"piecesHex\":\"000000000000000000000000000000000000000001010101010101010101010101010101010101010202020202020202020202020202020202020202\"}\n",
-      "expect": {
-        "stdout_equals": "{\"pieceLengths\":[10,10,5],\"pieceHashes\":[\"0000000000000000000000000000000000000000\",\"0101010101010101010101010101010101010101\",\"0202020202020202020202020202020202020202\"]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "Distribución de piezas para archivo de 30B con pieceLength 8B",
-      "stdin": "{\"op\":\"piece-layout\",\"length\":30,\"pieceLength\":8,\"piecesHex\":\"0000000000000000000000000000000000000000010101010101010101010101010101010101010102020202020202020202020202020202020202020303030303030303030303030303030303030303\"}\n",
-      "expect": {
-        "stdout_equals": "{\"pieceLengths\":[8,8,8,6],\"pieceHashes\":[\"0000000000000000000000000000000000000000\",\"0101010101010101010101010101010101010101\",\"0202020202020202020202020202020202020202\",\"0303030303030303030303030303030303030303\"]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "Distribución de piezas para archivo de 42B con pieceLength 10B",
-      "stdin": "{\"op\":\"piece-layout\",\"length\":42,\"pieceLength\":10,\"piecesHex\":\"00000000000000000000000000000000000000000101010101010101010101010101010101010101020202020202020202020202020202020202020203030303030303030303030303030303030303030404040404040404040404040404040404040404\"}\n",
-      "expect": {
-        "stdout_equals": "{\"pieceLengths\":[10,10,10,10,2],\"pieceHashes\":[\"0000000000000000000000000000000000000000\",\"0101010101010101010101010101010101010101\",\"0202020202020202020202020202020202020202\",\"0303030303030303030303030303030303030303\",\"0404040404040404040404040404040404040404\"]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "Distribución de piezas para archivo de 1B con pieceLength 1B",
-      "stdin": "{\"op\":\"piece-layout\",\"length\":1,\"pieceLength\":1,\"piecesHex\":\"0000000000000000000000000000000000000000\"}\n",
-      "expect": {
-        "stdout_equals": "{\"pieceLengths\":[1],\"pieceHashes\":[\"0000000000000000000000000000000000000000\"]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "Distribución de piezas para archivo de 3B con pieceLength 2B",
-      "stdin": "{\"op\":\"piece-layout\",\"length\":3,\"pieceLength\":2,\"piecesHex\":\"00000000000000000000000000000000000000000101010101010101010101010101010101010101\"}\n",
-      "expect": {
-        "stdout_equals": "{\"pieceLengths\":[2,1],\"pieceHashes\":[\"0000000000000000000000000000000000000000\",\"0101010101010101010101010101010101010101\"]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza pieceLength cero o negativo",
-      "stdin": "{\"op\":\"piece-layout\",\"length\":10,\"pieceLength\":0,\"piecesHex\":\"0000000000000000000000000000000000000000\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza piecesHex con longitud no múltiplo de 40",
-      "stdin": "{\"op\":\"piece-layout\",\"length\":10,\"pieceLength\":4,\"piecesHex\":\"1234\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"piece-layout\",",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "ok.torrent: accepted\nexit=1\nexit=1\n",
+        "exit_code": 0,
+        "stderr_contains": "error:"
       }
     }
   ]

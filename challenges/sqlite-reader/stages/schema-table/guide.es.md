@@ -1,47 +1,100 @@
-## La Tabla de Esquema del Sistema (sqlite_schema)
+## La tabla sqlite_schema
 
-La página 1 de una base de datos SQLite siempre contiene la tabla del sistema `sqlite_schema` (antiguamente llamada `sqlite_master`). Esta tabla almacena las definiciones de todas las tablas e índices creados en la base de datos.
+Ya decodificas registros de cualquier página. El primer registro que de verdad necesita un lector es el **esquema**: la lista de tablas, índices y triggers, con la página raíz de cada uno. Ahora agregas `.tables` y `.schema`, que lo leen.
 
-### Modelo mental: Columnas de sqlite_schema
+### Modelo mental: el esquema también es una tabla
 
-Cada fila de la tabla de esquema contiene 5 columnas:
+El esquema se guarda en una tabla especial, [`sqlite_schema`](https://www.sqlite.org/fileformat2.html#storage_of_the_sql_database_schema "Tabla interna con una fila por tabla, índice, vista y trigger") (antes llamada `sqlite_master`), cuyo B-tree empieza siempre en la **página 1**. Cada fila tiene cinco columnas:
 
-1. `type`: Cadena (`"table"`, `"index"`, `"view"` o `"trigger"`).
-2. `name`: Nombre de la tabla o índice (ej. `"users"`).
-3. `tbl_name`: Nombre de la tabla asociada (ej. `"users"`).
-4. `rootpage`: Número entero de la página raíz donde inicia el árbol B-tree de esa tabla.
-5. `sql`: La sentencia DDL textual utilizada para crear la tabla (ej. `CREATE TABLE users (id integer, name text)`).
+| Columna    | Contenido                                                        |
+| ---------- | ---------------------------------------------------------------- |
+| `type`     | `table`, `index`, `view` o `trigger`                             |
+| `name`     | nombre del objeto                                                |
+| `tbl_name` | tabla a la que pertenece (para un índice o un trigger, su tabla) |
+| `rootpage` | página raíz de su B-tree; 0 para vistas y triggers               |
+| `sql`      | la sentencia `CREATE` tal como se escribió, o NULL               |
 
-### Tu objetivo en esta etapa
+Puedes verlo con lo que ya tienes: `mysqlite tasks.db '.records 1'` imprime
 
-Leer y extraer los metadatos de las tablas desde `sqlite_schema` para `op: "schema-table"`.
-
-#### Formato de Entrada
-
-```json
-{
-  "op": "schema-table",
-  "fixture": "representative"
-}
+```text
+table|tasks|tasks|2|CREATE TABLE tasks(id INTEGER PRIMARY KEY AUTOINCREMENT, what TEXT)
+table|sqlite_sequence|sqlite_sequence|3|CREATE TABLE sqlite_sequence(name,seq)
+table|Tags|Tags|4|CREATE TABLE Tags(name TEXT UNIQUE)
+index|sqlite_autoindex_Tags_1|Tags|5|
+table|archive|archive|6|CREATE TABLE archive(task_id INTEGER, done_on TEXT)
 ```
 
-#### Formato de Salida
+Dos detalles importan:
 
-```json
-{
-  "capability": "schema-table",
-  "status": "ok"
-}
+- Los nombres que empiezan con `sqlite_` son [objetos internos](https://www.sqlite.org/fileformat2.html#internal_schema_objects "Tablas e índices que SQLite crea por su cuenta"): `sqlite_sequence` (la crea `AUTOINCREMENT`) o los índices automáticos de `UNIQUE` y `PRIMARY KEY`.
+- Los índices automáticos tienen `sql` **NULL**: no hay una sentencia `CREATE INDEX` que mostrar.
+
+En esta etapa el esquema cabe en la página 1, que es una hoja. En la siguiente aprenderás a leerlo cuando ocupa varias páginas.
+
+### El contrato de `.tables`
+
+Imprime, una por línea, el `name` de cada fila con `type` igual a `table` cuyo nombre **no** empieza con `sqlite_`, ordenadas por sus **bytes** (las mayúsculas van antes que las minúsculas). A diferencia de `sqlite3`, no incluye vistas ni las acomoda en columnas.
+
+```sh
+mysqlite tasks.db .tables
 ```
 
-### Qué debes hacer paso a paso
+```text
+Tags
+archive
+tasks
+```
 
-1. **Valida la entrada**: Comprueba `op === "schema-table"` y `fixture`.
-2. **Lee la página 1**: Parsea las celdas de la tabla de esquema en la página 1.
-3. **Extrae metadatos**: Obtén el nombre de las tablas y sus correspondientes `rootpage`.
-4. **Emite la salida**: Escribe `{"capability":"schema-table","status":"ok"}` en stdout.
+### El contrato de `.schema`
+
+Imprime el `sql` de cada fila cuyo `sql` no es NULL, **en el orden en que están en `sqlite_schema`**, seguido de `;`. El texto se copia sin cambios, con sus saltos de línea. Incluye `sqlite_sequence` porque su `sql` no es NULL.
+
+```sh
+mysqlite garden.db .schema
+```
+
+```text
+CREATE TABLE plants(
+  name TEXT,
+  bed INTEGER
+);
+CREATE TABLE beds(id INTEGER PRIMARY KEY, sun TEXT);
+CREATE INDEX idx_plants_bed ON plants(bed);
+CREATE TRIGGER plants_need_bed BEFORE INSERT ON plants WHEN NEW.bed IS NULL BEGIN SELECT RAISE(ABORT, 'bed?'); END;
+```
+
+Si no hay tablas, ninguno de los dos comandos imprime nada (código 0).
+
+### Cómo implementarlo
+
+1. Escribe una función que devuelva las filas del esquema: decodifica cada celda de la página 1 con lo que hiciste en `.records`. Si un registro tuviera menos de cinco valores, completa con NULL.
+2. Para `.tables`, filtra y ordena por bytes ([ordenar cadenas](ref:sort-strings "Ordenar cadenas comparando sus bytes o puntos de código")). Para nombres ASCII basta la comparación normal de cadenas.
+3. Para `.schema`, conserva el orden de las celdas.
+4. Guarda la función: las consultas `SELECT` la usarán para encontrar la página raíz de una tabla.
+
+### Cómo probar localmente
+
+```sh
+sqlite3 demo.db "CREATE TABLE b(x); CREATE TABLE A(y UNIQUE); CREATE INDEX ib ON b(x);"
+./.shipcode/mysqlite demo.db .tables
+./.shipcode/mysqlite demo.db .schema
+sqlite3 demo.db .schema               # misma información en formato de sqlite3
+sh harness/run.sh < escenario.sh
+```
+
+### Depuración
+
+- Aparece una línea `;` sola: imprimiste el `sql` NULL de un índice automático.
+- Aparece `sqlite_sequence` en `.tables`: falta excluir los nombres `sqlite_`.
+- `archive` antes que `Tags`: ordenaste sin distinguir mayúsculas; se ordena por bytes.
+- Aparecen índices o triggers en `.tables`: filtra por `type`, no por `rootpage`.
 
 ### Criterios de aceptación
 
-- ✅ Extrae nombres de tablas y números de página raíz del esquema.
-- ✅ Parsea la definición SQL de cada tabla.
+- ✅ Lista la única tabla de la base.
+- ✅ Ordena las tablas y omite índices y triggers.
+- ✅ Ordena por bytes (mayúsculas primero) y oculta `sqlite_sequence`.
+- ✅ Imprime la sentencia CREATE seguida de `;`.
+- ✅ Imprime tablas, índice y trigger en el orden del esquema, con el SQL multilínea intacto.
+- ✅ Omite los índices automáticos, cuyo `sql` es NULL.
+- ✅ No imprime nada en `.tables` ni en `.schema` si no hay tablas.

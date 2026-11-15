@@ -1,27 +1,14 @@
 {
-  "title": "Message framing",
-  "summary": "Read length prefixes, keep-alives, and message IDs even when fragmented.",
+  "title": "Peer messages",
+  "summary": "Split length-prefixed messages even when they arrive fragmented or batched, and download a one-block piece.",
   "testLabels": {
-    "representative-case": "Message framing representative case",
-    "case-02": "Frame assembly with 4-byte prefix, keep-alive message, and ID with payload",
-    "case-03": "Frame assembly with 4-byte prefix, keep-alive message, and ID with payload",
-    "case-04": "Frame assembly with 4-byte prefix, keep-alive message, and ID with payload",
-    "case-05": "Frame assembly with 4-byte prefix, keep-alive message, and ID with payload",
-    "case-06": "Frame assembly with 4-byte prefix, keep-alive message, and ID with payload",
-    "case-07": "Frame assembly with 4-byte prefix, keep-alive message, and ID with payload",
-    "case-08": "Frame assembly with 4-byte prefix, keep-alive message, and ID with payload",
-    "case-09": "Frame assembly with 4-byte prefix, keep-alive message, and ID with payload",
-    "case-10": "Frame assembly with 4-byte prefix, keep-alive message, and ID with payload",
-    "case-11": "Frame assembly with 4-byte prefix, keep-alive message, and ID with payload",
-    "case-12": "Frame assembly with 4-byte prefix, keep-alive message, and ID with payload",
-    "case-13": "Frame assembly with 4-byte prefix, keep-alive message, and ID with payload",
-    "case-14": "Frame assembly with 4-byte prefix, keep-alive message, and ID with payload",
-    "case-15": "Frame assembly with 4-byte prefix, keep-alive message, and ID with payload",
-    "case-16": "Frame assembly with 4-byte prefix, keep-alive message, and ID with payload",
-    "case-17": "Frame assembly with 4-byte prefix, keep-alive message, and ID with payload",
-    "case-18": "Frame assembly with 4-byte prefix, keep-alive message, and ID with payload",
-    "case-19": "Rejects request missing chunksHex",
-    "case-20": "Rejects chunksHex not an array",
-    "case-21": "Rejects broken syntax"
+    "single-block-piece": "Downloads a one-block piece",
+    "last-piece-shorter": "Requests only the bytes of the last piece",
+    "ignores-keep-alives-and-unknown-messages": "Ignores keep-alives and messages it does not use",
+    "messages-split-across-reads": "Reassembles messages split at any byte",
+    "several-messages-in-one-read": "Handles several messages that arrive together",
+    "early-unchoke": "Sends interested even when unchoke arrives first",
+    "peer-closes-before-piece": "Fails without writing when the peer leaves",
+    "invalid-piece-index": "Rejects a piece index that does not exist without connecting"
   }
 }

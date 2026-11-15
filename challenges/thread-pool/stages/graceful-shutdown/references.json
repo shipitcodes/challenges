@@ -1,0 +1,7 @@
+{
+  "join": {
+    "rust": "https://doc.rust-lang.org/std/thread/struct.JoinHandle.html",
+    "cpp": "https://en.cppreference.com/w/cpp/thread/thread/join.html",
+    "go": "https://pkg.go.dev/sync#WaitGroup"
+  }
+}

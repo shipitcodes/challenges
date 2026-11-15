@@ -1,27 +1,14 @@
 {
   "title": "Container init process",
-  "summary": "Prepare hostname, private mount propagation, and child reaping.",
+  "summary": "See why PID 1 is special and add --init: signal forwarding, zombie reaping and exit status propagation.",
   "testLabels": {
-    "representative-case": "Init process representative case",
-    "case-02": "Prep sequence: set hostname, mount isolation, and reaping orphan children",
-    "case-03": "Prep sequence: set hostname, mount isolation, and reaping orphan children",
-    "case-04": "Prep sequence: set hostname, mount isolation, and reaping orphan children",
-    "case-05": "Prep sequence: set hostname, mount isolation, and reaping orphan children",
-    "case-06": "Prep sequence: set hostname, mount isolation, and reaping orphan children",
-    "case-07": "Prep sequence: set hostname, mount isolation, and reaping orphan children",
-    "case-08": "Prep sequence: set hostname, mount isolation, and reaping orphan children",
-    "case-09": "Prep sequence: set hostname, mount isolation, and reaping orphan children",
-    "case-10": "Prep sequence: set hostname, mount isolation, and reaping orphan children",
-    "case-11": "Prep sequence: set hostname, mount isolation, and reaping orphan children",
-    "case-12": "Prep sequence: set hostname, mount isolation, and reaping orphan children",
-    "case-13": "Prep sequence: set hostname, mount isolation, and reaping orphan children",
-    "case-14": "Prep sequence: set hostname, mount isolation, and reaping orphan children",
-    "case-15": "Prep sequence: set hostname, mount isolation, and reaping orphan children",
-    "case-16": "Prep sequence: set hostname, mount isolation, and reaping orphan children",
-    "case-17": "Prep sequence: set hostname, mount isolation, and reaping orphan children",
-    "case-18": "Prep sequence: set hostname, mount isolation, and reaping orphan children",
-    "case-19": "Rejects empty hostname",
-    "case-20": "Rejects request missing hostname",
-    "case-21": "Rejects malformed syntax"
+    "pid-one-ignores-unhandled-signals": "PID 1 survives a SIGTERM it doesn't handle",
+    "forwarded-sigterm-without-init": "Without --init, a forwarded SIGTERM doesn't stop sleep",
+    "init-forwards-sigterm": "With --init, SIGTERM reaches the command and stops it",
+    "init-runs-command-as-child": "With --init, the command is a child of PID 1",
+    "zombie-without-init": "Without --init, an orphan stays a zombie under a PID 1 that never waits",
+    "init-reaps-zombies": "--init reaps the orphans it adopts",
+    "init-exit-status": "--init exits with the command's status, or 128 + signal",
+    "init-exits-with-command": "--init returns as soon as the command exits, even with background processes"
   }
 }

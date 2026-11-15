@@ -3,5 +3,6 @@
   "slug": "network-namespace",
   "position": 7,
   "milestoneKey": "phase-04",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }

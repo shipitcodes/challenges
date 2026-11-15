@@ -1,0 +1,195 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Compact peers representative case",
+      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"7f0000011ae17f0000011ae2\"}\n",
+      "expect": {
+        "stdout_equals": "{\"peers\":[[\"127.0.0.1\",6881],[\"127.0.0.1\",6882]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "Decodificación de formato compacto binario hex: 7f0000011ae1...",
+      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"7f0000011ae1\"}\n",
+      "expect": {
+        "stdout_equals": "{\"peers\":[[\"127.0.0.1\",6881]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "Decodificación de formato compacto binario hex: 0a0000011ae1...",
+      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"0a0000011ae1\"}\n",
+      "expect": {
+        "stdout_equals": "{\"peers\":[[\"10.0.0.1\",6881]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "Decodificación de formato compacto binario hex: c0a801011ae1...",
+      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"c0a801011ae1\"}\n",
+      "expect": {
+        "stdout_equals": "{\"peers\":[[\"192.168.1.1\",6881]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "Decodificación de formato compacto binario hex: c0a801021ae2...",
+      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"c0a801021ae2\"}\n",
+      "expect": {
+        "stdout_equals": "{\"peers\":[[\"192.168.1.2\",6882]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "Decodificación de formato compacto binario hex: 0a0000011ae10a0000021ae2...",
+      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"0a0000011ae10a0000021ae2\"}\n",
+      "expect": {
+        "stdout_equals": "{\"peers\":[[\"10.0.0.1\",6881],[\"10.0.0.2\",6882]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "Decodificación de formato compacto binario hex: 7f0000011ae17f0000011ae2...",
+      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"7f0000011ae17f0000011ae27f0000011ae3\"}\n",
+      "expect": {
+        "stdout_equals": "{\"peers\":[[\"127.0.0.1\",6881],[\"127.0.0.1\",6882],[\"127.0.0.1\",6883]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "Decodificación de formato compacto binario hex: c0a800010050...",
+      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"c0a800010050\"}\n",
+      "expect": {
+        "stdout_equals": "{\"peers\":[[\"192.168.0.1\",80]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "Decodificación de formato compacto binario hex: c0a8000101bb...",
+      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"c0a8000101bb\"}\n",
+      "expect": {
+        "stdout_equals": "{\"peers\":[[\"192.168.0.1\",443]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "Decodificación de formato compacto binario hex: 0808080814eb...",
+      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"0808080814eb\"}\n",
+      "expect": {
+        "stdout_equals": "{\"peers\":[[\"8.8.8.8\",5355]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "Decodificación de formato compacto binario hex: 010101011f90...",
+      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"010101011f90\"}\n",
+      "expect": {
+        "stdout_equals": "{\"peers\":[[\"1.1.1.1\",8080]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "Decodificación de formato compacto binario hex: 0a00010a22b8...",
+      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"0a00010a22b8\"}\n",
+      "expect": {
+        "stdout_equals": "{\"peers\":[[\"10.0.1.10\",8888]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "Decodificación de formato compacto binario hex: ac1000011ae1...",
+      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"ac1000011ae1\"}\n",
+      "expect": {
+        "stdout_equals": "{\"peers\":[[\"172.16.0.1\",6881]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "Decodificación de formato compacto binario hex: 7f0000011ae10a0000011ae2...",
+      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"7f0000011ae10a0000011ae2c0a801011ae3\"}\n",
+      "expect": {
+        "stdout_equals": "{\"peers\":[[\"127.0.0.1\",6881],[\"10.0.0.1\",6882],[\"192.168.1.1\",6883]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "Decodificación de formato compacto binario hex: 0a0a0a0a0400...",
+      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"0a0a0a0a0400\"}\n",
+      "expect": {
+        "stdout_equals": "{\"peers\":[[\"10.10.10.10\",1024]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "Decodificación de formato compacto binario hex: 02020202270f...",
+      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"02020202270f\"}\n",
+      "expect": {
+        "stdout_equals": "{\"peers\":[[\"2.2.2.2\",9999]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "Decodificación de formato compacto binario hex: 7f000001ffff...",
+      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"7f000001ffff\"}\n",
+      "expect": {
+        "stdout_equals": "{\"peers\":[[\"127.0.0.1\",65535]]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "Decodificación de formato compacto binario hex: ...",
+      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"\"}\n",
+      "expect": {
+        "stdout_equals": "{\"peers\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza longitud no múltiplo de 12",
+      "stdin": "{\"op\":\"compact-peers\",\"hex\":\"7f0000011ae\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza falta de campo hex",
+      "stdin": "{\"op\":\"compact-peers\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza JSON malformado",
+      "stdin": "{\"op\":\"compact-peers\",",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}

@@ -1,212 +1,95 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 20000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "Sorted memtable capability contract",
-      "stdin": "{\"op\":\"memtable\",\"fixture\":\"representative\"}\n",
+      "key": "memtable-sorted",
+      "name": "memtable lists entries in key order",
+      "stdin": "kv data <<'EOF'\nput c 3\nput a 1\nput b 2\nmemtable\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"memtable\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nvalue a 1\nvalue b 2\nvalue c 3\nend 3\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "memtable with minimal fixture",
-      "stdin": "{\"op\":\"memtable\",\"fixture\":\"minimal\"}\n",
+      "key": "memtable-empty",
+      "name": "an empty memtable prints end 0",
+      "stdin": "kv data <<'EOF'\nmemtable\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"memtable\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "end 0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "memtable with empty fixture",
-      "stdin": "{\"op\":\"memtable\",\"fixture\":\"empty\"}\n",
+      "key": "overwrite-keeps-one-entry",
+      "name": "repeated puts keep one entry with the latest value",
+      "stdin": "kv data <<'EOF'\nput a 1\nput a 2\nput a three words\nmemtable\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"memtable\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nvalue a three words\nend 1\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "memtable with default fixture",
-      "stdin": "{\"op\":\"memtable\",\"fixture\":\"default\"}\n",
+      "key": "delete-leaves-tombstone",
+      "name": "delete replaces the value with a tombstone",
+      "stdin": "kv data <<'EOF'\nput a 1\nput b 2\ndelete a\nmemtable\nget a\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"memtable\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\ntombstone a\nvalue b 2\nend 2\nnot_found\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "memtable with boundary fixture",
-      "stdin": "{\"op\":\"memtable\",\"fixture\":\"boundary\"}\n",
+      "key": "blind-delete-tombstone",
+      "name": "deleting an absent key still records a tombstone",
+      "stdin": "kv data <<'EOF'\ndelete ghost\nmemtable\nget ghost\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"memtable\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\ntombstone ghost\nend 1\nnot_found\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "memtable with composite fixture",
-      "stdin": "{\"op\":\"memtable\",\"fixture\":\"composite\"}\n",
+      "key": "put-replaces-tombstone",
+      "name": "a put after delete turns the tombstone back into a value",
+      "stdin": "kv data <<'EOF'\nput a 1\ndelete a\nput a 2\nmemtable\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"memtable\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nvalue a 2\nend 1\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "memtable with nested fixture",
-      "stdin": "{\"op\":\"memtable\",\"fixture\":\"nested\"}\n",
+      "key": "byte-order-not-alphabetical",
+      "name": "keys sort by unsigned bytes, not by locale",
+      "stdin": "kv data <<'EOF'\nput éclair 3\nput apple 2\nput Zebra 1\nmemtable\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"memtable\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nvalue Zebra 1\nvalue apple 2\nvalue éclair 3\nend 3\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "memtable with sequential fixture",
-      "stdin": "{\"op\":\"memtable\",\"fixture\":\"sequential\"}\n",
+      "key": "prefix-sorts-first",
+      "name": "a key sorts before longer keys it prefixes",
+      "stdin": "kv data <<'EOF'\nput ab 2\nput abc 3\nput a 1\nmemtable\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"memtable\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nvalue a 1\nvalue ab 2\nvalue abc 3\nend 3\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "memtable with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"memtable\",\"fixture\":\"concurrency\"}\n",
+      "key": "memtable-rebuilt-after-restart",
+      "name": "replaying the WAL rebuilds values and tombstones",
+      "stdin": "kv data <<'EOF'\nput b 2\nput a 1\ndelete c\nEOF\nkv data <<'EOF'\nmemtable\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"memtable\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nok\nok\nvalue a 1\nvalue b 2\ntombstone c\nend 3\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "memtable with resilience fixture",
-      "stdin": "{\"op\":\"memtable\",\"fixture\":\"resilience\"}\n",
+      "key": "memtable-arguments-rejected",
+      "name": "memtable takes no arguments",
+      "stdin": "kv data <<'EOF'\nput a 1\nmemtable now\nmemtable\nEOF\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"memtable\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "ok\nerror bad arguments\nvalue a 1\nend 1\n",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "memtable with large payload fixture",
-      "stdin": "{\"op\":\"memtable\",\"fixture\":\"large-payload\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"memtable\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "memtable with unicode fixture",
-      "stdin": "{\"op\":\"memtable\",\"fixture\":\"unicode\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"memtable\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "memtable with lower bound fixture",
-      "stdin": "{\"op\":\"memtable\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"memtable\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "memtable with upper bound fixture",
-      "stdin": "{\"op\":\"memtable\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"memtable\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "memtable with idempotent fixture",
-      "stdin": "{\"op\":\"memtable\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"memtable\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "memtable with isolated fixture",
-      "stdin": "{\"op\":\"memtable\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"memtable\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "memtable with warmup fixture",
-      "stdin": "{\"op\":\"memtable\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"memtable\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "memtable with teardown fixture",
-      "stdin": "{\"op\":\"memtable\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"memtable\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "memtable rejects malformed JSON",
-      "stdin": "{\"op\":\"memtable\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "memtable rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "memtable rejects missing fixture",
-      "stdin": "{\"op\":\"memtable\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]

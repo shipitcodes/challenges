@@ -1,0 +1,8 @@
+{
+  "code-points": {
+    "python": "https://docs.python.org/3/library/stdtypes.html#text-sequence-type-str",
+    "go": "https://go.dev/ref/spec#Conversions_to_and_from_a_string_type",
+    "java": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html#codePoints()",
+    "ts": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/from"
+  }
+}

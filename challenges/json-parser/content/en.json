@@ -1,22 +1,24 @@
 {
   "title": "Build your own JSON parser",
-  "summary": "Build a JSON parser from scratch. Tokenize input, parse the grammar, construct a syntax tree and report useful errors for invalid JSON.",
+  "summary": "Build a JSON parser from scratch. Walk the text with a cursor, parse the grammar with recursive descent, keep numbers exact and report errors with line and column.",
   "overview": [
-    "Project in preparation: we are completing and verifying the implementation path and its tests. The capabilities below describe the project goal; starting the project is not enabled yet.",
-    "JSON is the most boring format in the world, and that's exactly why it's the best place to learn to write parsers: its grammar fits on a napkin, yet it contains every idea you'll reuse later on real languages.",
-    "You'll build the parser in the two classic steps — tokenize, then assemble the tree — and finish it off with what separates an exercise from a usable tool: error messages that say what broke and on which line."
+    "JSON is everywhere: APIs, configuration files and developer tools. In this project you will learn to read it from scratch, step by step, without assuming any compiler background.",
+    "First you get the whole map in a reading lesson. Then you build the parser in small increments: literals, numbers, strings, arrays, objects and, finally, errors with positions and safety limits. Every stage explains the vocabulary, the edge cases and a concrete way to check your progress.",
+    "Your program will not just say whether a document is valid: it writes it back in a canonical form that is identical for every way of writing the same value. That lets the tests compare exact results without depending on any language's serializer."
   ],
-  "whatYouBuild": "A library that turns JSON text into your language's data structures: a tokenizer, a recursive descent parser, full coverage of the specification (numbers, strings with escapes and \\uXXXX, nesting) and errors with line, column and context.",
+  "whatYouBuild": "A command-line program that reads one JSON document from stdin, turns it into your own data structures and writes it back in canonical form: no whitespace, sorted keys and exact decimal numbers. It includes the lexical scan, a recursive descent parser, full coverage of the specification (numbers, strings with escapes, \\uXXXX and surrogate pairs, nesting), errors with line, column and context, and depth and size limits.",
   "whatYouLearn": [
     "The split between lexical and syntactic analysis, and why almost every parser uses it.",
     "How to write a recursive descent parser from a formal grammar.",
-    "How a syntax tree is represented and traversed without blowing the stack.",
+    "Why a JSON number is a decimal, and how to keep it without losing digits.",
+    "How UTF-8, code points and surrogate pairs relate when you read and write text.",
     "How to design errors that help: exact position, what was expected and what was found."
   ],
-  "whyItMatters": "It's the best first step into the world of languages: in five hours you go from “parsers are magic” to having one that works. And the technique carries over unchanged to config files, DSLs, text protocols and, later on, a whole compiler.",
+  "whyItMatters": "It's the best first step into the world of languages: in a few sessions you go from “parsers are magic” to having one that works and is tested. The technique carries over unchanged to config files, DSLs, text protocols and, later on, a whole compiler.",
   "prerequisites": [
-    "Being able to write recursive functions and nested data structures.",
-    "No compiler theory: the grammar is explained from scratch.",
-    "Ideal as a first challenge if you come from web development or scripting."
+    "Being able to write functions, use conditionals and walk a string character by character.",
+    "Knowing lists or arrays and maps, objects or dictionaries in the language you choose.",
+    "Recursion helps, but the course explains it before you need it. No compiler theory required.",
+    "Linux or macOS, a terminal and your language's runtime: Node.js 22.18 or later, Python 3.10 or later, Go 1.22 or later, or Java 21."
   ]
 }

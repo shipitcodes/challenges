@@ -3,5 +3,6 @@
   "slug": "distance-metrics",
   "position": 2,
   "milestoneKey": "vector-foundations",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }

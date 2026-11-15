@@ -1,0 +1,96 @@
+{
+  "format_version": 1,
+  "timeout_ms": 30000,
+  "tests": [
+    {
+      "key": "delete-marks-tombstone",
+      "name": "a deleted node stays in the graph marked deleted",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0,0]}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[3,1]}\n{\"op\":\"upsert\",\"id\":\"c\",\"vector\":[6,0]}\n{\"op\":\"upsert\",\"id\":\"d\",\"vector\":[9,1]}\n{\"op\":\"upsert\",\"id\":\"e\",\"vector\":[1,4]}\n{\"op\":\"upsert\",\"id\":\"f\",\"vector\":[4,5]}\n{\"op\":\"upsert\",\"id\":\"g\",\"vector\":[7,4]}\n{\"op\":\"upsert\",\"id\":\"h\",\"vector\":[10,5]}\n{\"op\":\"upsert\",\"id\":\"i\",\"vector\":[0,8]}\n{\"op\":\"upsert\",\"id\":\"j\",\"vector\":[3,9]}\n{\"op\":\"upsert\",\"id\":\"k\",\"vector\":[6,8]}\n{\"op\":\"upsert\",\"id\":\"l\",\"vector\":[9,9]}\n{\"op\":\"build\",\"metric\":\"euclidean\",\"m\":3,\"efConstruction\":6,\"seed\":2}\n{\"op\":\"delete\",\"id\":\"f\"}\n{\"op\":\"graph\"}\n{\"op\":\"node\",\"id\":\"f\"}\n{\"op\":\"get\",\"id\":\"f\"}\n{\"op\":\"stats\"}\n",
+      "expect": {
+        "stdout_equals": "inserted a\ninserted b\ninserted c\ninserted d\ninserted e\ninserted f\ninserted g\ninserted h\ninserted i\ninserted j\ninserted k\ninserted l\nbuilt nodes=12 layers=3 entry=c edges=70\ndeleted f\ngraph nodes=12 layers=3 entry=c edges=70\nnode a level=0 L0=b,e,c,d\nnode b level=0 L0=a,c,e,f,d,i\nnode c level=2 L2=- L1=d,f,i L0=b,d,g,f,a,e\nnode d level=1 L1=c,f,i L0=c,g,h,b,a\nnode e level=0 L0=f,b,a,i,j,c\nnode f level=1 deleted L1=i,c,d L0=e,g,k,b,j,i\nnode g level=0 L0=f,h,d,c,k,l\nnode h level=0 L0=g,d,l,f\nnode i level=1 L1=f,c,d L0=j,e,f,b\nnode j level=0 L0=i,k,f,e\nnode k level=0 L0=j,l,f,g\nnode l level=0 L0=k,h,g\nnode f level=1 deleted L1=i,c,d L0=e,g,k,b,j,i\nerror not found f\nstats vectors=11 dimension=2\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "tombstones-never-returned",
+      "name": "approximate and exact search skip deleted ids",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0,0]}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[3,1]}\n{\"op\":\"upsert\",\"id\":\"c\",\"vector\":[6,0]}\n{\"op\":\"upsert\",\"id\":\"d\",\"vector\":[9,1]}\n{\"op\":\"upsert\",\"id\":\"e\",\"vector\":[1,4]}\n{\"op\":\"upsert\",\"id\":\"f\",\"vector\":[4,5]}\n{\"op\":\"upsert\",\"id\":\"g\",\"vector\":[7,4]}\n{\"op\":\"upsert\",\"id\":\"h\",\"vector\":[10,5]}\n{\"op\":\"upsert\",\"id\":\"i\",\"vector\":[0,8]}\n{\"op\":\"upsert\",\"id\":\"j\",\"vector\":[3,9]}\n{\"op\":\"upsert\",\"id\":\"k\",\"vector\":[6,8]}\n{\"op\":\"upsert\",\"id\":\"l\",\"vector\":[9,9]}\n{\"op\":\"build\",\"metric\":\"euclidean\",\"m\":3,\"efConstruction\":6,\"seed\":2}\n{\"op\":\"search\",\"vector\":[4,5],\"k\":3,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":4}\n{\"op\":\"delete\",\"id\":\"f\"}\n{\"op\":\"search\",\"vector\":[4,5],\"k\":3,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":4}\n{\"op\":\"search\",\"vector\":[4,5],\"k\":3,\"metric\":\"euclidean\"}\n",
+      "expect": {
+        "stdout_equals": "inserted a\ninserted b\ninserted c\ninserted d\ninserted e\ninserted f\ninserted g\ninserted h\ninserted i\ninserted j\ninserted k\ninserted l\nbuilt nodes=12 layers=3 entry=c edges=70\nresults 3 f:0.000000 e:3.162278 g:3.162278 visited=17\ndeleted f\nresults 3 e:3.162278 g:3.162278 k:3.605551 visited=17\nresults 3 e:3.162278 g:3.162278 k:3.605551\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "tombstones-still-route",
+      "name": "the beam still traverses a deleted node",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0,1]}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[4,5]}\n{\"op\":\"upsert\",\"id\":\"c\",\"vector\":[9,9]}\n{\"op\":\"upsert\",\"id\":\"d\",\"vector\":[8,3]}\n{\"op\":\"upsert\",\"id\":\"e\",\"vector\":[7,8]}\n{\"op\":\"upsert\",\"id\":\"f\",\"vector\":[1,1]}\n{\"op\":\"upsert\",\"id\":\"g\",\"vector\":[3,5]}\n{\"op\":\"upsert\",\"id\":\"h\",\"vector\":[8,6]}\n{\"op\":\"build\",\"metric\":\"euclidean\",\"m\":2,\"efConstruction\":2,\"seed\":1,\"maxLevel\":0}\n{\"op\":\"search\",\"vector\":[6,0],\"k\":1,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":3}\n{\"op\":\"delete\",\"id\":\"b\"}\n{\"op\":\"search\",\"vector\":[6,0],\"k\":1,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":3}\n{\"op\":\"search\",\"vector\":[6,0],\"k\":1,\"metric\":\"euclidean\"}\n",
+      "expect": {
+        "stdout_equals": "inserted a\ninserted b\ninserted c\ninserted d\ninserted e\ninserted f\ninserted g\ninserted h\nbuilt nodes=8 layers=1 entry=a edges=24\nresults 1 d:3.605551 visited=8\ndeleted b\nresults 1 d:3.605551 visited=8\nresults 1 d:3.605551\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "deleted-entry-point-still-enters",
+      "name": "a deleted entry point still starts every search",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0,0]}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[3,1]}\n{\"op\":\"upsert\",\"id\":\"c\",\"vector\":[6,0]}\n{\"op\":\"upsert\",\"id\":\"d\",\"vector\":[9,1]}\n{\"op\":\"upsert\",\"id\":\"e\",\"vector\":[1,4]}\n{\"op\":\"upsert\",\"id\":\"f\",\"vector\":[4,5]}\n{\"op\":\"upsert\",\"id\":\"g\",\"vector\":[7,4]}\n{\"op\":\"upsert\",\"id\":\"h\",\"vector\":[10,5]}\n{\"op\":\"upsert\",\"id\":\"i\",\"vector\":[0,8]}\n{\"op\":\"upsert\",\"id\":\"j\",\"vector\":[3,9]}\n{\"op\":\"upsert\",\"id\":\"k\",\"vector\":[6,8]}\n{\"op\":\"upsert\",\"id\":\"l\",\"vector\":[9,9]}\n{\"op\":\"build\",\"metric\":\"euclidean\",\"m\":3,\"efConstruction\":6,\"seed\":2}\n{\"op\":\"delete\",\"id\":\"c\"}\n{\"op\":\"search\",\"vector\":[9,9],\"k\":2,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":2}\n{\"op\":\"search\",\"vector\":[6,0],\"k\":2,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":2}\n{\"op\":\"node\",\"id\":\"c\"}\n",
+      "expect": {
+        "stdout_equals": "inserted a\ninserted b\ninserted c\ninserted d\ninserted e\ninserted f\ninserted g\ninserted h\ninserted i\ninserted j\ninserted k\ninserted l\nbuilt nodes=12 layers=3 entry=c edges=70\ndeleted c\nresults 2 l:0.000000 k:3.162278 visited=14\nresults 1 b:3.162278 visited=13\nnode c level=2 deleted L2=- L1=d,f,i L0=b,d,g,f,a,e\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "post-filter-may-return-fewer",
+      "name": "filters apply after the beam, so fewer than k may remain",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0,0],\"metadata\":{\"row\":\"bottom\"}}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[2,0],\"metadata\":{\"row\":\"bottom\"}}\n{\"op\":\"upsert\",\"id\":\"c\",\"vector\":[4,0],\"metadata\":{\"row\":\"bottom\"}}\n{\"op\":\"upsert\",\"id\":\"d\",\"vector\":[6,0],\"metadata\":{\"row\":\"bottom\"}}\n{\"op\":\"upsert\",\"id\":\"e\",\"vector\":[0,3],\"metadata\":{\"row\":\"top\"}}\n{\"op\":\"upsert\",\"id\":\"f\",\"vector\":[2,3],\"metadata\":{\"row\":\"top\"}}\n{\"op\":\"upsert\",\"id\":\"g\",\"vector\":[4,3],\"metadata\":{\"row\":\"top\"}}\n{\"op\":\"upsert\",\"id\":\"h\",\"vector\":[6,3],\"metadata\":{\"row\":\"top\"}}\n{\"op\":\"build\",\"metric\":\"euclidean\",\"m\":2,\"efConstruction\":4,\"seed\":12}\n{\"op\":\"search\",\"vector\":[3,0],\"k\":3,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":3,\"filter\":{\"row\":\"top\"}}\n{\"op\":\"search\",\"vector\":[3,0],\"k\":3,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":8,\"filter\":{\"row\":\"top\"}}\n{\"op\":\"search\",\"vector\":[3,0],\"k\":3,\"metric\":\"euclidean\",\"filter\":{\"row\":\"top\"}}\n",
+      "expect": {
+        "stdout_equals": "inserted a\ninserted b\ninserted c\ninserted d\ninserted e\ninserted f\ninserted g\ninserted h\nbuilt nodes=8 layers=3 entry=f edges=31\nresults 0 visited=11\nresults 3 f:3.162278 g:3.162278 e:4.242641 visited=12\nresults 3 f:3.162278 g:3.162278 e:4.242641\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "filter-and-tombstones-combined",
+      "name": "deleted and filtered nodes are both removed from the beam",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0,0],\"metadata\":{\"row\":\"bottom\"}}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[2,0],\"metadata\":{\"row\":\"bottom\"}}\n{\"op\":\"upsert\",\"id\":\"c\",\"vector\":[4,0],\"metadata\":{\"row\":\"bottom\"}}\n{\"op\":\"upsert\",\"id\":\"d\",\"vector\":[6,0],\"metadata\":{\"row\":\"bottom\"}}\n{\"op\":\"upsert\",\"id\":\"e\",\"vector\":[0,3],\"metadata\":{\"row\":\"top\"}}\n{\"op\":\"upsert\",\"id\":\"f\",\"vector\":[2,3],\"metadata\":{\"row\":\"top\"}}\n{\"op\":\"upsert\",\"id\":\"g\",\"vector\":[4,3],\"metadata\":{\"row\":\"top\"}}\n{\"op\":\"upsert\",\"id\":\"h\",\"vector\":[6,3],\"metadata\":{\"row\":\"top\"}}\n{\"op\":\"build\",\"metric\":\"euclidean\",\"m\":2,\"efConstruction\":4,\"seed\":12}\n{\"op\":\"delete\",\"id\":\"g\"}\n{\"op\":\"search\",\"vector\":[4,2],\"k\":2,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":4,\"filter\":{\"row\":\"top\"}}\n{\"op\":\"search\",\"vector\":[4,2],\"k\":2,\"metric\":\"euclidean\",\"filter\":{\"row\":\"top\"}}\n",
+      "expect": {
+        "stdout_equals": "inserted a\ninserted b\ninserted c\ninserted d\ninserted e\ninserted f\ninserted g\ninserted h\nbuilt nodes=8 layers=3 entry=f edges=31\ndeleted g\nresults 2 f:2.236068 h:2.236068 visited=12\nresults 2 f:2.236068 h:2.236068\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "all-nodes-deleted",
+      "name": "an index whose nodes are all deleted returns nothing but still visits",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0,0]}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[2,0]}\n{\"op\":\"upsert\",\"id\":\"c\",\"vector\":[4,0]}\n{\"op\":\"upsert\",\"id\":\"d\",\"vector\":[6,0]}\n{\"op\":\"upsert\",\"id\":\"e\",\"vector\":[0,3]}\n{\"op\":\"upsert\",\"id\":\"f\",\"vector\":[2,3]}\n{\"op\":\"upsert\",\"id\":\"g\",\"vector\":[4,3]}\n{\"op\":\"upsert\",\"id\":\"h\",\"vector\":[6,3]}\n{\"op\":\"build\",\"metric\":\"euclidean\",\"m\":2,\"efConstruction\":4,\"seed\":12}\n{\"op\":\"delete\",\"id\":\"a\"}\n{\"op\":\"delete\",\"id\":\"b\"}\n{\"op\":\"delete\",\"id\":\"c\"}\n{\"op\":\"delete\",\"id\":\"d\"}\n{\"op\":\"delete\",\"id\":\"e\"}\n{\"op\":\"delete\",\"id\":\"f\"}\n{\"op\":\"delete\",\"id\":\"g\"}\n{\"op\":\"delete\",\"id\":\"h\"}\n{\"op\":\"search\",\"vector\":[2,1],\"k\":3,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":4}\n{\"op\":\"stats\"}\n{\"op\":\"graph\"}\n",
+      "expect": {
+        "stdout_equals": "inserted a\ninserted b\ninserted c\ninserted d\ninserted e\ninserted f\ninserted g\ninserted h\nbuilt nodes=8 layers=3 entry=f edges=31\ndeleted a\ndeleted b\ndeleted c\ndeleted d\ndeleted e\ndeleted f\ndeleted g\ndeleted h\nresults 0 visited=11\nstats vectors=0 dimension=2\ngraph nodes=8 layers=3 entry=f edges=31\nnode a level=0 deleted L0=b,e,c\nnode b level=0 deleted L0=a,c,f,e\nnode c level=1 deleted L1=f,e L0=b,d,g,a\nnode d level=0 deleted L0=c,h,b\nnode e level=1 deleted L1=f,c L0=f,a,b\nnode f level=2 deleted L2=- L1=e,c L0=e,g,b\nnode g level=0 deleted L0=f,h,c\nnode h level=0 deleted L0=g,d\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "rebuild-clears-tombstones",
+      "name": "an upsert discards the index; rebuilding drops tombstones",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0,0]}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[3,1]}\n{\"op\":\"upsert\",\"id\":\"c\",\"vector\":[6,0]}\n{\"op\":\"upsert\",\"id\":\"d\",\"vector\":[9,1]}\n{\"op\":\"upsert\",\"id\":\"e\",\"vector\":[1,4]}\n{\"op\":\"upsert\",\"id\":\"f\",\"vector\":[4,5]}\n{\"op\":\"upsert\",\"id\":\"g\",\"vector\":[7,4]}\n{\"op\":\"upsert\",\"id\":\"h\",\"vector\":[10,5]}\n{\"op\":\"upsert\",\"id\":\"i\",\"vector\":[0,8]}\n{\"op\":\"upsert\",\"id\":\"j\",\"vector\":[3,9]}\n{\"op\":\"upsert\",\"id\":\"k\",\"vector\":[6,8]}\n{\"op\":\"upsert\",\"id\":\"l\",\"vector\":[9,9]}\n{\"op\":\"build\",\"metric\":\"euclidean\",\"m\":3,\"efConstruction\":6,\"seed\":2}\n{\"op\":\"delete\",\"id\":\"f\"}\n{\"op\":\"delete\",\"id\":\"a\"}\n{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0,1]}\n{\"op\":\"graph\"}\n{\"op\":\"build\",\"metric\":\"euclidean\",\"m\":3,\"efConstruction\":6,\"seed\":2}\n{\"op\":\"node\",\"id\":\"a\"}\n{\"op\":\"node\",\"id\":\"f\"}\n",
+      "expect": {
+        "stdout_equals": "inserted a\ninserted b\ninserted c\ninserted d\ninserted e\ninserted f\ninserted g\ninserted h\ninserted i\ninserted j\ninserted k\ninserted l\nbuilt nodes=12 layers=3 entry=c edges=70\ndeleted f\ndeleted a\ninserted a\nerror index not built\nbuilt nodes=11 layers=3 entry=c edges=65\nnode a level=0 L0=b,e,c,i,d\nerror not found f\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "delete-missing-keeps-index",
+      "name": "a failed delete leaves the index untouched",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[0,0]}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[2,0]}\n{\"op\":\"upsert\",\"id\":\"c\",\"vector\":[4,0]}\n{\"op\":\"upsert\",\"id\":\"d\",\"vector\":[6,0]}\n{\"op\":\"upsert\",\"id\":\"e\",\"vector\":[0,3]}\n{\"op\":\"upsert\",\"id\":\"f\",\"vector\":[2,3]}\n{\"op\":\"upsert\",\"id\":\"g\",\"vector\":[4,3]}\n{\"op\":\"upsert\",\"id\":\"h\",\"vector\":[6,3]}\n{\"op\":\"build\",\"metric\":\"euclidean\",\"m\":2,\"efConstruction\":4,\"seed\":12}\n{\"op\":\"delete\",\"id\":\"zz\"}\n{\"op\":\"search\",\"vector\":[6,3],\"k\":1,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":2}\n{\"op\":\"node\",\"id\":\"h\"}\n",
+      "expect": {
+        "stdout_equals": "inserted a\ninserted b\ninserted c\ninserted d\ninserted e\ninserted f\ninserted g\ninserted h\nbuilt nodes=8 layers=3 entry=f edges=31\nerror not found zz\nresults 1 h:0.000000 visited=11\nnode h level=0 L0=g,d\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "large-filtered-search",
+      "name": "a selective filter on 1500 vectors needs a wider beam",
+      "stdin": "{\"op\":\"generate\",\"prefix\":\"v\",\"count\":1500,\"dim\":8,\"low\":-100,\"high\":100,\"seed\":42,\"buckets\":10}\n{\"op\":\"build\",\"metric\":\"euclidean\",\"m\":8,\"efConstruction\":32,\"seed\":7}\n{\"op\":\"search\",\"vector\":[-70,-19,28,31,65,-74,-43,53],\"k\":10,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":10,\"filter\":{\"bucket\":\"3\"}}\n{\"op\":\"search\",\"vector\":[-70,-19,28,31,65,-74,-43,53],\"k\":10,\"metric\":\"euclidean\",\"mode\":\"approximate\",\"efSearch\":200,\"filter\":{\"bucket\":\"3\"}}\n{\"op\":\"search\",\"vector\":[-70,-19,28,31,65,-74,-43,53],\"k\":10,\"metric\":\"euclidean\",\"filter\":{\"bucket\":\"3\"}}\n",
+      "expect": {
+        "stdout_equals": "generated 1500\nbuilt nodes=1500 layers=5 entry=v0372 edges=20995\nresults 1 v0813:77.116795 visited=114\nresults 10 v0813:77.116795 v1203:110.072703 v1363:110.236110 v1153:112.587744 v0993:126.245792 v0893:126.459480 v0733:138.336546 v0623:145.612499 v1113:146.236110 v0883:148.906011 visited=692\nresults 10 v0813:77.116795 v1203:110.072703 v1363:110.236110 v1153:112.587744 v0993:126.245792 v0893:126.459480 v0733:138.336546 v0623:145.612499 v1113:146.236110 v0883:148.906011\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

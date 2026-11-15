@@ -1,0 +1,27 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "euclidean-distance",
+      "name": "euclidean distance",
+      "stdin": "{\"op\":\"distance\",\"metric\":\"euclidean\",\"a\":[0,0],\"b\":[3,4]}\n",
+      "expect": { "stdout_equals": "{\"distance\":5}\n", "exit_code": 0 }
+    },
+    {
+      "key": "cosine-distance",
+      "name": "cosine distance",
+      "stdin": "{\"op\":\"distance\",\"metric\":\"cosine\",\"a\":[1,0],\"b\":[1,1]}\n",
+      "expect": { "stdout_equals": "{\"distance\":0.292893}\n", "exit_code": 0 }
+    },
+    {
+      "key": "zero-cosine-error",
+      "name": "zero vector cosine",
+      "stdin": "{\"op\":\"distance\",\"metric\":\"cosine\",\"a\":[0,0],\"b\":[1,0]}\n",
+      "expect": {
+        "stdout_equals": "{\"error\":\"cosine distance is undefined for a zero vector\"}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

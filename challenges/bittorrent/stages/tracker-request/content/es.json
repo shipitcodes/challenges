@@ -1,27 +1,13 @@
 {
-  "title": "Solicitud al tracker",
-  "summary": "Construye parámetros percent-encoded sin alterar bytes del infohash ni peer id.",
+  "title": "Anuncio al tracker",
+  "summary": "Envía el anuncio HTTP con el info hash codificado en porcentaje y procesa la respuesta bencode del tracker.",
   "testLabels": {
-    "representative-case": "Prueba representativa de URL de petición al tracker",
-    "case-02": "Codificación porcentual estricta de info_hash binario y parámetros estándar",
-    "case-03": "Codificación porcentual estricta de info_hash binario y parámetros estándar",
-    "case-04": "Codificación porcentual estricta de info_hash binario y parámetros estándar",
-    "case-05": "Codificación porcentual estricta de info_hash binario y parámetros estándar",
-    "case-06": "Codificación porcentual estricta de info_hash binario y parámetros estándar",
-    "case-07": "Codificación porcentual estricta de info_hash binario y parámetros estándar",
-    "case-08": "Codificación porcentual estricta de info_hash binario y parámetros estándar",
-    "case-09": "Codificación porcentual estricta de info_hash binario y parámetros estándar",
-    "case-10": "Codificación porcentual estricta de info_hash binario y parámetros estándar",
-    "case-11": "Codificación porcentual estricta de info_hash binario y parámetros estándar",
-    "case-12": "Codificación porcentual estricta de info_hash binario y parámetros estándar",
-    "case-13": "Codificación porcentual estricta de info_hash binario y parámetros estándar",
-    "case-14": "Codificación porcentual estricta de info_hash binario y parámetros estándar",
-    "case-15": "Codificación porcentual estricta de info_hash binario y parámetros estándar",
-    "case-16": "Codificación porcentual estricta de info_hash binario y parámetros estándar",
-    "case-17": "Codificación porcentual estricta de info_hash binario y parámetros estándar",
-    "case-18": "Codificación porcentual estricta de info_hash binario y parámetros estándar",
-    "case-19": "Rechaza puerto fuera de rango",
-    "case-20": "Rechaza hex impar",
-    "case-21": "Rechaza sintaxis inválida"
+    "announce-query-parameters": "Envía los siete parámetros del anuncio",
+    "info-hash-escaping": "Codifica en porcentaje los bytes binarios del info hash",
+    "announce-url-with-query": "Añade parámetros a un announce que ya tiene consulta",
+    "response-with-extra-keys": "Ignora claves de la respuesta que no usa",
+    "tracker-failure-reason": "Informa el failure reason del tracker",
+    "http-error-status": "Falla con un estado HTTP distinto de 200",
+    "malformed-tracker-responses": "Falla con bencode inválido o sin interval"
   }
 }

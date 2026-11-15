@@ -1,4 +1,4 @@
 {
   "title": "Your own heap",
-  "description": "Reserve memory, write an allocator, and represent objects with a header."
+  "description": "A byte arena, a first-fit allocator, and objects whose header describes their size and pointer fields."
 }

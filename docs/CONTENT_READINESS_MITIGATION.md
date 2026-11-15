@@ -2,6 +2,13 @@
 
 Fecha: 2026-09-22. Seguimiento de [la auditoría inicial](CONTENT_READINESS_AUDIT.md).
 
+> **Actualización 2026-11-12.** Este documento describe la contención de
+> septiembre y se conserva como historial. Los 18 proyectos retenidos se
+> reconstruyeron: 17 pasan a `beta` y `container-runtime` sigue en `soon` con un
+> único bloqueo de capacidades del sandbox. El estado vigente, la evidencia y las
+> comprobaciones previas a publicar están en
+> [la preparación para beta](BETA_READINESS.md).
+
 Se corrigieron defectos reproducibles y se bloqueó la habilitación de proyectos
 que todavía no sostienen sus promesas. **Esto no significa que los 22 proyectos
 estén terminados:** cuatro conservan el estado `beta` y 18 pasan a `soon`.

@@ -1,0 +1,20 @@
+{
+  "title": "Colored output",
+  "summary": "Add --color=always|never|auto with GNU grep's exact SGR sequences.",
+  "testLabels": {
+    "color-always-highlights-match": "--color=always highlights the match with exact SGR codes",
+    "every-match-in-line": "Highlights every match in the line",
+    "filename-and-line-number-colors": "Colors the name, line number and separators",
+    "never-and-auto-print-plain-text": "never, auto (no terminal), bare --color and the default do not color",
+    "ignore-case-keeps-original-text": "With -i it highlights the original text without changing case",
+    "inverted-lines-are-not-highlighted": "With -v the lines carry no highlight",
+    "count-and-list-colors": "-c and -l color the name and the separator",
+    "anchored-pattern-highlights-once": "^a and a$ highlight only once",
+    "empty-matches-are-not-highlighted": "Empty matches are not highlighted",
+    "leftmost-longest-highlight": "Highlights the leftmost-longest match",
+    "non-overlapping-matches": "Highlighted matches do not overlap",
+    "multiple-patterns-highlight": "Highlights matches from several -e",
+    "invalid-color-value": "An unknown --color value is a usage error",
+    "color-in-pipelines": "Colored output is still text in a pipeline; auto does not color"
+  }
+}

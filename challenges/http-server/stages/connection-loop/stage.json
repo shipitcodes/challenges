@@ -1,7 +1,8 @@
 {
   "stableKey": "connection-loop",
   "slug": "connection-loop",
-  "position": 2,
-  "milestoneKey": "phase-01",
-  "optional": false
+  "position": 4,
+  "milestoneKey": "phase-02",
+  "optional": false,
+  "revisionVersion": 2
 }

@@ -1,0 +1,8 @@
+{
+  "byte-order": {
+    "python": "https://docs.python.org/3/library/functions.html#sorted",
+    "go": "https://pkg.go.dev/sort#Strings",
+    "java": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Arrays.html#compareUnsigned(byte%5B%5D,byte%5B%5D)",
+    "ts": "https://nodejs.org/api/buffer.html#static-method-buffercomparebuf1-buf2"
+  }
+}

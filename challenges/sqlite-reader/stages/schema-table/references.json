@@ -1,0 +1,7 @@
+{
+  "sort-strings": {
+    "go": "https://pkg.go.dev/sort#Strings",
+    "python": "https://docs.python.org/3/library/functions.html#sorted",
+    "java": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html#compareTo(java.lang.String)"
+  }
+}

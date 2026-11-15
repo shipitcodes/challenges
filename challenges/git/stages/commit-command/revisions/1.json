@@ -1,0 +1,213 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "capability-contract",
+      "name": "Commit command capability contract",
+      "stdin": "{\"op\":\"commit-command\",\"fixture\":\"representative\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"commit-command\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "commit-command with minimal fixture",
+      "stdin": "{\"op\":\"commit-command\",\"fixture\":\"minimal\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"commit-command\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "commit-command with empty fixture",
+      "stdin": "{\"op\":\"commit-command\",\"fixture\":\"empty\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"commit-command\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "commit-command with default fixture",
+      "stdin": "{\"op\":\"commit-command\",\"fixture\":\"default\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"commit-command\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "commit-command with boundary fixture",
+      "stdin": "{\"op\":\"commit-command\",\"fixture\":\"boundary\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"commit-command\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "commit-command with composite fixture",
+      "stdin": "{\"op\":\"commit-command\",\"fixture\":\"composite\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"commit-command\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "commit-command with nested fixture",
+      "stdin": "{\"op\":\"commit-command\",\"fixture\":\"nested\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"commit-command\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "commit-command with sequential fixture",
+      "stdin": "{\"op\":\"commit-command\",\"fixture\":\"sequential\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"commit-command\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "commit-command with concurrency and ordering fixture",
+      "stdin": "{\"op\":\"commit-command\",\"fixture\":\"concurrency\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"commit-command\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "commit-command with resilience fixture",
+      "stdin": "{\"op\":\"commit-command\",\"fixture\":\"resilience\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"commit-command\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "commit-command with large payload fixture",
+      "stdin": "{\"op\":\"commit-command\",\"fixture\":\"large-payload\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"commit-command\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "commit-command with unicode fixture",
+      "stdin": "{\"op\":\"commit-command\",\"fixture\":\"unicode\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"commit-command\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "commit-command with lower bound fixture",
+      "stdin": "{\"op\":\"commit-command\",\"fixture\":\"edge-min\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"commit-command\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "commit-command with upper bound fixture",
+      "stdin": "{\"op\":\"commit-command\",\"fixture\":\"edge-max\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"commit-command\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "commit-command with idempotent fixture",
+      "stdin": "{\"op\":\"commit-command\",\"fixture\":\"idempotent\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"commit-command\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "commit-command with isolated fixture",
+      "stdin": "{\"op\":\"commit-command\",\"fixture\":\"isolated\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"commit-command\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "commit-command with warmup fixture",
+      "stdin": "{\"op\":\"commit-command\",\"fixture\":\"warmup\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"commit-command\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "commit-command with teardown fixture",
+      "stdin": "{\"op\":\"commit-command\",\"fixture\":\"teardown\"}\n",
+      "expect": {
+        "stdout_equals": "{\"capability\":\"commit-command\",\"status\":\"ok\"}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "commit-command rejects malformed JSON",
+      "stdin": "{\"op\":\"commit-command\",\"fixture\":\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "commit-command rejects unknown op",
+      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "commit-command rejects missing fixture",
+      "stdin": "{\"op\":\"commit-command\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}

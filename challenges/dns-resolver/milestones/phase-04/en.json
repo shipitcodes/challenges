@@ -1,4 +1,4 @@
 {
   "title": "Caching",
-  "description": "Honour TTLs and avoid repeated lookups."
+  "description": "Reuse answers until their TTL expires, measured with a simulated clock."
 }

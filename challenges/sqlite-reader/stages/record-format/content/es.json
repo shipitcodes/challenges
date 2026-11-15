@@ -1,27 +1,16 @@
 {
   "title": "Formato de registro",
-  "summary": "Decodifica serial types y valores de columna.",
+  "summary": ".records N: decodifica los valores de cada registro según su tipo serial y muéstralos separados por | como el modo lista de sqlite3.",
   "testLabels": {
-    "capability-contract": "Valida formato de registro",
-    "case-02": "Valida Formato de registro con fixture mínimo",
-    "case-03": "Valida Formato de registro con fixture vacío",
-    "case-04": "Valida Formato de registro con fixture por defecto",
-    "case-05": "Valida Formato de registro con fixture de valores límite",
-    "case-06": "Valida Formato de registro con fixture compuesto",
-    "case-07": "Valida Formato de registro con fixture anidado",
-    "case-08": "Valida Formato de registro con fixture secuencial",
-    "case-09": "Valida Formato de registro con fixture de concurrencia y orden",
-    "case-10": "Valida Formato de registro con fixture de resiliencia",
-    "case-11": "Valida Formato de registro con fixture de gran volumen",
-    "case-12": "Valida Formato de registro con fixture unicode e internacionalización",
-    "case-13": "Valida Formato de registro con fixture de límite inferior",
-    "case-14": "Valida Formato de registro con fixture de límite superior",
-    "case-15": "Valida Formato de registro con fixture de idempotencia",
-    "case-16": "Valida Formato de registro con fixture en aislamiento",
-    "case-17": "Valida Formato de registro con fixture de calentamiento",
-    "case-18": "Valida Formato de registro con fixture de cierre y limpieza",
-    "case-19": "Rechaza JSON malformado en Formato de registro",
-    "case-20": "Rechaza operación desconocida en Formato de registro",
-    "case-21": "Rechaza solicitud sin fixture en Formato de registro"
+    "records-text-and-alias-null": "Muestra NULL vacío donde el registro guarda la columna INTEGER PRIMARY KEY",
+    "records-integers": "Decodifica enteros de 1, 2, 3, 4, 6 y 8 bytes con signo, y las constantes 0 y 1",
+    "records-reals": "Decodifica doubles IEEE 754 y los imprime con 15 dígitos significativos",
+    "records-texts": "Decodifica texto UTF-8 cuyo largo se mide en bytes",
+    "records-blobs": "Imprime blobs como X'...' en hexadecimal mayúsculo",
+    "records-schema-rows": "Decodifica las filas del esquema, incluida una con sql NULL",
+    "records-index-leaf": "Decodifica registros de índice: clave y rowid al final",
+    "records-index-interior": "Decodifica la clave que guarda una celda interior de índice",
+    "records-short-after-alter": "Muestra solo los valores guardados en registros anteriores a ADD COLUMN",
+    "records-rejects-table-interior": "Rechaza .records sobre una página interior de tabla"
   }
 }

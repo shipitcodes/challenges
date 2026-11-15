@@ -1,0 +1,69 @@
+{
+  "format_version": 1,
+  "timeout_ms": 10000,
+  "tests": [
+    {
+      "key": "idle-connection-does-not-block",
+      "name": "An idle connection does not block another client",
+      "stdin": "connect A\nB: PING\nA: PING\n",
+      "expect": {
+        "stdout_equals": "-- connect A\nB> PING\nB< +PONG\\r\\n\nA> PING\nA< +PONG\\r\\n\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "partial-command-does-not-block",
+      "name": "A half-sent command does not block another client",
+      "stdin": "raw A \"*2\\r\\n$4\\r\\nECHO\\r\\n$5\\r\\nhel\"\nB: ECHO world\nraw A \"lo\\r\\n\"\nread A\n",
+      "expect": {
+        "stdout_equals": "A> \"*2\\r\\n$4\\r\\nECHO\\r\\n$5\\r\\nhel\"\nB> ECHO world\nB< $5\\r\\nworld\\r\\n\nA> \"lo\\r\\n\"\nA< $5\\r\\nhello\\r\\n\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "replies-go-to-their-connection",
+      "name": "Each reply goes back to the connection that asked",
+      "stdin": "send A ECHO a1\nsend B ECHO b1\nsend A ECHO a2\nread B\nread A 2\n",
+      "expect": {
+        "stdout_equals": "A> ECHO a1\nB> ECHO b1\nA> ECHO a2\nB< $2\\r\\nb1\\r\\n\nA< $2\\r\\na1\\r\\n\nA< $2\\r\\na2\\r\\n\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "twenty-connections-at-once",
+      "name": "Twenty open connections are served in any order",
+      "stdin": "connect C01 C02 C03 C04 C05 C06 C07 C08 C09 C10 C11 C12 C13 C14 C15 C16 C17 C18 C19 C20\nC20: ECHO C20\nC19: ECHO C19\nC18: ECHO C18\nC17: ECHO C17\nC16: ECHO C16\nC15: ECHO C15\nC14: ECHO C14\nC13: ECHO C13\nC12: ECHO C12\nC11: ECHO C11\nC10: ECHO C10\nC09: ECHO C09\nC08: ECHO C08\nC07: ECHO C07\nC06: ECHO C06\nC05: ECHO C05\nC04: ECHO C04\nC03: ECHO C03\nC02: ECHO C02\nC01: ECHO C01\n",
+      "expect": {
+        "stdout_equals": "-- connect C01 C02 C03 C04 C05 C06 C07 C08 C09 C10 C11 C12 C13 C14 C15 C16 C17 C18 C19 C20\nC20> ECHO C20\nC20< $3\\r\\nC20\\r\\n\nC19> ECHO C19\nC19< $3\\r\\nC19\\r\\n\nC18> ECHO C18\nC18< $3\\r\\nC18\\r\\n\nC17> ECHO C17\nC17< $3\\r\\nC17\\r\\n\nC16> ECHO C16\nC16< $3\\r\\nC16\\r\\n\nC15> ECHO C15\nC15< $3\\r\\nC15\\r\\n\nC14> ECHO C14\nC14< $3\\r\\nC14\\r\\n\nC13> ECHO C13\nC13< $3\\r\\nC13\\r\\n\nC12> ECHO C12\nC12< $3\\r\\nC12\\r\\n\nC11> ECHO C11\nC11< $3\\r\\nC11\\r\\n\nC10> ECHO C10\nC10< $3\\r\\nC10\\r\\n\nC09> ECHO C09\nC09< $3\\r\\nC09\\r\\n\nC08> ECHO C08\nC08< $3\\r\\nC08\\r\\n\nC07> ECHO C07\nC07< $3\\r\\nC07\\r\\n\nC06> ECHO C06\nC06< $3\\r\\nC06\\r\\n\nC05> ECHO C05\nC05< $3\\r\\nC05\\r\\n\nC04> ECHO C04\nC04< $3\\r\\nC04\\r\\n\nC03> ECHO C03\nC03< $3\\r\\nC03\\r\\n\nC02> ECHO C02\nC02< $3\\r\\nC02\\r\\n\nC01> ECHO C01\nC01< $3\\r\\nC01\\r\\n\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "closing-one-client-keeps-others",
+      "name": "Closing one client leaves the others working",
+      "stdin": "connect A B C\nclose B\nA: PING\nC: PING\nD: PING\n",
+      "expect": {
+        "stdout_equals": "-- connect A B C\n-- close B\nA> PING\nA< +PONG\\r\\n\nC> PING\nC< +PONG\\r\\n\nD> PING\nD< +PONG\\r\\n\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "abrupt-disconnect-with-unread-replies",
+      "name": "A client that disconnects with unread replies does not crash the server",
+      "stdin": "send A PING\nsend A ECHO bye\nsleep 100\nclose A\nB: PING\n",
+      "expect": {
+        "stdout_equals": "A> PING\nA> ECHO bye\n-- sleep 100\n-- close A\nB> PING\nB< +PONG\\r\\n\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "interleaved-partial-pipelines",
+      "name": "Two clients interleave pipelines and fragments without mixing them",
+      "stdin": "raw A \"*1\\r\\n$4\\r\\nPING\\r\\n*2\\r\\n$4\\r\\nECHO\\r\\n$1\\r\\n\"\nraw B \"*2\\r\\n$4\\r\\nECHO\\r\\n$1\\r\\nB\\r\\n*1\\r\\n$4\\r\\nPI\"\nread A\nread B\nraw A \"A\\r\\n\"\nraw B \"NG\\r\\n\"\nread A\nread B\n",
+      "expect": {
+        "stdout_equals": "A> \"*1\\r\\n$4\\r\\nPING\\r\\n*2\\r\\n$4\\r\\nECHO\\r\\n$1\\r\\n\"\nB> \"*2\\r\\n$4\\r\\nECHO\\r\\n$1\\r\\nB\\r\\n*1\\r\\n$4\\r\\nPI\"\nA< +PONG\\r\\n\nB< $1\\r\\nB\\r\\n\nA> \"A\\r\\n\"\nB> \"NG\\r\\n\"\nA< $1\\r\\nA\\r\\n\nB< +PONG\\r\\n\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

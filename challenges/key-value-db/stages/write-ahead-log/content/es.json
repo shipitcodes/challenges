@@ -1,27 +1,16 @@
 {
   "title": "Write-ahead log",
-  "summary": "Registra cada mutación antes de confirmarla.",
+  "summary": "Registra cada mutación en wal.log con un checksum antes de confirmarla y reprodúcela al arrancar.",
   "testLabels": {
-    "capability-contract": "Valida write-ahead log",
-    "case-02": "Valida Write-ahead log con fixture mínimo",
-    "case-03": "Valida Write-ahead log con fixture vacío",
-    "case-04": "Valida Write-ahead log con fixture por defecto",
-    "case-05": "Valida Write-ahead log con fixture de valores límite",
-    "case-06": "Valida Write-ahead log con fixture compuesto",
-    "case-07": "Valida Write-ahead log con fixture anidado",
-    "case-08": "Valida Write-ahead log con fixture secuencial",
-    "case-09": "Valida Write-ahead log con fixture de concurrencia y orden",
-    "case-10": "Valida Write-ahead log con fixture de resiliencia",
-    "case-11": "Valida Write-ahead log con fixture de gran volumen",
-    "case-12": "Valida Write-ahead log con fixture unicode e internacionalización",
-    "case-13": "Valida Write-ahead log con fixture de límite inferior",
-    "case-14": "Valida Write-ahead log con fixture de límite superior",
-    "case-15": "Valida Write-ahead log con fixture de idempotencia",
-    "case-16": "Valida Write-ahead log con fixture en aislamiento",
-    "case-17": "Valida Write-ahead log con fixture de calentamiento",
-    "case-18": "Valida Write-ahead log con fixture de cierre y limpieza",
-    "case-19": "Rechaza JSON malformado en Write-ahead log",
-    "case-20": "Rechaza operación desconocida en Write-ahead log",
-    "case-21": "Rechaza solicitud sin fixture en Write-ahead log"
+    "value-survives-restart": "Un put es visible desde un proceso nuevo",
+    "creates-directory-and-wal": "La primera sesión crea el directorio y un wal.log vacío",
+    "put-record-bytes": "Un put agrega un registro exacto con checksum",
+    "delete-record-bytes": "Un delete agrega un registro de tipo 2 sin valor",
+    "wal-grows-per-mutation": "Cada mutación agrega 13 + clave + valor bytes, también al sobrescribir",
+    "overwrite-survives-restart": "La reproducción aplica los registros en orden y gana el último put",
+    "delete-survives-restart": "Un delete se reproduce después de reiniciar",
+    "reads-and-errors-not-logged": "get y los comandos rechazados no escriben en el WAL",
+    "empty-value-survives-restart": "Un valor vacío se registra con longitud 0 y se reproduce",
+    "sessions-append": "Cada sesión agrega al mismo log"
   }
 }

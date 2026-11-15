@@ -1,0 +1,12 @@
+{
+  "byte-array": {
+    "c": "https://en.cppreference.com/w/c/memory/calloc",
+    "cpp": "https://en.cppreference.com/w/cpp/container/vector",
+    "rust": "https://doc.rust-lang.org/std/vec/struct.Vec.html"
+  },
+  "read-input": {
+    "c": "https://en.cppreference.com/w/c/io/fread",
+    "cpp": "https://en.cppreference.com/w/cpp/iterator/istreambuf_iterator",
+    "rust": "https://doc.rust-lang.org/std/io/trait.Read.html#method.read_to_string"
+  }
+}

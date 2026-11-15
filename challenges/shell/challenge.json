@@ -4,8 +4,8 @@
   "difficulty": "intermediate",
   "tags": ["processes", "fork", "exec", "pipes", "parsing"],
   "languages": ["c", "rust", "go", "zig"],
-  "estimatedHours": 14,
-  "status": "soon",
+  "estimatedHours": 20,
+  "status": "beta",
   "publishedAt": "2026-07-01",
   "defaultLocale": "es"
 }

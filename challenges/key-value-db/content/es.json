@@ -1,22 +1,24 @@
 {
   "title": "Construye tu propia base de datos clave-valor",
-  "summary": "Construye una base de datos clave-valor desde cero. Implementa un motor con WAL, índices y compactación para entender cómo persisten tus datos.",
+  "summary": "Construye una base de datos clave-valor desde cero. Implementa un motor LSM con WAL con checksums, SSTables, índice disperso, filtros de Bloom y compactación por niveles, y demuestra que sobrevive a fallos.",
   "overview": [
-    "Proyecto en preparación: estamos completando y verificando el recorrido de implementación y sus pruebas. Las capacidades descritas son el objetivo del proyecto; todavía no está habilitado para comenzar.",
-    "«La base de datos lo guarda» es una de esas frases que damos por hechas. Este reto la desmonta: verás exactamente en qué momento un dato deja de estar solo en memoria y sobrevive a un corte de luz.",
-    "Construirás un motor de almacenamiento estilo LSM: escrituras al log, memtable en memoria, volcado a ficheros ordenados, índices para leer rápido y compactación para que el disco no crezca sin control. Y lo someterás a cortes brutales para comprobar que recupera."
+    "«La base de datos lo guarda» es una de esas frases que damos por hechas. Este reto la desmonta: verás exactamente en qué momento un dato deja de estar solo en memoria y sobrevive al proceso que lo escribió.",
+    "Construirás un motor de almacenamiento estilo LSM detrás de una pequeña sesión de comandos, `kv <dir>`: las escrituras van a un log, luego a una memtable ordenada y después a archivos inmutables ordenados con índice disperso y filtro de Bloom; una compactación automática evita que el disco crezca sin control. Cada proceso que arrancas es una sesión nueva sobre el mismo directorio, así que cada reinicio reproduce de verdad tus archivos.",
+    "Las pruebas son escenarios de shell que ejecutan tu programa varias veces, recortan y dañan sus archivos con `dd` y comparan cada byte. Unos contadores integrados (bloques leídos, negativos del filtro de Bloom, bytes escritos) hacen observable el interior, para que puedas demostrar que un índice leyó un solo bloque o cuánta amplificación de escritura te costó la compactación."
   ],
-  "whatYouBuild": "Un motor de almacenamiento clave-valor embebido con API get/put/delete/scan: write-ahead log para durabilidad, memtable ordenada, ficheros inmutables en disco con índice disperso, filtros de Bloom para descartar lecturas y compactación en segundo plano.",
+  "whatYouBuild": "Un motor de almacenamiento clave-valor LSM embebido, controlado por una sesión de comandos `kv <dir>` con put, get, delete y scan: write-ahead log con checksums CRC-32 que se reproduce tras escrituras rotas, memtable ordenada que se vuelca a SSTables inmutables con bloques verificados, índice disperso y filtro de Bloom, compactación por niveles automática que purga tombstones con seguridad y comandos de inspección que reportan tablas, bloques leídos y amplificación de escritura.",
   "whatYouLearn": [
-    "Qué garantiza de verdad un fsync y por qué el orden de escritura lo es todo.",
+    "Por qué importa el orden de escritura, qué añade fsync y cómo los checksums detectan una escritura rota tras un fallo.",
     "La arquitectura LSM: por qué escribir rápido implica pagar después en compactación.",
-    "Cómo un índice disperso y un filtro de Bloom convierten un escaneo en una lectura.",
-    "A recuperar un estado consistente tras un fallo, reproduciendo el log."
+    "Cómo un índice disperso y un filtro de Bloom convierten una búsqueda en, como mucho, una lectura de bloque.",
+    "A recuperar un estado consistente reproduciendo el log hasta su primer registro inválido.",
+    "Cuándo se puede descartar un tombstone sin riesgo y cómo medir la amplificación de escritura."
   ],
   "whyItMatters": "Es el reto que te hace útil delante de una base de datos real. Entenderás por qué RocksDB, LevelDB o Cassandra se comportan como lo hacen, qué significa una amplificación de escritura en tu factura de disco y cuándo un «lo hemos guardado» todavía no es cierto.",
   "prerequisites": [
-    "Experiencia previa con ficheros binarios y estructuras de datos ordenadas.",
-    "Comodidad con concurrencia básica: la compactación corre en segundo plano.",
-    "Recomendado después de «Tu propio Git» o «Lee un fichero SQLite»."
+    "Soltura programando en Go o Rust, incluidos archivos y arreglos de bytes.",
+    "Experiencia previa con formatos binarios (enteros little-endian, offsets) y estructuras de datos ordenadas.",
+    "Linux o macOS con un shell POSIX para correr los escenarios de prueba en tu máquina.",
+    "Recomendado después de «Construye tu propio Git» o «Construye tu propio lector de SQLite»."
   ]
 }

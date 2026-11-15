@@ -1,0 +1,14 @@
+{
+  "check-executable": {
+    "c": "https://man7.org/linux/man-pages/man2/access.2.html",
+    "rust": "https://doc.rust-lang.org/std/os/unix/fs/trait.PermissionsExt.html",
+    "go": "https://pkg.go.dev/syscall#Access",
+    "zig": "https://ziglang.org/documentation/0.15.2/std/#std.posix.access"
+  },
+  "file-type": {
+    "c": "https://man7.org/linux/man-pages/man2/stat.2.html",
+    "rust": "https://doc.rust-lang.org/std/fs/fn.metadata.html",
+    "go": "https://pkg.go.dev/syscall#Stat",
+    "zig": "https://ziglang.org/documentation/0.15.2/std/#std.posix.fstatat"
+  }
+}

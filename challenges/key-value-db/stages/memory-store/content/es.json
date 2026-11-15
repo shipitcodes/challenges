@@ -1,27 +1,15 @@
 {
   "title": "Almacén en memoria",
-  "summary": "Implementa put, get y delete con bytes.",
+  "summary": "Atiende put, get y delete en una sesión de comandos que llega por stdin.",
   "testLabels": {
-    "capability-contract": "Valida almacén en memoria",
-    "case-02": "Valida Almacén en memoria con fixture mínimo",
-    "case-03": "Valida Almacén en memoria con fixture vacío",
-    "case-04": "Valida Almacén en memoria con fixture por defecto",
-    "case-05": "Valida Almacén en memoria con fixture de valores límite",
-    "case-06": "Valida Almacén en memoria con fixture compuesto",
-    "case-07": "Valida Almacén en memoria con fixture anidado",
-    "case-08": "Valida Almacén en memoria con fixture secuencial",
-    "case-09": "Valida Almacén en memoria con fixture de concurrencia y orden",
-    "case-10": "Valida Almacén en memoria con fixture de resiliencia",
-    "case-11": "Valida Almacén en memoria con fixture de gran volumen",
-    "case-12": "Valida Almacén en memoria con fixture unicode e internacionalización",
-    "case-13": "Valida Almacén en memoria con fixture de límite inferior",
-    "case-14": "Valida Almacén en memoria con fixture de límite superior",
-    "case-15": "Valida Almacén en memoria con fixture de idempotencia",
-    "case-16": "Valida Almacén en memoria con fixture en aislamiento",
-    "case-17": "Valida Almacén en memoria con fixture de calentamiento",
-    "case-18": "Valida Almacén en memoria con fixture de cierre y limpieza",
-    "case-19": "Rechaza JSON malformado en Almacén en memoria",
-    "case-20": "Rechaza operación desconocida en Almacén en memoria",
-    "case-21": "Rechaza solicitud sin fixture en Almacén en memoria"
+    "put-then-get": "put guarda un valor y get lo devuelve",
+    "get-missing-key": "get de una clave ausente responde not_found",
+    "get-before-put": "Una clave no existe antes de su put y existe después",
+    "overwrite-returns-latest": "Un segundo put reemplaza el valor",
+    "delete-removes-key": "delete deja la clave ausente",
+    "delete-missing-key": "Borrar una clave inexistente también responde ok",
+    "put-after-delete": "Una clave se puede escribir de nuevo tras borrarla",
+    "keys-are-case-sensitive": "Las claves distinguen mayúsculas y minúsculas",
+    "many-independent-keys": "Diez claves conviven y se leen de vuelta"
   }
 }

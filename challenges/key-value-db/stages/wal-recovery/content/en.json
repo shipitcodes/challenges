@@ -1,27 +1,16 @@
 {
   "title": "WAL recovery",
-  "summary": "Implement wal recovery as one cumulative capability of the project.",
+  "summary": "Survive torn writes: replay up to the first invalid record and truncate the rest.",
   "testLabels": {
-    "capability-contract": "Validates wal recovery",
-    "case-02": "Validates WAL recovery with minimal fixture",
-    "case-03": "Validates WAL recovery with empty fixture",
-    "case-04": "Validates WAL recovery with default fixture",
-    "case-05": "Validates WAL recovery with boundary fixture",
-    "case-06": "Validates WAL recovery with composite fixture",
-    "case-07": "Validates WAL recovery with nested fixture",
-    "case-08": "Validates WAL recovery with sequential fixture",
-    "case-09": "Validates WAL recovery with concurrency and ordering fixture",
-    "case-10": "Validates WAL recovery with resilience fixture",
-    "case-11": "Validates WAL recovery with large payload fixture",
-    "case-12": "Validates WAL recovery with unicode fixture",
-    "case-13": "Validates WAL recovery with lower bound fixture",
-    "case-14": "Validates WAL recovery with upper bound fixture",
-    "case-15": "Validates WAL recovery with idempotent fixture",
-    "case-16": "Validates WAL recovery with isolated fixture",
-    "case-17": "Validates WAL recovery with warmup fixture",
-    "case-18": "Validates WAL recovery with teardown fixture",
-    "case-19": "Rejects malformed JSON in WAL recovery",
-    "case-20": "Rejects unknown operation in WAL recovery",
-    "case-21": "Rejects request without fixture in WAL recovery"
+    "torn-tail-ignored": "A record missing its last byte is discarded and the WAL is truncated",
+    "torn-header-ignored": "A partial record header is discarded",
+    "checksum-mismatch-last-record": "A complete record with a wrong checksum is discarded",
+    "corrupt-middle-record-stops-replay": "Replay stops at the first invalid record even if later ones are intact",
+    "appends-after-recovery-survive": "Writes after a recovery are not hidden behind the discarded bytes",
+    "garbage-only-wal": "A WAL with no valid record recovers an empty database",
+    "huge-length-field": "An impossible length is treated as an incomplete record",
+    "unknown-kind-stops-replay": "A record with a valid checksum but an unknown kind stops replay",
+    "torn-delete-not-applied": "A torn delete record leaves the previous value",
+    "recovery-is-idempotent": "Read-only sessions after a recovery keep the same state"
   }
 }

@@ -1,27 +1,14 @@
 {
   "title": "Walk history",
-  "summary": "Implement walk history as one cumulative capability of the project.",
+  "summary": "Print history from HEAD or any name by following first parents, in git log's format.",
   "testLabels": {
-    "capability-contract": "Validates walk history",
-    "case-02": "Validates Walk history with minimal fixture",
-    "case-03": "Validates Walk history with empty fixture",
-    "case-04": "Validates Walk history with default fixture",
-    "case-05": "Validates Walk history with boundary fixture",
-    "case-06": "Validates Walk history with composite fixture",
-    "case-07": "Validates Walk history with nested fixture",
-    "case-08": "Validates Walk history with sequential fixture",
-    "case-09": "Validates Walk history with concurrency and ordering fixture",
-    "case-10": "Validates Walk history with resilience fixture",
-    "case-11": "Validates Walk history with large payload fixture",
-    "case-12": "Validates Walk history with unicode fixture",
-    "case-13": "Validates Walk history with lower bound fixture",
-    "case-14": "Validates Walk history with upper bound fixture",
-    "case-15": "Validates Walk history with idempotent fixture",
-    "case-16": "Validates Walk history with isolated fixture",
-    "case-17": "Validates Walk history with warmup fixture",
-    "case-18": "Validates Walk history with teardown fixture",
-    "case-19": "Rejects malformed JSON in Walk history",
-    "case-20": "Rejects unknown operation in Walk history",
-    "case-21": "Rejects request without fixture in Walk history"
+    "single-commit": "log prints commit, Author and Date lines, a blank line and the indented message",
+    "linear-history-newest-first": "log walks parents from HEAD to the root, newest first, with a blank line between entries",
+    "starts-from-a-name-or-id": "log <name> starts from that branch or commit id instead of HEAD",
+    "shows-author-and-author-date": "Author and Date show the author identity and author date, not the committer's",
+    "merge-follows-first-parent": "A merge commit shows a Merge: line with 7-hex parents and log follows only the first parent",
+    "indents-every-message-line": "Every message line, including the blank one, is indented with four spaces",
+    "reads-history-written-by-git": "log reads a three-commit history written by real git",
+    "no-commits-fails": "log on a branch without commits fails with exit code 1"
   }
 }

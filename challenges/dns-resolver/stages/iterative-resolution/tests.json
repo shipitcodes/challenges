@@ -1,212 +1,150 @@
 {
   "format_version": 1,
-  "timeout_ms": 2000,
+  "timeout_ms": 15000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Iterative resolution representative case",
-      "stdin": "{\"op\":\"next-hop\",\"query\":\"www.example.com\",\"authority\":[{\"type\":\"NS\",\"name\":\"example.com\",\"target\":\"a.iana-servers.net\"}],\"additional\":[{\"type\":\"A\",\"name\":\"a.iana-servers.net\",\"address\":\"199.43.135.53\"}]}\n",
+      "key": "resolve-from-the-root",
+      "name": "Root, TLD and authoritative server, using glue",
+      "stdin": "# server 198.41.0.4 (a.root-servers.net)\n@server 198.41.0.4\n# www.example.com. A -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c018000200010002a300001401610c67746c642d73657276657273036e657400c018000200010002a30000040162c02fc02d000100010002a3000004c000021ec04d000100010002a3000004c000021f\n# server 192.0.2.30 (a.gtld-servers.net)\n@server 192.0.2.30\n# www.example.com. A -> referral: example.com. NS ns1.example.com., ns2.example.com.; glue ns1.example.com. 198.51.100.10, ns2.example.com. 198.51.100.11\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c010000200010002a3000006036e7331c010c010000200010002a3000006036e7332c010c02d000100010002a3000004c633640ac03f000100010002a3000004c633640b\n# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# www.example.com. A -> answer: www.example.com. A 203.0.113.80\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008400000100010000000003777777076578616d706c6503636f6d0000010001c00c000100010000012c0004cb007150\nroot 198.41.0.4\nresolve www.example.com A\n",
       "expect": {
-        "stdout_equals": "{\"server\":\"199.43.135.53\",\"query\":\"www.example.com\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; www.example.com. IN A: NOERROR\nwww.example.com. 300 IN A 203.0.113.80\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "selecciona el primer servidor glue de la sección additional",
-      "stdin": "{\"op\":\"next-hop\",\"query\":\"api.domain.org\",\"authority\":[{\"type\":\"NS\",\"name\":\"domain.org\",\"target\":\"ns1.domain.org\"}],\"additional\":[{\"type\":\"A\",\"name\":\"ns1.domain.org\",\"address\":\"203.0.113.5\"}]}\n",
+      "key": "resolve-keeps-record-order",
+      "name": "Several addresses are printed in the order received",
+      "stdin": "# server 198.41.0.4 (a.root-servers.net)\n@server 198.41.0.4\n# pool.example.com. A -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 0000000100000000000004706f6f6c076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000204706f6f6c076578616d706c6503636f6d0000010001c019000200010002a300001401610c67746c642d73657276657273036e657400c019000200010002a30000040162c030c02e000100010002a3000004c000021ec04e000100010002a3000004c000021f\n# server 192.0.2.30 (a.gtld-servers.net)\n@server 192.0.2.30\n# pool.example.com. A -> referral: example.com. NS ns1.example.com., ns2.example.com.; glue ns1.example.com. 198.51.100.10, ns2.example.com. 198.51.100.11\n@query 0000000100000000000004706f6f6c076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000204706f6f6c076578616d706c6503636f6d0000010001c011000200010002a3000006036e7331c011c011000200010002a3000006036e7332c011c02e000100010002a3000004c633640ac040000100010002a3000004c633640b\n# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# pool.example.com. A -> answer: pool.example.com. A 192.0.2.9; pool.example.com. A 192.0.2.1; pool.example.com. A 192.0.2.5\n@query 0000000100000000000004706f6f6c076578616d706c6503636f6d0000010001\n@reply 00008400000100030000000004706f6f6c076578616d706c6503636f6d0000010001c00c000100010000003c0004c0000209c00c000100010000003c0004c0000201c00c000100010000003c0004c0000205\nroot 198.41.0.4\nresolve pool.example.com A\n",
       "expect": {
-        "stdout_equals": "{\"server\":\"203.0.113.5\",\"query\":\"api.domain.org\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; pool.example.com. IN A: NOERROR\npool.example.com. 60 IN A 192.0.2.9\npool.example.com. 60 IN A 192.0.2.1\npool.example.com. 60 IN A 192.0.2.5\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "múltiples servidores de nombres en authority selecciona el que tiene IP en additional",
-      "stdin": "{\"op\":\"next-hop\",\"query\":\"mail.corp.net\",\"authority\":[{\"type\":\"NS\",\"name\":\"corp.net\",\"target\":\"ns1.external.net\"},{\"type\":\"NS\",\"name\":\"corp.net\",\"target\":\"ns2.corp.net\"}],\"additional\":[{\"type\":\"A\",\"name\":\"ns2.corp.net\",\"address\":\"198.51.100.22\"}]}\n",
+      "key": "resolve-glueless-delegation",
+      "name": "Without glue, first resolves the address of the name server",
+      "stdin": "# server 198.41.0.4 (a.root-servers.net)\n@server 198.41.0.4\n# www.example.org. A -> referral: org. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 0000000100000000000003777777076578616d706c65036f72670000010001\n@reply 00008000000100000002000203777777076578616d706c65036f72670000010001c018000200010002a300001401610c67746c642d73657276657273036e657400c018000200010002a30000040162c02fc02d000100010002a3000004c000021ec04d000100010002a3000004c000021f\n# ns.example.net. A -> referral: net. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 00000001000000000000026e73076578616d706c65036e65740000010001\n@reply 000080000001000000020002026e73076578616d706c65036e65740000010001c017000200010002a300001101610c67746c642d73657276657273c017c017000200010002a30000040162c02ec02c000100010002a3000004c000021ec049000100010002a3000004c000021f\n# server 192.0.2.30 (a.gtld-servers.net)\n@server 192.0.2.30\n# www.example.org. A -> referral: example.org. NS ns.example.net.; no glue\n@query 0000000100000000000003777777076578616d706c65036f72670000010001\n@reply 00008000000100000001000003777777076578616d706c65036f72670000010001c010000200010002a3000010026e73076578616d706c65036e657400\n# ns.example.net. A -> referral: example.net. NS ns1.example.net.; glue ns1.example.net. 198.51.100.20\n@query 00000001000000000000026e73076578616d706c65036e65740000010001\n@reply 000080000001000000010001026e73076578616d706c65036e65740000010001c00f000200010002a3000006036e7331c00fc02c000100010002a3000004c6336414\n# server 198.51.100.20 (ns1.example.net)\n@server 198.51.100.20\n# ns.example.net. A -> answer: ns.example.net. A 198.51.100.21\n@query 00000001000000000000026e73076578616d706c65036e65740000010001\n@reply 000084000001000100000000026e73076578616d706c65036e65740000010001c00c0001000100000e100004c6336415\n# server 198.51.100.21 (ns.example.net)\n@server 198.51.100.21\n# www.example.org. A -> answer: www.example.org. A 203.0.113.90\n@query 0000000100000000000003777777076578616d706c65036f72670000010001\n@reply 00008400000100010000000003777777076578616d706c65036f72670000010001c00c000100010000012c0004cb00715a\nroot 198.41.0.4\nresolve www.example.org A\n",
       "expect": {
-        "stdout_equals": "{\"server\":\"198.51.100.22\",\"query\":\"mail.corp.net\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; www.example.org. IN A: NOERROR\nwww.example.org. 300 IN A 203.0.113.90\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "servidor NS sin glue record en additional resuelve recursivamente el nombre del NS",
-      "stdin": "{\"op\":\"next-hop\",\"query\":\"app.test\",\"authority\":[{\"type\":\"NS\",\"name\":\"test\",\"target\":\"ns.external.com\"}],\"additional\":[]}\n",
+      "key": "resolve-nxdomain",
+      "name": "An authoritative NXDOMAIN ends the lookup",
+      "stdin": "# server 198.41.0.4 (a.root-servers.net)\n@server 198.41.0.4\n# nope.example.com. A -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 00000001000000000000046e6f7065076578616d706c6503636f6d0000010001\n@reply 000080000001000000020002046e6f7065076578616d706c6503636f6d0000010001c019000200010002a300001401610c67746c642d73657276657273036e657400c019000200010002a30000040162c030c02e000100010002a3000004c000021ec04e000100010002a3000004c000021f\n# server 192.0.2.30 (a.gtld-servers.net)\n@server 192.0.2.30\n# nope.example.com. A -> referral: example.com. NS ns1.example.com., ns2.example.com.; glue ns1.example.com. 198.51.100.10, ns2.example.com. 198.51.100.11\n@query 00000001000000000000046e6f7065076578616d706c6503636f6d0000010001\n@reply 000080000001000000020002046e6f7065076578616d706c6503636f6d0000010001c011000200010002a3000006036e7331c011c011000200010002a3000006036e7332c011c02e000100010002a3000004c633640ac040000100010002a3000004c633640b\n# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# nope.example.com. A -> NXDOMAIN\n@query 00000001000000000000046e6f7065076578616d706c6503636f6d0000010001\n@reply 000084030001000000010000046e6f7065076578616d706c6503636f6d0000010001c0110006000100000e100027036e7331c0110a686f73746d6173746572c01178c400e100001c2000000e10001275000000012c\nroot 198.41.0.4\nresolve nope.example.com A\n",
       "expect": {
-        "stdout_equals": "{\"server\":null,\"query\":\"ns.external.com\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; nope.example.com. IN A: NXDOMAIN\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "delegación a nivel TLD (com)",
-      "stdin": "{\"op\":\"next-hop\",\"query\":\"sub.site.com\",\"authority\":[{\"type\":\"NS\",\"name\":\"com\",\"target\":\"a.gtld-servers.net\"}],\"additional\":[{\"type\":\"A\",\"name\":\"a.gtld-servers.net\",\"address\":\"192.5.6.30\"}]}\n",
+      "key": "resolve-nodata",
+      "name": "A name without records of the type is NOERROR with no records",
+      "stdin": "# server 198.41.0.4 (a.root-servers.net)\n@server 198.41.0.4\n# mail.example.com. A -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 00000001000000000000046d61696c076578616d706c6503636f6d0000010001\n@reply 000080000001000000020002046d61696c076578616d706c6503636f6d0000010001c019000200010002a300001401610c67746c642d73657276657273036e657400c019000200010002a30000040162c030c02e000100010002a3000004c000021ec04e000100010002a3000004c000021f\n# server 192.0.2.30 (a.gtld-servers.net)\n@server 192.0.2.30\n# mail.example.com. A -> referral: example.com. NS ns1.example.com., ns2.example.com.; glue ns1.example.com. 198.51.100.10, ns2.example.com. 198.51.100.11\n@query 00000001000000000000046d61696c076578616d706c6503636f6d0000010001\n@reply 000080000001000000020002046d61696c076578616d706c6503636f6d0000010001c011000200010002a3000006036e7331c011c011000200010002a3000006036e7332c011c02e000100010002a3000004c633640ac040000100010002a3000004c633640b\n# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# mail.example.com. A -> NOERROR, no records (NODATA)\n@query 00000001000000000000046d61696c076578616d706c6503636f6d0000010001\n@reply 000084000001000000010000046d61696c076578616d706c6503636f6d0000010001c0110006000100000e100027036e7331c0110a686f73746d6173746572c01178c400e100001c2000000e10001275000000012c\nroot 198.41.0.4\nresolve mail.example.com A\n",
       "expect": {
-        "stdout_equals": "{\"server\":\"192.5.6.30\",\"query\":\"sub.site.com\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; mail.example.com. IN A: NOERROR\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "delegación a zona de subdominio profundo",
-      "stdin": "{\"op\":\"next-hop\",\"query\":\"deep.sub.example.com\",\"authority\":[{\"type\":\"NS\",\"name\":\"sub.example.com\",\"target\":\"ns.sub.example.com\"}],\"additional\":[{\"type\":\"A\",\"name\":\"ns.sub.example.com\",\"address\":\"10.0.0.50\"}]}\n",
+      "key": "resolve-nxdomain-from-root",
+      "name": "The root can answer NXDOMAIN for a TLD that does not exist",
+      "stdin": "# server 198.41.0.4 (a.root-servers.net)\n@server 198.41.0.4\n# www.example.invalid. A -> NXDOMAIN\n@query 0000000100000000000003777777076578616d706c6507696e76616c69640000010001\n@reply 00008403000100000001000003777777076578616d706c6507696e76616c69640000010001000006000100015180004001610c726f6f742d73657276657273036e657400056e73746c640c766572697369676e2d67727303636f6d0078c400e0000007080000038400093a8000015180\nroot 198.41.0.4\nresolve www.example.invalid A\n",
       "expect": {
-        "stdout_equals": "{\"server\":\"10.0.0.50\",\"query\":\"deep.sub.example.com\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; www.example.invalid. IN A: NXDOMAIN\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "ignora registros additional que no corresponden a los NS de authority",
-      "stdin": "{\"op\":\"next-hop\",\"query\":\"target.org\",\"authority\":[{\"type\":\"NS\",\"name\":\"org\",\"target\":\"b.gtld.org\"}],\"additional\":[{\"type\":\"A\",\"name\":\"unrelated.org\",\"address\":\"1.1.1.1\"},{\"type\":\"A\",\"name\":\"b.gtld.org\",\"address\":\"192.5.6.31\"}]}\n",
+      "key": "resolve-skips-servfail",
+      "name": "SERVFAIL from one server moves on to the next one",
+      "stdin": "# server 198.41.0.4 (a.root-servers.net)\n@server 198.41.0.4\n# www.example.com. A -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c018000200010002a300001401610c67746c642d73657276657273036e657400c018000200010002a30000040162c02fc02d000100010002a3000004c000021ec04d000100010002a3000004c000021f\n# server 192.0.2.30 (a.gtld-servers.net)\n@server 192.0.2.30\n# www.example.com. A -> referral: example.com. NS ns1.example.com., ns2.example.com.; glue ns1.example.com. 198.51.100.10, ns2.example.com. 198.51.100.11\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c010000200010002a3000006036e7331c010c010000200010002a3000006036e7332c010c02d000100010002a3000004c633640ac03f000100010002a3000004c633640b\n# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# www.example.com. A -> SERVFAIL\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008002000100000000000003777777076578616d706c6503636f6d0000010001\n# server 198.51.100.11 (ns2.example.com)\n@server 198.51.100.11\n# www.example.com. A -> answer: www.example.com. A 203.0.113.80\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008400000100010000000003777777076578616d706c6503636f6d0000010001c00c000100010000012c0004cb007150\nroot 198.41.0.4\nresolve www.example.com A\n",
       "expect": {
-        "stdout_equals": "{\"server\":\"192.5.6.31\",\"query\":\"target.org\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; www.example.com. IN A: NOERROR\nwww.example.com. 300 IN A 203.0.113.80\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "dos registros glue para el mismo NS toma el primero",
-      "stdin": "{\"op\":\"next-hop\",\"query\":\"shop.test\",\"authority\":[{\"type\":\"NS\",\"name\":\"test\",\"target\":\"ns.test\"}],\"additional\":[{\"type\":\"A\",\"name\":\"ns.test\",\"address\":\"10.1.1.1\"},{\"type\":\"A\",\"name\":\"ns.test\",\"address\":\"10.1.1.2\"}]}\n",
+      "key": "resolve-skips-silent-server",
+      "name": "A server that does not answer within 1 second is skipped",
+      "stdin": "# server 198.41.0.4 (a.root-servers.net)\n@server 198.41.0.4\n# www.example.com. A -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c018000200010002a300001401610c67746c642d73657276657273036e657400c018000200010002a30000040162c02fc02d000100010002a3000004c000021ec04d000100010002a3000004c000021f\n# server 192.0.2.30 (a.gtld-servers.net)\n@server 192.0.2.30\n# www.example.com. A -> referral: example.com. NS ns1.example.com., ns2.example.com.; glue ns1.example.com. 198.51.100.10, ns2.example.com. 198.51.100.11\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c010000200010002a3000006036e7331c010c010000200010002a3000006036e7332c010c02d000100010002a3000004c633640ac03f000100010002a3000004c633640b\n# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# www.example.com. A -> no reply\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n# server 198.51.100.11 (ns2.example.com)\n@server 198.51.100.11\n# www.example.com. A -> answer: www.example.com. A 203.0.113.80\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008400000100010000000003777777076578616d706c6503636f6d0000010001c00c000100010000012c0004cb007150\nroot 198.41.0.4\nresolve www.example.com A\n",
       "expect": {
-        "stdout_equals": "{\"server\":\"10.1.1.1\",\"query\":\"shop.test\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; www.example.com. IN A: NOERROR\nwww.example.com. 300 IN A 203.0.113.80\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "comparación insensible a mayúsculas entre authority y additional",
-      "stdin": "{\"op\":\"next-hop\",\"query\":\"host.domain.com\",\"authority\":[{\"type\":\"NS\",\"name\":\"domain.com\",\"target\":\"NS1.DOMAIN.COM\"}],\"additional\":[{\"type\":\"A\",\"name\":\"ns1.domain.com\",\"address\":\"172.16.1.1\"}]}\n",
+      "key": "resolve-skips-truncated-reply",
+      "name": "A truncated reply (TC) is not used; the next server is tried",
+      "stdin": "# server 198.41.0.4 (a.root-servers.net)\n@server 198.41.0.4\n# www.example.com. A -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c018000200010002a300001401610c67746c642d73657276657273036e657400c018000200010002a30000040162c02fc02d000100010002a3000004c000021ec04d000100010002a3000004c000021f\n# server 192.0.2.30 (a.gtld-servers.net)\n@server 192.0.2.30\n# www.example.com. A -> referral: example.com. NS ns1.example.com., ns2.example.com.; glue ns1.example.com. 198.51.100.10, ns2.example.com. 198.51.100.11\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c010000200010002a3000006036e7331c010c010000200010002a3000006036e7332c010c02d000100010002a3000004c633640ac03f000100010002a3000004c633640b\n# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# www.example.com. A -> TC=1 (truncated)\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008600000100000000000003777777076578616d706c6503636f6d0000010001\n# server 198.51.100.11 (ns2.example.com)\n@server 198.51.100.11\n# www.example.com. A -> answer: www.example.com. A 203.0.113.80\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008400000100010000000003777777076578616d706c6503636f6d0000010001c00c000100010000012c0004cb007150\nroot 198.41.0.4\nresolve www.example.com A\n",
       "expect": {
-        "stdout_equals": "{\"server\":\"172.16.1.1\",\"query\":\"host.domain.com\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; www.example.com. IN A: NOERROR\nwww.example.com. 300 IN A 203.0.113.80\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "authority con múltiples servidores y todos con glue toma el primero",
-      "stdin": "{\"op\":\"next-hop\",\"query\":\"portal.edu\",\"authority\":[{\"type\":\"NS\",\"name\":\"edu\",\"target\":\"a.edu-servers.net\"},{\"type\":\"NS\",\"name\":\"edu\",\"target\":\"b.edu-servers.net\"}],\"additional\":[{\"type\":\"A\",\"name\":\"a.edu-servers.net\",\"address\":\"192.33.14.30\"},{\"type\":\"A\",\"name\":\"b.edu-servers.net\",\"address\":\"192.33.14.31\"}]}\n",
+      "key": "resolve-all-servers-fail",
+      "name": "When every server of the zone fails, the result is SERVFAIL",
+      "stdin": "# server 198.41.0.4 (a.root-servers.net)\n@server 198.41.0.4\n# www.example.com. A -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c018000200010002a300001401610c67746c642d73657276657273036e657400c018000200010002a30000040162c02fc02d000100010002a3000004c000021ec04d000100010002a3000004c000021f\n# server 192.0.2.30 (a.gtld-servers.net)\n@server 192.0.2.30\n# www.example.com. A -> referral: example.com. NS ns1.example.com., ns2.example.com.; glue ns1.example.com. 198.51.100.10, ns2.example.com. 198.51.100.11\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c010000200010002a3000006036e7331c010c010000200010002a3000006036e7332c010c02d000100010002a3000004c633640ac03f000100010002a3000004c633640b\n# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# www.example.com. A -> SERVFAIL\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008002000100000000000003777777076578616d706c6503636f6d0000010001\n# server 198.51.100.11 (ns2.example.com)\n@server 198.51.100.11\n# www.example.com. A -> SERVFAIL\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008002000100000000000003777777076578616d706c6503636f6d0000010001\nroot 198.41.0.4\nresolve www.example.com A\n",
       "expect": {
-        "stdout_equals": "{\"server\":\"192.33.14.30\",\"query\":\"portal.edu\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; www.example.com. IN A: SERVFAIL\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-11",
-      "name": "sin servidores de autoridad devuelve null",
-      "stdin": "{\"op\":\"next-hop\",\"query\":\"test.com\",\"authority\":[],\"additional\":[]}\n",
+      "key": "resolve-ignores-spoofed-referral",
+      "name": "A referral with the wrong ID is ignored",
+      "stdin": "# server 198.41.0.4 (a.root-servers.net)\n@server 198.41.0.4\n# www.example.com. A -> datagram with ID 0x6666 (not the query's ID) | then referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply-raw 66668000000100000001000103777777076578616d706c6503636f6d0000010001c018000200010002a300000e046576696c076578616d706c6500c02d000100010002a3000004cb007142\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c018000200010002a300001401610c67746c642d73657276657273036e657400c018000200010002a30000040162c02fc02d000100010002a3000004c000021ec04d000100010002a3000004c000021f\n# server 192.0.2.30 (a.gtld-servers.net)\n@server 192.0.2.30\n# www.example.com. A -> referral: example.com. NS ns1.example.com., ns2.example.com.; glue ns1.example.com. 198.51.100.10, ns2.example.com. 198.51.100.11\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c010000200010002a3000006036e7331c010c010000200010002a3000006036e7332c010c02d000100010002a3000004c633640ac03f000100010002a3000004c633640b\n# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# www.example.com. A -> answer: www.example.com. A 203.0.113.80\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008400000100010000000003777777076578616d706c6503636f6d0000010001c00c000100010000012c0004cb007150\n# server 203.0.113.66 (decoy server, not part of the delegation)\n@server 203.0.113.66\n# www.example.com. A -> answer: www.example.com. A 203.0.113.66\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008400000100010000000003777777076578616d706c6503636f6d0000010001c00c000100010000012c0004cb007142\nroot 198.41.0.4\nresolve www.example.com A\n",
       "expect": {
-        "stdout_equals": "{\"server\":null,\"query\":null}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; www.example.com. IN A: NOERROR\nwww.example.com. 300 IN A 203.0.113.80\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-12",
-      "name": "servidor NS apunta a sí mismo",
-      "stdin": "{\"op\":\"next-hop\",\"query\":\"ns1.self.com\",\"authority\":[{\"type\":\"NS\",\"name\":\"self.com\",\"target\":\"ns1.self.com\"}],\"additional\":[{\"type\":\"A\",\"name\":\"ns1.self.com\",\"address\":\"192.0.2.99\"}]}\n",
+      "key": "resolve-tries-next-root-hint",
+      "name": "If the first root hint refuses, the next one is used",
+      "stdin": "# server 198.41.0.4 (a.root-servers.net)\n@server 198.41.0.4\n# www.example.com. A -> REFUSED\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008005000100000000000003777777076578616d706c6503636f6d0000010001\n# server 199.9.14.201 (b.root-servers.net)\n@server 199.9.14.201\n# www.example.com. A -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c018000200010002a300001401610c67746c642d73657276657273036e657400c018000200010002a30000040162c02fc02d000100010002a3000004c000021ec04d000100010002a3000004c000021f\n# server 192.0.2.30 (a.gtld-servers.net)\n@server 192.0.2.30\n# www.example.com. A -> referral: example.com. NS ns1.example.com., ns2.example.com.; glue ns1.example.com. 198.51.100.10, ns2.example.com. 198.51.100.11\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c010000200010002a3000006036e7331c010c010000200010002a3000006036e7332c010c02d000100010002a3000004c633640ac03f000100010002a3000004c633640b\n# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# www.example.com. A -> answer: www.example.com. A 203.0.113.80\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008400000100010000000003777777076578616d706c6503636f6d0000010001c00c000100010000012c0004cb007150\nroot 198.41.0.4\nroot 199.9.14.201\nresolve www.example.com A\n",
       "expect": {
-        "stdout_equals": "{\"server\":\"192.0.2.99\",\"query\":\"ns1.self.com\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; www.example.com. IN A: NOERROR\nwww.example.com. 300 IN A 203.0.113.80\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-13",
-      "name": "preserva la consulta original cuando hay glue disponible",
-      "stdin": "{\"op\":\"next-hop\",\"query\":\"preserve.this.query.com\",\"authority\":[{\"type\":\"NS\",\"name\":\"query.com\",\"target\":\"ns.query.com\"}],\"additional\":[{\"type\":\"A\",\"name\":\"ns.query.com\",\"address\":\"1.2.3.4\"}]}\n",
+      "key": "resolve-matches-glue-to-ns-names",
+      "name": "Glue is matched to NS names ignoring case; other addresses are ignored",
+      "stdin": "# server 198.41.0.4 (a.root-servers.net)\n@server 198.41.0.4\n# www.example.com. A -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c018000200010002a300001401610c67746c642d73657276657273036e657400c018000200010002a30000040162c02fc02d000100010002a3000004c000021ec04d000100010002a3000004c000021f\n# server 192.0.2.30 (a.gtld-servers.net)\n@server 192.0.2.30\n# www.example.com. A -> referral: example.com. NS NS1.example.com.; glue ns9.example.com. 203.0.113.66, NS1.example.com. 198.51.100.10\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000001000203777777076578616d706c6503636f6d0000010001c010000200010002a3000006034e5331c010036e7339c010000100010002a3000004cb007142c02d000100010002a3000004c633640a\n# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# www.example.com. A -> answer: www.example.com. A 203.0.113.80\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008400000100010000000003777777076578616d706c6503636f6d0000010001c00c000100010000012c0004cb007150\n# server 203.0.113.66 (decoy server, not part of the delegation)\n@server 203.0.113.66\n# www.example.com. A -> answer: www.example.com. A 203.0.113.66\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008400000100010000000003777777076578616d706c6503636f6d0000010001c00c000100010000012c0004cb007142\nroot 198.41.0.4\nresolve www.example.com A\n",
       "expect": {
-        "stdout_equals": "{\"server\":\"1.2.3.4\",\"query\":\"preserve.this.query.com\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; www.example.com. IN A: NOERROR\nwww.example.com. 300 IN A 203.0.113.80\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-14",
-      "name": "cambia consulta a NS cuando falta glue para subdominio",
-      "stdin": "{\"op\":\"next-hop\",\"query\":\"data.analytics.cloud.io\",\"authority\":[{\"type\":\"NS\",\"name\":\"cloud.io\",\"target\":\"ns.external-cloud.net\"}],\"additional\":[]}\n",
+      "key": "resolve-referral-loop-fails",
+      "name": "A referral loop ends with SERVFAIL instead of running forever",
+      "stdin": "# server 198.41.0.4 (a.root-servers.net)\n@server 198.41.0.4\n# www.example.com. A -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c018000200010002a300001401610c67746c642d73657276657273036e657400c018000200010002a30000040162c02fc02d000100010002a3000004c000021ec04d000100010002a3000004c000021f\n# server 192.0.2.30 (a.gtld-servers.net)\n@server 192.0.2.30\n# www.example.com. A -> referral: example.com. NS ns1.example.com.; glue ns1.example.com. 198.51.100.10\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000001000103777777076578616d706c6503636f6d0000010001c010000200010002a3000006036e7331c010c02d000100010002a3000004c633640a\n# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# www.example.com. A -> referral: com. NS a.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000001000103777777076578616d706c6503636f6d0000010001c018000200010002a300001401610c67746c642d73657276657273036e657400c02d000100010002a3000004c000021e\nroot 198.41.0.4\nresolve www.example.com A\n",
       "expect": {
-        "stdout_equals": "{\"server\":null,\"query\":\"ns.external-cloud.net\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; www.example.com. IN A: SERVFAIL\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-15",
-      "name": "additional contiene registros que no son de tipo A",
-      "stdin": "{\"op\":\"next-hop\",\"query\":\"my.site\",\"authority\":[{\"type\":\"NS\",\"name\":\"site\",\"target\":\"ns.site\"}],\"additional\":[{\"type\":\"TXT\",\"name\":\"ns.site\",\"text\":\"info\"},{\"type\":\"A\",\"name\":\"ns.site\",\"address\":\"10.0.0.1\"}]}\n",
+      "key": "resolve-two-names-in-one-session",
+      "name": "Two lookups in the same session",
+      "stdin": "# server 198.41.0.4 (a.root-servers.net)\n@server 198.41.0.4\n# www.example.com. A -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c018000200010002a300001401610c67746c642d73657276657273036e657400c018000200010002a30000040162c02fc02d000100010002a3000004c000021ec04d000100010002a3000004c000021f\n# www.example.net. A -> referral: net. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 0000000100000000000003777777076578616d706c65036e65740000010001\n@reply 00008000000100000002000203777777076578616d706c65036e65740000010001c018000200010002a300001101610c67746c642d73657276657273c018c018000200010002a30000040162c02fc02d000100010002a3000004c000021ec04a000100010002a3000004c000021f\n# server 192.0.2.30 (a.gtld-servers.net)\n@server 192.0.2.30\n# www.example.com. A -> referral: example.com. NS ns1.example.com., ns2.example.com.; glue ns1.example.com. 198.51.100.10, ns2.example.com. 198.51.100.11\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c010000200010002a3000006036e7331c010c010000200010002a3000006036e7332c010c02d000100010002a3000004c633640ac03f000100010002a3000004c633640b\n# www.example.net. A -> referral: example.net. NS ns1.example.net.; glue ns1.example.net. 198.51.100.20\n@query 0000000100000000000003777777076578616d706c65036e65740000010001\n@reply 00008000000100000001000103777777076578616d706c65036e65740000010001c010000200010002a3000006036e7331c010c02d000100010002a3000004c6336414\n# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# www.example.com. A -> answer: www.example.com. A 203.0.113.80\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008400000100010000000003777777076578616d706c6503636f6d0000010001c00c000100010000012c0004cb007150\n# server 198.51.100.20 (ns1.example.net)\n@server 198.51.100.20\n# www.example.net. A -> answer: www.example.net. A 203.0.113.20\n@query 0000000100000000000003777777076578616d706c65036e65740000010001\n@reply 00008400000100010000000003777777076578616d706c65036e65740000010001c00c00010001000002580004cb007114\nroot 198.41.0.4\nresolve www.example.com A\nresolve www.example.net A\n",
       "expect": {
-        "stdout_equals": "{\"server\":\"10.0.0.1\",\"query\":\"my.site\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; www.example.com. IN A: NOERROR\nwww.example.com. 300 IN A 203.0.113.80\n;; www.example.net. IN A: NOERROR\nwww.example.net. 600 IN A 203.0.113.20\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-16",
-      "name": "delegación a servidor raíz '.'",
-      "stdin": "{\"op\":\"next-hop\",\"query\":\"anything.com\",\"authority\":[{\"type\":\"NS\",\"name\":\"\",\"target\":\"a.root-servers.net\"}],\"additional\":[{\"type\":\"A\",\"name\":\"a.root-servers.net\",\"address\":\"198.41.0.4\"}]}\n",
+      "key": "resolve-requires-a-root-hint",
+      "name": "resolve without any root line is an error",
+      "stdin": "query 1 www.example.com A\nresolve www.example.com A\n",
       "expect": {
-        "stdout_equals": "{\"server\":\"198.41.0.4\",\"query\":\"anything.com\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "tres candidatos en authority, solo el tercero tiene pegamento",
-      "stdin": "{\"op\":\"next-hop\",\"query\":\"lookup.dev\",\"authority\":[{\"type\":\"NS\",\"name\":\"dev\",\"target\":\"ns1.unresolved.org\"},{\"type\":\"NS\",\"name\":\"dev\",\"target\":\"ns2.unresolved.org\"},{\"type\":\"NS\",\"name\":\"dev\",\"target\":\"ns3.resolved.org\"}],\"additional\":[{\"type\":\"A\",\"name\":\"ns3.resolved.org\",\"address\":\"203.0.113.88\"}]}\n",
-      "expect": {
-        "stdout_equals": "{\"server\":\"203.0.113.88\",\"query\":\"lookup.dev\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "dirección IP devuelta en formato IPv4 estándar",
-      "stdin": "{\"op\":\"next-hop\",\"query\":\"check.ip\",\"authority\":[{\"type\":\"NS\",\"name\":\"ip\",\"target\":\"ns.ip\"}],\"additional\":[{\"type\":\"A\",\"name\":\"ns.ip\",\"address\":\"192.168.100.200\"}]}\n",
-      "expect": {
-        "stdout_equals": "{\"server\":\"192.168.100.200\",\"query\":\"check.ip\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"next-hop\",\"query\":",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza op incorrecto",
-      "stdin": "{\"op\":\"find-hop\",\"query\":\"test.com\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza falta de authority",
-      "stdin": "{\"op\":\"next-hop\",\"query\":\"test.com\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "00010000000100000000000003777777076578616d706c6503636f6d0000010001\n",
+        "exit_code": 1,
+        "stderr_contains": "error:"
       }
     }
   ]

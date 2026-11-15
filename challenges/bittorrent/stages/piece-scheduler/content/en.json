@@ -1,27 +1,15 @@
 {
-  "title": "Peer-aware scheduler",
-  "summary": "Assign pieces only to peers that have them and bound in-flight requests.",
+  "title": "Several peers in parallel",
+  "summary": "Assign pieces deterministically by availability and load, and download from every peer at once.",
   "testLabels": {
-    "representative-case": "Piece scheduler representative case",
-    "case-02": "Greedy assignment based on piece availability respecting concurrency limits",
-    "case-03": "Greedy assignment based on piece availability respecting concurrency limits",
-    "case-04": "Greedy assignment based on piece availability respecting concurrency limits",
-    "case-05": "Greedy assignment based on piece availability respecting concurrency limits",
-    "case-06": "Greedy assignment based on piece availability respecting concurrency limits",
-    "case-07": "Greedy assignment based on piece availability respecting concurrency limits",
-    "case-08": "Greedy assignment based on piece availability respecting concurrency limits",
-    "case-09": "Greedy assignment based on piece availability respecting concurrency limits",
-    "case-10": "Greedy assignment based on piece availability respecting concurrency limits",
-    "case-11": "Greedy assignment based on piece availability respecting concurrency limits",
-    "case-12": "Greedy assignment based on piece availability respecting concurrency limits",
-    "case-13": "Greedy assignment based on piece availability respecting concurrency limits",
-    "case-14": "Greedy assignment based on piece availability respecting concurrency limits",
-    "case-15": "Greedy assignment based on piece availability respecting concurrency limits",
-    "case-16": "Greedy assignment based on piece availability respecting concurrency limits",
-    "case-17": "Greedy assignment based on piece availability respecting concurrency limits",
-    "case-18": "Greedy assignment based on piece availability respecting concurrency limits",
-    "case-19": "Rejects negative maxPerPeer",
-    "case-20": "Rejects request missing pieces",
-    "case-21": "Rejects malformed syntax"
+    "balanced-between-seeders": "Alternates pieces between two complete peers",
+    "assignment-follows-availability": "Assigns each piece to a peer that has it",
+    "ties-follow-tracker-order": "Breaks ties with the tracker order",
+    "peers-download-in-parallel": "Talks to several peers at the same time",
+    "unreachable-peer-skipped": "Skips a peer that refuses the connection",
+    "wrong-swarm-peer-skipped": "Skips a peer with another info hash",
+    "duplicate-tracker-entries": "Connects once to a repeated peer",
+    "peer-with-no-pieces": "Requests nothing from a peer without pieces",
+    "piece-missing-from-swarm": "Fails before requesting when no peer has a piece"
   }
 }

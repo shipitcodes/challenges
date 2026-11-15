@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" width="760" height="190" role="img" aria-labelledby="title">
+  <title id="title">Bits of the 64-bit header word</title>
+  <rect width="760" height="190" rx="10" fill="#111317"/>
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13" fill="#e8eaed" text-anchor="middle">
+    <text x="380" y="28" font-size="15">header word (u64, little-endian in the heap)</text>
+    <rect x="20" y="60" width="45" height="50" fill="#2a2d33" stroke="#8a8f98"/>
+    <text x="42.5" y="90">0</text>
+    <rect x="65" y="60" width="33.75" height="50" fill="#5b3a7a" stroke="#c9a7ef"/>
+    <text x="81.9" y="90">age</text>
+    <rect x="98.75" y="60" width="11.25" height="50" fill="#7a3a3a" stroke="#f0a3a3"/>
+    <text x="104.4" y="52" fill="#f0a3a3">mark</text>
+    <rect x="110" y="60" width="180" height="50" fill="#245a4a" stroke="#8fe0c4"/>
+    <text x="200" y="90">pointer map</text>
+    <rect x="290" y="60" width="90" height="50" fill="#5a4a24" stroke="#e8cf8f"/>
+    <text x="335" y="90">count</text>
+    <rect x="380" y="60" width="90" height="50" fill="#24405a" stroke="#8fbfe8"/>
+    <text x="425" y="90">kind</text>
+    <rect x="470" y="60" width="270" height="50" fill="#3a3f47" stroke="#c4c9d1"/>
+    <text x="605" y="90">size</text>
+    <g font-size="11" fill="#b8bcc4">
+      <text x="42.5" y="128">63-60</text>
+      <text x="80" y="144">59-57</text>
+      <text x="104.4" y="128">56</text>
+      <text x="200" y="128">55-40</text>
+      <text x="335" y="128">39-32</text>
+      <text x="425" y="128">31-24</text>
+      <text x="605" y="128">23-0</text>
+    </g>
+    <text x="380" y="168" font-size="13" fill="#c4c9d1">new r0 pip  →  size 32, kind 1, count 3, pointer map 101  →  0000050301000020</text>
+  </g>
+</svg>

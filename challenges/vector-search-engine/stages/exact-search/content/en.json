@@ -1,9 +1,18 @@
 {
   "title": "Search exact neighbours",
-  "summary": "Scan the store, filter candidates, and return k stable neighbours.",
+  "summary": "Scan the whole store and return the k nearest neighbours with ties broken by byte-ordered id.",
   "testLabels": {
-    "euclidean-knn": "Finds Euclidean neighbours",
-    "stable-ties": "Orders ties by id",
-    "metadata-filter": "Filters by metadata equality"
+    "euclidean-k-nearest": "Finds the k nearest Euclidean neighbours",
+    "ties-by-id": "Orders distance ties by id",
+    "byte-order-ids": "Compares ids by bytes, not by locale",
+    "k-larger-than-store": "Returns everything when k exceeds the vector count",
+    "empty-store": "Answers results 0 without candidates",
+    "cosine-ranking": "Ranks by angle with cosine and by position with Euclidean",
+    "cosine-skips-zero-vectors": "Excludes stored zero vectors under cosine",
+    "cosine-zero-query": "Rejects a zero query under cosine",
+    "query-dimension-mismatch": "Rejects queries of another dimension",
+    "invalid-search-fields": "Validates vector, k, metric, and mode in order",
+    "search-sees-updates": "Reflects replacements and deletions in later searches",
+    "explicit-exact-mode": "Accepts mode exact as the explicit default"
   }
 }

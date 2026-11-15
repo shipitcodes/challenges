@@ -1,0 +1,12 @@
+{
+  "read-dir": {
+    "c": "https://man7.org/linux/man-pages/man3/readdir.3.html",
+    "go": "https://pkg.go.dev/os#ReadDir",
+    "rust": "https://doc.rust-lang.org/std/fs/fn.read_dir.html"
+  },
+  "read-link": {
+    "c": "https://man7.org/linux/man-pages/man2/readlink.2.html",
+    "go": "https://pkg.go.dev/os#Readlink",
+    "rust": "https://doc.rust-lang.org/std/fs/fn.read_link.html"
+  }
+}

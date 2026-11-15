@@ -2,21 +2,23 @@
   "title": "Construye tu propio servidor HTTP",
   "summary": "Construye un servidor HTTP desde cero. Analiza peticiones desde los bytes del socket, gestiona conexiones y atiende tráfico concurrente con respuestas HTTP.",
   "overview": [
-    "Proyecto en preparación: estamos completando y verificando el recorrido de implementación y sus pruebas. Las capacidades descritas son el objetivo del proyecto; todavía no está habilitado para comenzar.",
     "Usas frameworks web todos los días, pero debajo de todos ellos hay lo mismo: un socket TCP escuchando y un protocolo de texto que cabe en una hoja. Este reto quita el framework de en medio.",
-    "Empiezas abriendo un socket a mano y terminas con un servidor que parsea peticiones reales, sirve ficheros, entiende cabeceras y atiende a varios clientes a la vez sin bloquearse. Lo probarás con curl y con tu navegador."
+    "Empiezas abriendo un socket a mano y respondiendo con bytes exactos. Etapa por etapa, tu servidor aprende a leer peticiones que llegan a trozos, cabeceras y cuerpos, a enrutar por método, a servir archivos sin dejar escapar a nadie de su carpeta, a crear recursos con POST, a atender a varios clientes a la vez y a mantener conexiones abiertas con un tiempo de espera.",
+    "Desde la primera etapa es un programa real que pruebas con curl y con tu navegador. Las pruebas lo arrancan en un puerto libre y le hablan por TCP con un cliente programado que envía bytes a trozos, abre varias conexiones y encadena peticiones."
   ],
-  "whatYouBuild": "Un servidor HTTP/1.1 escrito sobre sockets TCP: acepta conexiones, parsea la línea de petición y las cabeceras, enruta por path, sirve ficheros estáticos con su Content-Type, responde a POST con cuerpo, mantiene conexiones keep-alive y atiende peticiones concurrentes.",
+  "whatYouBuild": "Un servidor HTTP/1.1 sobre sockets TCP que se arranca con --port y --directory: acepta conexiones, junta peticiones que llegan fragmentadas, analiza la línea de petición y las cabeceras, lee cuerpos con Content-Length, enruta por ruta y método (404, 405 con Allow, HEAD), sirve archivos estáticos con su Content-Type y protección contra path traversal, ofrece una pequeña API JSON con POST, atiende clientes concurrentes y mantiene conexiones keep-alive con peticiones encadenadas y un tiempo de espera de inactividad.",
   "whatYouLearn": [
-    "Qué hace realmente un socket: bind, listen, accept y por qué TCP es un flujo sin fronteras.",
-    "A parsear un protocolo de texto de forma incremental, sin asumir que todo llega en una sola lectura.",
-    "Los detalles de HTTP que importan: Content-Length, códigos de estado, keep-alive y chunked.",
-    "Tres modelos de concurrencia (un hilo por conexión, pool de hilos, E/S no bloqueante) y cuándo usar cada uno."
+    "Qué hace realmente un socket: bind, listen, accept, SO_REUSEADDR y por qué TCP es un flujo sin fronteras.",
+    "A parsear un protocolo de texto de forma incremental, sin asumir que todo llega en una sola lectura, y a limitar lo que acumulas.",
+    "Los detalles de HTTP que importan: Content-Length, códigos de estado, HEAD, percent-encoding, keep-alive y por qué rechazar un Transfer-Encoding que no implementas.",
+    "A convertir rutas de URL en rutas de disco sin abrir la puerta a path traversal.",
+    "Tres modelos de concurrencia (un hilo por conexión, pool de hilos, E/S no bloqueante), cuándo usar cada uno y cómo proteger el estado compartido."
   ],
-  "whyItMatters": "Cuando has escrito el parser de cabeceras a mano, depurar un problema de producción cambia: entiendes por qué una respuesta se queda colgada, qué significa realmente un timeout y por qué ese proxy trocea tu payload. Es el reto que más rápido se nota en el trabajo diario.",
+  "whyItMatters": "Cuando has escrito el parser de cabeceras a mano, depurar un problema de producción cambia: entiendes por qué una respuesta se queda colgada, qué significa realmente un timeout, por qué un proxy y un servidor que no coinciden en la longitud del cuerpo son un problema de seguridad y por qué un cliente lento puede tumbar un servidor mal diseñado. Es el reto que más rápido se nota en el trabajo diario.",
   "prerequisites": [
-    "Manejar lectura y escritura de bytes en tu lenguaje (buffers, no solo strings).",
+    "Programar con soltura en Go, Python, C o Rust, incluida la lectura y escritura de bytes (buffers, no solo strings).",
     "Nociones básicas de HTTP como usuario: métodos, rutas y códigos de estado.",
-    "Los conceptos de red (TCP, puertos, sockets) se explican durante el reto."
+    "Linux o macOS con el compilador o intérprete de tu lenguaje; curl y un navegador para probar a mano son opcionales.",
+    "Los conceptos de red (TCP, puertos, sockets) y de concurrencia (hilos, mutex) se explican durante el reto."
   ]
 }

@@ -1,0 +1,7 @@
+{
+  "json-parse": {
+    "python": "https://docs.python.org/3/library/json.html#json.loads",
+    "ts": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse",
+    "go": "https://pkg.go.dev/encoding/json#Unmarshal"
+  }
+}

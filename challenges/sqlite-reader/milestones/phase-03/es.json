@@ -1,4 +1,4 @@
 {
-  "title": "Consultar",
-  "description": "Parser de SELECT, filtros WHERE y proyección de columnas."
+  "title": "Consultar tablas",
+  "description": "Recorre B-trees de varias páginas y desbordamientos, y responde SELECT COUNT(*), proyecciones de columnas y filtros WHERE."
 }

@@ -1,4 +1,4 @@
 {
   "title": "El bucle mínimo",
-  "description": "Lee una línea, ejecuta un binario y espera a que termine. Tu primer proceso hijo."
+  "description": "Lee un script línea por línea, ejecuta programas reales con fork y exec, y propaga su código de salida."
 }

@@ -1,0 +1,89 @@
+# {{project_name}}
+
+Starter de Shipcode para construir un parser de JSON desde cero con Python.
+
+## Qué construyes
+
+Un programa que lee **un documento JSON por stdin**, lo convierte en tus propias estructuras de datos y escribe su **forma canónica** en stdout, seguida de un salto de línea, con código de salida 0. Si el documento es inválido, stdout queda vacío, stderr recibe una línea `error: <mensaje>` y el código de salida es 1. Las guías de cada etapa definen la forma canónica y los mensajes exactos.
+
+## Archivos
+
+- `main.py`: punto de entrada. Lee stdin, llama a `parse` y a `canonical`, y escribe la salida o el error. Ahí implementas el proyecto; puedes crear más módulos junto a él.
+- `shipcode.yml`: los comandos que ejecuta Shipcode desde la raíz del proyecto.
+
+## Requisitos
+
+Python 3.10 o posterior, disponible como `python3`. Linux o macOS con `sh`.
+
+## Construir y ejecutar
+
+No hay paso de compilación.
+
+Ejecuta:
+
+```sh
+python3 main.py
+```
+
+Para probar un documento:
+
+```sh
+printf '%s' '{"b": 1, "a": [true, null]}' | python3 main.py; echo "exit=$?"
+```
+
+## Pruebas
+
+- `shipcode test` ejecuta en la nube las pruebas de la etapa actual y de las que ya completaste.
+- `shipcode submit` registra tu avance cuando pasan.
+
+El starter está incompleto a propósito: `parse` y `canonical` fallan con `implementa ...`, así que al principio todas las pruebas fallan con `error: implementa parse`.
+
+## Bibliotecas
+
+No uses el módulo `json` ni ninguna otra biblioteca JSON, ni para leer ni para escribir: el parser y la impresora canónica son el proyecto. Puedes usar el resto de la biblioteca estándar.
+
+---
+
+# {{project_name}} (English)
+
+Shipcode starter for building a JSON parser from scratch with Python.
+
+## What you build
+
+A program that reads **one JSON document from stdin**, turns it into your own data structures and writes its **canonical form** to stdout, followed by a newline, with exit code 0. If the document is invalid, stdout stays empty, stderr receives one `error: <message>` line and the exit code is 1. Each stage's guide defines the canonical form and the exact messages.
+
+## Files
+
+- `main.py`: entry point. It reads stdin, calls `parse` and `canonical`, and writes the output or the error. Implement the project there; you may add more modules next to it.
+- `shipcode.yml`: the commands Shipcode runs from the project root.
+
+## Requirements
+
+Python 3.10 or later, available as `python3`. Linux or macOS with `sh`.
+
+## Build and run
+
+There is no build step.
+
+Run:
+
+```sh
+python3 main.py
+```
+
+To try one document:
+
+```sh
+printf '%s' '{"b": 1, "a": [true, null]}' | python3 main.py; echo "exit=$?"
+```
+
+## Tests
+
+- `shipcode test` runs, in the cloud, the tests of the current stage and of the stages you already completed.
+- `shipcode submit` records your progress once they pass.
+
+The starter is unfinished on purpose: `parse` and `canonical` fail with `implementa ...`, so at first every test fails with `error: implementa parse`.
+
+## Libraries
+
+Do not use the `json` module or any other JSON library, neither to read nor to write: the parser and the canonical printer are the project. You may use the rest of the standard library.

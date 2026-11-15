@@ -1,212 +1,102 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 10000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "Statements capability contract",
-      "stdin": "{\"op\":\"statements\",\"fixture\":\"representative\"}\n",
+      "key": "let-forms",
+      "name": "Prints the three let forms with _ for missing parts",
+      "stdin": "ast\nlet a = 1;\nlet b: int = 2;\nlet c: bool;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"statements\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "(let a _ 1)\n(let b int 2)\n(let c bool _)\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "statements with minimal fixture",
-      "stdin": "{\"op\":\"statements\",\"fixture\":\"minimal\"}\n",
+      "key": "assignment-vs-equality",
+      "name": "Distinguishes assignment from an equality expression",
+      "stdin": "ast\nx = x + 1;\nx == 1;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"statements\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "(assign x (+ x 1))\n(expr (== x 1))\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "statements with empty fixture",
-      "stdin": "{\"op\":\"statements\",\"fixture\":\"empty\"}\n",
+      "key": "nested-blocks",
+      "name": "Indents nested blocks and closes parentheses on the last line",
+      "stdin": "ast\n{\n  let a = 1;\n  {\n    print a;\n  }\n  {}\n}\nprint 2;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"statements\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "(block\n  (let a _ 1)\n  (block\n    (print a))\n  (block))\n(print 2)\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "statements with default fixture",
-      "stdin": "{\"op\":\"statements\",\"fixture\":\"default\"}\n",
+      "key": "let-needs-type-or-value",
+      "name": "Rejects let without a type or an initializer",
+      "stdin": "ast\nlet x;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"statements\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "1:6: error: expected ':' or '=', found ';'\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-05",
-      "name": "statements with boundary fixture",
-      "stdin": "{\"op\":\"statements\",\"fixture\":\"boundary\"}\n",
+      "key": "let-missing-name",
+      "name": "Rejects let without a name",
+      "stdin": "ast\nlet = 5;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"statements\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "1:5: error: expected identifier, found '='\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-06",
-      "name": "statements with composite fixture",
-      "stdin": "{\"op\":\"statements\",\"fixture\":\"composite\"}\n",
+      "key": "unknown-type-name",
+      "name": "Rejects a type that is not int, bool or fn",
+      "stdin": "ast\nlet s: string = 1;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"statements\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "1:8: error: expected type, found identifier 'string'\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-07",
-      "name": "statements with nested fixture",
-      "stdin": "{\"op\":\"statements\",\"fixture\":\"nested\"}\n",
+      "key": "keyword-as-variable-name",
+      "name": "Rejects a keyword used as a variable name",
+      "stdin": "ast\nlet if = 1;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"statements\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "1:5: error: expected identifier, found 'if'\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-08",
-      "name": "statements with sequential fixture",
-      "stdin": "{\"op\":\"statements\",\"fixture\":\"sequential\"}\n",
+      "key": "unclosed-block",
+      "name": "Reports a missing '}' at end of input",
+      "stdin": "ast\n{\n  print 1;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"statements\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "3:1: error: expected '}', found end of input\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-09",
-      "name": "statements with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"statements\",\"fixture\":\"concurrency\"}\n",
+      "key": "assignment-to-parenthesized-name",
+      "name": "Only a bare name followed by = is an assignment",
+      "stdin": "ast\n(x) = 1;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"statements\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "1:5: error: expected ';', found '='\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-10",
-      "name": "statements with resilience fixture",
-      "stdin": "{\"op\":\"statements\",\"fixture\":\"resilience\"}\n",
+      "key": "stray-closing-brace",
+      "name": "Rejects a '}' without an open block",
+      "stdin": "ast\nprint 1;\n}\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"statements\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "statements with large payload fixture",
-      "stdin": "{\"op\":\"statements\",\"fixture\":\"large-payload\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"statements\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "statements with unicode fixture",
-      "stdin": "{\"op\":\"statements\",\"fixture\":\"unicode\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"statements\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "statements with lower bound fixture",
-      "stdin": "{\"op\":\"statements\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"statements\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "statements with upper bound fixture",
-      "stdin": "{\"op\":\"statements\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"statements\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "statements with idempotent fixture",
-      "stdin": "{\"op\":\"statements\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"statements\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "statements with isolated fixture",
-      "stdin": "{\"op\":\"statements\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"statements\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "statements with warmup fixture",
-      "stdin": "{\"op\":\"statements\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"statements\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "statements with teardown fixture",
-      "stdin": "{\"op\":\"statements\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"statements\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "statements rejects malformed JSON",
-      "stdin": "{\"op\":\"statements\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "statements rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "statements rejects missing fixture",
-      "stdin": "{\"op\":\"statements\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "",
+        "stderr_contains": "2:1: error: expected expression, found '}'\n",
+        "exit_code": 65
       }
     }
   ]

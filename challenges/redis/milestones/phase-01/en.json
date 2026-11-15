@@ -1,4 +1,4 @@
 {
   "title": "Speaking RESP",
-  "description": "Accept connections, parse the protocol and answer PING and ECHO."
+  "description": "A real TCP server: parse RESP straight from the socket, answer PING and ECHO with Redis's exact errors, and serve many clients at once."
 }

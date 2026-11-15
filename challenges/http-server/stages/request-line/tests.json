@@ -1,212 +1,104 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 30000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Request line representative case",
-      "stdin": "{\"op\":\"parse-request-line\",\"line\":\"GET /hello?x=1 HTTP/1.1\"}\n",
+      "key": "echo-route",
+      "name": "GET /echo/<text> returns the text",
+      "stdin": "start\nconnect a\nsend a \"GET /echo/shipcode HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"method\":\"GET\",\"target\":\"/hello?x=1\",\"version\":\"HTTP/1.1\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > GET /echo/shipcode HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 8\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < shipcode\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "método GET ruta raíz",
-      "stdin": "{\"op\":\"parse-request-line\",\"line\":\"GET / HTTP/1.1\"}\n",
+      "key": "echo-keeps-slashes",
+      "name": "everything after /echo/ is the text",
+      "stdin": "start\nconnect a\nsend a \"GET /echo/a/b/c HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"method\":\"GET\",\"target\":\"/\",\"version\":\"HTTP/1.1\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > GET /echo/a/b/c HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 5\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < a/b/c\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "método POST",
-      "stdin": "{\"op\":\"parse-request-line\",\"line\":\"POST /api/items HTTP/1.1\"}\n",
+      "key": "unknown-path-404",
+      "name": "unknown path is 404",
+      "stdin": "start\nconnect a\nsend a \"GET /missing HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"method\":\"POST\",\"target\":\"/api/items\",\"version\":\"HTTP/1.1\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > GET /missing HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 404 Not Found\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 10\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < Not Found\\n\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "método PUT",
-      "stdin": "{\"op\":\"parse-request-line\",\"line\":\"PUT /users/1 HTTP/1.1\"}\n",
+      "key": "route-prefix-is-exact",
+      "name": "/echoes/ is not /echo/",
+      "stdin": "start\nconnect a\nsend a \"GET /echoes/x HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"method\":\"PUT\",\"target\":\"/users/1\",\"version\":\"HTTP/1.1\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > GET /echoes/x HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 404 Not Found\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 10\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < Not Found\\n\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "método DELETE",
-      "stdin": "{\"op\":\"parse-request-line\",\"line\":\"DELETE /records/42 HTTP/1.1\"}\n",
+      "key": "http10-request",
+      "name": "HTTP/1.0 request without Host",
+      "stdin": "start\nconnect a\nsend a \"GET /echo/old HTTP/1.0\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"method\":\"DELETE\",\"target\":\"/records/42\",\"version\":\"HTTP/1.1\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > GET /echo/old HTTP/1.0\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 3\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < old\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "método HEAD",
-      "stdin": "{\"op\":\"parse-request-line\",\"line\":\"HEAD /static/img.png HTTP/1.1\"}\n",
+      "key": "missing-version-400",
+      "name": "request line with two tokens",
+      "stdin": "start\nconnect a\nsend a \"GET /echo/x\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"method\":\"HEAD\",\"target\":\"/static/img.png\",\"version\":\"HTTP/1.1\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > GET /echo/x\\r\\n\na > Host: localhost\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 400 Bad Request\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 12\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < Bad Request\\n\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "método OPTIONS",
-      "stdin": "{\"op\":\"parse-request-line\",\"line\":\"OPTIONS * HTTP/1.1\"}\n",
+      "key": "double-space-400",
+      "name": "two spaces between method and target",
+      "stdin": "start\nconnect a\nsend a \"GET  /echo/x HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"method\":\"OPTIONS\",\"target\":\"*\",\"version\":\"HTTP/1.1\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > GET  /echo/x HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 400 Bad Request\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 12\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < Bad Request\\n\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "versión HTTP/1.0",
-      "stdin": "{\"op\":\"parse-request-line\",\"line\":\"GET /index.html HTTP/1.0\"}\n",
+      "key": "relative-target-400",
+      "name": "target without leading slash",
+      "stdin": "start\nconnect a\nsend a \"GET echo/x HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"method\":\"GET\",\"target\":\"/index.html\",\"version\":\"HTTP/1.0\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > GET echo/x HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 400 Bad Request\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 12\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < Bad Request\\n\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "parámetros de consulta múltiples",
-      "stdin": "{\"op\":\"parse-request-line\",\"line\":\"GET /search?q=test&page=2&sort=asc HTTP/1.1\"}\n",
+      "key": "invalid-method-400",
+      "name": "method with a forbidden character",
+      "stdin": "start\nconnect a\nsend a \"G@T / HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"method\":\"GET\",\"target\":\"/search?q=test&page=2&sort=asc\",\"version\":\"HTTP/1.1\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > G@T / HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 400 Bad Request\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 12\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < Bad Request\\n\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "ruta con caracteres codificados en URL",
-      "stdin": "{\"op\":\"parse-request-line\",\"line\":\"GET /files/%20hello%20.txt HTTP/1.1\"}\n",
+      "key": "malformed-version-400",
+      "name": "lowercase http/1.1",
+      "stdin": "start\nconnect a\nsend a \"GET / http/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"method\":\"GET\",\"target\":\"/files/%20hello%20.txt\",\"version\":\"HTTP/1.1\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > GET / http/1.1\\r\\n\na > Host: localhost\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 400 Bad Request\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 12\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < Bad Request\\n\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-11",
-      "name": "método PATCH",
-      "stdin": "{\"op\":\"parse-request-line\",\"line\":\"PATCH /settings HTTP/1.1\"}\n",
+      "key": "unsupported-version-505",
+      "name": "HTTP/2.0 is well formed but unsupported",
+      "stdin": "start\nconnect a\nsend a \"GET / HTTP/2.0\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"method\":\"PATCH\",\"target\":\"/settings\",\"version\":\"HTTP/1.1\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > GET / HTTP/2.0\\r\\n\na > Host: localhost\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 505 HTTP Version Not Supported\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 27\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < HTTP Version Not Supported\\n\na eof\n",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "ruta profunda anidada",
-      "stdin": "{\"op\":\"parse-request-line\",\"line\":\"GET /a/b/c/d/e/f/g HTTP/1.1\"}\n",
-      "expect": {
-        "stdout_equals": "{\"method\":\"GET\",\"target\":\"/a/b/c/d/e/f/g\",\"version\":\"HTTP/1.1\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "ruta con fragmento o hash ignorado",
-      "stdin": "{\"op\":\"parse-request-line\",\"line\":\"GET /status? HTTP/1.1\"}\n",
-      "expect": {
-        "stdout_equals": "{\"method\":\"GET\",\"target\":\"/status?\",\"version\":\"HTTP/1.1\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "método personalizado",
-      "stdin": "{\"op\":\"parse-request-line\",\"line\":\"PURGE /cache/123 HTTP/1.1\"}\n",
-      "expect": {
-        "stdout_equals": "{\"method\":\"PURGE\",\"target\":\"/cache/123\",\"version\":\"HTTP/1.1\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "versión HTTP/2.0",
-      "stdin": "{\"op\":\"parse-request-line\",\"line\":\"GET /test HTTP/2.0\"}\n",
-      "expect": {
-        "stdout_equals": "{\"method\":\"GET\",\"target\":\"/test\",\"version\":\"HTTP/2.0\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "ruta con puntos",
-      "stdin": "{\"op\":\"parse-request-line\",\"line\":\"GET /bundle.min.js.map HTTP/1.1\"}\n",
-      "expect": {
-        "stdout_equals": "{\"method\":\"GET\",\"target\":\"/bundle.min.js.map\",\"version\":\"HTTP/1.1\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "parámetro con caracteres especiales",
-      "stdin": "{\"op\":\"parse-request-line\",\"line\":\"GET /filter?expr=a%2Bb HTTP/1.1\"}\n",
-      "expect": {
-        "stdout_equals": "{\"method\":\"GET\",\"target\":\"/filter?expr=a%2Bb\",\"version\":\"HTTP/1.1\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "ruta de un solo segmento",
-      "stdin": "{\"op\":\"parse-request-line\",\"line\":\"GET /ping HTTP/1.1\"}\n",
-      "expect": {
-        "stdout_equals": "{\"method\":\"GET\",\"target\":\"/ping\",\"version\":\"HTTP/1.1\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza línea de petición con solo dos partes",
-      "stdin": "{\"op\":\"parse-request-line\",\"line\":\"GET /\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza línea con espacios adicionales",
-      "stdin": "{\"op\":\"parse-request-line\",\"line\":\"GET / HTTP/1.1 EXTRA\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza línea vacía",
-      "stdin": "{\"op\":\"parse-request-line\",\"line\":\"\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]

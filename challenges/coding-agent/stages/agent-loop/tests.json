@@ -1,86 +1,73 @@
 {
   "format_version": 1,
-  "timeout_ms": 2000,
+  "timeout_ms": 30000,
   "tests": [
     {
-      "key": "agent-completes-in-one-step",
-      "name": "Modelo finaliza inmediatamente en el primer paso",
-      "stdin": "{\"op\": \"run_agent\", \"task\": \"Saluda al usuario\", \"max_steps\": 5, \"workspace\": {}, \"model_turns\": [{\"thought\": \"No se requiere modificar archivos.\", \"action\": {\"tool\": \"finish\", \"args\": {\"message\": \"\\u00a1Hola! Estoy listo para ayudarte.\"}}}]}\n",
+      "key": "fixes-bug-in-several-steps",
+      "name": "Itera leer, parchear y verificar hasta la respuesta final",
+      "stdin": "printf 'def add(a, b):\\n    return a - b\\n\\n\\ndef multiply(a, b):\\n    return a * b\\n' > calc.py\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Let me look at calc.py.\",\"tool_calls\":[{\"id\":\"call_1\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"calc.py\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_2\",\"type\":\"function\",\"function\":{\"name\":\"patch_file\",\"arguments\":\"{\\\"path\\\":\\\"calc.py\\\",\\\"old_str\\\":\\\"    return a - b\\\",\\\"new_str\\\":\\\"    return a + b\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_3\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"calc.py\\\",\\\"start_line\\\":1,\\\"end_line\\\":2}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Fixed add() in calc.py: it now returns a + b.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"add() in calc.py subtracts instead of adding. Fix it.\"\ncat calc.py\nmodel-requests messages 4\n",
       "expect": {
-        "stdout_equals": "{\"final_message\":\"¡Hola! Estoy listo para ayudarte.\",\"status\":\"completed\",\"steps\":1,\"workspace\":{}}\n",
+        "stdout_equals": "Fixed add() in calc.py: it now returns a + b.\ndef add(a, b):\n    return a + b\n\n\ndef multiply(a, b):\n    return a * b\nrequest 4: 8 messages\n  {\"role\":\"system\",\"content\":\"You are a coding agent. Use the tools to read and edit files in the workspace (the current directory). When you are done, reply with a short summary.\"}\n  {\"role\":\"user\",\"content\":\"add() in calc.py subtracts instead of adding. Fix it.\"}\n  {\"role\":\"assistant\",\"content\":\"Let me look at calc.py.\",\"tool_calls\":[{\"id\":\"call_1\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"calc.py\\\"}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"call_1\",\"content\":\"1: def add(a, b):\\n2:     return a - b\\n3: \\n4: \\n5: def multiply(a, b):\\n6:     return a * b\\n\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_2\",\"type\":\"function\",\"function\":{\"name\":\"patch_file\",\"arguments\":\"{\\\"path\\\":\\\"calc.py\\\",\\\"old_str\\\":\\\"    return a - b\\\",\\\"new_str\\\":\\\"    return a + b\\\"}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"call_2\",\"content\":\"File patched: calc.py\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_3\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"calc.py\\\",\\\"start_line\\\":1,\\\"end_line\\\":2}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"call_3\",\"content\":\"1: def add(a, b):\\n2:     return a + b\\n\"}\n",
         "exit_code": 0
       }
     },
     {
-      "key": "agent-reads-then-finishes",
-      "name": "Modelo lee archivo y luego finaliza",
-      "stdin": "{\"op\": \"run_agent\", \"task\": \"Explica qu\\u00e9 hace main.py\", \"max_steps\": 5, \"workspace\": {\"main.py\": \"print('hello world')\\n\"}, \"model_turns\": [{\"thought\": \"Inspecciono main.py primero.\", \"action\": {\"tool\": \"read_file\", \"args\": {\"path\": \"main.py\"}}}, {\"thought\": \"Ya conozco el contenido.\", \"action\": {\"tool\": \"finish\", \"args\": {\"message\": \"El script imprime un saludo.\"}}}]}\n",
+      "key": "builds-feature-end-to-end",
+      "name": "Combina escritura, lectura y parche en varios turnos",
+      "stdin": "printf 'from greet import hello\\n\\nprint(hello())\\n' > app.py\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_1\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"app.py\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_2\",\"type\":\"function\",\"function\":{\"name\":\"write_file\",\"arguments\":\"{\\\"path\\\":\\\"greet.py\\\",\\\"content\\\":\\\"def hello(name='world'):\\\\n    return f'Hello, {name}!'\\\\n\\\"}\"}},{\"id\":\"call_3\",\"type\":\"function\",\"function\":{\"name\":\"patch_file\",\"arguments\":\"{\\\"path\\\":\\\"app.py\\\",\\\"old_str\\\":\\\"print(hello())\\\",\\\"new_str\\\":\\\"print(hello('Shipcode'))\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Created greet.py and updated app.py.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Make app.py greet Shipcode\"\ncat greet.py app.py\nmodel-requests\n",
       "expect": {
-        "stdout_equals": "{\"final_message\":\"El script imprime un saludo.\",\"status\":\"completed\",\"steps\":2,\"workspace\":{\"main.py\":\"print('hello world')\\n\"}}\n",
+        "stdout_equals": "Created greet.py and updated app.py.\ndef hello(name='world'):\n    return f'Hello, {name}!'\nfrom greet import hello\n\nprint(hello('Shipcode'))\nrequest 1: POST /api/v1/chat/completions\n  authorization: (none)\n  content-type: application/json\n  model: \"openai/gpt-4o-mini\"\nrequest 2: POST /api/v1/chat/completions\n  authorization: (none)\n  content-type: application/json\n  model: \"openai/gpt-4o-mini\"\nrequest 3: POST /api/v1/chat/completions\n  authorization: (none)\n  content-type: application/json\n  model: \"openai/gpt-4o-mini\"\n",
         "exit_code": 0
       }
     },
     {
-      "key": "agent-reads-patches-and-finishes",
-      "name": "Modelo lee, corrige bug con parche y finaliza",
-      "stdin": "{\"op\": \"run_agent\", \"task\": \"Corrige la suma en math.py\", \"max_steps\": 5, \"workspace\": {\"math.py\": \"def add(a, b):\\n    return a - b\\n\"}, \"model_turns\": [{\"thought\": \"Leo math.py para ver el error.\", \"action\": {\"tool\": \"read_file\", \"args\": {\"path\": \"math.py\"}}}, {\"thought\": \"Parcheo la resta por suma.\", \"action\": {\"tool\": \"patch_file\", \"args\": {\"path\": \"math.py\", \"old_str\": \"return a - b\", \"new_str\": \"return a + b\"}}}, {\"thought\": \"El cambio est\\u00e1 aplicado.\", \"action\": {\"tool\": \"finish\", \"args\": {\"message\": \"Bug corregido exitosamente.\"}}}]}\n",
+      "key": "stops-at-step-limit",
+      "name": "Se detiene al alcanzar AGENT_MAX_STEPS sin respuesta final",
+      "stdin": "model-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_1\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"plan.txt\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_2\",\"type\":\"function\",\"function\":{\"name\":\"write_file\",\"arguments\":\"{\\\"path\\\":\\\"plan.txt\\\",\\\"content\\\":\\\"step 2\\\\n\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"never requested\"},\"finish_reason\":\"stop\"}]}\nJSON\nAGENT_MAX_STEPS=2 agent \"Keep working\" || echo \"exit=$?\"\ncat plan.txt\nmodel-requests messages 3\n",
       "expect": {
-        "stdout_equals": "{\"final_message\":\"Bug corregido exitosamente.\",\"status\":\"completed\",\"steps\":3,\"workspace\":{\"math.py\":\"def add(a, b):\\n    return a + b\\n\"}}\n",
+        "stdout_equals": "exit=1\nstep 2\nrequest 3: not received\n",
+        "stderr_contains": "step limit reached (2)",
         "exit_code": 0
       }
     },
     {
-      "key": "agent-creates-file-and-finishes",
-      "name": "Modelo crea nuevo archivo y finaliza",
-      "stdin": "{\"op\": \"run_agent\", \"task\": \"Crea archivo README\", \"max_steps\": 5, \"workspace\": {}, \"model_turns\": [{\"thought\": \"Escribo el README.md.\", \"action\": {\"tool\": \"write_file\", \"args\": {\"path\": \"README.md\", \"content\": \"# Proyecto\\nAgente de prueba\\n\"}}}, {\"thought\": \"Tarea terminada.\", \"action\": {\"tool\": \"finish\", \"args\": {\"message\": \"README creado.\"}}}]}\n",
+      "key": "default-step-limit-is-ten",
+      "name": "Sin AGENT_MAX_STEPS se detiene tras 10 peticiones",
+      "stdin": "printf 'first line\\nsecond line\\nthird line\\n' > notes.txt\ncat > \"$HOME/reply.json\" <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_loop\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"notes.txt\\\",\\\"end_line\\\":1}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\ni=1\nwhile [ \"$i\" -le 11 ]; do\n  model-reply < \"$HOME/reply.json\"\n  i=$((i + 1))\ndone\nagent \"Loop forever\" || echo \"exit=$?\"\nmodel-requests messages 10 | head -n 1\nmodel-requests messages 11\n",
       "expect": {
-        "stdout_equals": "{\"final_message\":\"README creado.\",\"status\":\"completed\",\"steps\":2,\"workspace\":{\"README.md\":\"# Proyecto\\nAgente de prueba\\n\"}}\n",
+        "stdout_equals": "exit=1\nrequest 10: 20 messages\nrequest 11: not received\n",
+        "stderr_contains": "step limit reached (10)",
         "exit_code": 0
       }
     },
     {
-      "key": "agent-recovers-from-failed-tool",
-      "name": "Modelo se recupera de un parche erróneo",
-      "stdin": "{\"op\": \"run_agent\", \"task\": \"Actualiza versi\\u00f3n en version.txt\", \"max_steps\": 5, \"workspace\": {\"version.txt\": \"v1.0.0\\n\"}, \"model_turns\": [{\"thought\": \"Intento parchear con string incorrecto.\", \"action\": {\"tool\": \"patch_file\", \"args\": {\"path\": \"version.txt\", \"old_str\": \"v0.9.0\", \"new_str\": \"v1.1.0\"}}}, {\"thought\": \"El parche fall\\u00f3, ahora uso el string correcto.\", \"action\": {\"tool\": \"patch_file\", \"args\": {\"path\": \"version.txt\", \"old_str\": \"v1.0.0\", \"new_str\": \"v1.1.0\"}}}, {\"thought\": \"Listo.\", \"action\": {\"tool\": \"finish\", \"args\": {\"message\": \"Versi\\u00f3n actualizada.\"}}}]}\n",
+      "key": "answers-within-limit-of-one",
+      "name": "Con AGENT_MAX_STEPS=1 acepta una respuesta directa",
+      "stdin": "model-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Direct answer.\"},\"finish_reason\":\"stop\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_1\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"notes.txt\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nAGENT_MAX_STEPS=1 agent \"Answer directly\"\nAGENT_MAX_STEPS=1 agent \"Use a tool\" || echo \"exit=$?\"\n",
       "expect": {
-        "stdout_equals": "{\"final_message\":\"Versión actualizada.\",\"status\":\"completed\",\"steps\":3,\"workspace\":{\"version.txt\":\"v1.1.0\\n\"}}\n",
+        "stdout_equals": "Direct answer.\nexit=1\n",
+        "stderr_contains": "step limit reached (1)",
         "exit_code": 0
       }
     },
     {
-      "key": "agent-exceeds-max-steps",
-      "name": "Se detiene al alcanzar el límite de pasos sin terminar",
-      "stdin": "{\"op\": \"run_agent\", \"task\": \"Bucle infinito de lectura\", \"max_steps\": 2, \"workspace\": {\"file.txt\": \"data\\n\"}, \"model_turns\": [{\"thought\": \"Paso 1\", \"action\": {\"tool\": \"read_file\", \"args\": {\"path\": \"file.txt\"}}}, {\"thought\": \"Paso 2\", \"action\": {\"tool\": \"read_file\", \"args\": {\"path\": \"file.txt\"}}}, {\"thought\": \"Paso 3\", \"action\": {\"tool\": \"finish\", \"args\": {\"message\": \"Tarde\"}}}]}\n",
+      "key": "rejects-invalid-step-limit",
+      "name": "Rechaza AGENT_MAX_STEPS no positivo sin llamar al modelo",
+      "stdin": "model-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nAGENT_MAX_STEPS=0 agent \"Say done\" || echo \"exit=$?\"\nAGENT_MAX_STEPS=three agent \"Say done\" || echo \"exit=$?\"\nAGENT_MAX_STEPS=-1 agent \"Say done\" || echo \"exit=$?\"\nmodel-requests\n",
       "expect": {
-        "stdout_equals": "{\"final_message\":\"Maximum steps reached\",\"status\":\"max_steps_exceeded\",\"steps\":2,\"workspace\":{\"file.txt\":\"data\\n\"}}\n",
+        "stdout_equals": "exit=2\nexit=2\nexit=2\nno requests\n",
+        "stderr_contains": "AGENT_MAX_STEPS",
         "exit_code": 0
       }
     },
     {
-      "key": "reject-missing-task",
-      "name": "Rechaza si falta la descripción de la tarea",
-      "stdin": "{\"op\": \"run_agent\", \"task\": \"\", \"max_steps\": 3, \"workspace\": {}, \"model_turns\": []}\n",
+      "key": "keeps-changes-after-http-error",
+      "name": "Un error HTTP a mitad del ciclo termina con 1 y conserva los cambios",
+      "stdin": "model-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_1\",\"type\":\"function\",\"function\":{\"name\":\"write_file\",\"arguments\":\"{\\\"path\\\":\\\"draft.md\\\",\\\"content\\\":\\\"# Draft\\\\n\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply 429 <<'JSON'\n{\"error\":{\"code\":429,\"message\":\"Rate limit exceeded\"}}\nJSON\nagent \"Write a draft\" || echo \"exit=$?\"\ncat draft.md\nmodel-requests messages 2\n",
       "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "reject-unknown-op",
-      "name": "Rechaza operación distinta a run_agent",
-      "stdin": "{\"op\": \"run_loop\", \"task\": \"test\", \"max_steps\": 3, \"workspace\": {}, \"model_turns\": []}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "reject-malformed-json",
-      "name": "Rechaza JSON mal formado",
-      "stdin": "{\"op\": \"run_agent\", \n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "exit=1\n# Draft\nrequest 2: 4 messages\n  {\"role\":\"system\",\"content\":\"You are a coding agent. Use the tools to read and edit files in the workspace (the current directory). When you are done, reply with a short summary.\"}\n  {\"role\":\"user\",\"content\":\"Write a draft\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_1\",\"type\":\"function\",\"function\":{\"name\":\"write_file\",\"arguments\":\"{\\\"path\\\":\\\"draft.md\\\",\\\"content\\\":\\\"# Draft\\\\n\\\"}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"call_1\",\"content\":\"File written: draft.md\"}\n",
+        "stderr_contains": "HTTP 429",
+        "exit_code": 0
       }
     }
   ]

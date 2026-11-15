@@ -1,0 +1,7 @@
+{
+  "open-file": {
+    "go": "https://pkg.go.dev/os#Open",
+    "python": "https://docs.python.org/3/library/functions.html#open",
+    "zig": "https://ziglang.org/documentation/0.15.2/std/#std.fs.Dir.openFile"
+  }
+}

@@ -1,4 +1,4 @@
 {
   "title": "Talking to a peer",
-  "description": "Handshake, protocol messages, and downloading one verified piece."
+  "description": "The TCP handshake, length-prefixed messages, choke and availability state, and one verified piece downloaded in blocks."
 }

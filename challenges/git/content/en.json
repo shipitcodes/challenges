@@ -1,22 +1,23 @@
 {
   "title": "Build your own Git",
-  "summary": "Build your own Git from scratch. Store blobs, trees and commits to understand content-addressed objects and how version control works.",
+  "summary": "Build your own Git from scratch. Store blobs, trees and commits that real Git can read, then walk history and switch branches without losing work.",
   "overview": [
-    "Project in preparation: we are completing and verifying the implementation path and its tests. The capabilities below describe the project goal; starting the project is not enabled yet.",
-    "Git has a reputation for being complicated, but its data model fits on a whiteboard: four object types, a hash and a graph. Everything confusing lives in the interface, not underneath.",
-    "In this challenge you implement what's underneath. You'll create objects, write them compressed into .git/objects, build trees from the working directory, make commits and walk the history. Best of all: real Git will be able to read your repository."
+    "Git has a reputation for being complicated, but its data model fits on a whiteboard: a few object types, a hash and a graph. Everything confusing lives in the interface, not underneath.",
+    "In this challenge you build what's underneath as a real command-line program, mygit. You'll write zlib-compressed objects named by SHA-1 into .git/objects, snapshot directories as trees, chain commits into history, move branches and HEAD, and rewrite the working directory to any commit without destroying local changes.",
+    "Every test is a short shell scenario that runs your mygit in a temporary directory and compares its output byte for byte with what real Git produces. Some scenarios hand your program objects that real Git compressed, so you read Git's actual bytes, not only your own. And when you finish, real git log, cat-file and fsck open the repositories you create."
   ],
-  "whatYouBuild": "A Git implementation that is compatible at the format level: init, hash-object, cat-file, write-tree, commit-tree, log and checkout. It writes zlib-compressed objects identified by SHA-1, and produces repositories that official git opens without complaining.",
+  "whatYouBuild": "mygit, a command-line Git that is compatible at the format level: init, hash-object, cat-file, mktree, ls-tree, write-tree, commit-tree, update-ref, symbolic-ref, rev-parse, commit, log, restore and checkout. It writes loose objects with the same ids and bytes as Git, so real git log, cat-file and fsck --strict open its repositories. Deliberate limits: there is no staging area (commit snapshots the whole working directory), only regular files, executables and directories are tracked, and packfiles, tags, remotes and merge algorithms are out of scope.",
   "whatYouLearn": [
-    "What a content-addressed store is, and why that makes Git tamper-evident by design.",
-    "Git's four objects — blob, tree, commit, tag — and their exact binary format.",
-    "How history is a directed acyclic graph, and what a branch really is (a pointer).",
-    "How to read and write documented binary formats, with zlib compression in the middle."
+    "What a content-addressed store is, and why it makes Git history tamper-evident by design.",
+    "The exact byte format of blobs, trees and commits: headers, raw binary ids, Git's sort order, and the zlib framing around them.",
+    "How history is a directed acyclic graph, and what branches and HEAD really are: small files holding a pointer.",
+    "How to snapshot and restore a directory, and how checkout decides when switching would destroy work that is not saved in any commit."
   ],
-  "whyItMatters": "Stop memorising commands. Once you know a commit is an object pointing at a tree and its parents, a rebase, a cherry-pick or a reflog stop being scary: they're pointer moves over a graph you already hold in your head.",
+  "whyItMatters": "Stop memorising commands. Once you know a commit is an object pointing at a tree and its parents, and a branch is a 41-byte file, a rebase, a cherry-pick or a detached HEAD stop being scary: they're pointer moves over a graph you already hold in your head.",
   "prerequisites": [
-    "At least one previous challenge involving binary files or parsing.",
-    "Using Git daily as a user (commit, branch, merge).",
-    "Comfort handling bytes and hexadecimal in your language."
+    "Comfort with Go, Python or Rust: files, byte arrays, command-line arguments and environment variables.",
+    "Using Git daily as a user (commit, branch, checkout).",
+    "Handling bytes and hexadecimal; a previous challenge with a binary format or a parser helps.",
+    "Linux or macOS with a POSIX shell (sh) to run the test harness locally. Installing Git is optional, to compare your output with the real thing."
   ]
 }

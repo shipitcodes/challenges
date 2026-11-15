@@ -1,12 +1,10 @@
 {
-  "title": "Definición de herramientas en formato estándar OpenRouter / OpenAI",
-  "summary": "Implementa la generación de esquemas de herramientas en formato JSON Schema compatible con la API de llamadas a funciones de OpenRouter y OpenAI.",
+  "title": "Declarar herramientas con JSON Schema",
+  "summary": "Envía en cada petición el arreglo tools con los esquemas exactos de read_file, write_file y patch_file, para que el modelo sepa qué acciones puede pedirle a tu agente.",
   "testLabels": {
-    "schema-read-file": "Genera el esquema estándar de función para la herramienta read_file",
-    "schema-write-file": "Genera el esquema estándar de función para la herramienta write_file",
-    "schema-patch-file": "Genera el esquema estándar de función para la herramienta patch_file",
-    "reject-unknown-tool": "Rechaza la solicitud de esquemas para herramientas no registradas",
-    "reject-unknown-op": "Rechaza operaciones distintas a tool_schema",
-    "reject-malformed-json": "Rechaza entradas con JSON mal formado"
+    "declares-three-tools": "Declara read_file, write_file y patch_file en ese orden",
+    "read-file-schema": "Envía el esquema exacto de read_file",
+    "write-file-schema": "Envía el esquema exacto de write_file",
+    "patch-file-schema": "Envía el esquema exacto de patch_file"
   }
 }

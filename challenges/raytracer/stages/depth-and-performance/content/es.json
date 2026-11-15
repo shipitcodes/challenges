@@ -1,27 +1,14 @@
 {
-  "title": "Profundidad y rendimiento",
-  "summary": "Añade apertura, límite de rebotes y métricas.",
+  "title": "Profundidad de campo y rendimiento",
+  "summary": "Añade una cámara de lente delgada con apertura y distancia de enfoque, y renderiza a tiempo las escenas finales pesadas.",
   "testLabels": {
-    "capability-contract": "Valida profundidad y rendimiento",
-    "case-02": "Valida Profundidad y rendimiento con fixture mínimo",
-    "case-03": "Valida Profundidad y rendimiento con fixture vacío",
-    "case-04": "Valida Profundidad y rendimiento con fixture por defecto",
-    "case-05": "Valida Profundidad y rendimiento con fixture de valores límite",
-    "case-06": "Valida Profundidad y rendimiento con fixture compuesto",
-    "case-07": "Valida Profundidad y rendimiento con fixture anidado",
-    "case-08": "Valida Profundidad y rendimiento con fixture secuencial",
-    "case-09": "Valida Profundidad y rendimiento con fixture de concurrencia y orden",
-    "case-10": "Valida Profundidad y rendimiento con fixture de resiliencia",
-    "case-11": "Valida Profundidad y rendimiento con fixture de gran volumen",
-    "case-12": "Valida Profundidad y rendimiento con fixture unicode e internacionalización",
-    "case-13": "Valida Profundidad y rendimiento con fixture de límite inferior",
-    "case-14": "Valida Profundidad y rendimiento con fixture de límite superior",
-    "case-15": "Valida Profundidad y rendimiento con fixture de idempotencia",
-    "case-16": "Valida Profundidad y rendimiento con fixture en aislamiento",
-    "case-17": "Valida Profundidad y rendimiento con fixture de calentamiento",
-    "case-18": "Valida Profundidad y rendimiento con fixture de cierre y limpieza",
-    "case-19": "Rechaza JSON malformado en Profundidad y rendimiento",
-    "case-20": "Rechaza operación desconocida en Profundidad y rendimiento",
-    "case-21": "Rechaza solicitud sin fixture en Profundidad y rendimiento"
+    "focus-distance-scales-rays": "Coloca el viewport a la distancia de enfoque",
+    "lens-with-single-sample": "Muestrea la lente aunque haya una sola muestra por píxel",
+    "focus-on-near-sphere": "Mantiene nítida la esfera cercana y desenfoca las lejanas",
+    "focus-on-far-sphere": "Mueve el enfoque a la esfera lejana",
+    "final-showcase-scene": "Renderiza la escena final con todas las funciones activas",
+    "many-spheres-performance": "Renderiza una escena con 124 esferas dentro del límite de tiempo",
+    "rejects-negative-lens-radius": "Rechaza un radio de lente negativo",
+    "rejects-zero-focus-distance": "Rechaza una distancia de enfoque igual a cero"
   }
 }

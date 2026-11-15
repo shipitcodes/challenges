@@ -1,9 +1,19 @@
 {
   "title": "Crea el almacén vectorial",
-  "summary": "Inserta, reemplaza y elimina vectores con dimensionalidad consistente.",
+  "summary": "Procesa una sesión de comandos JSON Lines: inserta, reemplaza, lee y elimina vectores enteros con dimensión fija y errores por línea.",
   "testLabels": {
-    "upsert-vectors": "Inserta y reemplaza vectores",
-    "delete-vector": "Elimina un vector existente",
-    "dimension-error": "Rechaza dimensiones incompatibles"
+    "insert-and-read": "Inserta vectores, los lee con get y reporta stats",
+    "replace-existing-id": "Reemplaza el vector de un id existente",
+    "delete-vector": "Elimina un vector y deja de encontrarlo",
+    "delete-missing-id": "Reporta not found al borrar un id inexistente",
+    "empty-store": "Reporta un almacén vacío sin dimensión",
+    "dimension-mismatch": "Rechaza vectores de otra dimensión sin cambiar el estado",
+    "dimension-is-permanent": "Conserva la dimensión aunque el almacén quede vacío",
+    "integer-valued-numbers": "Acepta números JSON con valor entero y los imprime como enteros",
+    "invalid-vector": "Rechaza componentes inválidos sin fijar la dimensión",
+    "invalid-id": "Valida el formato de los identificadores",
+    "invalid-metadata": "Exige metadatos con valores de texto",
+    "malformed-lines-continue": "Reporta líneas mal formadas y sigue procesando",
+    "validation-order": "Valida los campos en el orden documentado"
   }
 }

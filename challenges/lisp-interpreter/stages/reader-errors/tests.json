@@ -1,194 +1,115 @@
 {
   "format_version": 1,
-  "timeout_ms": 2000,
+  "timeout_ms": 5000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Reader errors representative case",
-      "stdin": "{\"op\":\"read\",\"source\":\"(+ 1 2\"}\n",
+      "key": "unclosed-list",
+      "name": "unclosed list reports its opening parenthesis",
+      "stdin": ";; mode: ast\n(+ 1 2\n",
       "expect": {
-        "stdout_equals": "{\"error\":\"unexpected-eof\"}\n",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "syntax error at 2:1: unclosed parenthesis\n",
+        "exit_code": 2
       }
     },
     {
-      "key": "case-02",
-      "name": "error de fin de archivo con lista anidada incompleta",
-      "stdin": "{\"op\":\"read\",\"source\":\"(+ 1 (* 2 3)\"}\n",
+      "key": "unclosed-outer-list",
+      "name": "an inner list closes but the outer one does not",
+      "stdin": ";; mode: ast\n(define (f x)\n  (* x x)\n",
       "expect": {
-        "stdout_equals": "{\"error\":\"unexpected-eof\"}\n",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "syntax error at 2:1: unclosed parenthesis\n",
+        "exit_code": 2
       }
     },
     {
-      "key": "case-03",
-      "name": "error de fin de archivo con solo apertura",
-      "stdin": "{\"op\":\"read\",\"source\":\"(\"}\n",
+      "key": "unclosed-innermost-list",
+      "name": "the innermost open list is reported",
+      "stdin": ";; mode: ast\n(a (b\n",
       "expect": {
-        "stdout_equals": "{\"error\":\"unexpected-eof\"}\n",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "syntax error at 2:4: unclosed parenthesis\n",
+        "exit_code": 2
       }
     },
     {
-      "key": "case-04",
-      "name": "error de fin de archivo con múltiples aperturas",
-      "stdin": "{\"op\":\"read\",\"source\":\"(((\"}\n",
+      "key": "unexpected-close-top-level",
+      "name": "a lone closing parenthesis",
+      "stdin": ";; mode: ast\n)\n",
       "expect": {
-        "stdout_equals": "{\"error\":\"unexpected-eof\"}\n",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "syntax error at 2:1: unexpected closing parenthesis\n",
+        "exit_code": 2
       }
     },
     {
-      "key": "case-05",
-      "name": "error de cierre inesperado con paréntesis extra",
-      "stdin": "{\"op\":\"read\",\"source\":\"(+ 1 2))\"}\n",
+      "key": "extra-close-after-form",
+      "name": "an extra closing parenthesis after a complete form",
+      "stdin": ";; mode: ast\n(+ 1 2))\n",
       "expect": {
-        "stdout_equals": "{\"error\":\"unexpected-close\"}\n",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "syntax error at 2:8: unexpected closing parenthesis\n",
+        "exit_code": 2
       }
     },
     {
-      "key": "case-06",
-      "name": "error de cierre inesperado solitario",
-      "stdin": "{\"op\":\"read\",\"source\":\")\"}\n",
+      "key": "close-right-after-quote",
+      "name": "a quote followed by ) is an unexpected close",
+      "stdin": ";; mode: ast\n'(a ')\n",
       "expect": {
-        "stdout_equals": "{\"error\":\"unexpected-close\"}\n",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "syntax error at 2:6: unexpected closing parenthesis\n",
+        "exit_code": 2
       }
     },
     {
-      "key": "case-07",
-      "name": "error de cierre antes de apertura",
-      "stdin": "{\"op\":\"read\",\"source\":\") (\"}\n",
+      "key": "quote-at-end-of-input",
+      "name": "a trailing quote has no datum",
+      "stdin": ";; mode: ast\n(list 'a) '\n",
       "expect": {
-        "stdout_equals": "{\"error\":\"unexpected-close\"}\n",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "syntax error at 2:11: missing datum after quote\n",
+        "exit_code": 2
       }
     },
     {
-      "key": "case-08",
-      "name": "error de contenido tras expresión completa",
-      "stdin": "{\"op\":\"read\",\"source\":\"(+ 1 2) 3\"}\n",
+      "key": "splice-at-end-of-input",
+      "name": "a trailing ,@ inside an open list is the innermost problem",
+      "stdin": ";; mode: ast\n`(a ,@\n",
       "expect": {
-        "stdout_equals": "{\"error\":\"unexpected-trailing\"}\n",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "syntax error at 2:5: missing datum after unquote-splicing\n",
+        "exit_code": 2
       }
     },
     {
-      "key": "case-09",
-      "name": "error de dos expresiones completas",
-      "stdin": "{\"op\":\"read\",\"source\":\"(a) (b)\"}\n",
+      "key": "lexical-errors-come-first",
+      "name": "lexical errors win over earlier structural errors",
+      "stdin": ";; mode: ast\n) \"abc\n",
       "expect": {
-        "stdout_equals": "{\"error\":\"unexpected-trailing\"}\n",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "syntax error at 2:3: unterminated string\n",
+        "exit_code": 2
       }
     },
     {
-      "key": "case-10",
-      "name": "error de fin de archivo en cadena abierta",
-      "stdin": "{\"op\":\"read\",\"source\":\"\\\"unclosed\"}\n",
+      "key": "valid-forms-are-not-dumped",
+      "name": "no partial output when a later form is broken",
+      "stdin": ";; mode: ast\n(a)\n(b))\n",
       "expect": {
-        "stdout_equals": "{\"error\":\"unexpected-eof\"}\n",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "syntax error at 3:4: unexpected closing parenthesis\n",
+        "exit_code": 2
       }
     },
     {
-      "key": "case-11",
-      "name": "error de fin de archivo en lambda incompleto",
-      "stdin": "{\"op\":\"read\",\"source\":\"(lambda (x) x\"}\n",
+      "key": "positions-after-comment-lines",
+      "name": "line numbers count comment lines",
+      "stdin": ";; mode: ast\n; first\n; second\n   )\n",
       "expect": {
-        "stdout_equals": "{\"error\":\"unexpected-eof\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "error de fin de archivo en define incompleto",
-      "stdin": "{\"op\":\"read\",\"source\":\"(define foo\"}\n",
-      "expect": {
-        "stdout_equals": "{\"error\":\"unexpected-eof\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "error de cierre extra tras número",
-      "stdin": "{\"op\":\"read\",\"source\":\"42)\"}\n",
-      "expect": {
-        "stdout_equals": "{\"error\":\"unexpected-close\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "error de trailing tras átomo",
-      "stdin": "{\"op\":\"read\",\"source\":\"42 43\"}\n",
-      "expect": {
-        "stdout_equals": "{\"error\":\"unexpected-trailing\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "error de fin de archivo con quote sin expresión",
-      "stdin": "{\"op\":\"read\",\"source\":\"'\"}\n",
-      "expect": {
-        "stdout_equals": "{\"error\":\"unexpected-eof\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "error de cierre extra tras dos listas",
-      "stdin": "{\"op\":\"read\",\"source\":\"())\"}\n",
-      "expect": {
-        "stdout_equals": "{\"error\":\"unexpected-close\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "error de trailing tras lista vacía",
-      "stdin": "{\"op\":\"read\",\"source\":\"() extra\"}\n",
-      "expect": {
-        "stdout_equals": "{\"error\":\"unexpected-trailing\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "error de fin de archivo en if incompleto",
-      "stdin": "{\"op\":\"read\",\"source\":\"(if (> 1 0) 1\"}\n",
-      "expect": {
-        "stdout_equals": "{\"error\":\"unexpected-eof\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza op incorrecto",
-      "stdin": "{\"op\":\"parse\",\"source\":\"()\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza falta de source",
-      "stdin": "{\"op\":\"read\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"read\",",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "",
+        "stderr_contains": "syntax error at 4:4: unexpected closing parenthesis\n",
+        "exit_code": 2
       }
     }
   ]

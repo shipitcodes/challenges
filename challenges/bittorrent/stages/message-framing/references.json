@@ -1,0 +1,7 @@
+{
+  "big-endian": {
+    "go": "https://pkg.go.dev/encoding/binary#ByteOrder",
+    "python": "https://docs.python.org/3/library/stdtypes.html#int.from_bytes",
+    "java": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/ByteBuffer.html"
+  }
+}

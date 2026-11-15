@@ -1,4 +1,4 @@
 {
   "title": "Speaking TCP",
-  "description": "Open a socket, accept a connection and return a hand-written 200."
+  "description": "Open a socket, serve clients one after another with exact HTTP bytes, and choose the response from the request line."
 }

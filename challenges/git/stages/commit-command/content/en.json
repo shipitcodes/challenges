@@ -1,27 +1,14 @@
 {
   "title": "Commit command",
-  "summary": "Implement commit command as one cumulative capability of the project.",
+  "summary": "Combine write-tree, commit-tree and the branch update into mygit commit -m.",
   "testLabels": {
-    "capability-contract": "Validates commit command",
-    "case-02": "Validates Commit command with minimal fixture",
-    "case-03": "Validates Commit command with empty fixture",
-    "case-04": "Validates Commit command with default fixture",
-    "case-05": "Validates Commit command with boundary fixture",
-    "case-06": "Validates Commit command with composite fixture",
-    "case-07": "Validates Commit command with nested fixture",
-    "case-08": "Validates Commit command with sequential fixture",
-    "case-09": "Validates Commit command with concurrency and ordering fixture",
-    "case-10": "Validates Commit command with resilience fixture",
-    "case-11": "Validates Commit command with large payload fixture",
-    "case-12": "Validates Commit command with unicode fixture",
-    "case-13": "Validates Commit command with lower bound fixture",
-    "case-14": "Validates Commit command with upper bound fixture",
-    "case-15": "Validates Commit command with idempotent fixture",
-    "case-16": "Validates Commit command with isolated fixture",
-    "case-17": "Validates Commit command with warmup fixture",
-    "case-18": "Validates Commit command with teardown fixture",
-    "case-19": "Rejects malformed JSON in Commit command",
-    "case-20": "Rejects unknown operation in Commit command",
-    "case-21": "Rejects request without fixture in Commit command"
+    "first-commit": "commit -m snapshots the files, prints [main (root-commit) <7 hex>] and creates refs/heads/main",
+    "second-commit-links-parent": "The next commit uses the current branch commit as parent and moves the branch",
+    "snapshots-whole-worktree": "Without a staging area, each commit records the whole working directory: added, changed and deleted files",
+    "commits-on-current-branch": "commit updates the branch HEAD points to and prints its short name",
+    "detached-head-commit": "With a detached HEAD the new id goes into HEAD itself and no branch moves",
+    "nothing-to-commit": "Committing an unchanged tree fails with exit code 1 and leaves the branch alone",
+    "empty-worktree-nothing-to-commit": "A first commit of an empty working directory fails with exit code 1",
+    "message-is-required": "commit without -m fails with exit code 1"
   }
 }

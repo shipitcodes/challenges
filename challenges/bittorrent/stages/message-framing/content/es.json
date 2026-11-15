@@ -1,27 +1,14 @@
 {
-  "title": "Framing de mensajes",
-  "summary": "Lee prefijos de longitud, keep-alive e identificadores aun cuando llegan fragmentados.",
+  "title": "Mensajes del protocolo",
+  "summary": "Separa mensajes con prefijo de longitud aunque lleguen partidos o juntos, y descarga una pieza de un bloque.",
   "testLabels": {
-    "representative-case": "Prueba representativa de encuadre de mensajes",
-    "case-02": "Ensamblado de tramas con prefijo de 4 bytes, mensaje keep-alive e ID con payload",
-    "case-03": "Ensamblado de tramas con prefijo de 4 bytes, mensaje keep-alive e ID con payload",
-    "case-04": "Ensamblado de tramas con prefijo de 4 bytes, mensaje keep-alive e ID con payload",
-    "case-05": "Ensamblado de tramas con prefijo de 4 bytes, mensaje keep-alive e ID con payload",
-    "case-06": "Ensamblado de tramas con prefijo de 4 bytes, mensaje keep-alive e ID con payload",
-    "case-07": "Ensamblado de tramas con prefijo de 4 bytes, mensaje keep-alive e ID con payload",
-    "case-08": "Ensamblado de tramas con prefijo de 4 bytes, mensaje keep-alive e ID con payload",
-    "case-09": "Ensamblado de tramas con prefijo de 4 bytes, mensaje keep-alive e ID con payload",
-    "case-10": "Ensamblado de tramas con prefijo de 4 bytes, mensaje keep-alive e ID con payload",
-    "case-11": "Ensamblado de tramas con prefijo de 4 bytes, mensaje keep-alive e ID con payload",
-    "case-12": "Ensamblado de tramas con prefijo de 4 bytes, mensaje keep-alive e ID con payload",
-    "case-13": "Ensamblado de tramas con prefijo de 4 bytes, mensaje keep-alive e ID con payload",
-    "case-14": "Ensamblado de tramas con prefijo de 4 bytes, mensaje keep-alive e ID con payload",
-    "case-15": "Ensamblado de tramas con prefijo de 4 bytes, mensaje keep-alive e ID con payload",
-    "case-16": "Ensamblado de tramas con prefijo de 4 bytes, mensaje keep-alive e ID con payload",
-    "case-17": "Ensamblado de tramas con prefijo de 4 bytes, mensaje keep-alive e ID con payload",
-    "case-18": "Ensamblado de tramas con prefijo de 4 bytes, mensaje keep-alive e ID con payload",
-    "case-19": "Rechaza solicitud sin chunksHex",
-    "case-20": "Rechaza chunksHex no array",
-    "case-21": "Rechaza sintaxis rota"
+    "single-block-piece": "Descarga una pieza de un solo bloque",
+    "last-piece-shorter": "Pide solo los bytes de la última pieza",
+    "ignores-keep-alives-and-unknown-messages": "Ignora keep-alives y mensajes que no usa",
+    "messages-split-across-reads": "Reensambla mensajes partidos en cualquier byte",
+    "several-messages-in-one-read": "Procesa varios mensajes que llegan juntos",
+    "early-unchoke": "Envía interested aunque el unchoke llegue antes",
+    "peer-closes-before-piece": "Falla sin escribir si el par se va",
+    "invalid-piece-index": "Rechaza un índice de pieza que no existe sin conectarse"
   }
 }

@@ -1,193 +1,143 @@
 {
   "format_version": 1,
-  "timeout_ms": 2000,
+  "timeout_ms": 5000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Special forms representative case",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define x 4) (if (> x 3) x 0))\"}\n",
+      "key": "if-picks-one-branch",
+      "name": "if evaluates the consequent or the alternative",
+      "stdin": "(if (< 1 2) \"yes\" \"no\")\n(if #f 1 2)\n",
       "expect": {
-        "stdout_equals": "{\"value\":4}\n",
+        "stdout_equals": "\"yes\"\n2\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "definición de variable y lectura",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define a 10) a)\"}\n",
+      "key": "only-false-is-false",
+      "name": "0, empty list and empty string are true",
+      "stdin": "(if 0 'true 'false)\n(if '() 'true 'false)\n(if \"\" 'true 'false)\n(not 0)\n(not #f)\n",
       "expect": {
-        "stdout_equals": "{\"value\":10}\n",
+        "stdout_equals": "true\ntrue\ntrue\n#f\n#t\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "múltiples definiciones en un bloque begin",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define a 10) (define b 20) (+ a b))\"}\n",
+      "key": "untaken-branch-not-evaluated",
+      "name": "the other branch is never evaluated",
+      "stdin": "(if #t 1 (car '()))\n(if #f (car '()) 2)\n",
       "expect": {
-        "stdout_equals": "{\"value\":30}\n",
+        "stdout_equals": "1\n2\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "condicional if tomando rama then",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(if #t 100 200)\"}\n",
+      "key": "display-versus-print",
+      "name": "display writes raw text; top-level printing escapes",
+      "stdin": "(display \"a\\\"b\")\n(newline)\n\"a\\\"b\"\n(display '(\"x\" y 1))\n(newline)\n(display 42)\n",
       "expect": {
-        "stdout_equals": "{\"value\":100}\n",
+        "stdout_equals": "a\"b\n\"a\\\"b\"\n(x y 1)\n42",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "condicional if tomando rama else",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(if #f 100 200)\"}\n",
+      "key": "begin-sequences-and-returns-last",
+      "name": "begin evaluates in order and returns the last value",
+      "stdin": "(begin (display \"1 \") (display \"2 \") 3)\n",
       "expect": {
-        "stdout_equals": "{\"value\":200}\n",
+        "stdout_equals": "1 2 3\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "condicional if con comparación menor que",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(if (< 5 10) 1 0)\"}\n",
+      "key": "cond-takes-first-true-clause",
+      "name": "cond runs the first clause whose test is true",
+      "stdin": "(define x 5)\n(cond ((< x 0) 'negative) ((= x 0) 'zero) (else 'positive))\n(cond ((> x 3) (display \"big \") 'done))\n",
       "expect": {
-        "stdout_equals": "{\"value\":1}\n",
+        "stdout_equals": "positive\nbig done\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "condicional if con comparación igual",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(if (= 7 7) 42 -1)\"}\n",
+      "key": "cond-without-match-is-void",
+      "name": "no matching clause gives void, printed only inside data",
+      "stdin": "(cond (#f 1))\n(list (cond (#f 1)) (define z 0))\n",
       "expect": {
-        "stdout_equals": "{\"value\":42}\n",
+        "stdout_equals": "(#<void> #<void>)\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "bloque begin devuelve el resultado de la última expresión",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin 1 2 3 4 5)\"}\n",
+      "key": "and-or-short-circuit",
+      "name": "and/or return the deciding value and stop early",
+      "stdin": "(and 1 2 3)\n(and 1 #f (car '()))\n(or #f 7 (car '()))\n(or #f #f)\n(and)\n(or)\n",
       "expect": {
-        "stdout_equals": "{\"value\":5}\n",
+        "stdout_equals": "3\n#f\n7\n#f\n#t\n#f\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "definición usando resultado de expresión aritmética",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define r (* 3 4)) (+ r 1))\"}\n",
+      "key": "set-updates-nearest-binding",
+      "name": "set! changes the innermost existing binding",
+      "stdin": "(define x 1)\n(let ((x 10)) (set! x 20) (display x) (newline))\nx\n(set! x 2)\nx\n",
       "expect": {
-        "stdout_equals": "{\"value\":13}\n",
+        "stdout_equals": "20\n1\n2\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "if anidado evaluando rama interna",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(if (> 10 5) (if (< 2 3) 99 0) -1)\"}\n",
+      "key": "set-unbound-is-error",
+      "name": "set! of an unbound symbol is an error",
+      "stdin": "(set! nope 1)\n",
       "expect": {
-        "stdout_equals": "{\"value\":99}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "redefinición de variable existente",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define x 1) (define x 2) x)\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":2}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "evaluación perezosa de ramas de if (cortocircuito)",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(if #t 42 (/ 1 0))\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":42}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "cortocircuito en rama else de if",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(if #f (/ 1 0) 99)\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":99}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "comparación mayor o igual >=",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(if (>= 5 5) 10 0)\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":10}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "comparación menor o igual <=",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(if (<= 5 4) 10 20)\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":20}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "bloque begin con un solo elemento",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin 42)\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":42}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "variable definida usada en la condición del if",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define cond #t) (if cond 1 2))\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":1}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "tres definiciones encadenadas",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define a 2) (define b (* a 3)) (define c (+ b 4)) c)\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":10}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza define sin valor",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(define x)\"}\n",
-      "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": "error: unbound symbol: nope\n",
         "exit_code": 1
       }
     },
     {
-      "key": "case-20",
-      "name": "rechaza if sin ramas",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(if #t)\"}\n",
+      "key": "equal-compares-structure",
+      "name": "equal? compares lists, strings and symbols structurally",
+      "stdin": "(equal? '(1 (a \"b\")) (list 1 (list 'a \"b\")))\n(equal? \"a\" 'a)\n(equal? 2 2)\n(equal? car car)\n",
       "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "#t\n#f\n#t\n#t\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "evaluation-order",
+      "name": "operator first, then operands left to right",
+      "stdin": "((begin (display \"f\") list) (begin (display \"a\") 1) (begin (display \"b\") 2))\n",
+      "expect": {
+        "stdout_equals": "fab(1 2)\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "not-a-procedure-after-operands",
+      "name": "operands are evaluated before the call fails",
+      "stdin": "(5 (display \"evaluated\"))\n",
+      "expect": {
+        "stdout_equals": "evaluated",
+        "stderr_contains": "error: not a procedure: 5\n",
         "exit_code": 1
       }
     },
     {
-      "key": "case-21",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"eval\",",
+      "key": "if-needs-both-branches",
+      "name": "if requires exactly three operands",
+      "stdin": "(if #t 1)\n",
       "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": "error: malformed if\n",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "shape-checked-before-evaluation",
+      "name": "a malformed cond fails before any clause runs",
+      "stdin": "(cond ((display \"evaluated?\") 1) oops)\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error: malformed cond\n",
         "exit_code": 1
       }
     }

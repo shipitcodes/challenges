@@ -1,0 +1,20 @@
+{
+  "spawn-process": {
+    "c": "https://man7.org/linux/man-pages/man2/fork.2.html",
+    "rust": "https://doc.rust-lang.org/std/process/struct.Command.html",
+    "go": "https://pkg.go.dev/syscall#ForkExec",
+    "zig": "https://ziglang.org/documentation/0.15.2/std/#std.posix.fork"
+  },
+  "exec-program": {
+    "c": "https://man7.org/linux/man-pages/man2/execve.2.html",
+    "rust": "https://doc.rust-lang.org/std/process/struct.Command.html#method.spawn",
+    "go": "https://pkg.go.dev/syscall#ForkExec",
+    "zig": "https://ziglang.org/documentation/0.15.2/std/#std.posix.execveZ"
+  },
+  "wait-child": {
+    "c": "https://man7.org/linux/man-pages/man2/waitpid.2.html",
+    "rust": "https://doc.rust-lang.org/std/process/struct.Child.html#method.wait",
+    "go": "https://pkg.go.dev/syscall#Wait4",
+    "zig": "https://ziglang.org/documentation/0.15.2/std/#std.posix.waitpid"
+  }
+}

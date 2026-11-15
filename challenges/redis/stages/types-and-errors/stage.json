@@ -1,7 +1,8 @@
 {
   "stableKey": "types-and-errors",
   "slug": "types-and-errors",
-  "position": 5,
+  "position": 7,
   "milestoneKey": "phase-02",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }

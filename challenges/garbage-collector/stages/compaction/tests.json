@@ -3,210 +3,93 @@
   "timeout_ms": 3000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Compaction representative case",
-      "stdin": "{\"op\":\"compact\",\"objects\":[{\"at\":0,\"size\":8,\"refs\":[24]},{\"at\":24,\"size\":8,\"refs\":[]}]}\n",
+      "key": "compaction-slides-survivors-to-start",
+      "name": "compact slides survivors to the start in address order",
+      "stdin": "heap 160\nnew r0 i\nnew r1 ii\nnew r2 i\nnew r3 ii\nnew r4 i\nmov r1 nil\nmov r3 nil\nroots\nwalk\ncompact\nwalk\nroots\n",
       "expect": {
-        "stdout_equals": "{\"objects\":[{\"at\":0,\"size\":8,\"refs\":[8]},{\"at\":8,\"size\":8,\"refs\":[]}],\"movedBytes\":8}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "roots: r0=@0 r2=@40 r4=@80\nwalk: used=96/160\n  @0 record 16 [0]\n  @16 record 24 [0, 0]\n  @40 record 16 [0]\n  @56 record 24 [0, 0]\n  @80 record 16 [0]\n  @96 free 64\ngc 1 compact manual: marked=3/48 freed=2/48 moved=2/32 used=48/160\nwalk: used=48/160\n  @0 record 16 [0]\n  @16 record 16 [0]\n  @32 record 16 [0]\n  @48 free 112\nroots: r0=@0 r2=@16 r4=@32\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "Compactación de 1 objetos del heap",
-      "stdin": "{\"op\":\"compact\",\"objects\":[[{\"at\":0,\"size\":8,\"refs\":[]}]]}\n",
+      "key": "references-follow-moved-objects",
+      "name": "Pointer fields are rewritten to the new addresses",
+      "stdin": "heap 256\nnew r0 pi\nnew r5 ii\nnew r1 pi\nstore r0.0 r1\nstore r0.1 1\nnew r5 ii\nnew r2 pi\nstore r1.0 r2\nstore r1.1 2\nstore r2.1 3\nmov r1 nil\nmov r2 nil\nmov r5 nil\nroots\nwalk\ncompact\nwalk\npeek @8\npeek @32\nmov r1 r0.0\nmov r2 r1.0\nprint r1\nprint r2\n",
       "expect": {
-        "stdout_equals": "{\"objects\":[{\"at\":0,\"refs\":[]}],\"movedBytes\":null}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "roots: r0=@0\nwalk: used=120/256\n  @0 record 24 [@48, 1]\n  @24 record 24 [0, 0]\n  @48 record 24 [@96, 2]\n  @72 record 24 [0, 0]\n  @96 record 24 [nil, 3]\n  @120 free 136\ngc 1 compact manual: marked=3/72 freed=2/48 moved=2/48 used=72/256\nwalk: used=72/256\n  @0 record 24 [@24, 1]\n  @24 record 24 [@48, 2]\n  @48 record 24 [nil, 3]\n  @72 free 184\n@8: 0000000000000018\n@32: 0000000000000030\nr1 = @24 record 24 [@48, 2]\nr2 = @48 record 24 [nil, 3]\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "Compactación de 1 objetos del heap",
-      "stdin": "{\"op\":\"compact\",\"objects\":[[{\"at\":16,\"size\":8,\"refs\":[]}]]}\n",
+      "key": "contents-survive-compaction",
+      "name": "Integers and strings keep their values after moving",
+      "stdin": "heap 256\nnew r7 iiii\nstr r0 compacted\nnew r6 ii\nnew r1 ii\nstore r1.0 -7\nstore r1.1 123456789\nmov r6 nil\nmov r7 nil\nprint r0\nprint r1\nroots\nwalk\ncompact\nprint r0\nprint r1\npeek @16\n",
       "expect": {
-        "stdout_equals": "{\"objects\":[{\"at\":0,\"refs\":[]}],\"movedBytes\":null}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "r0 = @40 string 24 \"compacted\"\nr1 = @88 record 24 [-7, 123456789]\nroots: r0=@40 r1=@88\nwalk: used=112/256\n  @0 record 40 [0, 0, 0, 0]\n  @40 string 24 \"compacted\"\n  @64 record 24 [0, 0]\n  @88 record 24 [-7, 123456789]\n  @112 free 144\ngc 1 compact manual: marked=2/48 freed=2/64 moved=2/48 used=48/256\nr0 = @0 string 24 \"compacted\"\nr1 = @24 record 24 [-7, 123456789]\n@16: 0000000000000064\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "Compactación de 1 objetos del heap",
-      "stdin": "{\"op\":\"compact\",\"objects\":[[{\"at\":0,\"size\":8,\"refs\":[]},{\"at\":8,\"size\":8,\"refs\":[]}]]}\n",
+      "key": "stack-and-registers-are-updated",
+      "name": "Register and stack references point to the moved objects",
+      "stdin": "heap 128\nnew r0 ii\nnew r1 i\npush r1\nnew r2 i\npush r2\nmov r0 nil\nmov r2 nil\nroots\nwalk\ncompact\nroots\npop r3\nprint r3\n",
       "expect": {
-        "stdout_equals": "{\"objects\":[{\"at\":0,\"refs\":[]}],\"movedBytes\":null}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "roots: r1=@24 s0=@24 s1=@40\nwalk: used=56/128\n  @0 record 24 [0, 0]\n  @24 record 16 [0]\n  @40 record 16 [0]\n  @56 free 72\ngc 1 compact manual: marked=2/32 freed=1/24 moved=2/32 used=32/128\nroots: r1=@0 s0=@0 s1=@16\nr3 = @16 record 16 [0]\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "Compactación de 1 objetos del heap",
-      "stdin": "{\"op\":\"compact\",\"objects\":[[{\"at\":0,\"size\":8,\"refs\":[]},{\"at\":16,\"size\":8,\"refs\":[]}]]}\n",
+      "key": "compact-heap-moves-nothing",
+      "name": "A full heap without holes moves nothing and keeps no free block",
+      "stdin": "heap 40\nnew r0 pi\nnew r1 i\nroots\nwalk\ncompact\nwalk\n",
       "expect": {
-        "stdout_equals": "{\"objects\":[{\"at\":0,\"refs\":[]}],\"movedBytes\":null}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "roots: r0=@0 r1=@24\nwalk: used=40/40\n  @0 record 24 [nil, 0]\n  @24 record 16 [0]\ngc 1 compact manual: marked=2/40 freed=0/0 moved=0/0 used=40/40\nwalk: used=40/40\n  @0 record 24 [nil, 0]\n  @24 record 16 [0]\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "Compactación de 1 objetos del heap",
-      "stdin": "{\"op\":\"compact\",\"objects\":[[{\"at\":8,\"size\":8,\"refs\":[]},{\"at\":24,\"size\":8,\"refs\":[]}]]}\n",
+      "key": "compaction-cures-fragmentation",
+      "name": "An allocation that fails from fragmentation fits after compact",
+      "stdin": "heap 96\nnew r0 i\nnew r1 i\nnew r2 i\nnew r3 i\nnew r4 i\nnew r5 i\nmov r0 nil\nmov r2 nil\nmov r4 nil\ngc\nfree\nroots\nwalk\ncompact\nfree\nnew r0 pi\nwalk\n",
       "expect": {
-        "stdout_equals": "{\"objects\":[{\"at\":0,\"refs\":[]}],\"movedBytes\":null}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "gc 1 full manual: marked=3/48 freed=3/48 used=48/96\nfree: blocks=3 bytes=48 largest=16 @0:16 @32:16 @64:16\nroots: r1=@16 r3=@48 r5=@80\nwalk: used=48/96\n  @0 free 16\n  @16 record 16 [0]\n  @32 free 16\n  @48 record 16 [0]\n  @64 free 16\n  @80 record 16 [0]\ngc 2 compact manual: marked=3/48 freed=0/0 moved=3/48 used=48/96\nfree: blocks=1 bytes=48 largest=48 @48:48\nwalk: used=72/96\n  @0 record 16 [0]\n  @16 record 16 [0]\n  @32 record 16 [0]\n  @48 record 24 [nil, 0]\n  @72 free 24\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "Compactación de 1 objetos del heap",
-      "stdin": "{\"op\":\"compact\",\"objects\":[[{\"at\":0,\"size\":16,\"refs\":[32]},{\"at\":32,\"size\":16,\"refs\":[0]}]]}\n",
+      "key": "cycles-survive-compaction",
+      "name": "A cycle that moves still points to itself",
+      "stdin": "heap 128\nnew r3 ii\nnew r0 p\nnew r1 p\nstore r0.0 r1\nstore r1.0 r0\nmov r1 nil\nmov r3 nil\nroots\nwalk\ncompact\nwalk\n",
       "expect": {
-        "stdout_equals": "{\"objects\":[{\"at\":0,\"refs\":[]}],\"movedBytes\":null}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "roots: r0=@24\nwalk: used=56/128\n  @0 record 24 [0, 0]\n  @24 record 16 [@40]\n  @40 record 16 [@24]\n  @56 free 72\ngc 1 compact manual: marked=2/32 freed=1/24 moved=2/32 used=32/128\nwalk: used=32/128\n  @0 record 16 [@16]\n  @16 record 16 [@0]\n  @32 free 96\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "Compactación de 1 objetos del heap",
-      "stdin": "{\"op\":\"compact\",\"objects\":[[{\"at\":16,\"size\":8,\"refs\":[32]},{\"at\":32,\"size\":8,\"refs\":[16]}]]}\n",
+      "key": "allocation-continues-after-compaction",
+      "name": "After compact new objects go to the single free block and later compactions repeat",
+      "stdin": "heap 128\nnew r0 i\nnew r1 ii\nnew r2 i\nmov r0 nil\nroots\nwalk\ncompact\nnew r3 i\nmov r1 nil\nroots\nwalk\ncompact\nwalk\nstats\n",
       "expect": {
-        "stdout_equals": "{\"objects\":[{\"at\":0,\"refs\":[]}],\"movedBytes\":null}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "roots: r1=@16 r2=@40\nwalk: used=56/128\n  @0 record 16 [0]\n  @16 record 24 [0, 0]\n  @40 record 16 [0]\n  @56 free 72\ngc 1 compact manual: marked=2/40 freed=1/16 moved=2/40 used=40/128\nroots: r2=@24 r3=@40\nwalk: used=56/128\n  @0 record 24 [0, 0]\n  @24 record 16 [0]\n  @40 record 16 [0]\n  @56 free 72\ngc 2 compact manual: marked=2/32 freed=1/24 moved=2/32 used=32/128\nwalk: used=32/128\n  @0 record 16 [0]\n  @16 record 16 [0]\n  @32 free 96\nstats: allocated=4/72 collections=2 marked=4/72 freed=2/40 used=32/128\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "Compactación de 1 objetos del heap",
-      "stdin": "{\"op\":\"compact\",\"objects\":[[{\"at\":0,\"size\":8,\"refs\":[8,16]},{\"at\":8,\"size\":8,\"refs\":[]},{\"at\":16,\"size\":8,\"refs\":[]}]]}\n",
+      "key": "garbage-only-compaction-empties-heap",
+      "name": "Compacting a heap with no live objects leaves it empty",
+      "stdin": "heap 64\nnew r0 i\nnew r1 i\nmov r0 nil\nmov r1 nil\nroots\nwalk\ncompact\nwalk\n",
       "expect": {
-        "stdout_equals": "{\"objects\":[{\"at\":0,\"refs\":[]}],\"movedBytes\":null}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "roots: none\nwalk: used=32/64\n  @0 record 16 [0]\n  @16 record 16 [0]\n  @32 free 32\ngc 1 compact manual: marked=0/0 freed=2/32 moved=0/0 used=0/64\nwalk: used=0/64\n  @0 free 64\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "Compactación de 1 objetos del heap",
-      "stdin": "{\"op\":\"compact\",\"objects\":[[{\"at\":0,\"size\":8,\"refs\":[16]},{\"at\":16,\"size\":8,\"refs\":[32]},{\"at\":32,\"size\":8,\"refs\":[]}]]}\n",
+      "key": "generational-compaction-keeps-remembered-set",
+      "name": "In generational mode compact updates the remembered set and ages survivors",
+      "stdin": "heap 256 promote=2\nnew r5 iiii\nnew r0 p\nminor\nminor\nnew r1 ii\nstore r1.0 8\nstore r0.0 r1\nmov r1 nil\nmov r5 nil\nroots\nremembered\nwalk\ncompact\nwalk\nremembered\nmov r2 r0.0\nprint r2\n",
       "expect": {
-        "stdout_equals": "{\"objects\":[{\"at\":0,\"refs\":[]}],\"movedBytes\":null}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "gc 1 minor manual: marked=2/56 freed=0/0 promoted=0 used=56/256\ngc 2 minor manual: marked=2/56 freed=0/0 promoted=2 used=56/256\nroots: r0=@40\nremembered: @40\nwalk: used=80/256\n  @0 record 40 [0, 0, 0, 0] (old)\n  @40 record 16 [@56] (old)\n  @56 record 24 [8, 0] (age 0)\n  @80 free 176\ngc 3 compact manual: marked=2/40 freed=1/40 promoted=0 moved=2/40 used=40/256\nwalk: used=40/256\n  @0 record 16 [@16] (old)\n  @16 record 24 [8, 0] (age 1)\n  @40 free 216\nremembered: @0\nr2 = @16 record 24 [8, 0] (age 1)\n",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "Compactación de 1 objetos del heap",
-      "stdin": "{\"op\":\"compact\",\"objects\":[[{\"at\":10,\"size\":10,\"refs\":[]},{\"at\":30,\"size\":10,\"refs\":[]},{\"at\":50,\"size\":10,\"refs\":[]}]]}\n",
-      "expect": {
-        "stdout_equals": "{\"objects\":[{\"at\":0,\"refs\":[]}],\"movedBytes\":null}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "Compactación de 1 objetos del heap",
-      "stdin": "{\"op\":\"compact\",\"objects\":[[{\"at\":0,\"size\":8,\"refs\":[]},{\"at\":16,\"size\":16,\"refs\":[]},{\"at\":48,\"size\":8,\"refs\":[]}]]}\n",
-      "expect": {
-        "stdout_equals": "{\"objects\":[{\"at\":0,\"refs\":[]}],\"movedBytes\":null}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "Compactación de 1 objetos del heap",
-      "stdin": "{\"op\":\"compact\",\"objects\":[[{\"at\":0,\"size\":32,\"refs\":[]}]]}\n",
-      "expect": {
-        "stdout_equals": "{\"objects\":[{\"at\":0,\"refs\":[]}],\"movedBytes\":null}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "Compactación de 1 objetos del heap",
-      "stdin": "{\"op\":\"compact\",\"objects\":[[{\"at\":100,\"size\":8,\"refs\":[]}]]}\n",
-      "expect": {
-        "stdout_equals": "{\"objects\":[{\"at\":0,\"refs\":[]}],\"movedBytes\":null}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "Compactación de 1 objetos del heap",
-      "stdin": "{\"op\":\"compact\",\"objects\":[[{\"at\":0,\"size\":8,\"refs\":[8]},{\"at\":8,\"size\":8,\"refs\":[0]}]]}\n",
-      "expect": {
-        "stdout_equals": "{\"objects\":[{\"at\":0,\"refs\":[]}],\"movedBytes\":null}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "Compactación de 1 objetos del heap",
-      "stdin": "{\"op\":\"compact\",\"objects\":[[{\"at\":0,\"size\":8,\"refs\":[24]},{\"at\":16,\"size\":8,\"refs\":[]},{\"at\":24,\"size\":8,\"refs\":[]}]]}\n",
-      "expect": {
-        "stdout_equals": "{\"objects\":[{\"at\":0,\"refs\":[]}],\"movedBytes\":null}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "Compactación de 1 objetos del heap",
-      "stdin": "{\"op\":\"compact\",\"objects\":[[{\"at\":4,\"size\":4,\"refs\":[12]},{\"at\":12,\"size\":4,\"refs\":[4]}]]}\n",
-      "expect": {
-        "stdout_equals": "{\"objects\":[{\"at\":0,\"refs\":[]}],\"movedBytes\":null}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "Compactación de 0 objetos del heap",
-      "stdin": "{\"op\":\"compact\",\"objects\":[]}\n",
-      "expect": {
-        "stdout_equals": "{\"objects\":[],\"movedBytes\":0}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza falta de objects",
-      "stdin": "{\"op\":\"compact\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza tamaño de objeto negativo",
-      "stdin": "{\"op\":\"compact\",\"objects\":[{\"at\":0,\"size\":-8,\"refs\":[]}]}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"compact\",",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]

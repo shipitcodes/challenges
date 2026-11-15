@@ -1,0 +1,110 @@
+{
+  "format_version": 1,
+  "timeout_ms": 20000,
+  "tests": [
+    {
+      "key": "prints-final-answer",
+      "name": "Imprime la respuesta de texto del modelo",
+      "stdin": "model-reply <<'JSON'\n{\"id\":\"gen-1767225600-a1\",\"object\":\"chat.completion\",\"created\":1767225600,\"model\":\"openai/gpt-4o-mini\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Hello! I am ready to help with your code.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":52,\"completion_tokens\":11,\"total_tokens\":63}}\nJSON\nagent \"Introduce yourself in one sentence\"\n",
+      "expect": {
+        "stdout_equals": "Hello! I am ready to help with your code.\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "sends-chat-completions-request",
+      "name": "Envía POST con model, system y user",
+      "stdin": "model-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"I can see the current directory.\"},\"finish_reason\":\"stop\"}]}\nJSON\nOPENROUTER_MODEL=test/model agent \"List the files you can see\"\nmodel-requests\nmodel-requests messages\n",
+      "expect": {
+        "stdout_equals": "I can see the current directory.\nrequest 1: POST /api/v1/chat/completions\n  authorization: (none)\n  content-type: application/json\n  model: \"test/model\"\nrequest 1: 2 messages\n  {\"role\":\"system\",\"content\":\"You are a coding agent. Use the tools to read and edit files in the workspace (the current directory). When you are done, reply with a short summary.\"}\n  {\"role\":\"user\",\"content\":\"List the files you can see\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "uses-default-model",
+      "name": "Usa openai/gpt-4o-mini si falta OPENROUTER_MODEL",
+      "stdin": "model-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Say done\"\nmodel-requests\n",
+      "expect": {
+        "stdout_equals": "Done.\nrequest 1: POST /api/v1/chat/completions\n  authorization: (none)\n  content-type: application/json\n  model: \"openai/gpt-4o-mini\"\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "sends-api-key-as-bearer",
+      "name": "Envía la API key como Bearer",
+      "stdin": "model-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nOPENROUTER_API_KEY=sk-or-v1-test-key agent \"Say done\"\nmodel-requests\n",
+      "expect": {
+        "stdout_equals": "Done.\nrequest 1: POST /api/v1/chat/completions\n  authorization: Bearer sk-or-v1-test-key\n  content-type: application/json\n  model: \"openai/gpt-4o-mini\"\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "uses-configured-base-url",
+      "name": "Respeta OPENROUTER_BASE_URL y su barra final",
+      "stdin": "model-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"first\"},\"finish_reason\":\"stop\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"second\"},\"finish_reason\":\"stop\"}]}\nJSON\nbase=${OPENROUTER_BASE_URL%/api/v1}\nOPENROUTER_BASE_URL=\"$base/compat/v1\" agent \"One\"\nOPENROUTER_BASE_URL=\"$OPENROUTER_BASE_URL/\" agent \"Two\"\nmodel-requests\n",
+      "expect": {
+        "stdout_equals": "first\nsecond\nrequest 1: POST /compat/v1/chat/completions\n  authorization: (none)\n  content-type: application/json\n  model: \"openai/gpt-4o-mini\"\nrequest 2: POST /api/v1/chat/completions\n  authorization: (none)\n  content-type: application/json\n  model: \"openai/gpt-4o-mini\"\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "reports-http-error",
+      "name": "Informa un HTTP 401 con salida 1",
+      "stdin": "model-reply 401 <<'JSON'\n{\"error\":{\"code\":401,\"message\":\"No auth credentials found\"}}\nJSON\nagent \"Say done\" || echo \"exit=$?\"\n",
+      "expect": {
+        "stdout_equals": "exit=1\n",
+        "stderr_contains": "HTTP 401",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "reports-error-without-json-body",
+      "name": "Informa un HTTP 502 aunque el cuerpo no sea JSON",
+      "stdin": "model-reply 502 <<'JSON'\n<html><body>502 Bad Gateway</body></html>\nJSON\nagent \"Say done\" || echo \"exit=$?\"\n",
+      "expect": {
+        "stdout_equals": "exit=1\n",
+        "stderr_contains": "HTTP 502",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "reports-dropped-connection",
+      "name": "Informa una conexión cerrada sin respuesta",
+      "stdin": "model-reply drop <<'JSON'\n\nJSON\nagent \"Say done\" || echo \"exit=$?\"\n",
+      "expect": {
+        "stdout_equals": "exit=1\n",
+        "stderr_contains": "cannot reach the model API",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "rejects-response-without-choices",
+      "name": "Rechaza una respuesta 200 sin choices",
+      "stdin": "model-reply <<'JSON'\n{\"id\":\"gen-2\",\"object\":\"chat.completion\",\"choices\":[]}\nJSON\nagent \"Say done\" || echo \"exit=$?\"\n",
+      "expect": {
+        "stdout_equals": "exit=1\n",
+        "stderr_contains": "invalid response",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "requires-exactly-one-task",
+      "name": "Exige una sola tarea no vacía antes de llamar al modelo",
+      "stdin": "model-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent || echo \"exit=$?\"\nagent \"\" || echo \"exit=$?\"\nagent fix calc.py || echo \"exit=$?\"\nmodel-requests\n",
+      "expect": {
+        "stdout_equals": "exit=2\nexit=2\nexit=2\nno requests\n",
+        "stderr_contains": "usage",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "preserves-utf-8-text",
+      "name": "Conserva texto UTF-8 en la tarea y la respuesta",
+      "stdin": "model-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Imprime «¡Feliz año!» 🎉\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"¿Qué hace año.py? Responde en español\"\nmodel-requests messages\n",
+      "expect": {
+        "stdout_equals": "Imprime «¡Feliz año!» 🎉\nrequest 1: 2 messages\n  {\"role\":\"system\",\"content\":\"You are a coding agent. Use the tools to read and edit files in the workspace (the current directory). When you are done, reply with a short summary.\"}\n  {\"role\":\"user\",\"content\":\"¿Qué hace año.py? Responde en español\"}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

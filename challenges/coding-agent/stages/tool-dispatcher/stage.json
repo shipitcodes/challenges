@@ -1,7 +1,8 @@
 {
   "stableKey": "tool-dispatcher",
   "slug": "tool-dispatcher",
-  "position": 6,
+  "position": 7,
   "milestoneKey": "protocolo-y-ciclo-react",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }

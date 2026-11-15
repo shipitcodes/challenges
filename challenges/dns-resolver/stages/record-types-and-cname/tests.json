@@ -1,212 +1,170 @@
 {
   "format_version": 1,
-  "timeout_ms": 2000,
+  "timeout_ms": 15000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Record types and CNAME representative case",
-      "stdin": "{\"op\":\"resolve-chain\",\"name\":\"www.example.test\",\"answers\":[{\"type\":\"CNAME\",\"name\":\"www.example.test\",\"target\":\"origin.example.test\"},{\"type\":\"A\",\"name\":\"origin.example.test\",\"address\":\"192.0.2.10\"}]}\n",
+      "key": "decode-aaaa-records",
+      "name": "AAAA addresses in RFC 5952 canonical text",
+      "stdin": "decode 004684000001000700000000027636076578616d706c6503636f6d00001c0001c00c001c00010000012c001020010db8000000000000000000000001c00c001c00010000012c001020010db8000000010001000100010001c00c001c00010000012c001020010db8000000000001000000000001c00c001c00010000012c001000000000000000000000000000000000c00c001c00010000012c0010fe80000000000000000000000000abcdc00c001c00010000012c001020010db885a3000000008a2e03707334c00c001c00010000012c001000010000000000020000000000000003\n",
       "expect": {
-        "stdout_equals": "{\"canonical\":\"origin.example.test\",\"addresses\":[\"192.0.2.10\"]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 70\n;; flags: qr aa; QUERY: 1, ANSWER: 7, AUTHORITY: 0, ADDITIONAL: 0\n;; QUESTION SECTION:\n;v6.example.com. IN AAAA\n;; ANSWER SECTION:\nv6.example.com. 300 IN AAAA 2001:db8::1\nv6.example.com. 300 IN AAAA 2001:db8:0:1:1:1:1:1\nv6.example.com. 300 IN AAAA 2001:db8::1:0:0:1\nv6.example.com. 300 IN AAAA ::\nv6.example.com. 300 IN AAAA fe80::abcd\nv6.example.com. 300 IN AAAA 2001:db8:85a3::8a2e:370:7334\nv6.example.com. 300 IN AAAA 1:0:0:2::3\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "resolución directa sin CNAME con una IP",
-      "stdin": "{\"op\":\"resolve-chain\",\"name\":\"example.com\",\"answers\":[{\"type\":\"A\",\"name\":\"example.com\",\"address\":\"93.184.216.34\"}]}\n",
+      "key": "decode-mx-records",
+      "name": "MX records with preference and a compressed exchange",
+      "stdin": "decode 004784000001000200000000076578616d706c6503636f6d00000f0001c00c000f000100000e100008000a036d7831c00cc00c000f000100000e10001a0014036d7832066261636b7570076578616d706c65036e657400\n",
       "expect": {
-        "stdout_equals": "{\"canonical\":\"example.com\",\"addresses\":[\"93.184.216.34\"]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 71\n;; flags: qr aa; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 0\n;; QUESTION SECTION:\n;example.com. IN MX\n;; ANSWER SECTION:\nexample.com. 3600 IN MX 10 mx1.example.com.\nexample.com. 3600 IN MX 20 mx2.backup.example.net.\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "resolución directa con múltiples registros A",
-      "stdin": "{\"op\":\"resolve-chain\",\"name\":\"dns.google\",\"answers\":[{\"type\":\"A\",\"name\":\"dns.google\",\"address\":\"8.8.8.8\"},{\"type\":\"A\",\"name\":\"dns.google\",\"address\":\"8.8.4.4\"}]}\n",
+      "key": "decode-txt-records",
+      "name": "TXT strings are quoted and escaped",
+      "stdin": "decode 004884000001000400000000076578616d706c6503636f6d0000100001c00c001000010000012c000c0b763d73706631202d616c6cc00c001000010000012c00120870617274206f6e6508706172742074776fc00c001000010000012c000f0e7361792022686922205c20627965c00c001000010000012c000806636166c3a90700\n",
       "expect": {
-        "stdout_equals": "{\"canonical\":\"dns.google\",\"addresses\":[\"8.8.8.8\",\"8.8.4.4\"]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 72\n;; flags: qr aa; QUERY: 1, ANSWER: 4, AUTHORITY: 0, ADDITIONAL: 0\n;; QUESTION SECTION:\n;example.com. IN TXT\n;; ANSWER SECTION:\nexample.com. 300 IN TXT \"v=spf1 -all\"\nexample.com. 300 IN TXT \"part one\" \"part two\"\nexample.com. 300 IN TXT \"say \\\"hi\\\" \\\\ bye\"\nexample.com. 300 IN TXT \"caf\\195\\169\\007\" \"\"\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "cadena de dos CNAME sucesivos",
-      "stdin": "{\"op\":\"resolve-chain\",\"name\":\"alias1.test\",\"answers\":[{\"type\":\"CNAME\",\"name\":\"alias1.test\",\"target\":\"alias2.test\"},{\"type\":\"CNAME\",\"name\":\"alias2.test\",\"target\":\"target.test\"},{\"type\":\"A\",\"name\":\"target.test\",\"address\":\"192.0.2.5\"}]}\n",
+      "key": "decode-cname-record",
+      "name": "A CNAME record prints its compressed target",
+      "stdin": "decode 00498400000100020000000003777777076578616d706c6503636f6d0000010001c00c0005000100000e10000603776562c010c02d000100010000012c0004cb007150\n",
       "expect": {
-        "stdout_equals": "{\"canonical\":\"target.test\",\"addresses\":[\"192.0.2.5\"]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 73\n;; flags: qr aa; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 0\n;; QUESTION SECTION:\n;www.example.com. IN A\n;; ANSWER SECTION:\nwww.example.com. 3600 IN CNAME web.example.com.\nweb.example.com. 300 IN A 203.0.113.80\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "cadena de tres CNAME sucesivos",
-      "stdin": "{\"op\":\"resolve-chain\",\"name\":\"a.test\",\"answers\":[{\"type\":\"CNAME\",\"name\":\"a.test\",\"target\":\"b.test\"},{\"type\":\"CNAME\",\"name\":\"b.test\",\"target\":\"c.test\"},{\"type\":\"CNAME\",\"name\":\"c.test\",\"target\":\"d.test\"},{\"type\":\"A\",\"name\":\"d.test\",\"address\":\"192.0.2.1\"}]}\n",
+      "key": "rejects-aaaa-rdata-length",
+      "name": "Rejects an AAAA record whose RDATA is not 16 bytes",
+      "stdin": "decode 000c84000000000000000000\ndecode 004a80000001000100000000027636076578616d706c6503636f6d00001c0001c00c001c00010000012c000400000000\n",
       "expect": {
-        "stdout_equals": "{\"canonical\":\"d.test\",\"addresses\":[\"192.0.2.1\"]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 12\n;; flags: qr aa; QUERY: 0, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n",
+        "exit_code": 1,
+        "stderr_contains": "error:"
+      }
+    },
+    {
+      "key": "rejects-txt-string-past-rdata",
+      "name": "Rejects a TXT string longer than the RDATA",
+      "stdin": "decode 000c84000000000000000000\ndecode 004b80000001000100000000076578616d706c6503636f6d0000100001c00c001000010000012c000405616263\n",
+      "expect": {
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 12\n;; flags: qr aa; QUERY: 0, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n",
+        "exit_code": 1,
+        "stderr_contains": "error:"
+      }
+    },
+    {
+      "key": "rejects-mx-without-exchange",
+      "name": "Rejects an MX record too short to hold a name",
+      "stdin": "decode 000c84000000000000000000\ndecode 004c80000001000100000000076578616d706c6503636f6d00000f0001c00c000f00010000012c0002000a\n",
+      "expect": {
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 12\n;; flags: qr aa; QUERY: 0, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n",
+        "exit_code": 1,
+        "stderr_contains": "error:"
+      }
+    },
+    {
+      "key": "resolve-aaaa",
+      "name": "Resolves an AAAA record",
+      "stdin": "# server 198.41.0.4 (a.root-servers.net)\n@server 198.41.0.4\n# www.example.com. AAAA -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 0000000100000000000003777777076578616d706c6503636f6d00001c0001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d00001c0001c018000200010002a300001401610c67746c642d73657276657273036e657400c018000200010002a30000040162c02fc02d000100010002a3000004c000021ec04d000100010002a3000004c000021f\n# server 192.0.2.30 (a.gtld-servers.net)\n@server 192.0.2.30\n# www.example.com. AAAA -> referral: example.com. NS ns1.example.com., ns2.example.com.; glue ns1.example.com. 198.51.100.10, ns2.example.com. 198.51.100.11\n@query 0000000100000000000003777777076578616d706c6503636f6d00001c0001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d00001c0001c010000200010002a3000006036e7331c010c010000200010002a3000006036e7332c010c02d000100010002a3000004c633640ac03f000100010002a3000004c633640b\n# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# www.example.com. AAAA -> answer: www.example.com. AAAA 2001:db8::80\n@query 0000000100000000000003777777076578616d706c6503636f6d00001c0001\n@reply 00008400000100010000000003777777076578616d706c6503636f6d00001c0001c00c001c00010000012c001020010db8000000000000000000000080\nroot 198.41.0.4\nresolve www.example.com AAAA\n",
+      "expect": {
+        "stdout_equals": ";; www.example.com. IN AAAA: NOERROR\nwww.example.com. 300 IN AAAA 2001:db8::80\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "CNAME que resuelve a múltiples direcciones IP",
-      "stdin": "{\"op\":\"resolve-chain\",\"name\":\"cdn.test\",\"answers\":[{\"type\":\"CNAME\",\"name\":\"cdn.test\",\"target\":\"origin.test\"},{\"type\":\"A\",\"name\":\"origin.test\",\"address\":\"10.0.0.1\"},{\"type\":\"A\",\"name\":\"origin.test\",\"address\":\"10.0.0.2\"}]}\n",
+      "key": "resolve-mx",
+      "name": "Resolves MX records",
+      "stdin": "# server 198.41.0.4 (a.root-servers.net)\n@server 198.41.0.4\n# example.com. MX -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 00000001000000000000076578616d706c6503636f6d00000f0001\n@reply 000080000001000000020002076578616d706c6503636f6d00000f0001c014000200010002a300001401610c67746c642d73657276657273036e657400c014000200010002a30000040162c02bc029000100010002a3000004c000021ec049000100010002a3000004c000021f\n# server 192.0.2.30 (a.gtld-servers.net)\n@server 192.0.2.30\n# example.com. MX -> referral: example.com. NS ns1.example.com., ns2.example.com.; glue ns1.example.com. 198.51.100.10, ns2.example.com. 198.51.100.11\n@query 00000001000000000000076578616d706c6503636f6d00000f0001\n@reply 000080000001000000020002076578616d706c6503636f6d00000f0001c00c000200010002a3000006036e7331c00cc00c000200010002a3000006036e7332c00cc029000100010002a3000004c633640ac03b000100010002a3000004c633640b\n# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# example.com. MX -> answer: example.com. MX 10 mx1.example.com.; example.com. MX 20 mx2.example.com.\n@query 00000001000000000000076578616d706c6503636f6d00000f0001\n@reply 000084000001000200000000076578616d706c6503636f6d00000f0001c00c000f000100000e100008000a036d7831c00cc00c000f000100000e1000080014036d7832c00c\nroot 198.41.0.4\nresolve example.com MX\n",
       "expect": {
-        "stdout_equals": "{\"canonical\":\"origin.test\",\"addresses\":[\"10.0.0.1\",\"10.0.0.2\"]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; example.com. IN MX: NOERROR\nexample.com. 3600 IN MX 10 mx1.example.com.\nexample.com. 3600 IN MX 20 mx2.example.com.\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "ignora registros no relacionados en la lista answers",
-      "stdin": "{\"op\":\"resolve-chain\",\"name\":\"site.com\",\"answers\":[{\"type\":\"A\",\"name\":\"other.com\",\"address\":\"1.2.3.4\"},{\"type\":\"A\",\"name\":\"site.com\",\"address\":\"5.6.7.8\"}]}\n",
+      "key": "resolve-txt",
+      "name": "Resolves a TXT record",
+      "stdin": "# server 198.41.0.4 (a.root-servers.net)\n@server 198.41.0.4\n# example.com. TXT -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 00000001000000000000076578616d706c6503636f6d0000100001\n@reply 000080000001000000020002076578616d706c6503636f6d0000100001c014000200010002a300001401610c67746c642d73657276657273036e657400c014000200010002a30000040162c02bc029000100010002a3000004c000021ec049000100010002a3000004c000021f\n# server 192.0.2.30 (a.gtld-servers.net)\n@server 192.0.2.30\n# example.com. TXT -> referral: example.com. NS ns1.example.com., ns2.example.com.; glue ns1.example.com. 198.51.100.10, ns2.example.com. 198.51.100.11\n@query 00000001000000000000076578616d706c6503636f6d0000100001\n@reply 000080000001000000020002076578616d706c6503636f6d0000100001c00c000200010002a3000006036e7331c00cc00c000200010002a3000006036e7332c00cc029000100010002a3000004c633640ac03b000100010002a3000004c633640b\n# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# example.com. TXT -> answer: example.com. TXT \"v=spf1 include:_spf.example.net -all\"\n@query 00000001000000000000076578616d706c6503636f6d0000100001\n@reply 000084000001000100000000076578616d706c6503636f6d0000100001c00c001000010000012c002524763d7370663120696e636c7564653a5f7370662e6578616d706c652e6e6574202d616c6c\nroot 198.41.0.4\nresolve example.com TXT\n",
       "expect": {
-        "stdout_equals": "{\"canonical\":\"site.com\",\"addresses\":[\"5.6.7.8\"]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; example.com. IN TXT: NOERROR\nexample.com. 300 IN TXT \"v=spf1 include:_spf.example.net -all\"\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "sin registros coincidentes devuelve lista vacía",
-      "stdin": "{\"op\":\"resolve-chain\",\"name\":\"missing.com\",\"answers\":[{\"type\":\"A\",\"name\":\"other.com\",\"address\":\"1.1.1.1\"}]}\n",
+      "key": "resolve-ns-at-the-authority",
+      "name": "An NS lookup follows the referral and prints the authoritative NS records",
+      "stdin": "# server 198.41.0.4 (a.root-servers.net)\n@server 198.41.0.4\n# example.com. NS -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 00000001000000000000076578616d706c6503636f6d0000020001\n@reply 000080000001000000020002076578616d706c6503636f6d0000020001c014000200010002a300001401610c67746c642d73657276657273036e657400c014000200010002a30000040162c02bc029000100010002a3000004c000021ec049000100010002a3000004c000021f\n# server 192.0.2.30 (a.gtld-servers.net)\n@server 192.0.2.30\n# example.com. NS -> referral: example.com. NS ns1.example.com., ns2.example.com.; glue ns1.example.com. 198.51.100.10, ns2.example.com. 198.51.100.11\n@query 00000001000000000000076578616d706c6503636f6d0000020001\n@reply 000080000001000000020002076578616d706c6503636f6d0000020001c00c000200010002a3000006036e7331c00cc00c000200010002a3000006036e7332c00cc029000100010002a3000004c633640ac03b000100010002a3000004c633640b\n# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# example.com. NS -> answer: example.com. NS ns1.example.com.; example.com. NS ns2.example.com.\n@query 00000001000000000000076578616d706c6503636f6d0000020001\n@reply 000084000001000200000002076578616d706c6503636f6d0000020001c00c000200010002a3000006036e7331c00cc00c000200010002a3000006036e7332c00cc029000100010002a3000004c633640ac03b000100010002a3000004c633640b\nroot 198.41.0.4\nresolve example.com NS\n",
       "expect": {
-        "stdout_equals": "{\"canonical\":\"missing.com\",\"addresses\":[]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; example.com. IN NS: NOERROR\nexample.com. 172800 IN NS ns1.example.com.\nexample.com. 172800 IN NS ns2.example.com.\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "CNAME sin registro A correspondiente",
-      "stdin": "{\"op\":\"resolve-chain\",\"name\":\"alias.com\",\"answers\":[{\"type\":\"CNAME\",\"name\":\"alias.com\",\"target\":\"unresolved.com\"}]}\n",
+      "key": "resolve-cname-in-same-response",
+      "name": "Follows a CNAME whose target comes in the same response",
+      "stdin": "# server 198.41.0.4 (a.root-servers.net)\n@server 198.41.0.4\n# www.example.com. A -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c018000200010002a300001401610c67746c642d73657276657273036e657400c018000200010002a30000040162c02fc02d000100010002a3000004c000021ec04d000100010002a3000004c000021f\n# server 192.0.2.30 (a.gtld-servers.net)\n@server 192.0.2.30\n# www.example.com. A -> referral: example.com. NS ns1.example.com., ns2.example.com.; glue ns1.example.com. 198.51.100.10, ns2.example.com. 198.51.100.11\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c010000200010002a3000006036e7331c010c010000200010002a3000006036e7332c010c02d000100010002a3000004c633640ac03f000100010002a3000004c633640b\n# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# www.example.com. A -> answer: www.example.com. CNAME web.example.com.; web.example.com. A 203.0.113.80\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008400000100020000000003777777076578616d706c6503636f6d0000010001c00c0005000100000e10000603776562c010c02d000100010000012c0004cb007150\nroot 198.41.0.4\nresolve www.example.com A\n",
       "expect": {
-        "stdout_equals": "{\"canonical\":\"unresolved.com\",\"addresses\":[]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; www.example.com. IN A: NOERROR\nwww.example.com. 3600 IN CNAME web.example.com.\nweb.example.com. 300 IN A 203.0.113.80\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "preserva orden de aparición de direcciones IP",
-      "stdin": "{\"op\":\"resolve-chain\",\"name\":\"multi.com\",\"answers\":[{\"type\":\"A\",\"name\":\"multi.com\",\"address\":\"10.0.0.3\"},{\"type\":\"A\",\"name\":\"multi.com\",\"address\":\"10.0.0.1\"},{\"type\":\"A\",\"name\":\"multi.com\",\"address\":\"10.0.0.2\"}]}\n",
+      "key": "resolve-cname-to-another-zone",
+      "name": "A CNAME into another zone restarts the lookup at the root",
+      "stdin": "# server 198.41.0.4 (a.root-servers.net)\n@server 198.41.0.4\n# www.example.com. A -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c018000200010002a300001401610c67746c642d73657276657273036e657400c018000200010002a30000040162c02fc02d000100010002a3000004c000021ec04d000100010002a3000004c000021f\n# cdn.example.net. A -> referral: net. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 000000010000000000000363646e076578616d706c65036e65740000010001\n@reply 0000800000010000000200020363646e076578616d706c65036e65740000010001c018000200010002a300001101610c67746c642d73657276657273c018c018000200010002a30000040162c02fc02d000100010002a3000004c000021ec04a000100010002a3000004c000021f\n# server 192.0.2.30 (a.gtld-servers.net)\n@server 192.0.2.30\n# www.example.com. A -> referral: example.com. NS ns1.example.com., ns2.example.com.; glue ns1.example.com. 198.51.100.10, ns2.example.com. 198.51.100.11\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c010000200010002a3000006036e7331c010c010000200010002a3000006036e7332c010c02d000100010002a3000004c633640ac03f000100010002a3000004c633640b\n# cdn.example.net. A -> referral: example.net. NS ns1.example.net.; glue ns1.example.net. 198.51.100.20\n@query 000000010000000000000363646e076578616d706c65036e65740000010001\n@reply 0000800000010000000100010363646e076578616d706c65036e65740000010001c010000200010002a3000006036e7331c010c02d000100010002a3000004c6336414\n# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# www.example.com. A -> answer: www.example.com. CNAME cdn.example.net.\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008400000100010000000003777777076578616d706c6503636f6d0000010001c00c0005000100000e1000110363646e076578616d706c65036e657400\n# server 198.51.100.20 (ns1.example.net)\n@server 198.51.100.20\n# cdn.example.net. A -> answer: cdn.example.net. A 203.0.113.20\n@query 000000010000000000000363646e076578616d706c65036e65740000010001\n@reply 0000840000010001000000000363646e076578616d706c65036e65740000010001c00c000100010000003c0004cb007114\nroot 198.41.0.4\nresolve www.example.com A\n",
       "expect": {
-        "stdout_equals": "{\"canonical\":\"multi.com\",\"addresses\":[\"10.0.0.3\",\"10.0.0.1\",\"10.0.0.2\"]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; www.example.com. IN A: NOERROR\nwww.example.com. 3600 IN CNAME cdn.example.net.\ncdn.example.net. 60 IN A 203.0.113.20\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-11",
-      "name": "insensible a mayúsculas y minúsculas en nombres de dominio",
-      "stdin": "{\"op\":\"resolve-chain\",\"name\":\"WWW.TEST.COM\",\"answers\":[{\"type\":\"CNAME\",\"name\":\"www.test.com\",\"target\":\"ORIGIN.TEST.COM\"},{\"type\":\"A\",\"name\":\"origin.test.com\",\"address\":\"1.1.1.1\"}]}\n",
+      "key": "resolve-cname-chain",
+      "name": "Follows a two-hop chain across two zones",
+      "stdin": "# server 198.41.0.4 (a.root-servers.net)\n@server 198.41.0.4\n# shop.example.com. A -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 000000010000000000000473686f70076578616d706c6503636f6d0000010001\n@reply 0000800000010000000200020473686f70076578616d706c6503636f6d0000010001c019000200010002a300001401610c67746c642d73657276657273036e657400c019000200010002a30000040162c030c02e000100010002a3000004c000021ec04e000100010002a3000004c000021f\n# cdn.example.net. A -> referral: net. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 000000010000000000000363646e076578616d706c65036e65740000010001\n@reply 0000800000010000000200020363646e076578616d706c65036e65740000010001c018000200010002a300001101610c67746c642d73657276657273c018c018000200010002a30000040162c02fc02d000100010002a3000004c000021ec04a000100010002a3000004c000021f\n# server 192.0.2.30 (a.gtld-servers.net)\n@server 192.0.2.30\n# shop.example.com. A -> referral: example.com. NS ns1.example.com., ns2.example.com.; glue ns1.example.com. 198.51.100.10, ns2.example.com. 198.51.100.11\n@query 000000010000000000000473686f70076578616d706c6503636f6d0000010001\n@reply 0000800000010000000200020473686f70076578616d706c6503636f6d0000010001c011000200010002a3000006036e7331c011c011000200010002a3000006036e7332c011c02e000100010002a3000004c633640ac040000100010002a3000004c633640b\n# cdn.example.net. A -> referral: example.net. NS ns1.example.net.; glue ns1.example.net. 198.51.100.20\n@query 000000010000000000000363646e076578616d706c65036e65740000010001\n@reply 0000800000010000000100010363646e076578616d706c65036e65740000010001c010000200010002a3000006036e7331c010c02d000100010002a3000004c6336414\n# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# shop.example.com. A -> answer: shop.example.com. CNAME www.example.com.; www.example.com. CNAME cdn.example.net.\n@query 000000010000000000000473686f70076578616d706c6503636f6d0000010001\n@reply 0000840000010002000000000473686f70076578616d706c6503636f6d0000010001c00c000500010000012c000603777777c011c02e0005000100000e1000110363646e076578616d706c65036e657400\n# server 198.51.100.20 (ns1.example.net)\n@server 198.51.100.20\n# cdn.example.net. A -> answer: cdn.example.net. A 203.0.113.20\n@query 000000010000000000000363646e076578616d706c65036e65740000010001\n@reply 0000840000010001000000000363646e076578616d706c65036e65740000010001c00c000100010000003c0004cb007114\nroot 198.41.0.4\nresolve shop.example.com A\n",
       "expect": {
-        "stdout_equals": "{\"canonical\":\"origin.test.com\",\"addresses\":[\"1.1.1.1\"]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; shop.example.com. IN A: NOERROR\nshop.example.com. 300 IN CNAME www.example.com.\nwww.example.com. 3600 IN CNAME cdn.example.net.\ncdn.example.net. 60 IN A 203.0.113.20\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-12",
-      "name": "respuestas desordenadas (registro A antes del CNAME)",
-      "stdin": "{\"op\":\"resolve-chain\",\"name\":\"alias.org\",\"answers\":[{\"type\":\"A\",\"name\":\"target.org\",\"address\":\"192.168.1.1\"},{\"type\":\"CNAME\",\"name\":\"alias.org\",\"target\":\"target.org\"}]}\n",
+      "key": "resolve-cname-to-nxdomain",
+      "name": "A CNAME to a name that does not exist prints the alias and NXDOMAIN",
+      "stdin": "# server 198.41.0.4 (a.root-servers.net)\n@server 198.41.0.4\n# old.example.com. A -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 00000001000000000000036f6c64076578616d706c6503636f6d0000010001\n@reply 000080000001000000020002036f6c64076578616d706c6503636f6d0000010001c018000200010002a300001401610c67746c642d73657276657273036e657400c018000200010002a30000040162c02fc02d000100010002a3000004c000021ec04d000100010002a3000004c000021f\n# gone.example.net. A -> referral: net. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 0000000100000000000004676f6e65076578616d706c65036e65740000010001\n@reply 00008000000100000002000204676f6e65076578616d706c65036e65740000010001c019000200010002a300001101610c67746c642d73657276657273c019c019000200010002a30000040162c030c02e000100010002a3000004c000021ec04b000100010002a3000004c000021f\n# server 192.0.2.30 (a.gtld-servers.net)\n@server 192.0.2.30\n# old.example.com. A -> referral: example.com. NS ns1.example.com., ns2.example.com.; glue ns1.example.com. 198.51.100.10, ns2.example.com. 198.51.100.11\n@query 00000001000000000000036f6c64076578616d706c6503636f6d0000010001\n@reply 000080000001000000020002036f6c64076578616d706c6503636f6d0000010001c010000200010002a3000006036e7331c010c010000200010002a3000006036e7332c010c02d000100010002a3000004c633640ac03f000100010002a3000004c633640b\n# gone.example.net. A -> referral: example.net. NS ns1.example.net.; glue ns1.example.net. 198.51.100.20\n@query 0000000100000000000004676f6e65076578616d706c65036e65740000010001\n@reply 00008000000100000001000104676f6e65076578616d706c65036e65740000010001c011000200010002a3000006036e7331c011c02e000100010002a3000004c6336414\n# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# old.example.com. A -> answer: old.example.com. CNAME gone.example.net.\n@query 00000001000000000000036f6c64076578616d706c6503636f6d0000010001\n@reply 000084000001000100000000036f6c64076578616d706c6503636f6d0000010001c00c0005000100000e10001204676f6e65076578616d706c65036e657400\n# server 198.51.100.20 (ns1.example.net)\n@server 198.51.100.20\n# gone.example.net. A -> NXDOMAIN\n@query 0000000100000000000004676f6e65076578616d706c65036e65740000010001\n@reply 00008403000100000001000004676f6e65076578616d706c65036e65740000010001c0110006000100000e100027036e7331c0110a686f73746d6173746572c01178c400e100001c2000000e10001275000000012c\nroot 198.41.0.4\nresolve old.example.com A\n",
       "expect": {
-        "stdout_equals": "{\"canonical\":\"target.org\",\"addresses\":[\"192.168.1.1\"]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; old.example.com. IN A: NXDOMAIN\nold.example.com. 3600 IN CNAME gone.example.net.\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-13",
-      "name": "cuatro direcciones IP para un solo host",
-      "stdin": "{\"op\":\"resolve-chain\",\"name\":\"cluster.local\",\"answers\":[{\"type\":\"A\",\"name\":\"cluster.local\",\"address\":\"172.16.0.1\"},{\"type\":\"A\",\"name\":\"cluster.local\",\"address\":\"172.16.0.2\"},{\"type\":\"A\",\"name\":\"cluster.local\",\"address\":\"172.16.0.3\"},{\"type\":\"A\",\"name\":\"cluster.local\",\"address\":\"172.16.0.4\"}]}\n",
+      "key": "resolve-cname-loop-fails",
+      "name": "A CNAME cycle ends with SERVFAIL",
+      "stdin": "# server 198.41.0.4 (a.root-servers.net)\n@server 198.41.0.4\n# loop.example.com. A -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 00000001000000000000046c6f6f70076578616d706c6503636f6d0000010001\n@reply 000080000001000000020002046c6f6f70076578616d706c6503636f6d0000010001c019000200010002a300001401610c67746c642d73657276657273036e657400c019000200010002a30000040162c030c02e000100010002a3000004c000021ec04e000100010002a3000004c000021f\n# loop2.example.com. A -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 00000001000000000000056c6f6f7032076578616d706c6503636f6d0000010001\n@reply 000080000001000000020002056c6f6f7032076578616d706c6503636f6d0000010001c01a000200010002a300001401610c67746c642d73657276657273036e657400c01a000200010002a30000040162c031c02f000100010002a3000004c000021ec04f000100010002a3000004c000021f\n# server 192.0.2.30 (a.gtld-servers.net)\n@server 192.0.2.30\n# loop.example.com. A -> referral: example.com. NS ns1.example.com., ns2.example.com.; glue ns1.example.com. 198.51.100.10, ns2.example.com. 198.51.100.11\n@query 00000001000000000000046c6f6f70076578616d706c6503636f6d0000010001\n@reply 000080000001000000020002046c6f6f70076578616d706c6503636f6d0000010001c011000200010002a3000006036e7331c011c011000200010002a3000006036e7332c011c02e000100010002a3000004c633640ac040000100010002a3000004c633640b\n# loop2.example.com. A -> referral: example.com. NS ns1.example.com., ns2.example.com.; glue ns1.example.com. 198.51.100.10, ns2.example.com. 198.51.100.11\n@query 00000001000000000000056c6f6f7032076578616d706c6503636f6d0000010001\n@reply 000080000001000000020002056c6f6f7032076578616d706c6503636f6d0000010001c012000200010002a3000006036e7331c012c012000200010002a3000006036e7332c012c02f000100010002a3000004c633640ac041000100010002a3000004c633640b\n# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# loop.example.com. A -> answer: loop.example.com. CNAME loop2.example.com.; loop2.example.com. CNAME loop.example.com.\n@query 00000001000000000000046c6f6f70076578616d706c6503636f6d0000010001\n@reply 000084000001000200000000046c6f6f70076578616d706c6503636f6d0000010001c00c000500010000012c0008056c6f6f7032c011c02e000500010000012c0002c00c\n# loop2.example.com. A -> answer: loop2.example.com. CNAME loop.example.com.; loop.example.com. CNAME loop2.example.com.\n@query 00000001000000000000056c6f6f7032076578616d706c6503636f6d0000010001\n@reply 000084000001000200000000056c6f6f7032076578616d706c6503636f6d0000010001c00c000500010000012c0007046c6f6f70c012c02f000500010000012c0002c00c\nroot 198.41.0.4\nresolve loop.example.com A\n",
       "expect": {
-        "stdout_equals": "{\"canonical\":\"cluster.local\",\"addresses\":[\"172.16.0.1\",\"172.16.0.2\",\"172.16.0.3\",\"172.16.0.4\"]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; loop.example.com. IN A: SERVFAIL\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-14",
-      "name": "lista de respuestas vacía",
-      "stdin": "{\"op\":\"resolve-chain\",\"name\":\"empty.test\",\"answers\":[]}\n",
+      "key": "resolve-cname-type-is-not-followed",
+      "name": "Asking for CNAME returns the alias without following it",
+      "stdin": "# server 198.41.0.4 (a.root-servers.net)\n@server 198.41.0.4\n# www.example.com. CNAME -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 0000000100000000000003777777076578616d706c6503636f6d0000050001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000050001c018000200010002a300001401610c67746c642d73657276657273036e657400c018000200010002a30000040162c02fc02d000100010002a3000004c000021ec04d000100010002a3000004c000021f\n# server 192.0.2.30 (a.gtld-servers.net)\n@server 192.0.2.30\n# www.example.com. CNAME -> referral: example.com. NS ns1.example.com., ns2.example.com.; glue ns1.example.com. 198.51.100.10, ns2.example.com. 198.51.100.11\n@query 0000000100000000000003777777076578616d706c6503636f6d0000050001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000050001c010000200010002a3000006036e7331c010c010000200010002a3000006036e7332c010c02d000100010002a3000004c633640ac03f000100010002a3000004c633640b\n# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# www.example.com. CNAME -> answer: www.example.com. CNAME web.example.com.\n@query 0000000100000000000003777777076578616d706c6503636f6d0000050001\n@reply 00008400000100010000000003777777076578616d706c6503636f6d0000050001c00c0005000100000e10000603776562c010\nroot 198.41.0.4\nresolve www.example.com CNAME\n",
       "expect": {
-        "stdout_equals": "{\"canonical\":\"empty.test\",\"addresses\":[]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; www.example.com. IN CNAME: NOERROR\nwww.example.com. 3600 IN CNAME web.example.com.\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-15",
-      "name": "CNAME cíclico detectado (a apunta a b y b a a)",
-      "stdin": "{\"op\":\"resolve-chain\",\"name\":\"a.cycle\",\"answers\":[{\"type\":\"CNAME\",\"name\":\"a.cycle\",\"target\":\"b.cycle\"},{\"type\":\"CNAME\",\"name\":\"b.cycle\",\"target\":\"a.cycle\"}]}\n",
+      "key": "resolve-ignores-unrelated-answers",
+      "name": "Records outside the chain or of another type are ignored",
+      "stdin": "# server 198.41.0.4 (a.root-servers.net)\n@server 198.41.0.4\n# www.example.com. A -> referral: com. NS a.gtld-servers.net., b.gtld-servers.net.; glue a.gtld-servers.net. 192.0.2.30, b.gtld-servers.net. 192.0.2.31\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c018000200010002a300001401610c67746c642d73657276657273036e657400c018000200010002a30000040162c02fc02d000100010002a3000004c000021ec04d000100010002a3000004c000021f\n# server 192.0.2.30 (a.gtld-servers.net)\n@server 192.0.2.30\n# www.example.com. A -> referral: example.com. NS ns1.example.com., ns2.example.com.; glue ns1.example.com. 198.51.100.10, ns2.example.com. 198.51.100.11\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008000000100000002000203777777076578616d706c6503636f6d0000010001c010000200010002a3000006036e7331c010c010000200010002a3000006036e7332c010c02d000100010002a3000004c633640ac03f000100010002a3000004c633640b\n# server 198.51.100.10 (ns1.example.com)\n@server 198.51.100.10\n# www.example.com. A -> answer: other.example.com. A 203.0.113.66; www.example.com. CNAME web.example.com.; web.example.com. AAAA 2001:db8::66; web.example.com. A 203.0.113.80\n@query 0000000100000000000003777777076578616d706c6503636f6d0000010001\n@reply 00008400000100040000000003777777076578616d706c6503636f6d0000010001056f74686572c010000100010000012c0004cb007142c00c0005000100000e10000603776562c010c043001c00010000012c001020010db8000000000000000000000066c043000100010000012c0004cb007150\nroot 198.41.0.4\nresolve www.example.com A\n",
       "expect": {
-        "stdout_equals": "{\"canonical\":\"a.cycle\",\"addresses\":[]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": ";; www.example.com. IN A: NOERROR\nwww.example.com. 3600 IN CNAME web.example.com.\nweb.example.com. 300 IN A 203.0.113.80\n",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "subdominios profundos con CNAME",
-      "stdin": "{\"op\":\"resolve-chain\",\"name\":\"a.b.c.d.com\",\"answers\":[{\"type\":\"CNAME\",\"name\":\"a.b.c.d.com\",\"target\":\"base.com\"},{\"type\":\"A\",\"name\":\"base.com\",\"address\":\"99.99.99.99\"}]}\n",
-      "expect": {
-        "stdout_equals": "{\"canonical\":\"base.com\",\"addresses\":[\"99.99.99.99\"]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "registro A y CNAME con el mismo nombre",
-      "stdin": "{\"op\":\"resolve-chain\",\"name\":\"app.io\",\"answers\":[{\"type\":\"A\",\"name\":\"app.io\",\"address\":\"123.123.123.123\"}]}\n",
-      "expect": {
-        "stdout_equals": "{\"canonical\":\"app.io\",\"addresses\":[\"123.123.123.123\"]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "tres CNAME con respuestas adicionales ignoradas",
-      "stdin": "{\"op\":\"resolve-chain\",\"name\":\"x.com\",\"answers\":[{\"type\":\"CNAME\",\"name\":\"x.com\",\"target\":\"y.com\"},{\"type\":\"A\",\"name\":\"unrelated.com\",\"address\":\"0.0.0.0\"},{\"type\":\"A\",\"name\":\"y.com\",\"address\":\"4.4.4.4\"}]}\n",
-      "expect": {
-        "stdout_equals": "{\"canonical\":\"y.com\",\"addresses\":[\"4.4.4.4\"]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"resolve-chain\",\"name\":\"test.com\",",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza falta de lista answers",
-      "stdin": "{\"op\":\"resolve-chain\",\"name\":\"test.com\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza op incorrecto",
-      "stdin": "{\"op\":\"find-chain\",\"name\":\"test.com\",\"answers\":[]}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]

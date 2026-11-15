@@ -1,27 +1,14 @@
 {
   "title": "Filtro de Bloom",
-  "summary": "Descarta ausencias sin falsos negativos.",
+  "summary": "Descarta tablas sin leer bloques y sin falsos negativos.",
   "testLabels": {
-    "capability-contract": "Valida filtro de bloom",
-    "case-02": "Valida Filtro de Bloom con fixture mínimo",
-    "case-03": "Valida Filtro de Bloom con fixture vacío",
-    "case-04": "Valida Filtro de Bloom con fixture por defecto",
-    "case-05": "Valida Filtro de Bloom con fixture de valores límite",
-    "case-06": "Valida Filtro de Bloom con fixture compuesto",
-    "case-07": "Valida Filtro de Bloom con fixture anidado",
-    "case-08": "Valida Filtro de Bloom con fixture secuencial",
-    "case-09": "Valida Filtro de Bloom con fixture de concurrencia y orden",
-    "case-10": "Valida Filtro de Bloom con fixture de resiliencia",
-    "case-11": "Valida Filtro de Bloom con fixture de gran volumen",
-    "case-12": "Valida Filtro de Bloom con fixture unicode e internacionalización",
-    "case-13": "Valida Filtro de Bloom con fixture de límite inferior",
-    "case-14": "Valida Filtro de Bloom con fixture de límite superior",
-    "case-15": "Valida Filtro de Bloom con fixture de idempotencia",
-    "case-16": "Valida Filtro de Bloom con fixture en aislamiento",
-    "case-17": "Valida Filtro de Bloom con fixture de calentamiento",
-    "case-18": "Valida Filtro de Bloom con fixture de cierre y limpieza",
-    "case-19": "Rechaza JSON malformado en Filtro de Bloom",
-    "case-20": "Rechaza operación desconocida en Filtro de Bloom",
-    "case-21": "Rechaza solicitud sin fixture en Filtro de Bloom"
+    "full-table-bytes": "La tabla completa: datos, índice, filtro de Bloom y footer",
+    "bloom-negative-skips-table": "Una clave ausente que el filtro rechaza no lee bloques",
+    "false-positive-reads-block": "Un falso positivo cuesta una lectura de bloque y responde not_found",
+    "present-key-passes-filter": "Una clave presente siempre pasa el filtro",
+    "tombstones-in-filter": "Las claves con tombstone entran al filtro para que los borrados se encuentren",
+    "negatives-across-tables": "Cada tabla que rechaza la clave cuenta un negativo del filtro",
+    "corrupt-filter-fatal": "Un bloque de filtro dañado detiene el arranque",
+    "bloom-counter-per-session": "bloom_negatives empieza en 0 en cada sesión"
   }
 }

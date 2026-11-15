@@ -1,0 +1,11 @@
+{
+  "title": "Snapshots en segundo plano y periódicos",
+  "summary": "Añade BGSAVE y reglas --save que escriben un snapshot automáticamente tras suficientes cambios.",
+  "testLabels": {
+    "bgsave-replies-and-persists": "BGSAVE responde de inmediato y escribe el snapshot en segundo plano",
+    "bgsave-is-point-in-time": "BGSAVE guarda los datos como estaban al recibir el comando",
+    "save-rule-triggers-snapshot": "Una regla --save escribe un snapshot automáticamente",
+    "save-rule-needs-enough-changes": "Una regla --save espera su número de cambios",
+    "change-count-resets-after-save": "La cuenta de cambios vuelve a cero después de cada snapshot"
+  }
+}

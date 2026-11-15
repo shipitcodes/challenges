@@ -1,27 +1,16 @@
 {
   "title": "Memtable ordenada",
-  "summary": "Mantiene claves ordenadas y tombstones.",
+  "summary": "Mantén las entradas en orden de bytes, con tombstones, e inspecciónalas con el comando memtable.",
   "testLabels": {
-    "capability-contract": "Valida memtable ordenada",
-    "case-02": "Valida Memtable ordenada con fixture mínimo",
-    "case-03": "Valida Memtable ordenada con fixture vacío",
-    "case-04": "Valida Memtable ordenada con fixture por defecto",
-    "case-05": "Valida Memtable ordenada con fixture de valores límite",
-    "case-06": "Valida Memtable ordenada con fixture compuesto",
-    "case-07": "Valida Memtable ordenada con fixture anidado",
-    "case-08": "Valida Memtable ordenada con fixture secuencial",
-    "case-09": "Valida Memtable ordenada con fixture de concurrencia y orden",
-    "case-10": "Valida Memtable ordenada con fixture de resiliencia",
-    "case-11": "Valida Memtable ordenada con fixture de gran volumen",
-    "case-12": "Valida Memtable ordenada con fixture unicode e internacionalización",
-    "case-13": "Valida Memtable ordenada con fixture de límite inferior",
-    "case-14": "Valida Memtable ordenada con fixture de límite superior",
-    "case-15": "Valida Memtable ordenada con fixture de idempotencia",
-    "case-16": "Valida Memtable ordenada con fixture en aislamiento",
-    "case-17": "Valida Memtable ordenada con fixture de calentamiento",
-    "case-18": "Valida Memtable ordenada con fixture de cierre y limpieza",
-    "case-19": "Rechaza JSON malformado en Memtable ordenada",
-    "case-20": "Rechaza operación desconocida en Memtable ordenada",
-    "case-21": "Rechaza solicitud sin fixture en Memtable ordenada"
+    "memtable-sorted": "memtable lista las entradas en orden de clave",
+    "memtable-empty": "Una memtable vacía imprime end 0",
+    "overwrite-keeps-one-entry": "Varios put a la misma clave dejan una entrada con el último valor",
+    "delete-leaves-tombstone": "delete reemplaza el valor por un tombstone",
+    "blind-delete-tombstone": "Borrar una clave ausente también registra un tombstone",
+    "put-replaces-tombstone": "Un put después de delete convierte el tombstone en valor",
+    "byte-order-not-alphabetical": "Las claves se ordenan por bytes sin signo, no por idioma",
+    "prefix-sorts-first": "Una clave va antes que las claves más largas que empiezan con ella",
+    "memtable-rebuilt-after-restart": "Reproducir el WAL reconstruye valores y tombstones",
+    "memtable-arguments-rejected": "memtable no recibe argumentos"
   }
 }

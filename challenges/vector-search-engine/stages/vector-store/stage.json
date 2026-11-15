@@ -3,5 +3,6 @@
   "slug": "vector-store",
   "position": 1,
   "milestoneKey": "vector-foundations",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }

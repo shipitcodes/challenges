@@ -2,21 +2,23 @@
   "title": "Build your own HTTP server",
   "summary": "Build an HTTP server from scratch. Parse requests from socket bytes, manage connections and serve concurrent traffic with real HTTP responses.",
   "overview": [
-    "Project in preparation: we are completing and verifying the implementation path and its tests. The capabilities below describe the project goal; starting the project is not enabled yet.",
     "You use web frameworks every day, but underneath all of them sits the same thing: a TCP socket listening, and a text protocol that fits on one page. This challenge takes the framework out of the way.",
-    "You start by opening a socket by hand and finish with a server that parses real requests, serves files, understands headers and handles several clients at once without blocking. You'll test it with curl and with your browser."
+    "You start by opening a socket by hand and answering with exact bytes. Stage by stage, your server learns to read requests that arrive in pieces, headers and bodies, to route by method, to serve files without letting anyone escape their folder, to create resources with POST, to handle several clients at once, and to keep connections open with a timeout.",
+    "From the first stage it is a real program you try with curl and your browser. The tests start it on a free port and talk to it over TCP with a scripted client that sends bytes in pieces, opens several connections, and pipelines requests."
   ],
-  "whatYouBuild": "An HTTP/1.1 server written on top of TCP sockets: it accepts connections, parses the request line and headers, routes by path, serves static files with the right Content-Type, handles POST bodies, keeps connections alive and serves concurrent requests.",
+  "whatYouBuild": "An HTTP/1.1 server on top of TCP sockets, started with --port and --directory: it accepts connections, joins requests that arrive fragmented, parses the request line and headers, reads Content-Length bodies, routes by path and method (404, 405 with Allow, HEAD), serves static files with the right Content-Type and path traversal protection, offers a small JSON API with POST, handles concurrent clients, and keeps keep-alive connections with pipelined requests and an idle timeout.",
   "whatYouLearn": [
-    "What a socket actually does: bind, listen, accept, and why TCP is a stream with no message boundaries.",
-    "How to parse a text protocol incrementally, without assuming it all arrives in one read.",
-    "The HTTP details that matter: Content-Length, status codes, keep-alive and chunked encoding.",
-    "Three concurrency models (thread per connection, thread pool, non-blocking I/O) and when to reach for each."
+    "What a socket actually does: bind, listen, accept, SO_REUSEADDR, and why TCP is a stream with no message boundaries.",
+    "How to parse a text protocol incrementally, without assuming it all arrives in one read, and how to cap what you accumulate.",
+    "The HTTP details that matter: Content-Length, status codes, HEAD, percent-encoding, keep-alive, and why to reject a Transfer-Encoding you do not implement.",
+    "How to turn URL paths into disk paths without opening the door to path traversal.",
+    "Three concurrency models (thread per connection, thread pool, non-blocking I/O), when to reach for each, and how to protect shared state."
   ],
-  "whyItMatters": "Once you've written the header parser by hand, debugging production changes: you understand why a response hangs, what a timeout really means, and why that proxy chops up your payload. It's the challenge that pays off fastest in day-to-day work.",
+  "whyItMatters": "Once you've written the header parser by hand, debugging production changes: you understand why a response hangs, what a timeout really means, why a proxy and a server that disagree on a body's length are a security problem, and why one slow client can take down a badly designed server. It's the challenge that pays off fastest in day-to-day work.",
   "prerequisites": [
-    "Reading and writing bytes in your language (buffers, not just strings).",
-    "Basic HTTP as a user: methods, paths and status codes.",
-    "The networking concepts (TCP, ports, sockets) are explained along the way."
+    "Comfortable programming in Go, Python, C, or Rust, including reading and writing bytes (buffers, not just strings).",
+    "Basic HTTP as a user: methods, paths, and status codes.",
+    "Linux or macOS with your language's compiler or interpreter; curl and a browser for manual testing are optional.",
+    "The networking concepts (TCP, ports, sockets) and the concurrency ones (threads, mutexes) are explained along the way."
   ]
 }

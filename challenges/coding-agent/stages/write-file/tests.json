@@ -1,86 +1,59 @@
 {
   "format_version": 1,
-  "timeout_ms": 2000,
+  "timeout_ms": 20000,
   "tests": [
     {
-      "key": "write-new-file",
-      "name": "Crea un archivo nuevo en workspace vacío",
-      "stdin": "{\"op\": \"write_file\", \"workspace\": {}, \"path\": \"index.ts\", \"content\": \"console.log('hi');\\n\"}\n",
+      "key": "creates-new-file",
+      "name": "Crea un archivo nuevo y confirma la escritura",
+      "stdin": "model-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_w\",\"type\":\"function\",\"function\":{\"name\":\"write_file\",\"arguments\":\"{\\\"path\\\":\\\"hello.py\\\",\\\"content\\\":\\\"print('hello')\\\\n\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Created hello.py.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Create hello.py\"\ncat hello.py\nmodel-requests messages 2\n",
       "expect": {
-        "stdout_equals": "{\"path\":\"index.ts\",\"status\":\"ok\",\"workspace\":{\"index.ts\":\"console.log('hi');\\n\"}}\n",
+        "stdout_equals": "Created hello.py.\nprint('hello')\nrequest 2: 4 messages\n  {\"role\":\"system\",\"content\":\"You are a coding agent. Use the tools to read and edit files in the workspace (the current directory). When you are done, reply with a short summary.\"}\n  {\"role\":\"user\",\"content\":\"Create hello.py\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_w\",\"type\":\"function\",\"function\":{\"name\":\"write_file\",\"arguments\":\"{\\\"path\\\":\\\"hello.py\\\",\\\"content\\\":\\\"print('hello')\\\\n\\\"}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"call_w\",\"content\":\"File written: hello.py\"}\n",
         "exit_code": 0
       }
     },
     {
-      "key": "write-overwrite-file",
-      "name": "Sobreescribe un archivo existente",
-      "stdin": "{\"op\": \"write_file\", \"workspace\": {\"existing.py\": \"x = 10\\n\"}, \"path\": \"existing.py\", \"content\": \"x = 20\\n\"}\n",
+      "key": "overwrites-existing-file",
+      "name": "Reemplaza el contenido completo de un archivo",
+      "stdin": "printf '[server]\\nport = 8080\\nhost = 0.0.0.0\\ndebug = true\\n' > config.ini\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_w\",\"type\":\"function\",\"function\":{\"name\":\"write_file\",\"arguments\":\"{\\\"path\\\":\\\"config.ini\\\",\\\"content\\\":\\\"[server]\\\\nport = 9000\\\\n\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Updated config.ini.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Change the port to 9000\"\ncat config.ini\n",
       "expect": {
-        "stdout_equals": "{\"path\":\"existing.py\",\"status\":\"ok\",\"workspace\":{\"existing.py\":\"x = 20\\n\"}}\n",
+        "stdout_equals": "Updated config.ini.\n[server]\nport = 9000\n",
         "exit_code": 0
       }
     },
     {
-      "key": "write-multiline-content",
-      "name": "Escribe contenido con múltiples líneas",
-      "stdin": "{\"op\": \"write_file\", \"workspace\": {\"existing.py\": \"x = 10\\n\"}, \"path\": \"config.json\", \"content\": \"{\\n  \\\"debug\\\": true\\n}\\n\"}\n",
+      "key": "creates-parent-directories",
+      "name": "Crea los directorios intermedios",
+      "stdin": "printf '# Demo\\n' > README.md\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_w\",\"type\":\"function\",\"function\":{\"name\":\"write_file\",\"arguments\":\"{\\\"path\\\":\\\"src/utils/math_utils.py\\\",\\\"content\\\":\\\"def add(a, b):\\\\n    return a + b\\\\n\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Created the module.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Add src/utils/math_utils.py\"\nfind . -type f | sort\ncat src/utils/math_utils.py\n",
       "expect": {
-        "stdout_equals": "{\"path\":\"config.json\",\"status\":\"ok\",\"workspace\":{\"config.json\":\"{\\n  \\\"debug\\\": true\\n}\\n\",\"existing.py\":\"x = 10\\n\"}}\n",
+        "stdout_equals": "Created the module.\n./README.md\n./src/utils/math_utils.py\ndef add(a, b):\n    return a + b\n",
         "exit_code": 0
       }
     },
     {
-      "key": "write-nested-path",
-      "name": "Escribe archivo en ruta anidada",
-      "stdin": "{\"op\": \"write_file\", \"workspace\": {\"existing.py\": \"x = 10\\n\"}, \"path\": \"src/utils/math.py\", \"content\": \"def add(a, b): return a + b\\n\"}\n",
+      "key": "writes-exact-content",
+      "name": "Escribe el contenido exacto, sin añadir salto final",
+      "stdin": "model-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_w\",\"type\":\"function\",\"function\":{\"name\":\"write_file\",\"arguments\":\"{\\\"path\\\":\\\"data.txt\\\",\\\"content\\\":\\\"año\\\\tñandú\\\\nsin salto final\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Saved.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Save data.txt\"\ncat data.txt\nprintf '[EOF]\\n'\necho \"bytes=$(( $(wc -c < data.txt) ))\"\n",
       "expect": {
-        "stdout_equals": "{\"path\":\"src/utils/math.py\",\"status\":\"ok\",\"workspace\":{\"existing.py\":\"x = 10\\n\",\"src/utils/math.py\":\"def add(a, b): return a + b\\n\"}}\n",
+        "stdout_equals": "Saved.\naño\tñandú\nsin salto final[EOF]\nbytes=28\n",
         "exit_code": 0
       }
     },
     {
-      "key": "write-empty-content",
-      "name": "Crea un archivo con contenido vacío",
-      "stdin": "{\"op\": \"write_file\", \"workspace\": {\"existing.py\": \"x = 10\\n\"}, \"path\": \"empty.log\", \"content\": \"\"}\n",
+      "key": "writes-empty-file",
+      "name": "Crea un archivo vacío",
+      "stdin": "model-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_w\",\"type\":\"function\",\"function\":{\"name\":\"write_file\",\"arguments\":\"{\\\"path\\\":\\\"logs/app.log\\\",\\\"content\\\":\\\"\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Created an empty log.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Create logs/app.log\"\ntest -f logs/app.log && echo \"size=$(( $(wc -c < logs/app.log) ))\"\n",
       "expect": {
-        "stdout_equals": "{\"path\":\"empty.log\",\"status\":\"ok\",\"workspace\":{\"empty.log\":\"\",\"existing.py\":\"x = 10\\n\"}}\n",
+        "stdout_equals": "Created an empty log.\nsize=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "preserve-existing-files",
-      "name": "Conserva los demás archivos intactos",
-      "stdin": "{\"op\": \"write_file\", \"workspace\": {\"a.txt\": \"A\\n\", \"b.txt\": \"B\\n\"}, \"path\": \"c.txt\", \"content\": \"C\\n\"}\n",
+      "key": "refuses-paths-outside-workspace",
+      "name": "No escribe fuera del workspace",
+      "stdin": "model-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_w\",\"type\":\"function\",\"function\":{\"name\":\"write_file\",\"arguments\":\"{\\\"path\\\":\\\"../escape.txt\\\",\\\"content\\\":\\\"pwned\\\\n\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"I cannot write there.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Write ../escape.txt\"\ntest -e ../escape.txt || echo 'outside file not created'\nmodel-requests messages 2\n",
       "expect": {
-        "stdout_equals": "{\"path\":\"c.txt\",\"status\":\"ok\",\"workspace\":{\"a.txt\":\"A\\n\",\"b.txt\":\"B\\n\",\"c.txt\":\"C\\n\"}}\n",
+        "stdout_equals": "I cannot write there.\noutside file not created\nrequest 2: 4 messages\n  {\"role\":\"system\",\"content\":\"You are a coding agent. Use the tools to read and edit files in the workspace (the current directory). When you are done, reply with a short summary.\"}\n  {\"role\":\"user\",\"content\":\"Write ../escape.txt\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_w\",\"type\":\"function\",\"function\":{\"name\":\"write_file\",\"arguments\":\"{\\\"path\\\":\\\"../escape.txt\\\",\\\"content\\\":\\\"pwned\\\\n\\\"}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"call_w\",\"content\":\"error: path must stay inside the workspace: ../escape.txt\"}\n",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "reject-missing-path",
-      "name": "Rechaza si falta el path",
-      "stdin": "{\"op\": \"write_file\", \"workspace\": {\"existing.py\": \"x = 10\\n\"}, \"path\": \"\", \"content\": \"test\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "reject-unknown-op",
-      "name": "Rechaza operación distinta a write_file",
-      "stdin": "{\"op\": \"bad_op\", \"workspace\": {\"existing.py\": \"x = 10\\n\"}, \"path\": \"x.txt\", \"content\": \"hi\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "reject-malformed-json",
-      "name": "Rechaza JSON mal formado",
-      "stdin": "{\"op\": \"write_file\", \"path\": \n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]

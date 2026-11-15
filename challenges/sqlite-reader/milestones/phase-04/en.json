@@ -1,4 +1,4 @@
 {
-  "title": "Using indexes",
-  "description": "Index B-trees and queries that avoid the full scan."
+  "title": "Use indexes",
+  "description": "Search index B-trees, read rows by rowid, and show the chosen path with EXPLAIN QUERY PLAN."
 }

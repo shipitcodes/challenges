@@ -1,0 +1,17 @@
+{
+  "sha1": {
+    "go": "https://pkg.go.dev/crypto/sha1",
+    "python": "https://docs.python.org/3/library/hashlib.html",
+    "java": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/security/MessageDigest.html"
+  },
+  "read-file-bytes": {
+    "go": "https://pkg.go.dev/os#ReadFile",
+    "python": "https://docs.python.org/3/library/pathlib.html#pathlib.Path.read_bytes",
+    "java": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Files.html#readAllBytes(java.nio.file.Path)"
+  },
+  "write-stdout-bytes": {
+    "go": "https://pkg.go.dev/os#File.Write",
+    "python": "https://docs.python.org/3/library/sys.html#sys.stdout",
+    "java": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/PrintStream.html#write(byte%5B%5D,int,int)"
+  }
+}

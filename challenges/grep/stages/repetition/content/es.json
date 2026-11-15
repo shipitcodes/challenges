@@ -1,0 +1,17 @@
+{
+  "title": "Repetición con *, + y ?",
+  "summary": "Agrega * a la sintaxis básica y -E con + y ?, que sin -E siguen siendo literales.",
+  "testLabels": {
+    "star-zero-or-more": "* repite el átomo anterior cero o más veces",
+    "dot-star": ".* acepta cualquier secuencia, también vacía",
+    "star-needs-backtracking": "Varias repeticiones obligan a probar más de una división",
+    "star-on-bracket-and-escape": "* se aplica a corchetes y a caracteres escapados",
+    "star-can-match-empty": "Un patrón que acepta la cadena vacía selecciona todas las líneas",
+    "plus-and-question-are-literal-in-basic": "Sin -E, + y ? son caracteres normales",
+    "extended-plus": "-E: + repite una o más veces",
+    "extended-question": "-E: ? hace opcional el átomo anterior",
+    "extended-escaped-operators": "-E: \\+ y \\? son literales",
+    "extended-with-other-flags": "-E se combina con -i, -c, -v y -n",
+    "conflicting-matchers": "-E y -F juntos son un error de uso"
+  }
+}

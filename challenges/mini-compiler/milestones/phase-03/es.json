@@ -1,4 +1,4 @@
 {
   "title": "Generar bytecode",
-  "description": "Conjunto de instrucciones, constantes, saltos y compilación del árbol."
+  "description": "Conjunto de instrucciones, constantes, ranuras locales, saltos parcheados y un chunk por función."
 }

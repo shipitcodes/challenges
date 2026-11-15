@@ -1,27 +1,15 @@
 {
   "title": "Compile functions",
-  "summary": "Implement compile functions as one cumulative capability of the project.",
+  "summary": "Generate one chunk per function with parameters, locals, function values, calls, and returns.",
   "testLabels": {
-    "capability-contract": "Validates compile functions",
-    "case-02": "Validates Compile functions with minimal fixture",
-    "case-03": "Validates Compile functions with empty fixture",
-    "case-04": "Validates Compile functions with default fixture",
-    "case-05": "Validates Compile functions with boundary fixture",
-    "case-06": "Validates Compile functions with composite fixture",
-    "case-07": "Validates Compile functions with nested fixture",
-    "case-08": "Validates Compile functions with sequential fixture",
-    "case-09": "Validates Compile functions with concurrency and ordering fixture",
-    "case-10": "Validates Compile functions with resilience fixture",
-    "case-11": "Validates Compile functions with large payload fixture",
-    "case-12": "Validates Compile functions with unicode fixture",
-    "case-13": "Validates Compile functions with lower bound fixture",
-    "case-14": "Validates Compile functions with upper bound fixture",
-    "case-15": "Validates Compile functions with idempotent fixture",
-    "case-16": "Validates Compile functions with isolated fixture",
-    "case-17": "Validates Compile functions with warmup fixture",
-    "case-18": "Validates Compile functions with teardown fixture",
-    "case-19": "Rejects malformed JSON in Compile functions",
-    "case-20": "Rejects unknown operation in Compile functions",
-    "case-21": "Rejects request without fixture in Compile functions"
+    "function-chunk": "Compiles a function into its own chunk and calls it",
+    "chunk-order-and-indexes": "Prints main first and numbers functions in source order",
+    "void-function-returns": "Void functions end with an implicit RETURN",
+    "void-call-has-no-pop": "Only calls that return a value are followed by POP",
+    "function-locals": "Parameters take the first slots and locals follow",
+    "function-values": "FUNC pushes a function value that CALL can invoke",
+    "higher-order-call": "Calls a function received as a parameter",
+    "recursive-function": "A function can reference its own index",
+    "returns-in-both-branches": "Unoptimized code keeps the jump after a returning branch"
   }
 }

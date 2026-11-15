@@ -1,4 +1,4 @@
 {
   "title": "Usar índices",
-  "description": "B-trees de índice y consultas que evitan el escaneo completo."
+  "description": "Busca en B-trees de índice, lee filas por rowid y muestra con EXPLAIN QUERY PLAN el camino elegido."
 }

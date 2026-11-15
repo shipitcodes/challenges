@@ -1,22 +1,23 @@
 {
   "title": "Build your own DNS resolver",
-  "summary": "Build a DNS resolver from scratch. Encode and parse UDP packets, then resolve domain names by walking the hierarchy from root servers.",
+  "summary": "Build a DNS resolver from scratch. Encode and decode DNS messages, exchange them over UDP, and resolve names from the root servers, with aliases and a TTL cache.",
   "overview": [
-    "Project in preparation: we are completing and verifying the implementation path and its tests. The capabilities below describe the project goal; starting the project is not enabled yet.",
     "Every time you type a URL, something translates a name into an IP address by walking a worldwide hierarchy of servers. That something fits in a few hundred lines.",
-    "Here you build DNS packets bit by bit, send them over UDP and parse the response, including the name compression that trips everyone up. You'll finish resolving real domains starting from the root servers, without leaning on the system resolver."
+    "Here you build DNS packets bit by bit, send them over UDP and decode the response, including the name compression that trips everyone up. Then you resolve names starting from the root servers, without leaning on the system resolver: referrals, glue, aliases, and a cache that honours each TTL.",
+    "Your program reads a session of text commands on stdin and prints dig-style output. The tests run it against fake DNS servers on your own machine that answer with real packets, so every result is reproducible; once it works, the same program resolves real names on the Internet."
   ],
-  "whatYouBuild": "A complete DNS resolver: packet serialization and parsing per RFC 1035, queries over UDP, support for the common record types (A, AAAA, CNAME, MX, NS, TXT), pointer-based name decompression, recursive resolution from the root servers, and caching that honours the TTL.",
+  "whatYouBuild": "An iterative DNS resolver: query serialization and response parsing per RFC 1035, UDP exchanges that reject forged or stray datagrams, pointer-based name decompression, decoding of A, AAAA, CNAME, MX, NS, and TXT records, resolution from the root servers through referrals with and without glue, CNAME chains across zones, and a cache that honours each TTL, all printed in a dig-style format.",
   "whatYouLearn": [
     "Working with binary formats at bit level: packed flags, endianness and offsets.",
     "How UDP works, and what a protocol with no delivery or ordering guarantees implies.",
     "The real DNS hierarchy, and the difference between recursive and iterative resolution.",
-    "Why name compression exists, and how to follow its pointers without infinite loops."
+    "Why name compression exists, and how to follow its pointers without infinite loops.",
+    "How a client defends itself from forged, truncated, or malformed responses."
   ],
   "whyItMatters": "“It's always DNS” stops being a joke once you can read a packet. You'll diagnose propagation, understand a badly set TTL, and know exactly what your machine asks and who it asks before opening a connection.",
   "prerequisites": [
     "Manipulating bytes and bits in your language (shifts, masks).",
     "Knowing what an IP and a domain are; the protocol is explained in full.",
-    "An excellent challenge for practising binary formats in a short time."
+    "Using a terminal on Linux or macOS with Go 1.22+, Rust 1.88+ (rustc, no crates), or Python 3.12+; only the standard library is needed."
   ]
 }

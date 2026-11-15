@@ -1,4 +1,4 @@
 {
   "title": "Tuberías y redirecciones",
-  "description": "Conecta procesos con pipe, redirige ficheros con dup2 y encadena varios comandos."
+  "description": "Conecta procesos con pipe, encadena N comandos sin fugas de descriptores y redirige >, >>, 2>, 2>&1 y < con dup2."
 }

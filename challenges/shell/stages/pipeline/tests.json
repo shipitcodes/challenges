@@ -1,212 +1,87 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 10000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "Chained pipelines capability contract",
-      "stdin": "{\"op\":\"pipeline\",\"fixture\":\"representative\"}\n",
+      "key": "three-commands",
+      "name": "printf | sort | head",
+      "stdin": "printf 'c\\na\\nb\\n' | sort | head -n 2\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"pipeline\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "a\nb\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "pipeline with minimal fixture",
-      "stdin": "{\"op\":\"pipeline\",\"fixture\":\"minimal\"}\n",
+      "key": "ten-commands",
+      "name": "ten commands in one pipeline",
+      "stdin": "echo chain | cat | cat | cat | cat | cat | cat | cat | cat | tr a-z A-Z\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"pipeline\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "CHAIN\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "pipeline with empty fixture",
-      "stdin": "{\"op\":\"pipeline\",\"fixture\":\"empty\"}\n",
+      "key": "status-is-last-of-many",
+      "name": "$? is the last command's status",
+      "stdin": "false | false | true\necho $?\ntrue | true | false\necho $?\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"pipeline\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "0\n1\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "pipeline with default fixture",
-      "stdin": "{\"op\":\"pipeline\",\"fixture\":\"default\"}\n",
+      "key": "every-process-sees-end",
+      "name": "every reader gets end of file",
+      "stdin": "printf 'b\\na\\n' | cat | cat | sort\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"pipeline\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "a\nb\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "pipeline with boundary fixture",
-      "stdin": "{\"op\":\"pipeline\",\"fixture\":\"boundary\"}\n",
+      "key": "early-exit-closes-chain",
+      "name": "head exiting stops yes through two cats",
+      "stdin": "yes | cat | cat | head -n 1\necho after\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"pipeline\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "y\nafter\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "pipeline with composite fixture",
-      "stdin": "{\"op\":\"pipeline\",\"fixture\":\"composite\"}\n",
+      "key": "builtin-in-the-middle",
+      "name": "echo in the middle ignores its input",
+      "stdin": "printf 'ignored\\n' | echo middle | tr a-z A-Z\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"pipeline\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "MIDDLE\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "pipeline with nested fixture",
-      "stdin": "{\"op\":\"pipeline\",\"fixture\":\"nested\"}\n",
+      "key": "waits-for-every-command",
+      "name": "the shell waits for every command",
+      "stdin": "### setup\ncat > slow-touch <<'EOF'\n#!/bin/sh\nsleep 1\necho done > \"$1\"\nEOF\nchmod +x slow-touch\n### script\n./slow-touch marker.txt | cat | true\ncat marker.txt\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"pipeline\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "done\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "pipeline with sequential fixture",
-      "stdin": "{\"op\":\"pipeline\",\"fixture\":\"sequential\"}\n",
+      "key": "quoted-words-across-stages",
+      "name": "quoted arguments in several stages",
+      "stdin": "echo 'one two three' | tr ' ' '\\n' | sort | tr '\\n' ,\necho\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"pipeline\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "one,three,two,\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "pipeline with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"pipeline\",\"fixture\":\"concurrency\"}\n",
+      "key": "not-found-in-the-middle",
+      "name": "an unknown middle command does not hang",
+      "stdin": "echo a | shipcode-no-such-command | cat\necho $?\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"pipeline\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-10",
-      "name": "pipeline with resilience fixture",
-      "stdin": "{\"op\":\"pipeline\",\"fixture\":\"resilience\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"pipeline\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "pipeline with large payload fixture",
-      "stdin": "{\"op\":\"pipeline\",\"fixture\":\"large-payload\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"pipeline\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "pipeline with unicode fixture",
-      "stdin": "{\"op\":\"pipeline\",\"fixture\":\"unicode\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"pipeline\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "pipeline with lower bound fixture",
-      "stdin": "{\"op\":\"pipeline\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"pipeline\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "pipeline with upper bound fixture",
-      "stdin": "{\"op\":\"pipeline\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"pipeline\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "pipeline with idempotent fixture",
-      "stdin": "{\"op\":\"pipeline\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"pipeline\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "pipeline with isolated fixture",
-      "stdin": "{\"op\":\"pipeline\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"pipeline\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "pipeline with warmup fixture",
-      "stdin": "{\"op\":\"pipeline\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"pipeline\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "pipeline with teardown fixture",
-      "stdin": "{\"op\":\"pipeline\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"pipeline\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "pipeline rejects malformed JSON",
-      "stdin": "{\"op\":\"pipeline\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "pipeline rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "pipeline rejects missing fixture",
-      "stdin": "{\"op\":\"pipeline\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "0\n",
+        "exit_code": 0,
+        "stderr_contains": "shipcode-no-such-command: command not found"
       }
     }
   ]

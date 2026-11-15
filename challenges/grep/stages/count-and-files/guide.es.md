@@ -1,62 +1,140 @@
-## Búsqueda Multifichero y Conteo (-c)
+## Conteos y nombres de archivo
 
-En el mundo real, `grep` suele ejecutarse sobre varios archivos simultáneamente. La bandera `-c` modifica el comportamiento para que no imprima las líneas coincidentes, sino el **conteo total de líneas coincidentes por archivo**.
+Ya seleccionas, inviertes y numeras líneas. Ahora agregas cuatro banderas que
+cambian **qué** se imprime: `-c` cuenta, `-l` lista archivos, y `-H`/`-h`
+controlan el prefijo con el nombre.
 
-### Modelo mental: Conteo por fichero
+### Modelo mental: un modo de salida por ejecución
 
-Cuando la bandera `"c"` está presente y se recibe una lista de archivos `files: [[nombre1, contenido1], [nombre2, contenido2], ...]`:
+La selección de líneas no cambia; lo que cambia es el informe. Hay un solo modo
+activo, elegido por prioridad:
 
-- Se cuenta cuántas líneas coinciden en cada archivo de forma independiente.
-- La salida devuelve un arreglo `counts: [[nombre, conteo], ...]` conservando el orden de los archivos.
-- El código de salida `exit` es `0` si **al menos un archivo** tuvo 1 o más coincidencias; si todos los archivos tuvieron conteo `0`, el código es `1`.
+| Prioridad | Modo   | Qué imprime por cada entrada                               |
+| --------- | ------ | ---------------------------------------------------------- |
+| 1         | `-l`   | `NOMBRE` una vez, si tiene al menos una línea seleccionada |
+| 2         | `-c`   | `[NOMBRE:]CONTEO`, siempre, aunque sea 0                   |
+| 3         | normal | `[NOMBRE:][NÚMERO:]LÍNEA` por cada línea seleccionada      |
 
-### Tu objetivo en esta etapa
+En la próxima etapa, `-q` quedará por encima de todos.
 
-Soportar búsquedas sobre el arreglo `files` con la bandera de conteo `"c"`.
+El prefijo `NOMBRE:` se decide **una vez** para toda la ejecución:
 
-#### Formato de Entrada
+- por defecto, hay prefijo si hay dos o más operandos;
+- `-H` lo fuerza siempre, incluso con un archivo o con stdin;
+- `-h` lo elimina siempre;
+- si aparecen ambas, gana la última escrita (`-hH` → con nombre).
 
-```json
-{
-  "op": "search",
-  "pattern": "a",
-  "flags": ["c"],
-  "files": [
-    ["uno.txt", "a\nb\na\n"],
-    ["dos.txt", "b\n"]
-  ]
-}
+### El contrato de esta etapa
+
+- **`-c`:** imprime el número de líneas **seleccionadas** de cada entrada (con
+  `-v`, las que no coinciden). Una línea con varias apariciones cuenta una vez.
+  Con prefijo: `a.txt:2`; sin prefijo: `2`. Se imprime también `0`.
+- **`-l`:** imprime el nombre de cada entrada con al menos una línea
+  seleccionada, una vez, en el orden de los operandos. stdin se imprime como
+  `(standard input)`. `-l` no usa prefijo ni números: `-h`, `-H`, `-n` y `-c`
+  no cambian su salida.
+- **`-H` y `-h`:** como en la tabla anterior. Afectan a las líneas normales y a
+  `-c`.
+- **Código de salida:** sigue siendo "¿se seleccionó alguna línea?". `-c` que
+  imprime solo ceros sale con `1`; `-l` sin nombres, también.
+- Con `-l` puedes dejar de leer una entrada en cuanto encuentras su primera línea
+  seleccionada: el resultado ya no cambia.
+
+### Ejemplos
+
+```sh
+printf 'ok\nok\n' > a.txt
+printf 'fail\n' > b.txt
+mygrep -c ok a.txt b.txt
 ```
 
-#### Formato de Salida
-
-```json
-{
-  "counts": [
-    ["uno.txt", 2],
-    ["dos.txt", 0]
-  ],
-  "exit": 0
-}
+```text
+a.txt:2
+b.txt:0
 ```
 
-### Qué debes hacer paso a paso
+```sh
+printf 'nada\n' > a.txt
+printf 'TODO\nTODO\n' > b.txt
+printf 'TODO\n' > c.txt
+mygrep -l TODO a.txt b.txt c.txt
+```
 
-1. **Detecta modo multiarchivo y conteo**:
-   - Revisa si la entrada incluye `files`.
-   - Verifica si `flags` contiene `"c"`.
-2. **Procesa cada archivo**:
-   - Para cada par `[filename, content]` en `files`:
-     - Divide el contenido en líneas.
-     - Cuenta cuántas líneas satisfacen la condición de búsqueda (respetando banderas como `"v"` o `"i"`).
-     - Agrega `[filename, count]` al arreglo `counts`.
-3. **Determina el código de salida global**:
-   - Si la suma de conteos de todos los archivos es $> 0$, `exit = 0`.
-   - Si ningún archivo tuvo coincidencias (todos en 0), `exit = 1`.
-4. **Emite la salida**: Escribe `{"counts": [...], "exit": <0 o 1>}` en stdout.
+```text
+b.txt
+c.txt
+```
+
+`-H` con un solo archivo, en los tres modos:
+
+```sh
+printf 'uno\nx dos\n' > f.txt
+mygrep -H x f.txt
+mygrep -Hn x f.txt
+mygrep -Hc x f.txt
+```
+
+```text
+f.txt:x dos
+f.txt:2:x dos
+f.txt:1
+```
+
+### Casos límite
+
+- `-lc` y `-cl`: gana `-l`.
+- `-lv`: lista los archivos que tienen al menos una línea que no coincide.
+- `-c` sobre stdin sin `-H`: solo el número.
+- `-hc` con varios archivos: los conteos, uno por línea, sin nombres.
+
+### Cómo implementarlo
+
+1. Agrega al resultado del analizador `contar`, `listar` y un valor de tres
+   estados para el nombre: sin definir, `-H` o `-h`. Cada vez que aparece `-H`
+   o `-h`, sobrescribe ese valor: así gana la última.
+2. Calcula una vez `con_nombre` a partir de ese valor y del número de operandos.
+3. En la búsqueda de cada entrada, mantén un contador de seleccionadas. Al
+   terminar la entrada, imprime según el modo.
+4. Arma los prefijos con una sola función, para que `-n`, `-c` y la salida normal
+   no dupliquen reglas.
+
+### Pruébalo en local
+
+```sh
+cat > s5.sh <<'EOF'
+printf 'x\n' > a.txt
+printf 'y\n' > b.txt
+mygrep -lc x a.txt b.txt
+mygrep -hc x a.txt b.txt
+EOF
+sh harness/run.sh < s5.sh
+```
+
+Esperado: `a.txt`, `1` y `0`.
+
+### Si una prueba falla
+
+- **Falta `b.txt:0`:** `-c` imprime todas las entradas, también las de conteo 0.
+- **`2` en vez de `1` para `na na`:** cuentas apariciones en lugar de líneas.
+- **`-l` repite el nombre:** imprímelo una vez por entrada, no por línea.
+- **`-hH` sin nombre:** guardas `-h` y `-H` como dos booleanos; usa uno solo que
+  se sobrescriba.
+- **`-lh` no imprime nada:** `-h` no afecta a `-l`.
 
 ### Criterios de aceptación
 
-- ✅ Produce el par `[nombre, conteo]` para cada archivo en el orden recibido.
-- ✅ Respeta banderas combinadas (como invertir con `"v"`).
-- ✅ Fija `exit: 0` si algún archivo tuvo coincidencias, y `exit: 1` si todos fueron cero.
+- `count-single-file`: `-c` imprime solo el número de líneas seleccionadas.
+- `count-several-files-includes-zero`: con varios archivos imprime
+  `nombre:conteo`, también los ceros.
+- `count-zero-exits-1`: `-c` imprime 0 y sale con 1 sin coincidencias.
+- `count-lines-not-occurrences`: `-c` cuenta líneas, no apariciones.
+- `count-inverted`: `-vc` cuenta las líneas que no coinciden.
+- `list-files-with-matches`: `-l` imprime una vez cada archivo con coincidencias.
+- `list-none-exits-1`: `-l` sin coincidencias no imprime nada y sale con 1.
+- `list-stdin-name`: `-l` sobre stdin imprime `(standard input)`.
+- `list-wins-over-count`: `-l` tiene prioridad sobre `-c`.
+- `list-inverted`: `-lv` lista archivos con alguna línea que no coincide.
+- `with-filename-single-file`: `-H` muestra el nombre con un solo archivo.
+- `no-filename-several-files`: `-h` oculta el nombre con varios archivos.
+- `last-of-h-and-h-wins`: entre `-H` y `-h` gana la última.
+- `no-filename-does-not-hide-list`: `-h` no cambia la salida de `-l`.

@@ -1,0 +1,6 @@
+{
+  "truncate": {
+    "go": "https://pkg.go.dev/os#File.Truncate",
+    "rust": "https://doc.rust-lang.org/std/fs/struct.File.html#method.set_len"
+  }
+}

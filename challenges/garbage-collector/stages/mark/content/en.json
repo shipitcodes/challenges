@@ -1,27 +1,16 @@
 {
   "title": "Graph marking",
-  "summary": "Traverse references with a work stack and tolerate cycles.",
+  "summary": "Trace the object graph from the roots with a work list, following only pointer fields and tolerating cycles.",
   "testLabels": {
-    "representative-case": "Mark phase representative case",
-    "case-02": "Transitive mark traversal of object graph including cycles",
-    "case-03": "Transitive mark traversal of object graph including cycles",
-    "case-04": "Transitive mark traversal of object graph including cycles",
-    "case-05": "Transitive mark traversal of object graph including cycles",
-    "case-06": "Transitive mark traversal of object graph including cycles",
-    "case-07": "Transitive mark traversal of object graph including cycles",
-    "case-08": "Transitive mark traversal of object graph including cycles",
-    "case-09": "Transitive mark traversal of object graph including cycles",
-    "case-10": "Transitive mark traversal of object graph including cycles",
-    "case-11": "Transitive mark traversal of object graph including cycles",
-    "case-12": "Transitive mark traversal of object graph including cycles",
-    "case-13": "Transitive mark traversal of object graph including cycles",
-    "case-14": "Transitive mark traversal of object graph including cycles",
-    "case-15": "Transitive mark traversal of object graph including cycles",
-    "case-16": "Transitive mark traversal of object graph including cycles",
-    "case-17": "Transitive mark traversal of object graph including cycles",
-    "case-18": "Transitive mark traversal of object graph including cycles",
-    "case-19": "Rejects request missing roots array",
-    "case-20": "Rejects request missing objects array",
-    "case-21": "Rejects malformed syntax"
+    "mark-follows-references-transitively": "Marking follows pointer fields transitively and skips garbage",
+    "cycles-are-marked-once": "A reachable cycle is marked once and an unreachable one is not",
+    "stack-roots-are-traced": "Objects held only on the stack are traced",
+    "integer-fields-are-not-followed": "An integer field equal to an address is not followed",
+    "shared-object-counted-once": "An object reachable through two paths is counted once",
+    "strings-are-marked-as-leaves": "Strings referenced from fields are marked",
+    "mark-leaves-heap-unchanged": "mark frees nothing and clears its mark bits",
+    "nothing-reachable": "Without roots nothing is marked",
+    "mark-reflects-dropped-roots": "Dropping a root shrinks the next mark",
+    "long-list-is-fully-marked": "A 300-node list is fully marked"
   }
 }

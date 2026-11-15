@@ -1,212 +1,77 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 15000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Lazy and active expiry representative case",
-      "stdin": "{\"op\":\"expire-cycle\",\"nowMs\":5000,\"keys\":[[\"a\",1000],[\"b\",6000],[\"c\",4000]],\"sample\":[\"a\",\"b\",\"c\"]}\n",
+      "key": "unread-keys-are-removed",
+      "name": "Expired keys nobody reads are removed in the background",
+      "stdin": "send A SET k01 v PX 500\nsend A SET k02 v PX 500\nsend A SET k03 v PX 500\nsend A SET k04 v PX 500\nsend A SET k05 v PX 500\nsend A SET k06 v PX 500\nsend A SET k07 v PX 500\nsend A SET k08 v PX 500\nsend A SET k09 v PX 500\nsend A SET k10 v PX 500\nsend A DBSIZE\nread A 11\nsleep 2000\nA: DBSIZE\n",
       "expect": {
-        "stdout_equals": "{\"deleted\":[\"a\",\"c\"],\"remaining\":[\"b\"]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "A> SET k01 v PX 500\nA> SET k02 v PX 500\nA> SET k03 v PX 500\nA> SET k04 v PX 500\nA> SET k05 v PX 500\nA> SET k06 v PX 500\nA> SET k07 v PX 500\nA> SET k08 v PX 500\nA> SET k09 v PX 500\nA> SET k10 v PX 500\nA> DBSIZE\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< :10\\r\\n\n-- sleep 2000\nA> DBSIZE\nA< :0\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "todas las claves expiradas",
-      "stdin": "{\"op\":\"expire-cycle\",\"nowMs\":10000,\"keys\":[[\"x\",1000],[\"y\",2000]],\"sample\":[\"x\",\"y\"]}\n",
+      "key": "only-expired-keys-are-removed",
+      "name": "Active expiry keeps persistent keys and keys with time left",
+      "stdin": "A: SET v1 x PX 300\nA: SET v2 x PX 300\nA: SET v3 x PX 300\nA: SET v4 x PX 300\nA: SET v5 x PX 300\nA: SET p1 x\nA: SET p2 x\nA: SET p3 x\nA: SET f1 x EX 100\nA: SET f2 x EX 100\nsleep 2000\nA: DBSIZE\nrange A 95 100 TTL f1\nA: GET p1\n",
       "expect": {
-        "stdout_equals": "{\"deleted\":[\"x\",\"y\"],\"remaining\":[]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "A> SET v1 x PX 300\nA< +OK\\r\\n\nA> SET v2 x PX 300\nA< +OK\\r\\n\nA> SET v3 x PX 300\nA< +OK\\r\\n\nA> SET v4 x PX 300\nA< +OK\\r\\n\nA> SET v5 x PX 300\nA< +OK\\r\\n\nA> SET p1 x\nA< +OK\\r\\n\nA> SET p2 x\nA< +OK\\r\\n\nA> SET p3 x\nA< +OK\\r\\n\nA> SET f1 x EX 100\nA< +OK\\r\\n\nA> SET f2 x EX 100\nA< +OK\\r\\n\n-- sleep 2000\nA> DBSIZE\nA< :5\\r\\n\nA> TTL f1\nA< (integer in 95..100)\nA> GET p1\nA< $1\\r\\nx\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "ninguna clave expirada",
-      "stdin": "{\"op\":\"expire-cycle\",\"nowMs\":500,\"keys\":[[\"x\",1000],[\"y\",2000]],\"sample\":[\"x\",\"y\"]}\n",
+      "key": "many-keys-are-removed",
+      "name": "Fifty expired keys are all removed without being read",
+      "stdin": "send A SET key:1 v PX 600\nsend A SET key:2 v PX 600\nsend A SET key:3 v PX 600\nsend A SET key:4 v PX 600\nsend A SET key:5 v PX 600\nsend A SET key:6 v PX 600\nsend A SET key:7 v PX 600\nsend A SET key:8 v PX 600\nsend A SET key:9 v PX 600\nsend A SET key:10 v PX 600\nsend A SET key:11 v PX 600\nsend A SET key:12 v PX 600\nsend A SET key:13 v PX 600\nsend A SET key:14 v PX 600\nsend A SET key:15 v PX 600\nsend A SET key:16 v PX 600\nsend A SET key:17 v PX 600\nsend A SET key:18 v PX 600\nsend A SET key:19 v PX 600\nsend A SET key:20 v PX 600\nsend A SET key:21 v PX 600\nsend A SET key:22 v PX 600\nsend A SET key:23 v PX 600\nsend A SET key:24 v PX 600\nsend A SET key:25 v PX 600\nsend A SET key:26 v PX 600\nsend A SET key:27 v PX 600\nsend A SET key:28 v PX 600\nsend A SET key:29 v PX 600\nsend A SET key:30 v PX 600\nsend A SET key:31 v PX 600\nsend A SET key:32 v PX 600\nsend A SET key:33 v PX 600\nsend A SET key:34 v PX 600\nsend A SET key:35 v PX 600\nsend A SET key:36 v PX 600\nsend A SET key:37 v PX 600\nsend A SET key:38 v PX 600\nsend A SET key:39 v PX 600\nsend A SET key:40 v PX 600\nsend A SET key:41 v PX 600\nsend A SET key:42 v PX 600\nsend A SET key:43 v PX 600\nsend A SET key:44 v PX 600\nsend A SET key:45 v PX 600\nsend A SET key:46 v PX 600\nsend A SET key:47 v PX 600\nsend A SET key:48 v PX 600\nsend A SET key:49 v PX 600\nsend A SET key:50 v PX 600\nsend A DBSIZE\nread A 51\nsleep 2000\nA: DBSIZE\n",
       "expect": {
-        "stdout_equals": "{\"deleted\":[],\"remaining\":[\"x\",\"y\"]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "A> SET key:1 v PX 600\nA> SET key:2 v PX 600\nA> SET key:3 v PX 600\nA> SET key:4 v PX 600\nA> SET key:5 v PX 600\nA> SET key:6 v PX 600\nA> SET key:7 v PX 600\nA> SET key:8 v PX 600\nA> SET key:9 v PX 600\nA> SET key:10 v PX 600\nA> SET key:11 v PX 600\nA> SET key:12 v PX 600\nA> SET key:13 v PX 600\nA> SET key:14 v PX 600\nA> SET key:15 v PX 600\nA> SET key:16 v PX 600\nA> SET key:17 v PX 600\nA> SET key:18 v PX 600\nA> SET key:19 v PX 600\nA> SET key:20 v PX 600\nA> SET key:21 v PX 600\nA> SET key:22 v PX 600\nA> SET key:23 v PX 600\nA> SET key:24 v PX 600\nA> SET key:25 v PX 600\nA> SET key:26 v PX 600\nA> SET key:27 v PX 600\nA> SET key:28 v PX 600\nA> SET key:29 v PX 600\nA> SET key:30 v PX 600\nA> SET key:31 v PX 600\nA> SET key:32 v PX 600\nA> SET key:33 v PX 600\nA> SET key:34 v PX 600\nA> SET key:35 v PX 600\nA> SET key:36 v PX 600\nA> SET key:37 v PX 600\nA> SET key:38 v PX 600\nA> SET key:39 v PX 600\nA> SET key:40 v PX 600\nA> SET key:41 v PX 600\nA> SET key:42 v PX 600\nA> SET key:43 v PX 600\nA> SET key:44 v PX 600\nA> SET key:45 v PX 600\nA> SET key:46 v PX 600\nA> SET key:47 v PX 600\nA> SET key:48 v PX 600\nA> SET key:49 v PX 600\nA> SET key:50 v PX 600\nA> DBSIZE\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< +OK\\r\\n\nA< :50\\r\\n\n-- sleep 2000\nA> DBSIZE\nA< :0\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "clave sin fecha de expiración (null)",
-      "stdin": "{\"op\":\"expire-cycle\",\"nowMs\":5000,\"keys\":[[\"p\",null],[\"exp\",2000]],\"sample\":[\"p\",\"exp\"]}\n",
+      "key": "expired-lists-are-removed",
+      "name": "Expired lists are removed in the background too",
+      "stdin": "send A RPUSH l a b\nsend A PEXPIRE l 600\nsend A SET s v PX 600\nsend A DBSIZE\nread A 4\nsleep 2000\nA: DBSIZE\n",
       "expect": {
-        "stdout_equals": "{\"deleted\":[\"exp\"],\"remaining\":[\"p\"]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "A> RPUSH l a b\nA> PEXPIRE l 600\nA> SET s v PX 600\nA> DBSIZE\nA< :2\\r\\n\nA< :1\\r\\n\nA< +OK\\r\\n\nA< :2\\r\\n\n-- sleep 2000\nA> DBSIZE\nA< :0\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "expiración en el instante exacto",
-      "stdin": "{\"op\":\"expire-cycle\",\"nowMs\":3000,\"keys\":[[\"exact\",3000]],\"sample\":[\"exact\"]}\n",
+      "key": "persist-cancels-expiry",
+      "name": "PERSIST stops the background removal",
+      "stdin": "A: SET k v PX 400\nA: PERSIST k\nsleep 1000\nA: DBSIZE\nA: GET k\n",
       "expect": {
-        "stdout_equals": "{\"deleted\":[\"exact\"],\"remaining\":[]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "A> SET k v PX 400\nA< +OK\\r\\n\nA> PERSIST k\nA< :1\\r\\n\n-- sleep 1000\nA> DBSIZE\nA< :1\\r\\n\nA> GET k\nA< $1\\r\\nv\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "muestreo de subconjunto de claves",
-      "stdin": "{\"op\":\"expire-cycle\",\"nowMs\":5000,\"keys\":[[\"k1\",1000],[\"k2\",1000],[\"k3\",6000]],\"sample\":[\"k1\",\"k3\"]}\n",
+      "key": "overwrite-cancels-expiry",
+      "name": "Overwriting a key with SET cancels its old deadline",
+      "stdin": "A: SET k v PX 400\nA: SET k w\nsleep 1000\nA: DBSIZE\nA: GET k\n",
       "expect": {
-        "stdout_equals": "{\"deleted\":[\"k1\"],\"remaining\":[\"k3\"]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "A> SET k v PX 400\nA< +OK\\r\\n\nA> SET k w\nA< +OK\\r\\n\n-- sleep 1000\nA> DBSIZE\nA< :1\\r\\n\nA> GET k\nA< $1\\r\\nw\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "muestreo vacío",
-      "stdin": "{\"op\":\"expire-cycle\",\"nowMs\":5000,\"keys\":[[\"a\",1000]],\"sample\":[]}\n",
+      "key": "extended-deadline-is-respected",
+      "name": "A later deadline set with PEXPIRE is respected",
+      "stdin": "A: SET k v PX 400\nA: PEXPIRE k 100000\nsleep 1000\nA: DBSIZE\nrange A 95 100 TTL k\n",
       "expect": {
-        "stdout_equals": "{\"deleted\":[],\"remaining\":[]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "A> SET k v PX 400\nA< +OK\\r\\n\nA> PEXPIRE k 100000\nA< :1\\r\\n\n-- sleep 1000\nA> DBSIZE\nA< :1\\r\\n\nA> TTL k\nA< (integer in 95..100)\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "conjunto de claves vacío",
-      "stdin": "{\"op\":\"expire-cycle\",\"nowMs\":5000,\"keys\":[],\"sample\":[]}\n",
+      "key": "recreated-key-survives-old-deadline",
+      "name": "A deleted and re-created key does not inherit the old deadline",
+      "stdin": "A: SET k v PX 400\nA: DEL k\nA: SET k w\nsleep 1000\nA: DBSIZE\nA: GET k\n",
       "expect": {
-        "stdout_equals": "{\"deleted\":[],\"remaining\":[]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "A> SET k v PX 400\nA< +OK\\r\\n\nA> DEL k\nA< :1\\r\\n\nA> SET k w\nA< +OK\\r\\n\n-- sleep 1000\nA> DBSIZE\nA< :1\\r\\n\nA> GET k\nA< $1\\r\\nw\\r\\n\n",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "case-09",
-      "name": "múltiples claves persistentes",
-      "stdin": "{\"op\":\"expire-cycle\",\"nowMs\":100000,\"keys\":[[\"a\",null],[\"b\",null],[\"c\",null]],\"sample\":[\"a\",\"b\",\"c\"]}\n",
-      "expect": {
-        "stdout_equals": "{\"deleted\":[],\"remaining\":[\"a\",\"b\",\"c\"]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-10",
-      "name": "orden de eliminación alfabético determinista",
-      "stdin": "{\"op\":\"expire-cycle\",\"nowMs\":5000,\"keys\":[[\"z\",1000],[\"m\",1000],[\"a\",1000]],\"sample\":[\"z\",\"m\",\"a\"]}\n",
-      "expect": {
-        "stdout_equals": "{\"deleted\":[\"a\",\"m\",\"z\"],\"remaining\":[]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "orden de remanentes alfabético determinista",
-      "stdin": "{\"op\":\"expire-cycle\",\"nowMs\":1000,\"keys\":[[\"z\",9000],[\"m\",9000],[\"a\",9000]],\"sample\":[\"z\",\"m\",\"a\"]}\n",
-      "expect": {
-        "stdout_equals": "{\"deleted\":[],\"remaining\":[\"a\",\"m\",\"z\"]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "expiración con nowMs en cero",
-      "stdin": "{\"op\":\"expire-cycle\",\"nowMs\":0,\"keys\":[[\"a\",0],[\"b\",100]],\"sample\":[\"a\",\"b\"]}\n",
-      "expect": {
-        "stdout_equals": "{\"deleted\":[\"a\"],\"remaining\":[\"b\"]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "clave expirada no presente en sample",
-      "stdin": "{\"op\":\"expire-cycle\",\"nowMs\":5000,\"keys\":[[\"unsampled\",1000],[\"sampled\",8000]],\"sample\":[\"sampled\"]}\n",
-      "expect": {
-        "stdout_equals": "{\"deleted\":[],\"remaining\":[\"sampled\"]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "claves con valores de expiración grandes",
-      "stdin": "{\"op\":\"expire-cycle\",\"nowMs\":1700000000000,\"keys\":[[\"old\",1600000000000],[\"future\",1800000000000]],\"sample\":[\"old\",\"future\"]}\n",
-      "expect": {
-        "stdout_equals": "{\"deleted\":[\"old\"],\"remaining\":[\"future\"]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "clave ausente en keys pero en sample",
-      "stdin": "{\"op\":\"expire-cycle\",\"nowMs\":1000,\"keys\":[[\"a\",2000]],\"sample\":[\"a\",\"nonexistent\"]}\n",
-      "expect": {
-        "stdout_equals": "{\"deleted\":[],\"remaining\":[\"a\"]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "muestreo de cinco claves con resultados mixtos",
-      "stdin": "{\"op\":\"expire-cycle\",\"nowMs\":2500,\"keys\":[[\"c1\",1000],[\"c2\",2000],[\"c3\",3000],[\"c4\",4000],[\"c5\",2500]],\"sample\":[\"c1\",\"c2\",\"c3\",\"c4\",\"c5\"]}\n",
-      "expect": {
-        "stdout_equals": "{\"deleted\":[\"c1\",\"c2\",\"c5\"],\"remaining\":[\"c3\",\"c4\"]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "un solo elemento que expira",
-      "stdin": "{\"op\":\"expire-cycle\",\"nowMs\":100,\"keys\":[[\"only\",50]],\"sample\":[\"only\"]}\n",
-      "expect": {
-        "stdout_equals": "{\"deleted\":[\"only\"],\"remaining\":[]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "un solo elemento que se mantiene",
-      "stdin": "{\"op\":\"expire-cycle\",\"nowMs\":100,\"keys\":[[\"only\",200]],\"sample\":[\"only\"]}\n",
-      "expect": {
-        "stdout_equals": "{\"deleted\":[],\"remaining\":[\"only\"]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza nowMs negativo",
-      "stdin": "{\"op\":\"expire-cycle\",\"nowMs\":-5,\"keys\":[],\"sample\":[]}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza estructura de claves inválida",
-      "stdin": "{\"op\":\"expire-cycle\",\"nowMs\":100,\"keys\":[\"invalid\"],\"sample\":[]}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"expire-cycle\",\"nowMs\":100,",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]

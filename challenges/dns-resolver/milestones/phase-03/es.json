@@ -1,4 +1,4 @@
 {
   "title": "Resolver de verdad",
-  "description": "Recorrido iterativo desde los root servers, CNAMEs y varios tipos de registro."
+  "description": "Recorre desde los servidores raíz siguiendo referencias, con y sin glue, sigue CNAME y decodifica AAAA, MX y TXT."
 }

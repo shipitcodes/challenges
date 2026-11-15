@@ -1,0 +1,17 @@
+{
+  "title": "Silencio y precedencia de salida",
+  "summary": "Agrega -q y -s, y define qué código gana cuando hay coincidencias y errores a la vez.",
+  "testLabels": {
+    "quiet-match-exit-0": "-q no imprime nada y sale con 0 si hay coincidencia",
+    "quiet-no-match-exit-1": "-q sin coincidencias sale con 1",
+    "quiet-match-beats-earlier-error": "Con -q una coincidencia gana a un error previo: exit 0",
+    "quiet-stops-at-first-match": "-q se detiene en la primera coincidencia y no abre más archivos",
+    "quiet-error-without-match-exits-2": "Con -q, un error sin coincidencias sale con 2",
+    "silent-hides-missing-file-message": "-s oculta el mensaje de archivo inexistente; el código sigue en 2",
+    "silent-keeps-output-and-status": "-s conserva la salida normal y el exit 2",
+    "silent-hides-directory-message": "-s también oculta Is a directory",
+    "silent-does-not-hide-usage-errors": "-s no oculta los errores de uso",
+    "quiet-overrides-other-output": "-q suprime la salida de -c, -l y -n",
+    "quiet-in-shell-condition": "mygrep -qs dentro de un if distingue encontrado, ausente y error"
+  }
+}

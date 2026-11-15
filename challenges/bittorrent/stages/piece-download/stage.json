@@ -3,5 +3,6 @@
   "slug": "piece-download",
   "position": 9,
   "milestoneKey": "phase-03",
-  "optional": false
+  "optional": false,
+  "revisionVersion": 2
 }

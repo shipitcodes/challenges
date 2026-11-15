@@ -1,9 +1,17 @@
 {
   "title": "Mide la cercanía",
-  "summary": "Implementa distancias euclidiana y coseno con resultados normalizados.",
+  "summary": "Calcula distancias euclidiana y coseno con aritmética entera exacta y las imprime con seis decimales.",
   "testLabels": {
-    "euclidean-distance": "Calcula distancia euclidiana",
-    "cosine-distance": "Calcula distancia coseno",
-    "zero-cosine-error": "Rechaza coseno con vector cero"
+    "euclidean-integer-result": "Calcula una distancia euclidiana entera",
+    "euclidean-irrational": "Redondea raíces irracionales a seis decimales",
+    "euclidean-identical": "Devuelve cero para vectores idénticos",
+    "euclidean-extremes": "Suma exacta con 64 dimensiones en los límites",
+    "cosine-angles": "Calcula la distancia coseno para varios ángulos",
+    "cosine-ignores-magnitude": "La distancia coseno ignora la magnitud; la euclidiana no",
+    "cosine-large-magnitudes": "Mantiene exactos los productos con magnitudes grandes",
+    "cosine-zero-vector": "Rechaza coseno con un vector cero",
+    "dimension-mismatch": "Rechaza operandos de distinta longitud",
+    "invalid-operands": "Valida metric, a y b en orden",
+    "distance-ignores-store": "Calcula distancias sin depender del almacén"
   }
 }

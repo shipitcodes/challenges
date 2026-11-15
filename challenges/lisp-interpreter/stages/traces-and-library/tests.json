@@ -1,193 +1,131 @@
 {
   "format_version": 1,
-  "timeout_ms": 2000,
+  "timeout_ms": 5000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Standard library and map representative case",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(map (lambda (x) (* x 2)) '(1 2 3))\"}\n",
+      "key": "prelude-list-procedures",
+      "name": "map, filter, foldl, reverse, append and length",
+      "stdin": "(map (lambda (x) (* x x)) '(1 2 3))\n(filter (lambda (x) (> x 1)) '(1 2 3))\n(foldl + 0 '(1 2 3 4))\n(reverse '(1 2 3))\n(append '(1 2) '(3))\n(length '(a b c))\n",
       "expect": {
-        "stdout_equals": "{\"value\":[2,4,6]}\n",
+        "stdout_equals": "(1 4 9)\n(2 3)\n10\n(3 2 1)\n(1 2 3)\n3\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "map aplicando incremento a cada elemento",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(map (lambda (x) (+ x 1)) '(10 20 30))\"}\n",
+      "key": "prelude-is-lisp-code",
+      "name": "prelude procedures are compound procedures",
+      "stdin": "map\nfoldl\ncar\n",
       "expect": {
-        "stdout_equals": "{\"value\":[11,21,31]}\n",
+        "stdout_equals": "#<procedure:map>\n#<procedure:foldl>\n#<builtin:car>\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "map sobre lista vacía devuelve lista vacía",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(map (lambda (x) (* x x)) '())\"}\n",
+      "key": "prelude-can-be-redefined",
+      "name": "user definitions replace prelude ones",
+      "stdin": "(define (length xs) 'mine)\n(length '(1 2))\n",
       "expect": {
-        "stdout_equals": "{\"value\":[]}\n",
+        "stdout_equals": "mine\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "filter filtrando números pares",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(filter (lambda (x) (> x 5)) '(2 4 6 8 10))\"}\n",
+      "key": "error-at-top-level",
+      "name": "an error outside any procedure has only the top-level line",
+      "stdin": "(car '())\n",
       "expect": {
-        "stdout_equals": "{\"value\":[6,8,10]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-05",
-      "name": "filter sin coincidencias devuelve lista vacía",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(filter (lambda (x) (< x 0)) '(1 2 3))\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":[]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-06",
-      "name": "filter conservando todos los elementos",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(filter (lambda (x) (> x 0)) '(1 2 3))\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":[1,2,3]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-07",
-      "name": "función list creando lista de valores evaluados",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(list 1 (+ 1 1) (* 3 1))\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":[1,2,3]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-08",
-      "name": "función cons agregando elemento al inicio",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(cons 1 '(2 3))\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":[1,2,3]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-09",
-      "name": "función car obteniendo la cabeza de la lista",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(car '(10 20 30))\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":10}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-10",
-      "name": "función cdr obteniendo la cola de la lista",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(cdr '(10 20 30))\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":[20,30]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "función length calculando la longitud de la lista",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(length '(a b c d))\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":4}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "función length de lista vacía es 0",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(length '())\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":0}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "función null? verificando lista vacía",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(null? '())\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":true}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "función null? sobre lista con elementos devuelve falso",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(null? '(1))\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":false}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "función append uniendo dos listas",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(append '(1 2) '(3 4))\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":[1,2,3,4]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "función reverse invirtiendo el orden de la lista",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(reverse '(1 2 3))\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":[3,2,1]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "composición de map y filter",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(map (lambda (x) (* x 10)) (filter (lambda (x) (> x 2)) '(1 2 3 4)))\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":[30,40]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "fold-left / reduce sumando elementos de la lista",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(begin (define fold (lambda (f acc xs) (if (null? xs) acc (fold f (f acc (car xs)) (cdr xs))))) (fold (lambda (a b) (+ a b)) 0 '(1 2 3 4 5)))\"}\n",
-      "expect": {
-        "stdout_equals": "{\"value\":15}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza car sobre lista vacía",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(car '())\"}\n",
-      "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": "error: car: expected non-empty list, got ()\n  at top level (line 1)\n",
         "exit_code": 1
       }
     },
     {
-      "key": "case-20",
-      "name": "rechaza cdr sobre lista vacía",
-      "stdin": "{\"op\":\"eval\",\"source\":\"(cdr '())\"}\n",
+      "key": "user-error-with-irritants",
+      "name": "error builds a message from a string and written values",
+      "stdin": "(define (safe-div a b) (if (= b 0) (error \"cannot divide\" a \"by zero\") (/ a b)))\n(safe-div 10 2)\n(safe-div 1 0)\n",
       "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "5\n",
+        "stderr_contains": "error: cannot divide 1 \"by zero\"\n  at safe-div\n  at top level (line 3)\n",
         "exit_code": 1
       }
     },
     {
-      "key": "case-21",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"eval\",",
+      "key": "error-needs-string-message",
+      "name": "the first argument of error must be a string",
+      "stdin": "(error 'oops)\n",
       "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": "error: error: expected string, got oops\n  at top level (line 1)\n",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "trace-lists-nested-frames",
+      "name": "frames inside prelude procedures appear innermost first",
+      "stdin": "(define (inv x) (/ 1 x))\n(define (inv-all xs) (map inv xs))\n\n(inv-all '(1 2 0))\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error: /: division by zero\n  at inv\n  at map\n  at map\n  at map\n  at top level (line 4)\n",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "tail-calls-replace-frames",
+      "name": "a tail call reuses the caller's frame",
+      "stdin": "(define (f n) (if (= n 0) (car '()) (f (- n 1))))\n(f 3)\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error: car: expected non-empty list, got ()\n  at f\n  at top level (line 2)\n",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "non-tail-calls-stack-frames",
+      "name": "pending calls stay on the trace",
+      "stdin": "(define (g n) (if (= n 0) (car '()) (+ 1 (g (- n 1)))))\n(g 2)\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error: car: expected non-empty list, got ()\n  at g\n  at g\n  at g\n  at top level (line 2)\n",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "anonymous-and-macro-frames",
+      "name": "lambda and macro transformer frames",
+      "stdin": "(defmacro boom (x) (car x))\n((lambda () (boom ())))\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error: car: expected non-empty list, got ()\n  at boom\n  at lambda\n  at top level (line 2)\n",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "arity-error-before-call",
+      "name": "the callee with the wrong arity never gets a frame",
+      "stdin": "(define (two a b) a)\n(define (caller) (+ 1 (two 1)))\n(caller)\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error: two: arity mismatch: expected 2, got 1\n  at caller\n  at top level (line 3)\n",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "apply-call-gets-a-frame",
+      "name": "the procedure called by apply gets its own frame",
+      "stdin": "(define (boom) (car '()))\n(define (go) (apply boom '()))\n(go)\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error: car: expected non-empty list, got ()\n  at boom\n  at go\n  at top level (line 3)\n",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "trace-reports-form-line",
+      "name": "the top-level frame names the line where the form starts",
+      "stdin": "(define x 1)\n\n; comment\n(display \"before\")\n(+ x\n   \"1\")\n",
+      "expect": {
+        "stdout_equals": "before",
+        "stderr_contains": "error: +: expected integer, got \"1\"\n  at top level (line 5)\n",
         "exit_code": 1
       }
     }

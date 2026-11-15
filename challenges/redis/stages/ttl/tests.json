@@ -1,194 +1,140 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 10000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "TTL representative case",
-      "stdin": "{\"op\":\"execute-at\",\"nowMs\":1000,\"commands\":[[\"SET\",\"a\",\"x\"],[\"EXPIRE\",\"a\",\"2\"],[\"TTL\",\"a\"]]}\n",
+      "key": "ttl-without-expiry",
+      "name": "TTL and PTTL return -2 for missing keys and -1 without expiry",
+      "stdin": "A: TTL missing\nA: PTTL missing\nA: SET k v\nA: TTL k\nA: PTTL k\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\":1\\r\\n\",\":2\\r\\n\"]}\n",
+        "stdout_equals": "A> TTL missing\nA< :-2\\r\\n\nA> PTTL missing\nA< :-2\\r\\n\nA> SET k v\nA< +OK\\r\\n\nA> TTL k\nA< :-1\\r\\n\nA> PTTL k\nA< :-1\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "ttl de clave inexistente",
-      "stdin": "{\"op\":\"execute-at\",\"nowMs\":1000,\"commands\":[[\"TTL\",\"missing\"]]}\n",
+      "key": "expire-sets-seconds",
+      "name": "EXPIRE sets a deadline in seconds",
+      "stdin": "A: SET k v\nA: EXPIRE k 100\nA: TTL k\nrange A 99000 100000 PTTL k\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\":-2\\r\\n\"]}\n",
+        "stdout_equals": "A> SET k v\nA< +OK\\r\\n\nA> EXPIRE k 100\nA< :1\\r\\n\nA> TTL k\nA< :100\\r\\n\nA> PTTL k\nA< (integer in 99000..100000)\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "ttl de clave sin expiración",
-      "stdin": "{\"op\":\"execute-at\",\"nowMs\":1000,\"commands\":[[\"SET\",\"p\",\"val\"],[\"TTL\",\"p\"]]}\n",
+      "key": "pexpire-sets-milliseconds",
+      "name": "PEXPIRE sets a deadline in milliseconds",
+      "stdin": "A: SET k v\nA: PEXPIRE k 50000\nA: TTL k\nrange A 49000 50000 PTTL k\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\":-1\\r\\n\"]}\n",
+        "stdout_equals": "A> SET k v\nA< +OK\\r\\n\nA> PEXPIRE k 50000\nA< :1\\r\\n\nA> TTL k\nA< :50\\r\\n\nA> PTTL k\nA< (integer in 49000..50000)\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "expire sobre clave inexistente",
-      "stdin": "{\"op\":\"execute-at\",\"nowMs\":1000,\"commands\":[[\"EXPIRE\",\"missing\",\"10\"]]}\n",
+      "key": "expire-missing-key",
+      "name": "EXPIRE and PEXPIRE on a missing key return 0",
+      "stdin": "A: EXPIRE nope 10\nA: PEXPIRE nope 10\nA: EXISTS nope\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\":0\\r\\n\"]}\n",
+        "stdout_equals": "A> EXPIRE nope 10\nA< :0\\r\\n\nA> PEXPIRE nope 10\nA< :0\\r\\n\nA> EXISTS nope\nA< :0\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "ttl con tiempo restante",
-      "stdin": "{\"op\":\"execute-at\",\"nowMs\":1000,\"commands\":[[\"SET\",\"k\",\"v\"],[\"EXPIRE\",\"k\",\"60\"],[\"TTL\",\"k\"]]}\n",
+      "key": "key-disappears-after-deadline",
+      "name": "A key is gone once its deadline passes",
+      "stdin": "A: SET k v\nA: PEXPIRE k 800\nA: GET k\nsleep 1600\nA: GET k\nA: TTL k\nA: EXISTS k\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\":1\\r\\n\",\":60\\r\\n\"]}\n",
+        "stdout_equals": "A> SET k v\nA< +OK\\r\\n\nA> PEXPIRE k 800\nA< :1\\r\\n\nA> GET k\nA< $1\\r\\nv\\r\\n\n-- sleep 1600\nA> GET k\nA< $-1\\r\\n\nA> TTL k\nA< :-2\\r\\n\nA> EXISTS k\nA< :0\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "pttl de clave existente",
-      "stdin": "{\"op\":\"execute-at\",\"nowMs\":1000,\"commands\":[[\"SET\",\"k\",\"v\"],[\"EXPIRE\",\"k\",\"2\"],[\"PTTL\",\"k\"]]}\n",
+      "key": "set-with-ex-and-px",
+      "name": "SET EX and PX create keys with a deadline",
+      "stdin": "A: SET a 1 EX 100\nA: TTL a\nA: SET b 2 PX 100000\nA: TTL b\nA: SET c 3 px 800\nA: GET c\nsleep 1600\nA: GET c\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\":1\\r\\n\",\":2000\\r\\n\"]}\n",
+        "stdout_equals": "A> SET a 1 EX 100\nA< +OK\\r\\n\nA> TTL a\nA< :100\\r\\n\nA> SET b 2 PX 100000\nA< +OK\\r\\n\nA> TTL b\nA< :100\\r\\n\nA> SET c 3 px 800\nA< +OK\\r\\n\nA> GET c\nA< $1\\r\\n3\\r\\n\n-- sleep 1600\nA> GET c\nA< $-1\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "pttl de clave persistente",
-      "stdin": "{\"op\":\"execute-at\",\"nowMs\":1000,\"commands\":[[\"SET\",\"k\",\"v\"],[\"PTTL\",\"k\"]]}\n",
+      "key": "ttl-rounds-to-nearest-second",
+      "name": "TTL rounds the remaining time to the nearest second",
+      "stdin": "send A SET a v PX 2800\nsend A TTL a\nread A 2\nsend A SET b v PX 2300\nsend A TTL b\nread A 2\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\":-1\\r\\n\"]}\n",
+        "stdout_equals": "A> SET a v PX 2800\nA> TTL a\nA< +OK\\r\\n\nA< :3\\r\\n\nA> SET b v PX 2300\nA> TTL b\nA< +OK\\r\\n\nA< :2\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "pttl de clave inexistente",
-      "stdin": "{\"op\":\"execute-at\",\"nowMs\":1000,\"commands\":[[\"PTTL\",\"missing\"]]}\n",
+      "key": "set-clears-ttl",
+      "name": "A plain SET removes the previous deadline",
+      "stdin": "A: SET k v EX 100\nA: SET k w\nA: TTL k\nA: GET k\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\":-2\\r\\n\"]}\n",
+        "stdout_equals": "A> SET k v EX 100\nA< +OK\\r\\n\nA> SET k w\nA< +OK\\r\\n\nA> TTL k\nA< :-1\\r\\n\nA> GET k\nA< $1\\r\\nw\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "expire con segundos cero",
-      "stdin": "{\"op\":\"execute-at\",\"nowMs\":1000,\"commands\":[[\"SET\",\"k\",\"v\"],[\"EXPIRE\",\"k\",\"0\"],[\"EXISTS\",\"k\"]]}\n",
+      "key": "persist-removes-ttl",
+      "name": "PERSIST removes a deadline and returns whether it did",
+      "stdin": "A: SET k v EX 100\nA: PERSIST k\nA: TTL k\nA: PERSIST k\nA: PERSIST missing\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\":1\\r\\n\",\":0\\r\\n\"]}\n",
+        "stdout_equals": "A> SET k v EX 100\nA< +OK\\r\\n\nA> PERSIST k\nA< :1\\r\\n\nA> TTL k\nA< :-1\\r\\n\nA> PERSIST k\nA< :0\\r\\n\nA> PERSIST missing\nA< :0\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "sobrescritura con set borra ttl",
-      "stdin": "{\"op\":\"execute-at\",\"nowMs\":1000,\"commands\":[[\"SET\",\"k\",\"1\"],[\"EXPIRE\",\"k\",\"10\"],[\"SET\",\"k\",\"2\"],[\"TTL\",\"k\"]]}\n",
+      "key": "expire-replaces-deadline",
+      "name": "A new EXPIRE replaces the deadline",
+      "stdin": "A: SET k v EX 100\nA: EXPIRE k 200\nA: TTL k\nA: EXPIRE k 50\nA: TTL k\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\":1\\r\\n\",\"+OK\\r\\n\",\":-1\\r\\n\"]}\n",
+        "stdout_equals": "A> SET k v EX 100\nA< +OK\\r\\n\nA> EXPIRE k 200\nA< :1\\r\\n\nA> TTL k\nA< :200\\r\\n\nA> EXPIRE k 50\nA< :1\\r\\n\nA> TTL k\nA< :50\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-11",
-      "name": "actualización de expire existente",
-      "stdin": "{\"op\":\"execute-at\",\"nowMs\":1000,\"commands\":[[\"SET\",\"k\",\"v\"],[\"EXPIRE\",\"k\",\"10\"],[\"EXPIRE\",\"k\",\"30\"],[\"TTL\",\"k\"]]}\n",
+      "key": "non-positive-expire-deletes",
+      "name": "EXPIRE 0 or a negative PEXPIRE deletes the key at once",
+      "stdin": "A: SET a v\nA: EXPIRE a 0\nA: EXISTS a\nA: SET b v\nA: PEXPIRE b -5\nA: GET b\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\":1\\r\\n\",\":1\\r\\n\",\":30\\r\\n\"]}\n",
+        "stdout_equals": "A> SET a v\nA< +OK\\r\\n\nA> EXPIRE a 0\nA< :1\\r\\n\nA> EXISTS a\nA< :0\\r\\n\nA> SET b v\nA< +OK\\r\\n\nA> PEXPIRE b -5\nA< :1\\r\\n\nA> GET b\nA< $-1\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-12",
-      "name": "pexpire en milisegundos",
-      "stdin": "{\"op\":\"execute-at\",\"nowMs\":1000,\"commands\":[[\"SET\",\"k\",\"v\"],[\"PEXPIRE\",\"k\",\"500\"],[\"PTTL\",\"k\"]]}\n",
+      "key": "invalid-expiry-arguments",
+      "name": "Invalid expiry arguments return Redis's errors and change nothing",
+      "stdin": "A: SET k v\nA: EXPIRE k abc\nA: PEXPIRE k 1.5\nA: SET k v EX 0\nA: SET k v EX -1\nA: SET k v PX abc\nA: SET k v EX 10 PX 100\nA: TTL k\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\":1\\r\\n\",\":500\\r\\n\"]}\n",
+        "stdout_equals": "A> SET k v\nA< +OK\\r\\n\nA> EXPIRE k abc\nA< -ERR value is not an integer or out of range\\r\\n\nA> PEXPIRE k 1.5\nA< -ERR value is not an integer or out of range\\r\\n\nA> SET k v EX 0\nA< -ERR invalid expire time in 'set' command\\r\\n\nA> SET k v EX -1\nA< -ERR invalid expire time in 'set' command\\r\\n\nA> SET k v PX abc\nA< -ERR value is not an integer or out of range\\r\\n\nA> SET k v EX 10 PX 100\nA< -ERR syntax error\\r\\n\nA> TTL k\nA< :-1\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-13",
-      "name": "comandos expire y ttl en minúsculas",
-      "stdin": "{\"op\":\"execute-at\",\"nowMs\":1000,\"commands\":[[\"set\",\"k\",\"v\"],[\"expire\",\"k\",\"5\"],[\"ttl\",\"k\"]]}\n",
+      "key": "expiry-arity-errors",
+      "name": "TTL, PTTL, EXPIRE, PEXPIRE and PERSIST reject wrong argument counts",
+      "stdin": "A: TTL\nA: PTTL\nA: EXPIRE k\nA: PEXPIRE k\nA: PERSIST\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\":1\\r\\n\",\":5\\r\\n\"]}\n",
+        "stdout_equals": "A> TTL\nA< -ERR wrong number of arguments for 'ttl' command\\r\\n\nA> PTTL\nA< -ERR wrong number of arguments for 'pttl' command\\r\\n\nA> EXPIRE k\nA< -ERR wrong number of arguments for 'expire' command\\r\\n\nA> PEXPIRE k\nA< -ERR wrong number of arguments for 'pexpire' command\\r\\n\nA> PERSIST\nA< -ERR wrong number of arguments for 'persist' command\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-14",
-      "name": "persist elimina ttl existente",
-      "stdin": "{\"op\":\"execute-at\",\"nowMs\":1000,\"commands\":[[\"SET\",\"k\",\"v\"],[\"EXPIRE\",\"k\",\"10\"],[\"PERSIST\",\"k\"],[\"TTL\",\"k\"]]}\n",
+      "key": "lists-can-expire",
+      "name": "Lists can expire too",
+      "stdin": "A: RPUSH l a b\nA: EXPIRE l 100\nA: TTL l\nA: PEXPIRE l 400\nsleep 1000\nA: LLEN l\nA: TYPE l\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\":1\\r\\n\",\":1\\r\\n\",\":-1\\r\\n\"]}\n",
+        "stdout_equals": "A> RPUSH l a b\nA< :2\\r\\n\nA> EXPIRE l 100\nA< :1\\r\\n\nA> TTL l\nA< :100\\r\\n\nA> PEXPIRE l 400\nA< :1\\r\\n\n-- sleep 1000\nA> LLEN l\nA< :0\\r\\n\nA> TYPE l\nA< +none\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-15",
-      "name": "persist sobre clave sin ttl",
-      "stdin": "{\"op\":\"execute-at\",\"nowMs\":1000,\"commands\":[[\"SET\",\"k\",\"v\"],[\"PERSIST\",\"k\"]]}\n",
+      "key": "expired-key-counts-as-missing",
+      "name": "An expired key counts as missing for SET NX",
+      "stdin": "A: SET k v PX 400\nsleep 1000\nA: SET k fresh NX\nA: TTL k\nA: GET k\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\":0\\r\\n\"]}\n",
+        "stdout_equals": "A> SET k v PX 400\nA< +OK\\r\\n\n-- sleep 1000\nA> SET k fresh NX\nA< +OK\\r\\n\nA> TTL k\nA< :-1\\r\\n\nA> GET k\nA< $5\\r\\nfresh\\r\\n\n",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "expire con valor no numérico produce error",
-      "stdin": "{\"op\":\"execute-at\",\"nowMs\":1000,\"commands\":[[\"SET\",\"k\",\"v\"],[\"EXPIRE\",\"k\",\"diez\"]]}\n",
-      "expect": {
-        "stdout_equals": "{\"replies\":[\"+OK\\r\\n\",\"-ERR value is not an integer or out of range\\r\\n\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "ttl con argumentos insuficientes produce error",
-      "stdin": "{\"op\":\"execute-at\",\"nowMs\":1000,\"commands\":[[\"TTL\"]]}\n",
-      "expect": {
-        "stdout_equals": "{\"replies\":[\"-ERR wrong number of arguments for 'ttl' command\\r\\n\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "expire con argumentos insuficientes produce error",
-      "stdin": "{\"op\":\"execute-at\",\"nowMs\":1000,\"commands\":[[\"EXPIRE\",\"k\"]]}\n",
-      "expect": {
-        "stdout_equals": "{\"replies\":[\"-ERR wrong number of arguments for 'expire' command\\r\\n\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"execute-at\",\"nowMs\":1000,\"commands\":[[",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza nowMs ausente",
-      "stdin": "{\"op\":\"execute-at\",\"commands\":[[\"TTL\",\"a\"]]}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza nowMs no numérico",
-      "stdin": "{\"op\":\"execute-at\",\"nowMs\":\"ayer\",\"commands\":[[\"TTL\",\"a\"]]}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]

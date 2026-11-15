@@ -1,22 +1,23 @@
 {
   "title": "Construye tu propio intérprete de Lisp",
-  "summary": "Construye un intérprete de Lisp desde cero. Escribe un tokenizador, parser y evaluador, y añade clausuras para descubrir cómo un lenguaje ejecuta tu código.",
+  "summary": "Construye un intérprete de Lisp desde cero. Escribe un tokenizador, un lector y un evaluador con closures, llamadas de cola y macros para descubrir cómo un lenguaje ejecuta tu código.",
   "overview": [
-    "Proyecto en preparación: estamos completando y verificando el recorrido de implementación y sus pruebas. Las capacidades descritas son el objetivo del proyecto; todavía no está habilitado para comenzar.",
-    "Lisp se eligió por una razón: su sintaxis es tan mínima que el parser se quita de en medio en una tarde y puedes dedicar el resto del reto a lo interesante, que es la evaluación.",
-    "Construirás un intérprete completo: entornos, funciones, closures, recursión y macros. Al terminar entenderás qué hace tu lenguaje favorito entre que pulsas «ejecutar» y aparece el resultado."
+    "Lisp se eligió por una razón: su sintaxis es tan mínima que el lector queda listo en una tarde, y la mayor parte del proyecto queda para lo interesante, que es la evaluación.",
+    "Tu intérprete lee un programa completo por la entrada estándar e imprime el valor de cada forma, como un REPL que ejecuta un script. Lo construyes por capas: tokens con posición, un lector que distingue cadenas de símbolos, errores de sintaxis precisos, entornos, primitivas, formas especiales, lambdas y closures, llamadas de cola con pila constante, macros, un preludio escrito en Lisp y trazas de error. Al terminar entenderás qué hace tu lenguaje favorito entre que pulsas «ejecutar» y aparece el resultado."
   ],
-  "whatYouBuild": "Un intérprete de un dialecto de Lisp: lector de expresiones-S, evaluador sobre entornos encadenados, funciones definidas por el usuario con closures, condicionales, recursión con optimización de llamada final, manejo de errores y macros que generan código.",
+  "whatYouBuild": "Un intérprete de un pequeño dialecto de Lisp que ejecuta programas desde la entrada estándar: tokenizador y lector con errores de sintaxis con posición, evaluador sobre entornos encadenados con primitivas exactas de enteros y listas, condicionales y asignación, procedimientos definidos por el usuario con closures, llamadas de cola propias, quasiquote y macros, un preludio escrito en Lisp y errores de ejecución con una traza de los marcos activos.",
   "whatYouLearn": [
+    "Cómo un lector convierte texto en datos y por qué nunca hay que confundir cadenas con símbolos.",
     "Cómo un entorno encadenado implementa el ámbito de las variables, y qué es de verdad una closure.",
+    "Qué es la posición de cola y cómo ejecutar recursión sin límite con pila constante.",
     "La diferencia entre evaluar y expandir, y por qué las macros no son funciones.",
-    "Qué es la recursión de cola y por qué sin optimizarla tu intérprete desborda la pila.",
-    "A diseñar un lenguaje: qué es especial, qué es librería y dónde poner la frontera."
+    "A definir los bordes de un lenguaje: mensajes de error exactos, códigos de salida y qué semántica del lenguaje anfitrión no copiar."
   ],
   "whyItMatters": "Es el reto que hace clic con todo lo demás. Después de escribir un evaluador, conceptos como el hoisting de JavaScript, el scope de Python o las lambdas de cualquier lenguaje dejan de ser reglas que memorizas y pasan a ser consecuencias que puedes deducir.",
   "prerequisites": [
     "Haber escrito un parser antes (JSON o regex son la preparación natural).",
-    "Comodidad con recursión y con funciones como valores.",
-    "No hace falta haber usado Lisp: su sintaxis se aprende en diez minutos."
+    "Comodidad con recursión y con funciones como valores en Python, JavaScript o TypeScript.",
+    "No hace falta haber usado Lisp: su sintaxis se aprende en diez minutos.",
+    "Python 3, o Node.js 22 o posterior (22.18 para TypeScript), en Linux o macOS."
   ]
 }

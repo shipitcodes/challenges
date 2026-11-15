@@ -1,27 +1,14 @@
 {
   "title": "Conjunto de instrucciones",
-  "summary": "Define bytecode, operandos y constantes.",
+  "summary": "Define el bytecode, su codificación, el pool de constantes y el desensamblador.",
   "testLabels": {
-    "capability-contract": "Valida conjunto de instrucciones",
-    "case-02": "Valida Conjunto de instrucciones con fixture mínimo",
-    "case-03": "Valida Conjunto de instrucciones con fixture vacío",
-    "case-04": "Valida Conjunto de instrucciones con fixture por defecto",
-    "case-05": "Valida Conjunto de instrucciones con fixture de valores límite",
-    "case-06": "Valida Conjunto de instrucciones con fixture compuesto",
-    "case-07": "Valida Conjunto de instrucciones con fixture anidado",
-    "case-08": "Valida Conjunto de instrucciones con fixture secuencial",
-    "case-09": "Valida Conjunto de instrucciones con fixture de concurrencia y orden",
-    "case-10": "Valida Conjunto de instrucciones con fixture de resiliencia",
-    "case-11": "Valida Conjunto de instrucciones con fixture de gran volumen",
-    "case-12": "Valida Conjunto de instrucciones con fixture unicode e internacionalización",
-    "case-13": "Valida Conjunto de instrucciones con fixture de límite inferior",
-    "case-14": "Valida Conjunto de instrucciones con fixture de límite superior",
-    "case-15": "Valida Conjunto de instrucciones con fixture de idempotencia",
-    "case-16": "Valida Conjunto de instrucciones con fixture en aislamiento",
-    "case-17": "Valida Conjunto de instrucciones con fixture de calentamiento",
-    "case-18": "Valida Conjunto de instrucciones con fixture de cierre y limpieza",
-    "case-19": "Rechaza JSON malformado en Conjunto de instrucciones",
-    "case-20": "Rechaza operación desconocida en Conjunto de instrucciones",
-    "case-21": "Rechaza solicitud sin fixture en Conjunto de instrucciones"
+    "print-literal": "Compila print con una constante y termina main con HALT",
+    "empty-program-halts": "Un programa vacío compila a HALT",
+    "constant-pool-deduplication": "Reutiliza el índice del pool para una constante repetida",
+    "booleans-without-pool": "Los booleanos usan TRUE y FALSE en lugar del pool",
+    "expression-statement-pops": "Las sentencias de expresión descartan su valor con POP",
+    "extreme-literals": "Guarda cero y el mayor int en el pool",
+    "wide-constant-index": "Los índices de constantes mayores a 255 usan el operando de dos bytes",
+    "errors-prevent-codegen": "Los programas con errores no producen bytecode"
   }
 }

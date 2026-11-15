@@ -1,0 +1,7 @@
+{
+  "sort": {
+    "python": "https://docs.python.org/3/howto/sorting.html",
+    "ts": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort",
+    "go": "https://pkg.go.dev/sort#Slice"
+  }
+}

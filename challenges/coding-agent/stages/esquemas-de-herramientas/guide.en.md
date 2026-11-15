@@ -1,86 +1,151 @@
-## How Models Discover Available Tools
+## How the model knows which tools exist
 
-A language model cannot guess what functions you wrote in your program. For the model to call a tool, you must provide a structured definition conforming to the **JSON Schema** standard.
+Your agent already sends the task and shows the answer. Now you tell the model **what it can ask you for**. A model does not see your code: it only knows the tools you declare in the `tools` field of each request. With that list it decides whether to reply with text or to ask, for example, to read a file.
 
-In OpenRouter and OpenAI APIs, available tools are passed inside a `tools` list where each entry follows this structure:
+In this stage you do not run any tool yet; you only declare them. You will implement them one by one in the following stages.
+
+## Anatomy of a declaration
+
+Each tool is an object with `"type": "function"` and a `function` object with three fields:
+
+- `name`: the identifier the model will use in `tool_calls` (`read_file`).
+- `description`: text for the model. It is part of the "prompt": a good description explains what the tool does and how to use it well (for example, that `old_str` is copied without the line numbers).
+- `parameters`: a [JSON object schema](https://json-schema.org/understanding-json-schema/reference/object "properties describes each field; required lists the mandatory ones"). `properties` describes each argument with its [type](https://json-schema.org/understanding-json-schema/reference/type "string, integer, number, boolean, object, array, or null") and `required` lists the mandatory ones. The others are optional.
+
+The model generates the arguments following that schema and sends them as a JSON string in `function.arguments`. The schema guides the model; it is not a guarantee: in the dispatcher stage you will validate whatever arrives.
+
+## This stage's contract
+
+From now on, **every** request includes the `tools` field with exactly this array: three tools, in this order, with these texts. Your body has `model`, `messages`, and `tools`. Do not add `stream`: your agent expects one complete JSON response, not an event stream.
 
 ```json
-{
-  "type": "function",
-  "function": {
-    "name": "tool_name",
-    "description": "Clear explanation of what the tool accomplishes",
-    "parameters": {
-      "type": "object",
-      "properties": {
-        "param_1": { "type": "string", "description": "Parameter purpose" }
-      },
-      "required": ["param_1"]
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "read_file",
+      "description": "Read a text file from the workspace. Returns its lines numbered as 'N: text'. Use start_line and end_line (1-based, inclusive) to read only part of it.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "File path relative to the workspace root"
+          },
+          "start_line": {
+            "type": "integer",
+            "description": "First line to return (1-based, inclusive)"
+          },
+          "end_line": {
+            "type": "integer",
+            "description": "Last line to return (1-based, inclusive)"
+          }
+        },
+        "required": ["path"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "write_file",
+      "description": "Create a file or replace its whole content. Parent directories are created as needed.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "File path relative to the workspace root"
+          },
+          "content": {
+            "type": "string",
+            "description": "Complete new content of the file"
+          }
+        },
+        "required": ["path", "content"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "patch_file",
+      "description": "Replace one exact, unique occurrence of old_str with new_str in a file. Copy old_str from the file without the line-number prefixes.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "File path relative to the workspace root"
+          },
+          "old_str": {
+            "type": "string",
+            "description": "Exact text to replace; it must appear exactly once"
+          },
+          "new_str": {
+            "type": "string",
+            "description": "Replacement text"
+          }
+        },
+        "required": ["path", "old_str", "new_str"]
+      }
     }
   }
-}
+]
 ```
 
-With this schema, the model learns parameter names, expected data types, and required fields.
+You can copy the array as-is as a constant in your program. Key order inside each object does not matter, but the order of array elements (`tools` and each `required`) and every character of the texts do.
 
-### Input and Output Protocol
+Nothing else changes: the text answer is printed as in the previous stage.
 
-Your program reads JSON on stdin specifying the desired tool schema:
+## Example
 
-```json
-{
-  "op": "tool_schema",
-  "tool": "read_file"
-}
+```sh
+model-reply <<'JSON'
+{"choices":[{"index":0,"message":{"role":"assistant","content":"Done."},"finish_reason":"stop"}]}
+JSON
+agent "Say done"
+model-requests tools
+model-requests tools write_file
 ```
 
-And outputs compact JSON with keys in alphabetical order representing the tool declaration.
+Expected output:
 
-#### 1. `read_file`
+```text
+Done.
+request 1: read_file, write_file, patch_file
+request 1: read_file, write_file, patch_file
+  {"function":{"description":"Create a file or replace its whole content. Parent directories are created as needed.","name":"write_file","parameters":{"properties":{"content":{"description":"Complete new content of the file","type":"string"},"path":{"description":"File path relative to the workspace root","type":"string"}},"required":["path","content"],"type":"object"}},"type":"function"}
+```
 
-- `name`: `"read_file"`
-- `description`: `"Lee el contenido de un archivo con numeración de líneas y soporte de rangos."`
-- `parameters.properties`:
-  - `path`: `{"type": "string", "description": "Ruta relativa del archivo"}`
-  - `start_line`: `{"type": "integer", "description": "Línea inicial inclusiva (1-indexada)"}`
-  - `end_line`: `{"type": "integer", "description": "Línea final inclusiva (1-indexada)"}`
-- `parameters.required`: `["path"]`
+`model-requests tools` prints the names declared in each request; with a name, it also prints that tool's full JSON with keys sorted alphabetically (that is why `function` comes before `type`).
 
-#### 2. `write_file`
+## How to test locally
 
-- `name`: `"write_file"`
-- `description`: `"Crea o sobreescribe un archivo en el espacio de trabajo."`
-- `parameters.properties`:
-  - `path`: `{"type": "string", "description": "Ruta relativa del archivo a crear o sobreescribir"}`
-  - `content`: `{"type": "string", "description": "Contenido completo a escribir en el archivo"}`
-- `parameters.required`: `["content", "path"]`
+```sh
+sh harness/run.sh <<'EOF'
+model-reply <<'JSON'
+{"choices":[{"index":0,"message":{"role":"assistant","content":"Done."},"finish_reason":"stop"}]}
+JSON
+agent "Say done"
+model-requests tools read_file
+model-requests tools patch_file
+EOF
+```
 
-#### 3. `patch_file`
+Compare each line with the array above and run `shipcode test`. The previous stage's tests must keep passing.
 
-- `name`: `"patch_file"`
-- `description`: `"Aplica una edición quirúrgica sustituyendo una ocurrencia única de texto."`
-- `parameters.properties`:
-  - `path`: `{"type": "string", "description": "Ruta relativa del archivo a editar"}`
-  - `old_str`: `{"type": "string", "description": "Texto exacto a buscar y reemplazar (debe ser único)"}`
-  - `new_str`: `{"type": "string", "description": "Nuevo texto de reemplazo"}`
-- `parameters.required`: `["new_str", "old_str", "path"]`
+## When a test fails
 
-### Error Handling
+- `request 1: no tools`: you did not add the field, or you nested it inside another object.
+- The names appear in another order: the `tools` array must follow `read_file`, `write_file`, `patch_file`.
+- `(no tool named read_file)`: the name is elsewhere or misspelled; it belongs in `function.name`.
+- The JSON differs by a word or a period: copy the exact descriptions; one typo is enough to fail.
+- `"required":["content","path"]`: the order inside `required` is compared too.
 
-If `tool` is not one of the three tools, if `op` is not `"tool_schema"`, or if JSON is malformed:
+## Acceptance criteria
 
-- Output `error` to stderr and exit with code `1`.
-
-### Acceptance Criteria
-
-- Produces valid function calling tool schemas.
-- Accurately declares properties and required fields for each tool.
-- Rejects unknown tools and malformed input with exit code 1.
-
-## Starting and checking progress
-
-Open your language starter’s README. From its root, execute the `build` command in `shipcode.yml` if present, then `run`. The scaffold is intentionally unfinished and initially reports missing implementation. After developing this stage, run `shipcode test`; preserve earlier stages’ behavior and use `shipcode submit` after passing.
-
-You may use a JSON library for the input/output envelope, but not to implement the project’s algorithm. If your language has no built-in JSON support, document the dependency and update the shipcode.yml build command; verify installation in a clean directory.
-
-Snippets using `Math`, `.shift()`, or similar notation illustrate algorithm ideas; they do not require JavaScript. Adapt them to your language. A byte is not always a character: count bytes in binary formats and specify the encoding.
+- Every request declares `read_file`, `write_file`, and `patch_file`, in that order.
+- `read_file` has the exact schema: required `path`, optional integer `start_line` and `end_line`.
+- `write_file` has the exact schema: required `path` and `content`.
+- `patch_file` has the exact schema: required `path`, `old_str`, and `new_str`.

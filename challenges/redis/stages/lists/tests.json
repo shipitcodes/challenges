@@ -1,194 +1,122 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 10000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Lists representative case",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"RPUSH\",\"q\",\"a\",\"b\"],[\"LPUSH\",\"q\",\"z\"],[\"LRANGE\",\"q\",\"0\",\"-1\"]]}\n",
+      "key": "rpush-appends-and-returns-length",
+      "name": "RPUSH appends values and returns the new length",
+      "stdin": "A: RPUSH l a\nA: RPUSH l b c\nA: LRANGE l 0 -1\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\":2\\r\\n\",\":3\\r\\n\",\"*3\\r\\n$1\\r\\nz\\r\\n$1\\r\\na\\r\\n$1\\r\\nb\\r\\n\"]}\n",
+        "stdout_equals": "A> RPUSH l a\nA< :1\\r\\n\nA> RPUSH l b c\nA< :3\\r\\n\nA> LRANGE l 0 -1\nA< *3\\r\\n$1\\r\\na\\r\\n$1\\r\\nb\\r\\n$1\\r\\nc\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "rpush de un solo elemento",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"RPUSH\",\"l\",\"uno\"]]}\n",
+      "key": "lpush-prepends-each-value",
+      "name": "LPUSH inserts each value at the head",
+      "stdin": "A: LPUSH l a b c\nA: LPUSH l z\nA: LRANGE l 0 -1\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\":1\\r\\n\"]}\n",
+        "stdout_equals": "A> LPUSH l a b c\nA< :3\\r\\n\nA> LPUSH l z\nA< :4\\r\\n\nA> LRANGE l 0 -1\nA< *4\\r\\n$1\\r\\nz\\r\\n$1\\r\\nc\\r\\n$1\\r\\nb\\r\\n$1\\r\\na\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "lpush de múltiples elementos",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"LPUSH\",\"l\",\"1\",\"2\"],[\"LRANGE\",\"l\",\"0\",\"-1\"]]}\n",
+      "key": "lpop-and-rpop",
+      "name": "LPOP and RPOP remove from each end",
+      "stdin": "A: RPUSH l a b c\nA: LPOP l\nA: RPOP l\nA: LRANGE l 0 -1\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\":2\\r\\n\",\"*2\\r\\n$1\\r\\n2\\r\\n$1\\r\\n1\\r\\n\"]}\n",
+        "stdout_equals": "A> RPUSH l a b c\nA< :3\\r\\n\nA> LPOP l\nA< $1\\r\\na\\r\\n\nA> RPOP l\nA< $1\\r\\nc\\r\\n\nA> LRANGE l 0 -1\nA< *1\\r\\n$1\\r\\nb\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "lpop de lista no vacía",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"RPUSH\",\"l\",\"a\",\"b\"],[\"LPOP\",\"l\"],[\"LRANGE\",\"l\",\"0\",\"-1\"]]}\n",
+      "key": "missing-list-reads",
+      "name": "Reading a missing list returns null, 0 or an empty array",
+      "stdin": "A: LPOP nope\nA: RPOP nope\nA: LLEN nope\nA: LRANGE nope 0 -1\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\":2\\r\\n\",\"$1\\r\\na\\r\\n\",\"*1\\r\\n$1\\r\\nb\\r\\n\"]}\n",
+        "stdout_equals": "A> LPOP nope\nA< $-1\\r\\n\nA> RPOP nope\nA< $-1\\r\\n\nA> LLEN nope\nA< :0\\r\\n\nA> LRANGE nope 0 -1\nA< *0\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "rpop de lista no vacía",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"RPUSH\",\"l\",\"a\",\"b\"],[\"RPOP\",\"l\"],[\"LRANGE\",\"l\",\"0\",\"-1\"]]}\n",
+      "key": "lrange-positive-indexes",
+      "name": "LRANGE with positive indexes includes both ends",
+      "stdin": "A: RPUSH l a b c d e\nA: LRANGE l 1 3\nA: LRANGE l 0 0\nA: LRANGE l 4 4\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\":2\\r\\n\",\"$1\\r\\nb\\r\\n\",\"*1\\r\\n$1\\r\\na\\r\\n\"]}\n",
+        "stdout_equals": "A> RPUSH l a b c d e\nA< :5\\r\\n\nA> LRANGE l 1 3\nA< *3\\r\\n$1\\r\\nb\\r\\n$1\\r\\nc\\r\\n$1\\r\\nd\\r\\n\nA> LRANGE l 0 0\nA< *1\\r\\n$1\\r\\na\\r\\n\nA> LRANGE l 4 4\nA< *1\\r\\n$1\\r\\ne\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "lpop de lista vacía o inexistente",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"LPOP\",\"missing\"]]}\n",
+      "key": "lrange-negative-and-clamped-indexes",
+      "name": "LRANGE counts negative indexes from the end and clamps",
+      "stdin": "A: RPUSH l a b c d e\nA: LRANGE l -2 -1\nA: LRANGE l 0 -2\nA: LRANGE l -100 1\nA: LRANGE l -3 100\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\"$-1\\r\\n\"]}\n",
+        "stdout_equals": "A> RPUSH l a b c d e\nA< :5\\r\\n\nA> LRANGE l -2 -1\nA< *2\\r\\n$1\\r\\nd\\r\\n$1\\r\\ne\\r\\n\nA> LRANGE l 0 -2\nA< *4\\r\\n$1\\r\\na\\r\\n$1\\r\\nb\\r\\n$1\\r\\nc\\r\\n$1\\r\\nd\\r\\n\nA> LRANGE l -100 1\nA< *2\\r\\n$1\\r\\na\\r\\n$1\\r\\nb\\r\\n\nA> LRANGE l -3 100\nA< *3\\r\\n$1\\r\\nc\\r\\n$1\\r\\nd\\r\\n$1\\r\\ne\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "rpop de lista inexistente",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"RPOP\",\"missing\"]]}\n",
+      "key": "lrange-empty-ranges",
+      "name": "Inverted or out-of-range LRANGE returns an empty array",
+      "stdin": "A: RPUSH l a b c\nA: LRANGE l 2 1\nA: LRANGE l 5 10\nA: LRANGE l -1 -2\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\"$-1\\r\\n\"]}\n",
+        "stdout_equals": "A> RPUSH l a b c\nA< :3\\r\\n\nA> LRANGE l 2 1\nA< *0\\r\\n\nA> LRANGE l 5 10\nA< *0\\r\\n\nA> LRANGE l -1 -2\nA< *0\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "llen de lista existente",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"RPUSH\",\"items\",\"x\",\"y\",\"z\"],[\"LLEN\",\"items\"]]}\n",
+      "key": "empty-list-is-deleted",
+      "name": "A list that becomes empty no longer exists",
+      "stdin": "A: RPUSH l x\nA: LLEN l\nA: LPOP l\nA: LLEN l\nA: EXISTS l\nA: DBSIZE\nA: RPOP l\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\":3\\r\\n\",\":3\\r\\n\"]}\n",
+        "stdout_equals": "A> RPUSH l x\nA< :1\\r\\n\nA> LLEN l\nA< :1\\r\\n\nA> LPOP l\nA< $1\\r\\nx\\r\\n\nA> LLEN l\nA< :0\\r\\n\nA> EXISTS l\nA< :0\\r\\n\nA> DBSIZE\nA< :0\\r\\n\nA> RPOP l\nA< $-1\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "llen de lista inexistente",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"LLEN\",\"missing\"]]}\n",
+      "key": "list-values-binary-safe",
+      "name": "List elements keep empty strings, spaces, CRLF and UTF-8",
+      "stdin": "A: RPUSH l \"\" \"a b\" \"\\r\\n\" \"\\xc3\\xa9\"\nA: LRANGE l 0 -1\nA: LLEN l\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\":0\\r\\n\"]}\n",
+        "stdout_equals": "A> RPUSH l \"\" \"a b\" \"\\r\\n\" \"\\xc3\\xa9\"\nA< :4\\r\\n\nA> LRANGE l 0 -1\nA< *4\\r\\n$0\\r\\n\\r\\n$3\\r\\na b\\r\\n$2\\r\\n\\r\\n\\r\\n$2\\r\\n\\xc3\\xa9\\r\\n\nA> LLEN l\nA< :4\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "lrange subrango positivo",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"RPUSH\",\"l\",\"0\",\"1\",\"2\",\"3\"],[\"LRANGE\",\"l\",\"1\",\"2\"]]}\n",
+      "key": "lrange-rejects-non-integer",
+      "name": "LRANGE rejects indexes that are not integers",
+      "stdin": "A: RPUSH l a\nA: LRANGE l a 1\nA: LRANGE l 0 x\nA: LRANGE l 1.5 2\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\":4\\r\\n\",\"*2\\r\\n$1\\r\\n1\\r\\n$1\\r\\n2\\r\\n\"]}\n",
+        "stdout_equals": "A> RPUSH l a\nA< :1\\r\\n\nA> LRANGE l a 1\nA< -ERR value is not an integer or out of range\\r\\n\nA> LRANGE l 0 x\nA< -ERR value is not an integer or out of range\\r\\n\nA> LRANGE l 1.5 2\nA< -ERR value is not an integer or out of range\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-11",
-      "name": "lrange índice inicial mayor que final",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"RPUSH\",\"l\",\"a\"],[\"LRANGE\",\"l\",\"2\",\"1\"]]}\n",
+      "key": "list-arity-errors",
+      "name": "List commands reject wrong argument counts",
+      "stdin": "A: RPUSH l\nA: LPUSH\nA: LPOP\nA: RPOP\nA: LLEN\nA: LRANGE l 0\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\":1\\r\\n\",\"*0\\r\\n\"]}\n",
+        "stdout_equals": "A> RPUSH l\nA< -ERR wrong number of arguments for 'rpush' command\\r\\n\nA> LPUSH\nA< -ERR wrong number of arguments for 'lpush' command\\r\\n\nA> LPOP\nA< -ERR wrong number of arguments for 'lpop' command\\r\\n\nA> RPOP\nA< -ERR wrong number of arguments for 'rpop' command\\r\\n\nA> LLEN\nA< -ERR wrong number of arguments for 'llen' command\\r\\n\nA> LRANGE l 0\nA< -ERR wrong number of arguments for 'lrange' command\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-12",
-      "name": "lrange con lista inexistente",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"LRANGE\",\"missing\",\"0\",\"-1\"]]}\n",
+      "key": "list-as-queue-between-clients",
+      "name": "Two connections share a list as a queue",
+      "stdin": "A: RPUSH jobs j1\nB: RPUSH jobs j2 j3\nB: LPOP jobs\nA: LPOP jobs\nA: LLEN jobs\nB: LRANGE jobs 0 -1\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\"*0\\r\\n\"]}\n",
+        "stdout_equals": "A> RPUSH jobs j1\nA< :1\\r\\n\nB> RPUSH jobs j2 j3\nB< :3\\r\\n\nB> LPOP jobs\nB< $2\\r\\nj1\\r\\n\nA> LPOP jobs\nA< $2\\r\\nj2\\r\\n\nA> LLEN jobs\nA< :1\\r\\n\nB> LRANGE jobs 0 -1\nB< *1\\r\\n$2\\r\\nj3\\r\\n\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-13",
-      "name": "vaciado completo de lista con lpop",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"RPUSH\",\"l\",\"solo\"],[\"LPOP\",\"l\"],[\"EXISTS\",\"l\"]]}\n",
+      "key": "lists-with-del-and-dbsize",
+      "name": "Lists count in DBSIZE and are removed by DEL",
+      "stdin": "A: RPUSH l a\nA: SET s v\nA: DBSIZE\nA: EXISTS l s\nA: DEL l\nA: LLEN l\nA: DBSIZE\n",
       "expect": {
-        "stdout_equals": "{\"replies\":[\":1\\r\\n\",\"$4\\r\\nsolo\\r\\n\",\":0\\r\\n\"]}\n",
+        "stdout_equals": "A> RPUSH l a\nA< :1\\r\\n\nA> SET s v\nA< +OK\\r\\n\nA> DBSIZE\nA< :2\\r\\n\nA> EXISTS l s\nA< :2\\r\\n\nA> DEL l\nA< :1\\r\\n\nA> LLEN l\nA< :0\\r\\n\nA> DBSIZE\nA< :1\\r\\n\n",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "lrange con índices negativos",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"RPUSH\",\"l\",\"a\",\"b\",\"c\",\"d\"],[\"LRANGE\",\"l\",\"-2\",\"-1\"]]}\n",
-      "expect": {
-        "stdout_equals": "{\"replies\":[\":4\\r\\n\",\"*2\\r\\n$1\\r\\nc\\r\\n$1\\r\\nd\\r\\n\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "lrange fuera de rango devuelve todo lo disponible",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"RPUSH\",\"l\",\"a\"],[\"LRANGE\",\"l\",\"0\",\"100\"]]}\n",
-      "expect": {
-        "stdout_equals": "{\"replies\":[\":1\\r\\n\",\"*1\\r\\n$1\\r\\na\\r\\n\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "comandos de listas en minúsculas",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"rpush\",\"k\",\"v\"],[\"lpop\",\"k\"]]}\n",
-      "expect": {
-        "stdout_equals": "{\"replies\":[\":1\\r\\n\",\"$1\\r\\nv\\r\\n\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "rpush sin valores produce error RESP",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"RPUSH\",\"l\"]]}\n",
-      "expect": {
-        "stdout_equals": "{\"replies\":[\"-ERR wrong number of arguments for 'rpush' command\\r\\n\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "lrange sin índices produce error RESP",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"LRANGE\",\"l\"]]}\n",
-      "expect": {
-        "stdout_equals": "{\"replies\":[\"-ERR wrong number of arguments for 'lrange' command\\r\\n\"]}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"execute\",\"commands\":[[\"RPUSH\",",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza op desconocido",
-      "stdin": "{\"op\":\"list-op\",\"commands\":[]}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza comando no estructurado",
-      "stdin": "{\"op\":\"execute\",\"commands\":[null]}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]

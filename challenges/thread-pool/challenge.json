@@ -4,8 +4,8 @@
   "difficulty": "advanced",
   "tags": ["threads", "synchronization", "queues"],
   "languages": ["rust", "cpp", "go"],
-  "estimatedHours": 12,
-  "status": "soon",
+  "estimatedHours": 14,
+  "status": "beta",
   "publishedAt": "2026-08-22",
   "defaultLocale": "es"
 }

@@ -1,194 +1,146 @@
 {
   "format_version": 1,
-  "timeout_ms": 2000,
+  "timeout_ms": 15000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Resource records representative case",
-      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"5db8d822\"}\n",
+      "key": "decode-a-answer",
+      "name": "Response with a question and one A record",
+      "stdin": "decode 12348500000100010000000003777777076578616d706c6503636f6d000001000103777777076578616d706c6503636f6d00000100010000012c0004cb007150\n",
       "expect": {
-        "stdout_equals": "{\"address\":\"93.184.216.34\"}\n",
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 4660\n;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0\n;; QUESTION SECTION:\n;www.example.com. IN A\n;; ANSWER SECTION:\nwww.example.com. 300 IN A 203.0.113.80\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "Loopback address 127.0.0.1",
-      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"7f000001\"}\n",
+      "key": "decode-several-a-records",
+      "name": "Several A records keep their order",
+      "stdin": "decode 00028400000100030000000004706f6f6c076578616d706c65036e6574000001000104706f6f6c076578616d706c65036e657400000100010000003c0004c000020904706f6f6c076578616d706c65036e657400000100010000003c0004c000020104706f6f6c076578616d706c65036e657400000100010000003c0004c0000205\n",
       "expect": {
-        "stdout_equals": "{\"address\":\"127.0.0.1\"}\n",
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 2\n;; flags: qr aa; QUERY: 1, ANSWER: 3, AUTHORITY: 0, ADDITIONAL: 0\n;; QUESTION SECTION:\n;pool.example.net. IN A\n;; ANSWER SECTION:\npool.example.net. 60 IN A 192.0.2.9\npool.example.net. 60 IN A 192.0.2.1\npool.example.net. 60 IN A 192.0.2.5\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "Zero address 0.0.0.0",
-      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"00000000\"}\n",
+      "key": "decode-referral-sections",
+      "name": "Referral with NS records in authority and glue in additional",
+      "stdin": "decode 001f8000000100000002000203777777076578616d706c6503636f6d0000010001076578616d706c6503636f6d00000200010002a3000011036e7331076578616d706c6503636f6d00076578616d706c6503636f6d00000200010002a3000011036e7332076578616d706c6503636f6d00036e7331076578616d706c6503636f6d00000100010002a3000004c633640a036e7332076578616d706c6503636f6d00000100010002a3000004c633640b\n",
       "expect": {
-        "stdout_equals": "{\"address\":\"0.0.0.0\"}\n",
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 31\n;; flags: qr; QUERY: 1, ANSWER: 0, AUTHORITY: 2, ADDITIONAL: 2\n;; QUESTION SECTION:\n;www.example.com. IN A\n;; AUTHORITY SECTION:\nexample.com. 172800 IN NS ns1.example.com.\nexample.com. 172800 IN NS ns2.example.com.\n;; ADDITIONAL SECTION:\nns1.example.com. 172800 IN A 198.51.100.10\nns2.example.com. 172800 IN A 198.51.100.11\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "Broadcast address 255.255.255.255",
-      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"ffffffff\"}\n",
+      "key": "decode-root-priming-answer",
+      "name": "The root name prints as a single dot",
+      "stdin": "decode 000584000001000200000001000002000100000200010007e900001401610c726f6f742d73657276657273036e65740000000200010007e900001401620c726f6f742d73657276657273036e65740001610c726f6f742d73657276657273036e657400000100010007e9000004c6290004\n",
       "expect": {
-        "stdout_equals": "{\"address\":\"255.255.255.255\"}\n",
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 5\n;; flags: qr aa; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1\n;; QUESTION SECTION:\n;. IN NS\n;; ANSWER SECTION:\n. 518400 IN NS a.root-servers.net.\n. 518400 IN NS b.root-servers.net.\n;; ADDITIONAL SECTION:\na.root-servers.net. 518400 IN A 198.41.0.4\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "Google DNS server 8.8.8.8",
-      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"08080808\"}\n",
+      "key": "decode-question-only",
+      "name": "NXDOMAIN response that carries only the question",
+      "stdin": "decode 000684030001000000000000046e6f7065076578616d706c6503636f6d0000010001\n",
       "expect": {
-        "stdout_equals": "{\"address\":\"8.8.8.8\"}\n",
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 6\n;; flags: qr aa; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n;; QUESTION SECTION:\n;nope.example.com. IN A\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "Secondary DNS server 8.8.4.4",
-      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"08080404\"}\n",
+      "key": "decode-generic-type-and-class",
+      "name": "Unknown types and classes use the generic TYPEn, CLASSn and \\# form",
+      "stdin": "decode 000880000001000200000000036c6162076578616d706c6500ff0000ff036c6162076578616d706c6500ff000001000000780003c0ffee036c6162076578616d706c6500ff010001000000780000\n",
       "expect": {
-        "stdout_equals": "{\"address\":\"8.8.4.4\"}\n",
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 8\n;; flags: qr; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 0\n;; QUESTION SECTION:\n;lab.example. CLASS255 TYPE65280\n;; ANSWER SECTION:\nlab.example. 120 IN TYPE65280 \\# 3 c0ffee\nlab.example. 120 IN TYPE65281 \\# 0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "Cloudflare DNS 1.1.1.1",
-      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"01010101\"}\n",
+      "key": "decode-ttl-is-unsigned",
+      "name": "TTL is an unsigned 32-bit number",
+      "stdin": "decode 0009800000010002000000000174076578616d706c6500000100010174076578616d706c650000010001ffffffff0004c00002010174076578616d706c650000010001000000000004c0000202\n",
       "expect": {
-        "stdout_equals": "{\"address\":\"1.1.1.1\"}\n",
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 9\n;; flags: qr; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 0\n;; QUESTION SECTION:\n;t.example. IN A\n;; ANSWER SECTION:\nt.example. 4294967295 IN A 192.0.2.1\nt.example. 0 IN A 192.0.2.2\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "Documentation address TEST-NET-1 192.0.2.1",
-      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"c0000201\"}\n",
+      "key": "decode-escapes-special-label-bytes",
+      "name": "A dot or a space inside a label is escaped",
+      "stdin": "decode 000a8000000100020000000003612e62076578616d706c65000001000103612e62076578616d706c6500000100010000001e0004c0000207076d7920686f7374076578616d706c6500000100010000001e0004c0000208\n",
       "expect": {
-        "stdout_equals": "{\"address\":\"192.0.2.1\"}\n",
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 10\n;; flags: qr; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 0\n;; QUESTION SECTION:\n;a\\.b.example. IN A\n;; ANSWER SECTION:\na\\.b.example. 30 IN A 192.0.2.7\nmy\\032host.example. 30 IN A 192.0.2.8\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "Private IP 10.0.0.1",
-      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"0a000001\"}\n",
+      "key": "decode-preserves-case",
+      "name": "Names keep the case they have in the packet",
+      "stdin": "decode 000b8400000100010000000003575757074578616d706c6503434f4d000001000103575757074578616d706c6503434f4d00000100010000012c0004cb007150\n",
       "expect": {
-        "stdout_equals": "{\"address\":\"10.0.0.1\"}\n",
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 11\n;; flags: qr aa; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0\n;; QUESTION SECTION:\n;WWW.Example.COM. IN A\n;; ANSWER SECTION:\nWWW.Example.COM. 300 IN A 203.0.113.80\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "Private router IP 192.168.1.1",
-      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"c0a80101\"}\n",
+      "key": "rejects-truncated-question",
+      "name": "Rejects a packet that ends inside the question",
+      "stdin": "decode 000c84000000000000000000\ndecode 000c800000010001000000000377777707657861\n",
       "expect": {
-        "stdout_equals": "{\"address\":\"192.168.1.1\"}\n",
-        "exit_code": 0
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 12\n;; flags: qr aa; QUERY: 0, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n",
+        "exit_code": 1,
+        "stderr_contains": "error:"
       }
     },
     {
-      "key": "case-11",
-      "name": "Private IP 172.16.0.1",
-      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"ac100001\"}\n",
+      "key": "rejects-missing-record",
+      "name": "Rejects a packet with fewer records than ANCOUNT says",
+      "stdin": "decode 000c84000000000000000000\ndecode 000d8000000100020000000003777777076578616d706c6503636f6d000001000103777777076578616d706c6503636f6d00000100010000012c0004cb007150\n",
       "expect": {
-        "stdout_equals": "{\"address\":\"172.16.0.1\"}\n",
-        "exit_code": 0
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 12\n;; flags: qr aa; QUERY: 0, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n",
+        "exit_code": 1,
+        "stderr_contains": "error:"
       }
     },
     {
-      "key": "case-12",
-      "name": "Quad9 server 9.9.9.9",
-      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"09090909\"}\n",
+      "key": "rejects-rdata-past-end",
+      "name": "Rejects RDLENGTH that goes past the end of the packet",
+      "stdin": "decode 000c84000000000000000000\ndecode 000c8000000100010000000003777777076578616d706c6503636f6d000001000103777777076578616d706c6503636f6d00000100010000012c0004cb0071\n",
       "expect": {
-        "stdout_equals": "{\"address\":\"9.9.9.9\"}\n",
-        "exit_code": 0
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 12\n;; flags: qr aa; QUERY: 0, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n",
+        "exit_code": 1,
+        "stderr_contains": "error:"
       }
     },
     {
-      "key": "case-13",
-      "name": "TEST-NET-2 address 198.51.100.1",
-      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"c6336401\"}\n",
+      "key": "rejects-a-rdata-length",
+      "name": "Rejects an A record whose RDATA is not 4 bytes",
+      "stdin": "decode 000c84000000000000000000\ndecode 000e8000000100010000000003777777076578616d706c6503636f6d000001000103777777076578616d706c6503636f6d00000100010000012c0005cb00715001\n",
       "expect": {
-        "stdout_equals": "{\"address\":\"198.51.100.1\"}\n",
-        "exit_code": 0
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 12\n;; flags: qr aa; QUERY: 0, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n",
+        "exit_code": 1,
+        "stderr_contains": "error:"
       }
     },
     {
-      "key": "case-14",
-      "name": "TEST-NET-3 address 203.0.113.1",
-      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"cb007101\"}\n",
+      "key": "rejects-ns-rdata-length",
+      "name": "Rejects an NS record whose name does not fill RDLENGTH",
+      "stdin": "decode 000c84000000000000000000\ndecode 000f80000001000100000000076578616d706c6503636f6d0000020001076578616d706c6503636f6d000002000100000e100012036e7331076578616d706c6503636f6d0000\n",
       "expect": {
-        "stdout_equals": "{\"address\":\"203.0.113.1\"}\n",
-        "exit_code": 0
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 12\n;; flags: qr aa; QUERY: 0, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n",
+        "exit_code": 1,
+        "stderr_contains": "error:"
       }
     },
     {
-      "key": "case-15",
-      "name": "Multicast address 224.0.0.1",
-      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"e0000001\"}\n",
+      "key": "rejects-trailing-bytes",
+      "name": "Rejects bytes left over after the last record",
+      "stdin": "decode 000c84000000000000000000\ndecode 000c8000000100010000000003777777076578616d706c6503636f6d000001000103777777076578616d706c6503636f6d00000100010000012c0004cb0071500000\n",
       "expect": {
-        "stdout_equals": "{\"address\":\"224.0.0.1\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "Public IP 100.65.1.1",
-      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"64410101\"}\n",
-      "expect": {
-        "stdout_equals": "{\"address\":\"100.65.1.1\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "OpenDNS address 208.67.222.222",
-      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"d043dede\"}\n",
-      "expect": {
-        "stdout_equals": "{\"address\":\"208.67.222.222\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "Secondary OpenDNS address 208.67.220.220",
-      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"d043dcdc\"}\n",
-      "expect": {
-        "stdout_equals": "{\"address\":\"208.67.220.220\"}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza RDATA menor a 4 bytes",
-      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"5db8d8\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza RDATA mayor a 4 bytes",
-      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"5db8d82200\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza caracteres no hexadecimales",
-      "stdin": "{\"op\":\"decode-a-rdata\",\"hex\":\"5db8d8zz\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 12\n;; flags: qr aa; QUERY: 0, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n",
+        "exit_code": 1,
+        "stderr_contains": "error:"
       }
     }
   ]

@@ -1,27 +1,13 @@
 {
-  "title": "sqlite_schema table",
-  "summary": "Implement sqlite_schema table as one cumulative capability of the project.",
+  "title": "The sqlite_schema table",
+  "summary": ".tables and .schema: decode the sqlite_schema records on page 1 to list tables and CREATE statements.",
   "testLabels": {
-    "capability-contract": "Validates sqlite_schema table",
-    "case-02": "Validates sqlite_schema table with minimal fixture",
-    "case-03": "Validates sqlite_schema table with empty fixture",
-    "case-04": "Validates sqlite_schema table with default fixture",
-    "case-05": "Validates sqlite_schema table with boundary fixture",
-    "case-06": "Validates sqlite_schema table with composite fixture",
-    "case-07": "Validates sqlite_schema table with nested fixture",
-    "case-08": "Validates sqlite_schema table with sequential fixture",
-    "case-09": "Validates sqlite_schema table with concurrency and ordering fixture",
-    "case-10": "Validates sqlite_schema table with resilience fixture",
-    "case-11": "Validates sqlite_schema table with large payload fixture",
-    "case-12": "Validates sqlite_schema table with unicode fixture",
-    "case-13": "Validates sqlite_schema table with lower bound fixture",
-    "case-14": "Validates sqlite_schema table with upper bound fixture",
-    "case-15": "Validates sqlite_schema table with idempotent fixture",
-    "case-16": "Validates sqlite_schema table with isolated fixture",
-    "case-17": "Validates sqlite_schema table with warmup fixture",
-    "case-18": "Validates sqlite_schema table with teardown fixture",
-    "case-19": "Rejects malformed JSON in sqlite_schema table",
-    "case-20": "Rejects unknown operation in sqlite_schema table",
-    "case-21": "Rejects request without fixture in sqlite_schema table"
+    "tables-one-table": "Lists the database's only table",
+    "tables-sorted-tables-only": "Sorts the tables and skips indexes and triggers",
+    "tables-hide-internal": "Sorts by bytes (uppercase first) and hides sqlite_sequence",
+    "schema-one-table": "Prints the CREATE statement followed by ;",
+    "schema-all-objects-in-order": "Prints tables, index and trigger in schema order, keeping multi-line SQL intact",
+    "schema-skips-null-sql": "Skips automatic indexes, whose sql is NULL",
+    "empty-schema": "Prints nothing for .tables or .schema when there are no tables"
   }
 }

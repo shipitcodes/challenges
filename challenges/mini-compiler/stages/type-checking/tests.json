@@ -1,212 +1,162 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 10000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "Type checking capability contract",
-      "stdin": "{\"op\":\"type-checking\",\"fixture\":\"representative\"}\n",
+      "key": "inferred-variable-types",
+      "name": "Infers let types from initializers and keeps annotations",
+      "stdin": "types\nlet a = 1;\nlet b = a < 2;\nlet c = !b == (a != 3);\nlet d: int;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"type-checking\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "1:5 var a: int\n2:5 var b: bool\n3:5 var c: bool\n4:5 var d: int\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "type-checking with minimal fixture",
-      "stdin": "{\"op\":\"type-checking\",\"fixture\":\"minimal\"}\n",
+      "key": "signatures-and-function-values",
+      "name": "Lists signatures and the types of function values",
+      "stdin": "types\nfn add(a: int, b: int) -> int {\n  return a + b;\n}\nfn log(n: int) {\n  print n;\n}\nlet f = add;\nlet r = f(1, 2);\nlet same = f == add;\nlet l = log;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"type-checking\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "1:4 fn add: fn(int, int) -> int\n1:8 param a: int\n1:16 param b: int\n4:4 fn log: fn(int)\n4:8 param n: int\n7:5 var f: fn(int, int) -> int\n8:5 var r: int\n9:5 var same: bool\n10:5 var l: fn(int)\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "type-checking with empty fixture",
-      "stdin": "{\"op\":\"type-checking\",\"fixture\":\"empty\"}\n",
+      "key": "higher-order-functions",
+      "name": "Types functions that receive and return functions",
+      "stdin": "types\nfn inc(n: int) -> int {\n  return n + 1;\n}\nfn twice(g: fn(int) -> int, x: int) -> int {\n  return g(g(x));\n}\nfn pick(up: bool) -> fn(int) -> int {\n  return inc;\n}\nlet v = pick(true)(3);\nlet t = twice(pick(false), 1);\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"type-checking\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "1:4 fn inc: fn(int) -> int\n1:8 param n: int\n4:4 fn twice: fn(fn(int) -> int, int) -> int\n4:10 param g: fn(int) -> int\n4:29 param x: int\n7:4 fn pick: fn(bool) -> fn(int) -> int\n7:9 param up: bool\n10:5 var v: int\n11:5 var t: int\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "type-checking with default fixture",
-      "stdin": "{\"op\":\"type-checking\",\"fixture\":\"default\"}\n",
+      "key": "binary-operator-mismatch",
+      "name": "Rejects + between int and bool",
+      "stdin": "types\nprint 1 + true;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"type-checking\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "1:9: error: operator '+' cannot be applied to int and bool\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-05",
-      "name": "type-checking with boundary fixture",
-      "stdin": "{\"op\":\"type-checking\",\"fixture\":\"boundary\"}\n",
+      "key": "unary-operator-mismatch",
+      "name": "Rejects ! applied to an int",
+      "stdin": "types\nlet ok = !5;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"type-checking\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "1:10: error: operator '!' cannot be applied to int\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-06",
-      "name": "type-checking with composite fixture",
-      "stdin": "{\"op\":\"type-checking\",\"fixture\":\"composite\"}\n",
+      "key": "annotation-mismatch",
+      "name": "The initializer must match the annotation",
+      "stdin": "types\nlet flag: bool = 1 + 2;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"type-checking\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "1:18: error: mismatched types: expected bool, found int\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-07",
-      "name": "type-checking with nested fixture",
-      "stdin": "{\"op\":\"type-checking\",\"fixture\":\"nested\"}\n",
+      "key": "condition-must-be-bool",
+      "name": "Conditions must be bool",
+      "stdin": "types\nlet n = 3;\nwhile n {\n  n = n - 1;\n}\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"type-checking\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "2:7: error: mismatched types: expected bool, found int\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-08",
-      "name": "type-checking with sequential fixture",
-      "stdin": "{\"op\":\"type-checking\",\"fixture\":\"sequential\"}\n",
+      "key": "argument-type-mismatch",
+      "name": "Each argument must match its parameter",
+      "stdin": "types\nfn add(a: int, b: int) -> int {\n  return a + b;\n}\nprint add(1, true);\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"type-checking\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "4:14: error: mismatched types: expected int, found bool\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-09",
-      "name": "type-checking with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"type-checking\",\"fixture\":\"concurrency\"}\n",
+      "key": "wrong-argument-count",
+      "name": "The number of arguments must match",
+      "stdin": "types\nfn add(a: int, b: int) -> int {\n  return a + b;\n}\nprint add(1);\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"type-checking\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "4:7: error: wrong number of arguments: expected 2, found 1\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-10",
-      "name": "type-checking with resilience fixture",
-      "stdin": "{\"op\":\"type-checking\",\"fixture\":\"resilience\"}\n",
+      "key": "call-non-function",
+      "name": "Only function values can be called",
+      "stdin": "types\nlet n = 3;\nprint n(1);\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"type-checking\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "2:7: error: cannot call a value of type int\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-11",
-      "name": "type-checking with large payload fixture",
-      "stdin": "{\"op\":\"type-checking\",\"fixture\":\"large-payload\"}\n",
+      "key": "void-result-used",
+      "name": "A call without a return type has no value",
+      "stdin": "types\nfn hello() {\n  print 1;\n}\nlet x = hello();\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"type-checking\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "4:9: error: expression has no value\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-12",
-      "name": "type-checking with unicode fixture",
-      "stdin": "{\"op\":\"type-checking\",\"fixture\":\"unicode\"}\n",
+      "key": "return-type-mismatch",
+      "name": "A returned value must match the return type",
+      "stdin": "types\nfn ready() -> bool {\n  return 1;\n}\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"type-checking\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "2:10: error: mismatched types: expected bool, found int\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-13",
-      "name": "type-checking with lower bound fixture",
-      "stdin": "{\"op\":\"type-checking\",\"fixture\":\"edge-min\"}\n",
+      "key": "missing-return-value",
+      "name": "A function with a return type needs return with a value",
+      "stdin": "types\nfn one() -> int {\n  return;\n}\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"type-checking\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "2:3: error: missing return value of type int\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-14",
-      "name": "type-checking with upper bound fixture",
-      "stdin": "{\"op\":\"type-checking\",\"fixture\":\"edge-max\"}\n",
+      "key": "value-returned-from-void",
+      "name": "A function without a return type cannot return a value",
+      "stdin": "types\nfn log(n: int) {\n  return n;\n}\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"type-checking\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "2:10: error: function 'log' has no return type\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-15",
-      "name": "type-checking with idempotent fixture",
-      "stdin": "{\"op\":\"type-checking\",\"fixture\":\"idempotent\"}\n",
+      "key": "assignment-to-function",
+      "name": "Functions cannot be assigned",
+      "stdin": "types\nfn f() {}\nf = 1;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"type-checking\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
+        "stdout_equals": "",
+        "stderr_contains": "2:1: error: cannot assign to function 'f'\n",
+        "exit_code": 65
       }
     },
     {
-      "key": "case-16",
-      "name": "type-checking with isolated fixture",
-      "stdin": "{\"op\":\"type-checking\",\"fixture\":\"isolated\"}\n",
+      "key": "function-type-mismatch",
+      "name": "Function types must match exactly",
+      "stdin": "types\nfn add(a: int, b: int) -> int {\n  return a + b;\n}\nlet g: fn(int) -> int = add;\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"type-checking\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "type-checking with warmup fixture",
-      "stdin": "{\"op\":\"type-checking\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"type-checking\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "type-checking with teardown fixture",
-      "stdin": "{\"op\":\"type-checking\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"type-checking\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "type-checking rejects malformed JSON",
-      "stdin": "{\"op\":\"type-checking\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "type-checking rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "type-checking rejects missing fixture",
-      "stdin": "{\"op\":\"type-checking\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
+        "stdout_equals": "",
+        "stderr_contains": "4:25: error: mismatched types: expected fn(int) -> int, found fn(int, int) -> int\n",
+        "exit_code": 65
       }
     }
   ]

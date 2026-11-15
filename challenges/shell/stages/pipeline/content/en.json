@@ -1,27 +1,15 @@
 {
   "title": "Chained pipelines",
-  "summary": "Implement chained pipelines as one cumulative capability of the project.",
+  "summary": "Generalize to N commands joined by N − 1 pipes.",
   "testLabels": {
-    "capability-contract": "Validates chained pipelines",
-    "case-02": "Validates Chained pipelines with minimal fixture",
-    "case-03": "Validates Chained pipelines with empty fixture",
-    "case-04": "Validates Chained pipelines with default fixture",
-    "case-05": "Validates Chained pipelines with boundary fixture",
-    "case-06": "Validates Chained pipelines with composite fixture",
-    "case-07": "Validates Chained pipelines with nested fixture",
-    "case-08": "Validates Chained pipelines with sequential fixture",
-    "case-09": "Validates Chained pipelines with concurrency and ordering fixture",
-    "case-10": "Validates Chained pipelines with resilience fixture",
-    "case-11": "Validates Chained pipelines with large payload fixture",
-    "case-12": "Validates Chained pipelines with unicode fixture",
-    "case-13": "Validates Chained pipelines with lower bound fixture",
-    "case-14": "Validates Chained pipelines with upper bound fixture",
-    "case-15": "Validates Chained pipelines with idempotent fixture",
-    "case-16": "Validates Chained pipelines with isolated fixture",
-    "case-17": "Validates Chained pipelines with warmup fixture",
-    "case-18": "Validates Chained pipelines with teardown fixture",
-    "case-19": "Rejects malformed JSON in Chained pipelines",
-    "case-20": "Rejects unknown operation in Chained pipelines",
-    "case-21": "Rejects request without fixture in Chained pipelines"
+    "three-commands": "Chains three commands",
+    "ten-commands": "Chains ten commands",
+    "status-is-last-of-many": "The status is the last command's in the chain",
+    "every-process-sees-end": "Every reader gets end of file",
+    "early-exit-closes-chain": "When the last command exits, the whole chain ends",
+    "builtin-in-the-middle": "An echo in the middle writes into the next pipe",
+    "waits-for-every-command": "Waits for every command in the chain",
+    "quoted-words-across-stages": "Quoted arguments in several stages",
+    "not-found-in-the-middle": "An unknown command in the middle does not block the chain"
   }
 }

@@ -3,209 +3,131 @@
   "timeout_ms": 3000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Work stealing representative case",
-      "stdin": "{\"op\":\"rebalance\",\"queues\":[[0,1,2],[],[3]],\"idleWorker\":1}\n",
+      "key": "idle-worker-steals-blocking-child",
+      "name": "the only task that can unblock a worker sits in that worker's deque",
+      "stdin": "pool 2\ndefine 2 open=a\nsubmit 1 spawn=2 wait=a\nwait-finished 1\nsteals\n",
       "expect": {
-        "stdout_equals": "{\"stealFrom\":0,\"task\":0,\"queueSizes\":[2,1,1]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "steals 1\ntask 1 ok -\ntask 2 ok -\nsummary ok=2 error=0 panic=0 rejected=0 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "Balanceo de colas para trabajador ocioso 1",
-      "stdin": "{\"op\":\"rebalance\",\"queues\":[[10,11,12,13],[],[20]],\"idleWorker\":1}\n",
+      "key": "owner-runs-newest-child-first",
+      "name": "LIFO for the owner: the last spawned child runs first",
+      "stdin": "pool 1\ndefine 2 wait=a\ndefine 3 open=a\nsubmit 1 spawn=2 spawn=3\nwait-finished 1 2 3\nsteals\n",
       "expect": {
-        "stdout_equals": "{\"stealFrom\":0,\"task\":10,\"queueSizes\":[3,1,1]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "steals 0\ntask 1 ok -\ntask 2 ok -\ntask 3 ok -\nsummary ok=3 error=0 panic=0 rejected=0 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "Balanceo de colas para trabajador ocioso 0",
-      "stdin": "{\"op\":\"rebalance\",\"queues\":[[],[5,6,7],[]],\"idleWorker\":0}\n",
+      "key": "own-deque-before-global-queue",
+      "name": "a worker drains its own deque before the shared queue",
+      "stdin": "pool 1\ndefine 2 open=a\nsubmit 1 spawn=2 wait=s\nsubmit 3 wait=a\nopen s\nwait-finished 1 2 3\nsteals\n",
       "expect": {
-        "stdout_equals": "{\"stealFrom\":1,\"task\":5,\"queueSizes\":[1,2,0]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "steals 0\ntask 1 ok -\ntask 2 ok -\ntask 3 ok -\nsummary ok=3 error=0 panic=0 rejected=0 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "Balanceo de colas para trabajador ocioso 2",
-      "stdin": "{\"op\":\"rebalance\",\"queues\":[[1],[2],[]],\"idleWorker\":2}\n",
+      "key": "thief-takes-oldest-task",
+      "name": "FIFO for thieves: the oldest child is stolen first",
+      "stdin": "pool 2\ndefine 3 open=a\ndefine 4 wait=a open=h\nsubmit 1 wait=s\nwait-started 1\nsubmit 2 spawn=3 spawn=4 open=s wait=h\nwait-finished 1 2 3 4\nsteals\n",
       "expect": {
-        "stdout_equals": "{\"stealFrom\":null,\"task\":null,\"queueSizes\":[1,1,0]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "steals 2\ntask 1 ok -\ntask 2 ok -\ntask 3 ok -\ntask 4 ok -\nsummary ok=4 error=0 panic=0 rejected=0 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "Balanceo de colas para trabajador ocioso 2",
-      "stdin": "{\"op\":\"rebalance\",\"queues\":[[1,2],[3,4],[]],\"idleWorker\":2}\n",
+      "key": "thief-picks-longest-deque",
+      "name": "the victim is the worker with the most queued subtasks",
+      "stdin": "pool 4\ndefine 21 wait=gy open=h2\ndefine 31 wait=gy open=h3\ndefine 41 open=gy\ndefine 42 open=h4\nsubmit 1 wait=s2 wait=s3 wait=s4\nwait-started 1\nsubmit 2 wait=go spawn=21 open=s2 wait=h2\nsubmit 3 wait=go spawn=31 open=s3 wait=h3\nsubmit 4 wait=go spawn=41 spawn=42 open=s4 wait=h4\nwait-started 2 3 4\nopen go\nwait-finished 1 2 3 4 21 31 41 42\nsteals\n",
       "expect": {
-        "stdout_equals": "{\"stealFrom\":0,\"task\":1,\"queueSizes\":[1,2,1]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "steals 4\ntask 1 ok -\ntask 2 ok -\ntask 3 ok -\ntask 4 ok -\ntask 21 ok -\ntask 31 ok -\ntask 41 ok -\ntask 42 ok -\nsummary ok=8 error=0 panic=0 rejected=0 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "Balanceo de colas para trabajador ocioso 0",
-      "stdin": "{\"op\":\"rebalance\",\"queues\":[[],[],[100,101,102]],\"idleWorker\":0}\n",
+      "key": "subtasks-count-as-queued",
+      "name": "spawned subtasks appear in stats as queued work",
+      "stdin": "pool 1\ndefine 3 wait=a\ndefine 4 wait=b\nsubmit 1 spawn=3 spawn=4\nwait-finished 1\nwait-started 4\nstats\nopen b\nwait-started 3\nstats\nopen a\nsteals\n",
       "expect": {
-        "stdout_equals": "{\"stealFrom\":2,\"task\":100,\"queueSizes\":[1,0,2]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "stats queued=1 running=1 finished=1\nstats queued=0 running=1 finished=2\nsteals 0\ntask 1 ok -\ntask 3 ok -\ntask 4 ok -\nsummary ok=3 error=0 panic=0 rejected=0 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "Balanceo de colas para trabajador ocioso 2",
-      "stdin": "{\"op\":\"rebalance\",\"queues\":[[1,2,3],[4,5,6],[]],\"idleWorker\":2}\n",
+      "key": "capacity-ignores-subtasks",
+      "name": "queue capacity limits only script submissions",
+      "stdin": "pool 1\nqueue 1 reject\ndefine 2 fib=2\ndefine 3 wait=a\nsubmit 1 spawn=2 spawn=3\nwait-finished 1\nwait-started 3\nsubmit 5 fib=5\nsubmit 6 fib=6\nstats\nopen a\n",
       "expect": {
-        "stdout_equals": "{\"stealFrom\":0,\"task\":1,\"queueSizes\":[2,3,1]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "stats queued=2 running=1 finished=1\ntask 1 ok -\ntask 2 ok 1\ntask 3 ok -\ntask 5 ok 5\ntask 6 rejected full\nsummary ok=4 error=0 panic=0 rejected=1 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "Balanceo de colas para trabajador ocioso 1",
-      "stdin": "{\"op\":\"rebalance\",\"queues\":[[0,1,2,3,4],[5],[6]],\"idleWorker\":1}\n",
+      "key": "abort-cancels-subtasks",
+      "name": "abort also empties local deques and cancels later spawns",
+      "stdin": "pool 1\ndefine 2 fib=5\ndefine 3 fib=6\nsubmit 1 spawn=2 spawn=3 wait=a\nsubmit 4 fib=7\nwait-started 1\nabort\nopen a\njoin\nstats\n",
       "expect": {
-        "stdout_equals": "{\"stealFrom\":0,\"task\":0,\"queueSizes\":[4,2,1]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "stats queued=0 running=0 finished=1\ntask 1 ok -\ntask 2 cancelled -\ntask 3 cancelled -\ntask 4 cancelled -\nsummary ok=1 error=0 panic=0 rejected=0 cancelled=3\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "Balanceo de colas para trabajador ocioso 0",
-      "stdin": "{\"op\":\"rebalance\",\"queues\":[[],[10,20,30],[40,50]],\"idleWorker\":0}\n",
+      "key": "shutdown-accepts-subtasks",
+      "name": "graceful shutdown still runs subtasks spawned while draining",
+      "stdin": "pool 1\ndefine 2 fib=7\nsubmit 1 wait=a spawn=2\nwait-started 1\nshutdown\nopen a\njoin\nstats\n",
       "expect": {
-        "stdout_equals": "{\"stealFrom\":1,\"task\":10,\"queueSizes\":[1,2,2]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "stats queued=0 running=0 finished=2\ntask 1 ok -\ntask 2 ok 13\nsummary ok=2 error=0 panic=0 rejected=0 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "Balanceo de colas para trabajador ocioso 1",
-      "stdin": "{\"op\":\"rebalance\",\"queues\":[[1],[],[]],\"idleWorker\":1}\n",
+      "key": "shutdown-waits-for-running-spawners",
+      "name": "idle workers do not exit while a running task may still spawn",
+      "stdin": "pool 2\ndefine 2 open=h\nsubmit 1 sleep=200 spawn=2 wait=h\nwait-started 1\nshutdown\njoin\nsteals\n",
       "expect": {
-        "stdout_equals": "{\"stealFrom\":null,\"task\":null,\"queueSizes\":[1,0,0]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "steals 1\ntask 1 ok -\ntask 2 ok -\nsummary ok=2 error=0 panic=0 rejected=0 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-11",
-      "name": "Balanceo de colas para trabajador ocioso 2",
-      "stdin": "{\"op\":\"rebalance\",\"queues\":[[1,2,3,4,5],[6,7],[8]],\"idleWorker\":2}\n",
+      "key": "full-pipeline",
+      "name": "integration: bounded queue, subtasks, errors, panics, await and shutdown",
+      "stdin": "pool 3\nqueue 2 block\ndefine 11 fib=40\ndefine 12 fail=bad-input\ndefine 13 panic=crash\ndefine 14 sleep=50 fib=41\nsubmit 1 spawn=11 spawn=12 spawn=13 spawn=14 fib=1\nsubmit 2 sleep=100 fib=2\nsubmit 3 sleep=100 fib=3\nsubmit 4 fib=4\nsubmit 5 fib=5\nawait 1\nawait 4\nshutdown\nsubmit 6 fib=6\njoin\nstats\n",
       "expect": {
-        "stdout_equals": "{\"stealFrom\":0,\"task\":1,\"queueSizes\":[4,2,2]}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "await 1 ok 1\nawait 4 ok 3\nstats queued=0 running=0 finished=9\ntask 1 ok 1\ntask 2 ok 1\ntask 3 ok 2\ntask 4 ok 3\ntask 5 ok 5\ntask 6 rejected closed\ntask 11 ok 102334155\ntask 12 error bad-input\ntask 13 panic crash\ntask 14 ok 165580141\nsummary ok=7 error=1 panic=1 rejected=1 cancelled=0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-12",
-      "name": "Balanceo de colas para trabajador ocioso 0",
-      "stdin": "{\"op\":\"rebalance\",\"queues\":[[],[],[]],\"idleWorker\":0}\n",
+      "key": "error-spawn-undefined-task",
+      "name": "spawn needs an earlier define",
+      "stdin": "pool 2\nsubmit 1 spawn=2\ndefine 2 fib=1\n",
       "expect": {
-        "stdout_equals": "{\"stealFrom\":null,\"task\":null,\"queueSizes\":[0,0,0]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "Balanceo de colas para trabajador ocioso 3",
-      "stdin": "{\"op\":\"rebalance\",\"queues\":[[10,20],[30,40],[50,60],[]],\"idleWorker\":3}\n",
-      "expect": {
-        "stdout_equals": "{\"stealFrom\":0,\"task\":10,\"queueSizes\":[1,2,2,1]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "Balanceo de colas para trabajador ocioso 1",
-      "stdin": "{\"op\":\"rebalance\",\"queues\":[[1,2,3,4],[],[],[]],\"idleWorker\":1}\n",
-      "expect": {
-        "stdout_equals": "{\"stealFrom\":0,\"task\":1,\"queueSizes\":[3,1,0,0]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "Balanceo de colas para trabajador ocioso 2",
-      "stdin": "{\"op\":\"rebalance\",\"queues\":[[],[1,2,3,4],[],[]],\"idleWorker\":2}\n",
-      "expect": {
-        "stdout_equals": "{\"stealFrom\":1,\"task\":1,\"queueSizes\":[0,3,1,0]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "Balanceo de colas para trabajador ocioso 3",
-      "stdin": "{\"op\":\"rebalance\",\"queues\":[[],[],[1,2,3,4],[]],\"idleWorker\":3}\n",
-      "expect": {
-        "stdout_equals": "{\"stealFrom\":2,\"task\":1,\"queueSizes\":[0,0,3,1]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "Balanceo de colas para trabajador ocioso 1",
-      "stdin": "{\"op\":\"rebalance\",\"queues\":[[5,6,7],[],[8,9,10,11]],\"idleWorker\":1}\n",
-      "expect": {
-        "stdout_equals": "{\"stealFrom\":2,\"task\":8,\"queueSizes\":[3,1,3]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "Balanceo de colas para trabajador ocioso 2",
-      "stdin": "{\"op\":\"rebalance\",\"queues\":[[100,200,300],[400],[]],\"idleWorker\":2}\n",
-      "expect": {
-        "stdout_equals": "{\"stealFrom\":0,\"task\":100,\"queueSizes\":[2,1,1]}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza idleWorker fuera de rango",
-      "stdin": "{\"op\":\"rebalance\",\"queues\":[[1,2],[]],\"idleWorker\":5}\n",
-      "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": "error: line 2:",
         "exit_code": 1
       }
     },
     {
-      "key": "case-20",
-      "name": "rechaza falta de queues",
-      "stdin": "{\"op\":\"rebalance\",\"idleWorker\":0}\n",
+      "key": "error-spawn-twice",
+      "name": "a defined task can be spawned by only one step",
+      "stdin": "pool 2\ndefine 2 fib=1\nsubmit 1 spawn=2\nsubmit 3 spawn=2\n",
       "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": "error: line 4:",
         "exit_code": 1
       }
     },
     {
-      "key": "case-21",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"rebalance\",",
+      "key": "error-define-reuses-id",
+      "name": "define cannot reuse a submitted id",
+      "stdin": "pool 2\nsubmit 1 fib=1\ndefine 1 fib=2\n",
       "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": "error: line 3:",
         "exit_code": 1
       }
     }

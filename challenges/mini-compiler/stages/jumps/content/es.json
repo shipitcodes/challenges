@@ -1,27 +1,15 @@
 {
-  "title": "Saltos y parches",
-  "summary": "Genera saltos y corrige destinos posteriores.",
+  "title": "Saltos y parcheo",
+  "summary": "Compila if, while, && y || con saltos cuyo destino se parchea después.",
   "testLabels": {
-    "capability-contract": "Valida saltos y parches",
-    "case-02": "Valida Saltos y parches con fixture mínimo",
-    "case-03": "Valida Saltos y parches con fixture vacío",
-    "case-04": "Valida Saltos y parches con fixture por defecto",
-    "case-05": "Valida Saltos y parches con fixture de valores límite",
-    "case-06": "Valida Saltos y parches con fixture compuesto",
-    "case-07": "Valida Saltos y parches con fixture anidado",
-    "case-08": "Valida Saltos y parches con fixture secuencial",
-    "case-09": "Valida Saltos y parches con fixture de concurrencia y orden",
-    "case-10": "Valida Saltos y parches con fixture de resiliencia",
-    "case-11": "Valida Saltos y parches con fixture de gran volumen",
-    "case-12": "Valida Saltos y parches con fixture unicode e internacionalización",
-    "case-13": "Valida Saltos y parches con fixture de límite inferior",
-    "case-14": "Valida Saltos y parches con fixture de límite superior",
-    "case-15": "Valida Saltos y parches con fixture de idempotencia",
-    "case-16": "Valida Saltos y parches con fixture en aislamiento",
-    "case-17": "Valida Saltos y parches con fixture de calentamiento",
-    "case-18": "Valida Saltos y parches con fixture de cierre y limpieza",
-    "case-19": "Rechaza JSON malformado en Saltos y parches",
-    "case-20": "Rechaza operación desconocida en Saltos y parches",
-    "case-21": "Rechaza solicitud sin fixture en Saltos y parches"
+    "if-without-else": "JUMP_IF_FALSE salta la rama then",
+    "if-else": "La rama then salta por encima de la rama else",
+    "else-if-chain": "Parchea cada salto de una cadena else if",
+    "while-loop": "Un ciclo salta de regreso a su condición y sale hacia adelante",
+    "nested-loops": "Los ciclos anidados parchean sus propios destinos",
+    "and-short-circuit": "Compila && como una condicional que apila false",
+    "or-short-circuit": "Compila || como una condicional que apila true",
+    "logical-condition-in-loop": "Combina saltos de cortocircuito con saltos de ciclo",
+    "jump-to-halt": "Un salto hacia adelante puede apuntar a HALT"
   }
 }

@@ -1,0 +1,14 @@
+{
+  "title": "Measure recall and work",
+  "summary": "Compare approximate and exact search over a batch of queries and report hits, total, graph distances, and full-scan distances.",
+  "testLabels": {
+    "evaluate-small-index": "Reports hits, total, visited, and scanned on a small graph",
+    "recall-improves-with-ef": "A wider beam raises recall and work",
+    "recall-with-filter": "The filter applies to both exact and approximate search",
+    "recall-with-tombstones": "Deleted vectors leave both sides and reduce scanned",
+    "k-larger-than-store": "total counts at most the eligible vectors",
+    "evaluate-requires-index": "evaluate requires a current index with the same metric",
+    "invalid-evaluate-fields": "Validates queries, k, metric, efSearch, and filter before the index",
+    "cosine-recall": "Measures the recall of a cosine index"
+  }
+}

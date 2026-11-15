@@ -1,212 +1,113 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 15000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "Background jobs capability contract",
-      "stdin": "{\"op\":\"background-jobs\",\"fixture\":\"representative\"}\n",
+      "key": "background-runs-concurrently",
+      "name": "cat fifo & lets the next line write the fifo",
+      "stdin": "### setup\nmkfifo channel\n### script\ncat channel &\necho through-fifo > channel\nwait\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"background-jobs\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "through-fifo\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "background-jobs with minimal fixture",
-      "stdin": "{\"op\":\"background-jobs\",\"fixture\":\"minimal\"}\n",
+      "key": "background-status-is-zero",
+      "name": "$? after & is 0",
+      "stdin": "### setup\ncat > code <<'EOF'\n#!/bin/sh\nexit \"$1\"\nEOF\nchmod +x code\n### script\n./code 3 &\necho $?\nwait\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"background-jobs\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "0\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "background-jobs with empty fixture",
-      "stdin": "{\"op\":\"background-jobs\",\"fixture\":\"empty\"}\n",
+      "key": "wait-pid-returns-status",
+      "name": "wait $! returns the job's status",
+      "stdin": "### setup\ncat > code <<'EOF'\n#!/bin/sh\nexit \"$1\"\nEOF\nchmod +x code\n### script\n./code 7 &\nwait $!\necho $?\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"background-jobs\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "7\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "background-jobs with default fixture",
-      "stdin": "{\"op\":\"background-jobs\",\"fixture\":\"default\"}\n",
+      "key": "wait-without-arguments-waits-for-all",
+      "name": "wait waits for every job",
+      "stdin": "### setup\ncat > slow-touch <<'EOF'\n#!/bin/sh\nsleep 1\necho done > \"$1\"\nEOF\nchmod +x slow-touch\n### script\n./slow-touch a.txt &\n./slow-touch b.txt &\nwait\ncat a.txt b.txt\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"background-jobs\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "done\ndone\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "background-jobs with boundary fixture",
-      "stdin": "{\"op\":\"background-jobs\",\"fixture\":\"boundary\"}\n",
+      "key": "jobs-lists-running-jobs",
+      "name": "jobs lists running jobs by number",
+      "stdin": "sleep 5 &\nfirst=$!\nsleep 6 &\njobs\nsh -c \"kill $first $!\"\nwait\njobs\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"background-jobs\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "[1] Running sleep 5\n[2] Running sleep 6\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "background-jobs with composite fixture",
-      "stdin": "{\"op\":\"background-jobs\",\"fixture\":\"composite\"}\n",
+      "key": "killed-background-job-status",
+      "name": "a job killed by TERM gives 143 through wait",
+      "stdin": "sleep 5 &\nsh -c \"kill $!\"\nwait $!\necho $?\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"background-jobs\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "143\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "background-jobs with nested fixture",
-      "stdin": "{\"op\":\"background-jobs\",\"fixture\":\"nested\"}\n",
+      "key": "jobs-reports-done-once",
+      "name": "a finished job is reported Done exactly once",
+      "stdin": "### setup\ncat > code <<'EOF'\n#!/bin/sh\nexit \"$1\"\nEOF\nchmod +x code\ncat > await-exit <<'EOF'\n#!/bin/sh\n# Espera (unos 10 s como maximo) a que el proceso $1 termine.\n[ -e /proc/self/stat ] || { echo 'error: await-exit necesita /proc (Linux)' >&2; exit 2; }\ni=0\nwhile [ \"$i\" -lt 100 ]; do\n  [ -e \"/proc/$1\" ] || exit 0\n  read -r stat < \"/proc/$1/stat\" || exit 0\n  case ${stat##*) } in\n  Z*) exit 0 ;;\n  esac\n  sleep 0.1 2>/dev/null || sleep 1\n  i=$((i + 1))\ndone\necho \"error: el proceso $1 sigue vivo\" >&2\nexit 1\nEOF\nchmod +x await-exit\n### script\n./code 3 &\n./await-exit $!\njobs\njobs\necho end\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"background-jobs\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "[1] Done ./code 3\nend\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "background-jobs with sequential fixture",
-      "stdin": "{\"op\":\"background-jobs\",\"fixture\":\"sequential\"}\n",
+      "key": "finished-jobs-are-reaped",
+      "name": "a finished job does not stay a zombie",
+      "stdin": "### setup\ncat > code <<'EOF'\n#!/bin/sh\nexit \"$1\"\nEOF\nchmod +x code\ncat > await-exit <<'EOF'\n#!/bin/sh\n# Espera (unos 10 s como maximo) a que el proceso $1 termine.\n[ -e /proc/self/stat ] || { echo 'error: await-exit necesita /proc (Linux)' >&2; exit 2; }\ni=0\nwhile [ \"$i\" -lt 100 ]; do\n  [ -e \"/proc/$1\" ] || exit 0\n  read -r stat < \"/proc/$1/stat\" || exit 0\n  case ${stat##*) } in\n  Z*) exit 0 ;;\n  esac\n  sleep 0.1 2>/dev/null || sleep 1\n  i=$((i + 1))\ndone\necho \"error: el proceso $1 sigue vivo\" >&2\nexit 1\nEOF\nchmod +x await-exit\ncat > proc-state <<'EOF'\n#!/bin/sh\n# Imprime running, zombie o gone para el PID $1 (lee /proc, Linux).\n[ -e /proc/self/stat ] || { echo 'error: proc-state necesita /proc (Linux)' >&2; exit 2; }\nif [ -e \"/proc/$1\" ] && read -r stat < \"/proc/$1/stat\"; then\n  case ${stat##*) } in\n  Z*) echo zombie ;;\n  *) echo running ;;\n  esac\nelse\n  echo gone\nfi\nEOF\nchmod +x proc-state\n### script\n./code 0 &\n./await-exit $!\n./proc-state $!\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"background-jobs\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "gone\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "background-jobs with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"background-jobs\",\"fixture\":\"concurrency\"}\n",
+      "key": "job-numbers-restart-when-empty",
+      "name": "numbering restarts at 1 when the table empties",
+      "stdin": "### setup\ncat > code <<'EOF'\n#!/bin/sh\nexit \"$1\"\nEOF\nchmod +x code\n### script\n./code 0 &\n./code 0 &\nwait\nsleep 5 &\njobs\nsh -c \"kill $!\"\nwait\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"background-jobs\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "[1] Running sleep 5\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "background-jobs with resilience fixture",
-      "stdin": "{\"op\":\"background-jobs\",\"fixture\":\"resilience\"}\n",
+      "key": "background-job-ignores-forwarded-sigint",
+      "name": "SIGINT for the foreground job spares background jobs",
+      "stdin": "### setup\ncat > sigparent <<'EOF'\n#!/bin/sh\nkill -INT $PPID\nexec sleep 30\nEOF\nchmod +x sigparent\n### script\nsleep 5 &\n./sigparent\necho $?\njobs\nsh -c \"kill $!\"\nwait\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"background-jobs\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "130\n[1] Running sleep 5\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-11",
-      "name": "background-jobs with large payload fixture",
-      "stdin": "{\"op\":\"background-jobs\",\"fixture\":\"large-payload\"}\n",
+      "key": "dollar-bang-is-last-background-pid",
+      "name": "$! is the PID of the background process",
+      "stdin": "### setup\ncat > self-pid <<'EOF'\n#!/bin/sh\necho $$ > pid.txt\nEOF\nchmod +x self-pid\n### script\n./self-pid &\nwait\nsh -c \"test $! = \\$(cat pid.txt) && echo match\"\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"background-jobs\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "match\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-12",
-      "name": "background-jobs with unicode fixture",
-      "stdin": "{\"op\":\"background-jobs\",\"fixture\":\"unicode\"}\n",
+      "key": "background-pipeline",
+      "name": "a whole pipeline can run in the background",
+      "stdin": "printf 'b\\na\\n' | sort > sorted.txt &\nwait\ncat sorted.txt\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"background-jobs\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "a\nb\n",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "background-jobs with lower bound fixture",
-      "stdin": "{\"op\":\"background-jobs\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"background-jobs\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "background-jobs with upper bound fixture",
-      "stdin": "{\"op\":\"background-jobs\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"background-jobs\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "background-jobs with idempotent fixture",
-      "stdin": "{\"op\":\"background-jobs\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"background-jobs\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "background-jobs with isolated fixture",
-      "stdin": "{\"op\":\"background-jobs\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"background-jobs\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "background-jobs with warmup fixture",
-      "stdin": "{\"op\":\"background-jobs\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"background-jobs\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "background-jobs with teardown fixture",
-      "stdin": "{\"op\":\"background-jobs\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"background-jobs\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "background-jobs rejects malformed JSON",
-      "stdin": "{\"op\":\"background-jobs\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "background-jobs rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "background-jobs rejects missing fixture",
-      "stdin": "{\"op\":\"background-jobs\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]

@@ -1,0 +1,87 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "patch-single-line",
+      "name": "Reemplaza una línea errónea",
+      "stdin": "{\"op\": \"patch_file\", \"workspace\": {\"calc.py\": \"def add(a, b):\\n    return a - b\\n\\ndef multiply(a, b):\\n    return a * b\\n\", \"ambig.txt\": \"foo bar foo\\n\", \"indented.py\": \"class Worker:\\n    def start(self):\\n        # TODO: init\\n        pass\\n\"}, \"path\": \"calc.py\", \"old_str\": \"    return a - b\", \"new_str\": \"    return a + b\"}\n",
+      "expect": {
+        "stdout_equals": "{\"content\":\"def add(a, b):\\n    return a + b\\n\\ndef multiply(a, b):\\n    return a * b\\n\",\"path\":\"calc.py\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "patch-multiline-block",
+      "name": "Reemplaza una función completa",
+      "stdin": "{\"op\": \"patch_file\", \"workspace\": {\"calc.py\": \"def add(a, b):\\n    return a - b\\n\\ndef multiply(a, b):\\n    return a * b\\n\", \"ambig.txt\": \"foo bar foo\\n\", \"indented.py\": \"class Worker:\\n    def start(self):\\n        # TODO: init\\n        pass\\n\"}, \"path\": \"calc.py\", \"old_str\": \"def multiply(a, b):\\n    return a * b\", \"new_str\": \"def multiply(a, b):\\n    return a * b  # verified\"}\n",
+      "expect": {
+        "stdout_equals": "{\"content\":\"def add(a, b):\\n    return a - b\\n\\ndef multiply(a, b):\\n    return a * b  # verified\\n\",\"path\":\"calc.py\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "patch-with-indentation",
+      "name": "Reemplaza bloque indentado",
+      "stdin": "{\"op\": \"patch_file\", \"workspace\": {\"calc.py\": \"def add(a, b):\\n    return a - b\\n\\ndef multiply(a, b):\\n    return a * b\\n\", \"ambig.txt\": \"foo bar foo\\n\", \"indented.py\": \"class Worker:\\n    def start(self):\\n        # TODO: init\\n        pass\\n\"}, \"path\": \"indented.py\", \"old_str\": \"        # TODO: init\\n        pass\", \"new_str\": \"        self.running = True\"}\n",
+      "expect": {
+        "stdout_equals": "{\"content\":\"class Worker:\\n    def start(self):\\n        self.running = True\\n\",\"path\":\"indented.py\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "patch-at-beginning",
+      "name": "Reemplaza cabecera de archivo",
+      "stdin": "{\"op\": \"patch_file\", \"workspace\": {\"calc.py\": \"def add(a, b):\\n    return a - b\\n\\ndef multiply(a, b):\\n    return a * b\\n\", \"ambig.txt\": \"foo bar foo\\n\", \"indented.py\": \"class Worker:\\n    def start(self):\\n        # TODO: init\\n        pass\\n\"}, \"path\": \"calc.py\", \"old_str\": \"def add(a, b):\", \"new_str\": \"# Calculator\\ndef add(a, b):\"}\n",
+      "expect": {
+        "stdout_equals": "{\"content\":\"# Calculator\\ndef add(a, b):\\n    return a - b\\n\\ndef multiply(a, b):\\n    return a * b\\n\",\"path\":\"calc.py\",\"status\":\"ok\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "reject-old-str-not-found",
+      "name": "Rechaza si old_str no existe en archivo",
+      "stdin": "{\"op\": \"patch_file\", \"workspace\": {\"calc.py\": \"def add(a, b):\\n    return a - b\\n\\ndef multiply(a, b):\\n    return a * b\\n\", \"ambig.txt\": \"foo bar foo\\n\", \"indented.py\": \"class Worker:\\n    def start(self):\\n        # TODO: init\\n        pass\\n\"}, \"path\": \"calc.py\", \"old_str\": \"def divide():\", \"new_str\": \"something\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "reject-ambiguous-match",
+      "name": "Rechaza si old_str coincide múltiples veces",
+      "stdin": "{\"op\": \"patch_file\", \"workspace\": {\"calc.py\": \"def add(a, b):\\n    return a - b\\n\\ndef multiply(a, b):\\n    return a * b\\n\", \"ambig.txt\": \"foo bar foo\\n\", \"indented.py\": \"class Worker:\\n    def start(self):\\n        # TODO: init\\n        pass\\n\"}, \"path\": \"ambig.txt\", \"old_str\": \"foo\", \"new_str\": \"baz\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "reject-missing-file",
+      "name": "Rechaza si el archivo no existe",
+      "stdin": "{\"op\": \"patch_file\", \"workspace\": {\"calc.py\": \"def add(a, b):\\n    return a - b\\n\\ndef multiply(a, b):\\n    return a * b\\n\", \"ambig.txt\": \"foo bar foo\\n\", \"indented.py\": \"class Worker:\\n    def start(self):\\n        # TODO: init\\n        pass\\n\"}, \"path\": \"nonexistent.py\", \"old_str\": \"a\", \"new_str\": \"b\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "reject-unknown-op",
+      "name": "Rechaza operación distinta a patch_file",
+      "stdin": "{\"op\": \"unknown\", \"workspace\": {\"calc.py\": \"def add(a, b):\\n    return a - b\\n\\ndef multiply(a, b):\\n    return a * b\\n\", \"ambig.txt\": \"foo bar foo\\n\", \"indented.py\": \"class Worker:\\n    def start(self):\\n        # TODO: init\\n        pass\\n\"}, \"path\": \"calc.py\", \"old_str\": \"a\", \"new_str\": \"b\"}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "reject-malformed-json",
+      "name": "Rechaza JSON mal formado",
+      "stdin": "{\"op\": \"patch_file\",\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}

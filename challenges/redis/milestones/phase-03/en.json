@@ -1,4 +1,4 @@
 {
   "title": "Time matters",
-  "description": "TTLs, lazy and active expiry, and list commands."
+  "description": "Deadlines with EXPIRE and TTL, lazy expiry when a key is read and active expiry in the background."
 }

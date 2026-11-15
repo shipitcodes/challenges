@@ -1,27 +1,16 @@
 {
   "title": "Compresión de nombres",
-  "summary": "Sigue punteros de compresión sin perder el offset original ni aceptar ciclos.",
+  "summary": "Sigue punteros de compresión con seguridad y rechaza ciclos, saltos hacia adelante y nombres demasiado largos.",
   "testLabels": {
-    "representative-case": "Prueba representativa de compresión de nombres",
-    "case-02": "Nombre decodificado sin punteros desde offset 0",
-    "case-03": "Puntero apuntando al offset 0",
-    "case-04": "Prefijo local con puntero a dominio compartido",
-    "case-05": "Dos saltos de punteros sucesivos",
-    "case-06": "Etiqueta única terminada en byte nulo",
-    "case-07": "Nombre raíz de longitud cero",
-    "case-08": "Subdominio apuntando a dominio ya registrado",
-    "case-09": "Puntero apuntando al segundo nivel",
-    "case-10": "Punteros anidados resolviendo sufijo",
-    "case-11": "Nombre de dominio con guion medio",
-    "case-12": "Puntero hacia nombre con guion",
-    "case-13": "Lectura de nombre en medio del paquete",
-    "case-14": "Prefijo de 10 caracteres con puntero",
-    "case-15": "Puntero con desplazamiento alto",
-    "case-16": "Etiquetas de una letra a.b",
-    "case-17": "Puntero hacia a.b",
-    "case-18": "Puntero hacia etiqueta nula",
-    "case-19": "Rechaza ciclo de compresión recursivo",
-    "case-20": "Rechaza desplazamiento de puntero mayor que el paquete",
-    "case-21": "Rechaza etiqueta sin terminar"
+    "decode-compressed-answer": "El dueño de la respuesta es un puntero al nombre de la pregunta",
+    "decode-compressed-referral": "Los destinos NS y los dueños de glue reutilizan nombres anteriores",
+    "decode-root-priming-compressed": "Respuesta de cebado de la raíz con nombres comprimidos dentro de RDATA",
+    "decode-pointer-chain": "Un puntero puede llevar a un nombre que termina en otro puntero",
+    "decode-pointer-preserves-case": "Las etiquetas alcanzadas por un puntero conservan sus mayúsculas",
+    "rejects-self-pointer": "Rechaza un puntero que apunta a sí mismo",
+    "rejects-two-step-pointer-cycle": "Rechaza un puntero hacia adelante, que podría formar un ciclo",
+    "rejects-truncated-pointer": "Rechaza un paquete que termina a la mitad de un puntero",
+    "rejects-reserved-label-type": "Rechaza un byte de longitud con el prefijo reservado 01 o 10",
+    "rejects-name-over-255-bytes": "Rechaza un nombre de más de 255 bytes armado con punteros"
   }
 }

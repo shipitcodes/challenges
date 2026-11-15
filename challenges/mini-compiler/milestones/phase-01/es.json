@@ -1,4 +1,4 @@
 {
   "title": "El frontend",
-  "description": "Lexer, parser con precedencia y árbol de sintaxis del lenguaje."
+  "description": "Lexer con posiciones exactas, parser con precedencia y el árbol de sintaxis completo de Mini."
 }

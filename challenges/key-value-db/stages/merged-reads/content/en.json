@@ -1,27 +1,15 @@
 {
   "title": "Reads across levels",
-  "summary": "Implement reads across levels as one cumulative capability of the project.",
+  "summary": "Pick the newest visible version across the memtable and every table.",
   "testLabels": {
-    "capability-contract": "Validates reads across levels",
-    "case-02": "Validates Reads across levels with minimal fixture",
-    "case-03": "Validates Reads across levels with empty fixture",
-    "case-04": "Validates Reads across levels with default fixture",
-    "case-05": "Validates Reads across levels with boundary fixture",
-    "case-06": "Validates Reads across levels with composite fixture",
-    "case-07": "Validates Reads across levels with nested fixture",
-    "case-08": "Validates Reads across levels with sequential fixture",
-    "case-09": "Validates Reads across levels with concurrency and ordering fixture",
-    "case-10": "Validates Reads across levels with resilience fixture",
-    "case-11": "Validates Reads across levels with large payload fixture",
-    "case-12": "Validates Reads across levels with unicode fixture",
-    "case-13": "Validates Reads across levels with lower bound fixture",
-    "case-14": "Validates Reads across levels with upper bound fixture",
-    "case-15": "Validates Reads across levels with idempotent fixture",
-    "case-16": "Validates Reads across levels with isolated fixture",
-    "case-17": "Validates Reads across levels with warmup fixture",
-    "case-18": "Validates Reads across levels with teardown fixture",
-    "case-19": "Rejects malformed JSON in Reads across levels",
-    "case-20": "Rejects unknown operation in Reads across levels",
-    "case-21": "Rejects request without fixture in Reads across levels"
+    "memtable-shadows-table": "A newer value in the memtable hides the table value",
+    "newer-table-shadows-older": "The newest table wins over older tables",
+    "memtable-tombstone-hides-table": "A tombstone in the memtable hides a flushed value",
+    "table-tombstone-hides-older": "A tombstone in a newer table hides an older table value",
+    "value-after-tombstone": "A value in a newer table wins over an older tombstone",
+    "memtable-value-over-table-tombstone": "A memtable put wins over a flushed tombstone",
+    "oldest-table-still-searched": "A key that only exists in the oldest table is found",
+    "missing-everywhere": "A key absent from every source is not found",
+    "version-history-after-restart": "Each step of a key's history across tables and memtable is honored"
   }
 }

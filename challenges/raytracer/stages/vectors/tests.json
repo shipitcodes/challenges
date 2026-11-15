@@ -1,211 +1,125 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 5000,
   "tests": [
     {
-      "key": "capability-contract",
-      "name": "Vectors and colours capability contract",
-      "stdin": "{\"op\":\"vectors\",\"fixture\":\"representative\"}\n",
+      "key": "add-and-subtract",
+      "name": "add and sub component-wise",
+      "stdin": "add 1 2 3 4 5 6\nadd -1.5 0 2.25 0.5 0 -0.25\nsub 4 5 6 1 2 3\nsub 0 0 0 1 -2 3\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"vectors\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "5.000000 7.000000 9.000000\n-1.000000 0.000000 2.000000\n3.000000 3.000000 3.000000\n-1.000000 2.000000 -3.000000\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "vectors with minimal fixture",
-      "stdin": "{\"op\":\"vectors\",\"fixture\":\"minimal\"}\n",
+      "key": "scale-and-multiply",
+      "name": "scale by scalar, multiply component-wise",
+      "stdin": "scale 1 -2 3 2\nscale 0.5 0.25 4 -1\nmul 0.5 0.5 1 0.8 0.6 0.4\nmul 2 3 4 0.5 0 -1\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"vectors\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "2.000000 -4.000000 6.000000\n-0.500000 -0.250000 -4.000000\n0.400000 0.300000 0.400000\n1.000000 0.000000 -4.000000\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "vectors with empty fixture",
-      "stdin": "{\"op\":\"vectors\",\"fixture\":\"empty\"}\n",
+      "key": "dot-product",
+      "name": "dot products incl. orthogonal and negative",
+      "stdin": "dot 1 2 3 4 5 6\ndot 1 0 0 0 1 0\ndot 1 1 0 -1 1 0\ndot -2 3 1 4 -1 2\ndot 0.1 0.2 0.3 0.4 0.5 0.6\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"vectors\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "32.000000\n0.000000\n0.000000\n-9.000000\n0.320000\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "vectors with default fixture",
-      "stdin": "{\"op\":\"vectors\",\"fixture\":\"default\"}\n",
+      "key": "cross-product",
+      "name": "cross products follow the right-hand rule",
+      "stdin": "cross 1 0 0 0 1 0\ncross 0 1 0 1 0 0\ncross 1 2 3 4 5 6\ncross 2 0 0 4 0 0\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"vectors\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "0.000000 0.000000 1.000000\n0.000000 0.000000 -1.000000\n-3.000000 6.000000 -3.000000\n0.000000 0.000000 0.000000\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "vectors with boundary fixture",
-      "stdin": "{\"op\":\"vectors\",\"fixture\":\"boundary\"}\n",
+      "key": "length-and-unit",
+      "name": "length and normalization",
+      "stdin": "length 3 4 12\nlength 1 1 1\nunit 3 4 0\nunit 0 0 -5\nunit 1 1 1\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"vectors\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "13.000000\n1.732051\n0.600000 0.800000 0.000000\n0.000000 0.000000 -1.000000\n0.577350 0.577350 0.577350\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "vectors with composite fixture",
-      "stdin": "{\"op\":\"vectors\",\"fixture\":\"composite\"}\n",
+      "key": "lerp-blends-colors",
+      "name": "linear interpolation between colors",
+      "stdin": "lerp 1 1 1 0.5 0.7 1 0\nlerp 1 1 1 0.5 0.7 1 1\nlerp 1 1 1 0.5 0.7 1 0.25\nlerp 0 0 0 1 2 3 0.5\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"vectors\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "1.000000 1.000000 1.000000\n0.500000 0.700000 1.000000\n0.875000 0.925000 1.000000\n0.500000 1.000000 1.500000\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "vectors with nested fixture",
-      "stdin": "{\"op\":\"vectors\",\"fixture\":\"nested\"}\n",
+      "key": "rounds-to-six-decimals",
+      "name": "fixed six-decimal rounding",
+      "stdin": "scale 1 2 3 0.1\nunit 1 2 2\nadd 999.9999996 0.0000004 -0.1234564 0 0 0\nlength 1 2 3\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"vectors\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "0.100000 0.200000 0.300000\n0.333333 0.666667 0.666667\n1000.000000 0.000000 -0.123456\n3.741657\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "vectors with sequential fixture",
-      "stdin": "{\"op\":\"vectors\",\"fixture\":\"sequential\"}\n",
+      "key": "negative-zero-prints-as-zero",
+      "name": "no -0.000000 in output",
+      "stdin": "scale 0 1 0 -1\nsub 0.0000001 0.0000002 0 0 0 0\ncross 1 0 0 -1 0 0\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"vectors\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "0.000000 -1.000000 0.000000\n0.000000 0.000000 0.000000\n0.000000 0.000000 0.000000\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "vectors with concurrency and ordering fixture",
-      "stdin": "{\"op\":\"vectors\",\"fixture\":\"concurrency\"}\n",
+      "key": "comments-blank-lines-and-spacing",
+      "name": "comments, blank lines, tabs, CRLF",
+      "stdin": "# vector checks\n\n  add\t1 2 3   4 5 6  \n   # indented comment\n\t\ndot 1 0 0 1 0 0\r\nlength 0 0 2\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"vectors\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "5.000000 7.000000 9.000000\n1.000000\n2.000000\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "vectors with resilience fixture",
-      "stdin": "{\"op\":\"vectors\",\"fixture\":\"resilience\"}\n",
+      "key": "rejects-unknown-command",
+      "name": "unknown command is an error",
+      "stdin": "add 1 2 3 4 5 6\nteleport 1 2 3\n",
       "expect": {
-        "stdout_equals": "{\"capability\":\"vectors\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-11",
-      "name": "vectors with large payload fixture",
-      "stdin": "{\"op\":\"vectors\",\"fixture\":\"large-payload\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"vectors\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-12",
-      "name": "vectors with unicode fixture",
-      "stdin": "{\"op\":\"vectors\",\"fixture\":\"unicode\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"vectors\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "vectors with lower bound fixture",
-      "stdin": "{\"op\":\"vectors\",\"fixture\":\"edge-min\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"vectors\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "vectors with upper bound fixture",
-      "stdin": "{\"op\":\"vectors\",\"fixture\":\"edge-max\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"vectors\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "vectors with idempotent fixture",
-      "stdin": "{\"op\":\"vectors\",\"fixture\":\"idempotent\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"vectors\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "vectors with isolated fixture",
-      "stdin": "{\"op\":\"vectors\",\"fixture\":\"isolated\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"vectors\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "vectors with warmup fixture",
-      "stdin": "{\"op\":\"vectors\",\"fixture\":\"warmup\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"vectors\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "vectors with teardown fixture",
-      "stdin": "{\"op\":\"vectors\",\"fixture\":\"teardown\"}\n",
-      "expect": {
-        "stdout_equals": "{\"capability\":\"vectors\",\"status\":\"ok\"}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "vectors rejects malformed JSON",
-      "stdin": "{\"op\":\"vectors\",\"fixture\":\n",
-      "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": "error: line 2",
         "exit_code": 1
       }
     },
     {
-      "key": "case-20",
-      "name": "vectors rejects unknown op",
-      "stdin": "{\"op\":\"unknown-op\",\"fixture\":\"default\"}\n",
+      "key": "rejects-wrong-argument-count",
+      "name": "wrong argument count",
+      "stdin": "dot 1 2 3 4 5 6\ncross 1 2 3 4 5\n",
       "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": "error: line 2",
         "exit_code": 1
       }
     },
     {
-      "key": "case-21",
-      "name": "vectors rejects missing fixture",
-      "stdin": "{\"op\":\"vectors\"}\n",
+      "key": "rejects-malformed-number",
+      "name": "exponent notation is not a number",
+      "stdin": "# exponents are not part of the grammar\nadd 1 2 3 4 5 6\nadd 1 2 3 4 5 1e3\n",
       "expect": {
-        "stderr_contains": "error",
+        "stdout_equals": "",
+        "stderr_contains": "error: line 3",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "rejects-zero-length-unit",
+      "name": "unit of the zero vector",
+      "stdin": "unit 0 0 1\nunit 0 0 0\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error: line 2",
         "exit_code": 1
       }
     }

@@ -1,0 +1,7 @@
+{
+  "read-dir": {
+    "go": "https://pkg.go.dev/os#ReadDir",
+    "python": "https://docs.python.org/3/library/os.html#os.scandir",
+    "zig": "https://ziglang.org/documentation/0.15.2/std/#std.fs.Dir.iterate"
+  }
+}

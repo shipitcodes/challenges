@@ -1,199 +1,113 @@
 {
   "format_version": 1,
-  "timeout_ms": 3000,
+  "timeout_ms": 30000,
   "tests": [
     {
-      "key": "representative-case",
-      "name": "Headers representative case",
-      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"Host: example.test\\r\\nX-Tag: a\\r\\nX-Tag: b\\r\\n\"}\n",
+      "key": "lists-request-headers",
+      "name": "GET /headers lists the fields",
+      "stdin": "start\nconnect a\nsend a \"GET /headers HTTP/1.1\\r\\nHost: localhost\\r\\nUser-Agent: shipcode-test/1.0\\r\\nAccept: */*\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"headers\":{\"host\":[\"example.test\"],\"x-tag\":[\"a\",\"b\"]}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > GET /headers HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > User-Agent: shipcode-test/1.0\\r\\n\na > Accept: */*\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 76\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < host: localhost\\n\na < user-agent: shipcode-test/1.0\\n\na < accept: */*\\n\na < connection: close\\n\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-02",
-      "name": "cabecera única simple",
-      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"Content-Type: text/plain\\r\\n\"}\n",
+      "key": "names-lowercased-values-kept",
+      "name": "names are case-insensitive",
+      "stdin": "start\nconnect a\nsend a \"GET /headers HTTP/1.1\\r\\nHOST: localhost\\r\\nX-Request-ID: AbC-123\\r\\nconnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"headers\":{\"content-type\":[\"text/plain\"]}}\n",
+        "stdout_equals": "server start\na connect\na > GET /headers HTTP/1.1\\r\\n\na > HOST: localhost\\r\\n\na > X-Request-ID: AbC-123\\r\\n\na > connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 56\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < host: localhost\\n\na < x-request-id: AbC-123\\n\na < connection: close\\n\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-03",
-      "name": "normalización de mayúsculas en nombres",
-      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"ACCEPT: application/json\\r\\nUSER-AGENT: test-agent\\r\\n\"}\n",
+      "key": "value-whitespace-trimmed",
+      "name": "optional whitespace around values",
+      "stdin": "start\nconnect a\nsend a \"GET /headers HTTP/1.1\\r\\nHost: localhost\\r\\nX-Padded: \\t spaced  out \\t\\r\\nX-Tight:value\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"headers\":{\"accept\":[\"application/json\"],\"user-agent\":[\"test-agent\"]}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > GET /headers HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > X-Padded: \\t spaced  out \\t\\r\\n\na > X-Tight:value\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 71\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < host: localhost\\n\na < x-padded: spaced  out\\n\na < x-tight: value\\n\na < connection: close\\n\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-04",
-      "name": "espacios alrededor de valores son ignorados",
-      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"Host:    spaced.domain.com   \\r\\n\"}\n",
+      "key": "repeated-headers-in-order",
+      "name": "repeated fields are all kept",
+      "stdin": "start\nconnect a\nsend a \"GET /headers HTTP/1.1\\r\\nHost: localhost\\r\\nAccept: text/html\\r\\nX-Step: 1\\r\\nAccept: application/json\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"headers\":{\"host\":[\"spaced.domain.com\"]}}\n",
+        "stdout_equals": "server start\na connect\na > GET /headers HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > Accept: text/html\\r\\n\na > X-Step: 1\\r\\n\na > Accept: application/json\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 87\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < host: localhost\\n\na < accept: text/html\\n\na < x-step: 1\\n\na < accept: application/json\\n\na < connection: close\\n\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-05",
-      "name": "cabeceras vacías (sin cabeceras)",
-      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"\"}\n",
+      "key": "colons-inside-values",
+      "name": "only the first colon separates",
+      "stdin": "start\nconnect a\nsend a \"GET /headers HTTP/1.1\\r\\nHost: localhost\\r\\nX-Time: 12:30:45\\r\\nReferer: http://localhost:8080/page\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"headers\":{}}\n",
+        "stdout_equals": "server start\na connect\na > GET /headers HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > X-Time: 12:30:45\\r\\n\na > Referer: http://localhost:8080/page\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 87\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < host: localhost\\n\na < x-time: 12:30:45\\n\na < referer: http://localhost:8080/page\\n\na < connection: close\\n\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-06",
-      "name": "tres apariciones del mismo nombre de cabecera",
-      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"Set-Cookie: a=1\\r\\nSet-Cookie: b=2\\r\\nSet-Cookie: c=3\\r\\n\"}\n",
+      "key": "empty-header-value",
+      "name": "a header may have an empty value",
+      "stdin": "start\nconnect a\nsend a \"GET /headers HTTP/1.1\\r\\nHost: localhost\\r\\nX-Empty: \\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"headers\":{\"set-cookie\":[\"a=1\",\"b=2\",\"c=3\"]}}\n",
+        "stdout_equals": "server start\na connect\na > GET /headers HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > X-Empty: \\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 44\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < host: localhost\\n\na < x-empty: \\n\na < connection: close\\n\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-07",
-      "name": "valor de cabecera con dos puntos internos",
-      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"Host: localhost:8080\\r\\nReferer: https://site.test/path\\r\\n\"}\n",
+      "key": "http10-host-optional",
+      "name": "HTTP/1.0 does not need Host",
+      "stdin": "start\nconnect a\nsend a \"GET /headers HTTP/1.0\\r\\nUser-Agent: legacy\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"headers\":{\"host\":[\"localhost:8080\"],\"referer\":[\"https://site.test/path\"]}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > GET /headers HTTP/1.0\\r\\n\na > User-Agent: legacy\\r\\n\na > \\r\\n\na < HTTP/1.1 200 OK\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 19\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < user-agent: legacy\\n\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-08",
-      "name": "cabecera con valor vacío",
-      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"X-Empty:\\r\\n\"}\n",
+      "key": "missing-host-400",
+      "name": "HTTP/1.1 without Host",
+      "stdin": "start\nconnect a\nsend a \"GET / HTTP/1.1\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"headers\":{\"x-empty\":[\"\"]}}\n",
+        "stdout_equals": "server start\na connect\na > GET / HTTP/1.1\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 400 Bad Request\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 12\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < Bad Request\\n\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-09",
-      "name": "cabecera Content-Length",
-      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"Content-Length: 1024\\r\\n\"}\n",
+      "key": "duplicate-host-400",
+      "name": "two Host headers",
+      "stdin": "start\nconnect a\nsend a \"GET / HTTP/1.1\\r\\nHost: localhost\\r\\nhost: example.com\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"headers\":{\"content-length\":[\"1024\"]}}\n",
+        "stdout_equals": "server start\na connect\na > GET / HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > host: example.com\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 400 Bad Request\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 12\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < Bad Request\\n\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-10",
-      "name": "cabeceras estándar variadas",
-      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"Host: example.org\\r\\nConnection: keep-alive\\r\\nAccept-Encoding: gzip, deflate\\r\\n\"}\n",
+      "key": "line-without-colon-400",
+      "name": "header line without colon",
+      "stdin": "start\nconnect a\nsend a \"GET / HTTP/1.1\\r\\nHost: localhost\\r\\nThis is not a header\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"headers\":{\"host\":[\"example.org\"],\"connection\":[\"keep-alive\"],\"accept-encoding\":[\"gzip, deflate\"]}}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "server start\na connect\na > GET / HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > This is not a header\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 400 Bad Request\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 12\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < Bad Request\\n\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-11",
-      "name": "sensibilidad a mayúsculas y minúsculas unificada",
-      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"x-custom: val1\\r\\nX-Custom: val2\\r\\nX-CUSTOM: val3\\r\\n\"}\n",
+      "key": "space-before-colon-400",
+      "name": "whitespace between name and colon",
+      "stdin": "start\nconnect a\nsend a \"GET / HTTP/1.1\\r\\nHost: localhost\\r\\nX-Bad : value\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"headers\":{\"x-custom\":[\"val1\",\"val2\",\"val3\"]}}\n",
+        "stdout_equals": "server start\na connect\na > GET / HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > X-Bad : value\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 400 Bad Request\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 12\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < Bad Request\\n\na eof\n",
         "exit_code": 0
       }
     },
     {
-      "key": "case-12",
-      "name": "valor de cabecera con comas y puntos y coma",
-      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"Content-Type: application/json; charset=utf-8\\r\\n\"}\n",
+      "key": "folded-line-400",
+      "name": "obsolete line folding",
+      "stdin": "start\nconnect a\nsend a \"GET / HTTP/1.1\\r\\nHost: localhost\\r\\nX-Long: part one\\r\\n  part two\\r\\nConnection: close\\r\\n\\r\\n\"\nrecv a eof\n",
       "expect": {
-        "stdout_equals": "{\"headers\":{\"content-type\":[\"application/json; charset=utf-8\"]}}\n",
+        "stdout_equals": "server start\na connect\na > GET / HTTP/1.1\\r\\n\na > Host: localhost\\r\\n\na > X-Long: part one\\r\\n\na >   part two\\r\\n\na > Connection: close\\r\\n\na > \\r\\n\na < HTTP/1.1 400 Bad Request\\r\\n\na < Content-Type: text/plain; charset=utf-8\\r\\n\na < Content-Length: 12\\r\\n\na < Connection: close\\r\\n\na < \\r\\n\na < Bad Request\\n\na eof\n",
         "exit_code": 0
-      }
-    },
-    {
-      "key": "case-13",
-      "name": "cabecera Authorization con token",
-      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"Authorization: Bearer token123xyz\\r\\n\"}\n",
-      "expect": {
-        "stdout_equals": "{\"headers\":{\"authorization\":[\"Bearer token123xyz\"]}}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-14",
-      "name": "cabecera con comillas",
-      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"ETag: \\\"33a64df551425fcc3e397f26a4b1e80fedf0d37e\\\"\\r\\n\"}\n",
-      "expect": {
-        "stdout_equals": "{\"headers\":{\"etag\":[\"\\\"33a64df551425fcc3e397f26a4b1e80fedf0d37e\\\"\"]}}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-15",
-      "name": "cinco cabeceras diferentes",
-      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"A: 1\\r\\nB: 2\\r\\nC: 3\\r\\nD: 4\\r\\nE: 5\\r\\n\"}\n",
-      "expect": {
-        "stdout_equals": "{\"headers\":{\"a\":[\"1\"],\"b\":[\"2\"],\"c\":[\"3\"],\"d\":[\"4\"],\"e\":[\"5\"]}}\n",
-        "stdout_compare": "json",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-16",
-      "name": "tabuladores como delimitadores de espacios",
-      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"X-Tab:\\tvalue\\r\\n\"}\n",
-      "expect": {
-        "stdout_equals": "{\"headers\":{\"x-tab\":[\"value\"]}}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-17",
-      "name": "orden de inserción preservado en lista de valores",
-      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"V: primero\\r\\nV: segundo\\r\\n\"}\n",
-      "expect": {
-        "stdout_equals": "{\"headers\":{\"v\":[\"primero\",\"segundo\"]}}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-18",
-      "name": "cabecera con valor largo",
-      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"X-Trace-Id: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\\r\\n\"}\n",
-      "expect": {
-        "stdout_equals": "{\"headers\":{\"x-trace-id\":[\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"]}}\n",
-        "exit_code": 0
-      }
-    },
-    {
-      "key": "case-19",
-      "name": "rechaza línea sin dos puntos",
-      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"InvalidHeaderWithoutColon\\r\\n\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-20",
-      "name": "rechaza espacio antes de los dos puntos",
-      "stdin": "{\"op\":\"parse-headers\",\"raw\":\"Bad-Name : value\\r\\n\"}\n",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
-      }
-    },
-    {
-      "key": "case-21",
-      "name": "rechaza JSON malformado",
-      "stdin": "{\"op\":\"parse-headers\",\"raw\":",
-      "expect": {
-        "stderr_contains": "error",
-        "exit_code": 1
       }
     }
   ]

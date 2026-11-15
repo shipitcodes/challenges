@@ -1,0 +1,13 @@
+{
+  "title": "Muchos clientes a la vez",
+  "summary": "Atiende muchas conexiones a la vez con un bucle de eventos o con hilos, sin que un cliente bloquee a los demás.",
+  "testLabels": {
+    "idle-connection-does-not-block": "Una conexión inactiva no bloquea a otro cliente",
+    "partial-command-does-not-block": "Un comando a medio enviar no bloquea a otro cliente",
+    "replies-go-to-their-connection": "Cada respuesta vuelve a la conexión que preguntó",
+    "twenty-connections-at-once": "Se atienden veinte conexiones abiertas en cualquier orden",
+    "closing-one-client-keeps-others": "Cerrar un cliente deja funcionando a los demás",
+    "abrupt-disconnect-with-unread-replies": "Un cliente que se desconecta con respuestas sin leer no tumba el servidor",
+    "interleaved-partial-pipelines": "Dos clientes intercalan pipelines y fragmentos sin mezclarlos"
+  }
+}

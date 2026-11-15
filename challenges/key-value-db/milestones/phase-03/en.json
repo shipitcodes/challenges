@@ -1,4 +1,4 @@
 {
   "title": "Reading fast",
-  "description": "Sparse index, Bloom filters and range scans."
+  "description": "A sparse index that reads one block per lookup, Bloom filters that skip tables, and range scans that merge every source."
 }

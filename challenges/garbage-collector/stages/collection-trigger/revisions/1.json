@@ -1,0 +1,213 @@
+{
+  "format_version": 1,
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "key": "representative-case",
+      "name": "Collection trigger representative case",
+      "stdin": "{\"op\":\"trigger\",\"allocated\":90,\"capacity\":100,\"threshold\":0.8,\"liveAfter\":40}\n",
+      "expect": {
+        "stdout_equals": "{\"collect\":true,\"reclaimed\":50,\"nextThreshold\":0.8}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "Evaluación de trigger: ocupación 50/100 con umbral 0.8",
+      "stdin": "{\"op\":\"trigger\",\"allocated\":50,\"capacity\":100,\"threshold\":0.8,\"liveAfter\":30}\n",
+      "expect": {
+        "stdout_equals": "{\"collect\":false,\"reclaimed\":0,\"nextThreshold\":0.8}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "Evaluación de trigger: ocupación 79/100 con umbral 0.8",
+      "stdin": "{\"op\":\"trigger\",\"allocated\":79,\"capacity\":100,\"threshold\":0.8,\"liveAfter\":40}\n",
+      "expect": {
+        "stdout_equals": "{\"collect\":false,\"reclaimed\":0,\"nextThreshold\":0.8}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "Evaluación de trigger: ocupación 80/100 con umbral 0.8",
+      "stdin": "{\"op\":\"trigger\",\"allocated\":80,\"capacity\":100,\"threshold\":0.8,\"liveAfter\":30}\n",
+      "expect": {
+        "stdout_equals": "{\"collect\":true,\"reclaimed\":50,\"nextThreshold\":0.8}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "Evaluación de trigger: ocupación 100/100 con umbral 0.8",
+      "stdin": "{\"op\":\"trigger\",\"allocated\":100,\"capacity\":100,\"threshold\":0.8,\"liveAfter\":20}\n",
+      "expect": {
+        "stdout_equals": "{\"collect\":true,\"reclaimed\":80,\"nextThreshold\":0.8}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "Evaluación de trigger: ocupación 95/100 con umbral 0.9",
+      "stdin": "{\"op\":\"trigger\",\"allocated\":95,\"capacity\":100,\"threshold\":0.9,\"liveAfter\":10}\n",
+      "expect": {
+        "stdout_equals": "{\"collect\":true,\"reclaimed\":85,\"nextThreshold\":0.9}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "Evaluación de trigger: ocupación 89/100 con umbral 0.9",
+      "stdin": "{\"op\":\"trigger\",\"allocated\":89,\"capacity\":100,\"threshold\":0.9,\"liveAfter\":10}\n",
+      "expect": {
+        "stdout_equals": "{\"collect\":false,\"reclaimed\":0,\"nextThreshold\":0.9}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "Evaluación de trigger: ocupación 150/200 con umbral 0.75",
+      "stdin": "{\"op\":\"trigger\",\"allocated\":150,\"capacity\":200,\"threshold\":0.75,\"liveAfter\":50}\n",
+      "expect": {
+        "stdout_equals": "{\"collect\":true,\"reclaimed\":100,\"nextThreshold\":0.75}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "Evaluación de trigger: ocupación 140/200 con umbral 0.75",
+      "stdin": "{\"op\":\"trigger\",\"allocated\":140,\"capacity\":200,\"threshold\":0.75,\"liveAfter\":50}\n",
+      "expect": {
+        "stdout_equals": "{\"collect\":false,\"reclaimed\":0,\"nextThreshold\":0.75}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "Evaluación de trigger: ocupación 500/1000 con umbral 0.5",
+      "stdin": "{\"op\":\"trigger\",\"allocated\":500,\"capacity\":1000,\"threshold\":0.5,\"liveAfter\":100}\n",
+      "expect": {
+        "stdout_equals": "{\"collect\":true,\"reclaimed\":400,\"nextThreshold\":0.5}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "Evaluación de trigger: ocupación 499/1000 con umbral 0.5",
+      "stdin": "{\"op\":\"trigger\",\"allocated\":499,\"capacity\":1000,\"threshold\":0.5,\"liveAfter\":100}\n",
+      "expect": {
+        "stdout_equals": "{\"collect\":false,\"reclaimed\":0,\"nextThreshold\":0.5}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "Evaluación de trigger: ocupación 10/10 con umbral 1",
+      "stdin": "{\"op\":\"trigger\",\"allocated\":10,\"capacity\":10,\"threshold\":1,\"liveAfter\":2}\n",
+      "expect": {
+        "stdout_equals": "{\"collect\":true,\"reclaimed\":8,\"nextThreshold\":1}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "Evaluación de trigger: ocupación 9/10 con umbral 1",
+      "stdin": "{\"op\":\"trigger\",\"allocated\":9,\"capacity\":10,\"threshold\":1,\"liveAfter\":2}\n",
+      "expect": {
+        "stdout_equals": "{\"collect\":false,\"reclaimed\":0,\"nextThreshold\":1}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "Evaluación de trigger: ocupación 0/100 con umbral 0.8",
+      "stdin": "{\"op\":\"trigger\",\"allocated\":0,\"capacity\":100,\"threshold\":0.8,\"liveAfter\":0}\n",
+      "expect": {
+        "stdout_equals": "{\"collect\":false,\"reclaimed\":0,\"nextThreshold\":0.8}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "Evaluación de trigger: ocupación 85/100 con umbral 0.8",
+      "stdin": "{\"op\":\"trigger\",\"allocated\":85,\"capacity\":100,\"threshold\":0.8,\"liveAfter\":85}\n",
+      "expect": {
+        "stdout_equals": "{\"collect\":true,\"reclaimed\":0,\"nextThreshold\":0.8}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "Evaluación de trigger: ocupación 200/250 con umbral 0.8",
+      "stdin": "{\"op\":\"trigger\",\"allocated\":200,\"capacity\":250,\"threshold\":0.8,\"liveAfter\":100}\n",
+      "expect": {
+        "stdout_equals": "{\"collect\":true,\"reclaimed\":100,\"nextThreshold\":0.8}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-17",
+      "name": "Evaluación de trigger: ocupación 60/100 con umbral 0.6",
+      "stdin": "{\"op\":\"trigger\",\"allocated\":60,\"capacity\":100,\"threshold\":0.6,\"liveAfter\":20}\n",
+      "expect": {
+        "stdout_equals": "{\"collect\":true,\"reclaimed\":40,\"nextThreshold\":0.6}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-18",
+      "name": "Evaluación de trigger: ocupación 59/100 con umbral 0.6",
+      "stdin": "{\"op\":\"trigger\",\"allocated\":59,\"capacity\":100,\"threshold\":0.6,\"liveAfter\":20}\n",
+      "expect": {
+        "stdout_equals": "{\"collect\":false,\"reclaimed\":0,\"nextThreshold\":0.6}\n",
+        "stdout_compare": "json",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-19",
+      "name": "rechaza capacidad cero o negativa",
+      "stdin": "{\"op\":\"trigger\",\"allocated\":10,\"capacity\":0,\"threshold\":0.8,\"liveAfter\":5}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-20",
+      "name": "rechaza umbral negativo o mayor a 1",
+      "stdin": "{\"op\":\"trigger\",\"allocated\":10,\"capacity\":100,\"threshold\":1.5,\"liveAfter\":5}\n",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-21",
+      "name": "rechaza JSON malformado",
+      "stdin": "{\"op\":\"trigger\",",
+      "expect": {
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}

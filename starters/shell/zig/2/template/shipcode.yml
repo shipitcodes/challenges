@@ -1,0 +1,3 @@
+challenge: {{challenge_slug}}
+build: mkdir -p .shipcode && zig build-exe src/main.zig -femit-bin=.shipcode/app
+run: sh harness/run.sh

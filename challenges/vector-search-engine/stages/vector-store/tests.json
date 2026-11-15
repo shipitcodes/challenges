@@ -1,34 +1,121 @@
 {
   "format_version": 1,
-  "timeout_ms": 2000,
+  "timeout_ms": 5000,
   "tests": [
     {
-      "key": "upsert-vectors",
-      "name": "upsert and replace",
-      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[1,2],\"metadata\":{\"kind\":\"doc\"}}\n{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[3,4],\"metadata\":{}}\n",
+      "key": "insert-and-read",
+      "name": "insert two vectors, read them back, report stats",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[1,2,3],\"metadata\":{\"kind\":\"doc\"}}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[-4,0,1000]}\n{\"op\":\"get\",\"id\":\"a\"}\n{\"op\":\"get\",\"id\":\"b\"}\n{\"op\":\"stats\"}\n",
       "expect": {
-        "stdout_equals": "{\"ok\":true,\"id\":\"a\"}\n{\"ok\":true,\"id\":\"a\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "inserted a\ninserted b\nvector a 1 2 3\nvector b -4 0 1000\nstats vectors=2 dimension=3\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "replace-existing-id",
+      "name": "upsert on an existing id replaces the vector",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[1,2]}\n{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[5,6]}\n{\"op\":\"get\",\"id\":\"a\"}\n{\"op\":\"stats\"}\n",
+      "expect": {
+        "stdout_equals": "inserted a\nupdated a\nvector a 5 6\nstats vectors=1 dimension=2\n",
         "exit_code": 0
       }
     },
     {
       "key": "delete-vector",
-      "name": "delete vector",
-      "stdin": "{\"op\":\"upsert\",\"id\":\"x\",\"vector\":[0,1]}\n{\"op\":\"delete\",\"id\":\"x\"}\n",
+      "name": "delete removes the record",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"x\",\"vector\":[0,1]}\n{\"op\":\"upsert\",\"id\":\"y\",\"vector\":[2,3]}\n{\"op\":\"delete\",\"id\":\"x\"}\n{\"op\":\"get\",\"id\":\"x\"}\n{\"op\":\"get\",\"id\":\"y\"}\n{\"op\":\"stats\"}\n",
       "expect": {
-        "stdout_equals": "{\"ok\":true,\"id\":\"x\"}\n{\"ok\":true,\"deleted\":true}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "inserted x\ninserted y\ndeleted x\nerror not found x\nvector y 2 3\nstats vectors=1 dimension=2\n",
         "exit_code": 0
       }
     },
     {
-      "key": "dimension-error",
-      "name": "dimension mismatch",
-      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[1,2]}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[1,2,3]}\n",
+      "key": "delete-missing-id",
+      "name": "deleting an unknown id reports not found",
+      "stdin": "{\"op\":\"delete\",\"id\":\"ghost\"}\n{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[1]}\n{\"op\":\"delete\",\"id\":\"a\"}\n{\"op\":\"delete\",\"id\":\"a\"}\n",
       "expect": {
-        "stdout_equals": "{\"ok\":true,\"id\":\"a\"}\n{\"error\":\"dimension mismatch: expected 2, got 3\"}\n",
-        "stdout_compare": "json",
+        "stdout_equals": "error not found ghost\ninserted a\ndeleted a\nerror not found a\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "empty-store",
+      "name": "fresh store has no dimension",
+      "stdin": "{\"op\":\"stats\"}\n{\"op\":\"get\",\"id\":\"a\"}\n",
+      "expect": {
+        "stdout_equals": "stats vectors=0 dimension=none\nerror not found a\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "dimension-mismatch",
+      "name": "dimension fixed by the first vector",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[1,2]}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[1,2,3]}\n{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[9]}\n{\"op\":\"get\",\"id\":\"a\"}\n{\"op\":\"stats\"}\n",
+      "expect": {
+        "stdout_equals": "inserted a\nerror dimension mismatch: expected 2, got 3\nerror dimension mismatch: expected 2, got 1\nvector a 1 2\nstats vectors=1 dimension=2\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "dimension-is-permanent",
+      "name": "dimension survives deleting every vector",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[1,2]}\n{\"op\":\"delete\",\"id\":\"a\"}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[1,2,3]}\n{\"op\":\"stats\"}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[7,8]}\n{\"op\":\"stats\"}\n",
+      "expect": {
+        "stdout_equals": "inserted a\ndeleted a\nerror dimension mismatch: expected 2, got 3\nstats vectors=0 dimension=2\ninserted b\nstats vectors=1 dimension=2\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "integer-valued-numbers",
+      "name": "integer-valued JSON numbers are accepted and printed as integers",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[2.0,1e2,-1000,1000]}\n{\"op\":\"get\",\"id\":\"a\"}\n",
+      "expect": {
+        "stdout_equals": "inserted a\nvector a 2 100 -1000 1000\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "invalid-vector",
+      "name": "non-integer, out-of-range, non-number, empty, and oversized vectors",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[1.5,2]}\n{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[1001,0]}\n{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[\"1\",2]}\n{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[true,2]}\n{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[]}\n{\"op\":\"upsert\",\"id\":\"a\",\"vector\":\"1,2\"}\n{\"op\":\"upsert\",\"id\":\"a\"}\n{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]}\n{\"op\":\"stats\"}\n",
+      "expect": {
+        "stdout_equals": "error invalid vector\nerror invalid vector\nerror invalid vector\nerror invalid vector\nerror invalid vector\nerror invalid vector\nerror invalid vector\nerror invalid vector\nstats vectors=0 dimension=none\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "invalid-id",
+      "name": "id must be 1-64 characters from A-Z a-z 0-9 _ . -",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"\",\"vector\":[1]}\n{\"op\":\"upsert\",\"id\":\"has space\",\"vector\":[1]}\n{\"op\":\"upsert\",\"id\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"vector\":[1]}\n{\"op\":\"upsert\",\"id\":7,\"vector\":[1]}\n{\"op\":\"upsert\",\"id\":\"\\u00f1and\\u00fa\",\"vector\":[1]}\n{\"op\":\"upsert\",\"vector\":[1]}\n{\"op\":\"upsert\",\"id\":\"Doc_1.v-2\",\"vector\":[1]}\n{\"op\":\"upsert\",\"id\":\"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\",\"vector\":[2]}\n{\"op\":\"get\",\"id\":\"bad id\"}\n",
+      "expect": {
+        "stdout_equals": "error invalid id\nerror invalid id\nerror invalid id\nerror invalid id\nerror invalid id\nerror invalid id\ninserted Doc_1.v-2\ninserted yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nerror invalid id\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "invalid-metadata",
+      "name": "metadata must be an object of strings",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[1],\"metadata\":{\"n\":1}}\n{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[1],\"metadata\":[\"doc\"]}\n{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[1],\"metadata\":\"doc\"}\n{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[1],\"metadata\":{}}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[2],\"metadata\":{\"kind\":\"doc\",\"lang\":\"es\"}}\n",
+      "expect": {
+        "stdout_equals": "error invalid metadata\nerror invalid metadata\nerror invalid metadata\ninserted a\ninserted b\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "malformed-lines-continue",
+      "name": "bad lines produce errors and the session continues",
+      "stdin": "not json\n[1,2]\n{\"op\":\"fly\"}\n{\"id\":\"a\",\"vector\":[1]}\n{\"op\":7}\n\n   \n{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[1]}\n{\"op\":\"stats\"}\n",
+      "expect": {
+        "stdout_equals": "error invalid json\nerror invalid json\nerror unknown op\nerror unknown op\nerror unknown op\ninserted a\nstats vectors=1 dimension=1\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "validation-order",
+      "name": "fields are validated in the documented order",
+      "stdin": "{\"op\":\"upsert\",\"id\":\"bad id\",\"vector\":[1.5]}\n{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[1.5],\"metadata\":{\"n\":1}}\n{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[1,2],\"metadata\":{\"n\":1}}\n{\"op\":\"upsert\",\"id\":\"a\",\"vector\":[1,2]}\n{\"op\":\"upsert\",\"id\":\"b\",\"vector\":[1],\"metadata\":{\"n\":1}}\n",
+      "expect": {
+        "stdout_equals": "error invalid id\nerror invalid vector\nerror invalid metadata\ninserted a\nerror invalid metadata\n",
         "exit_code": 0
       }
     }
