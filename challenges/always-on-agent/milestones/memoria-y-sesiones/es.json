@@ -1,0 +1,4 @@
+{
+  "title": "Memoria y sesiones",
+  "description": "Guarda en archivos lo que el agente no puede volver a consultar, carga en cada ejecución solo lo indispensable, recuerda lo que ya le dijiste a la persona y decide cuándo retomar una sesión o empezar otra."
+}

@@ -1,0 +1,4 @@
+{
+  "title": "La bandeja de eventos",
+  "description": "Registra eventos durables sin duplicados y atiéndelos en ejecuciones breves: lotes de mensajes con una sola respuesta, un solo worker por bandeja y recuperación cuando el worker cae a mitad de una ejecución."
+}

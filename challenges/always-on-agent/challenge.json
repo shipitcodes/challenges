@@ -1,0 +1,19 @@
+{
+  "slug": "always-on-agent",
+  "category": "tooling",
+  "difficulty": "intermediate",
+  "tags": [
+    "agents",
+    "llm",
+    "openrouter",
+    "event-driven",
+    "scheduling",
+    "memory",
+    "permissions"
+  ],
+  "languages": ["python", "ts"],
+  "estimatedHours": 20,
+  "status": "soon",
+  "publishedAt": "2026-11-14",
+  "defaultLocale": "es"
+}

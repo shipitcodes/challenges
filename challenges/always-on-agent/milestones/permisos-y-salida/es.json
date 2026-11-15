@@ -1,0 +1,4 @@
+{
+  "title": "Permisos y bandeja de salida",
+  "description": "Permite, bloquea o deja en espera cada llamada a herramienta, reanuda la sesión cuando llega la aprobación y entrega los mensajes con reintentos, idempotencia y ritmo de envío."
+}

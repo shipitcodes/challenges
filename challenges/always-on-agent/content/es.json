@@ -1,0 +1,27 @@
+{
+  "title": "Construye tu propio agente siempre activo",
+  "summary": "Construye un agente siempre activo desde cero. Programa la arquitectura que rodea al ciclo del agente: una bandeja de eventos durable, recordatorios y tareas programadas, memoria en archivos, permisos con aprobación diferida y una bandeja de salida.",
+  "overview": [
+    "Proyecto en preparación: estamos completando y verificando el recorrido de implementación y sus pruebas. Las capacidades descritas son el objetivo del proyecto; todavía no está habilitado para comenzar.",
+    "Un agente de código trabaja mientras lo miras: le das una tarea, repite su ciclo y te responde. Un agente siempre activo trabaja cuando no estás: atiende un webhook, revisa al día siguiente si alguien contestó un correo o te prepara el resumen de la mañana. El nombre engaña: casi siempre está dormido y no gasta tokens. Despierta para ejecuciones breves, cada una disparada por un evento, y deja escrito lo que la siguiente necesita saber.",
+    "El ciclo del agente es el mismo que ya conoces; lo nuevo es todo lo que lo rodea. En este proyecto construyes `butler`, una CLI que guarda su estado en un directorio y cuyas órdenes son las piezas de esa arquitectura: el handler que registra eventos, el worker que los atiende, el scheduler que convierte el tiempo en eventos, la memoria, los permisos y el despachador que entrega los resultados.",
+    "No necesitas una API key: cada prueba arranca un modelo falso local que sirve respuestas exactas de Chat Completions y registra lo que tu agente envió, fija la hora con un reloj inyectable y, cuando hace falta, detiene tu worker con `kill -9` a mitad de una ejecución para comprobar que no se pierde ni se duplica trabajo."
+  ],
+  "whatYouBuild": "`butler`, una CLI que guarda todo su estado en `BUTLER_HOME`: `butler ingest` registra eventos y descarta los duplicados por su id de origen; `butler work` los atiende en ejecuciones breves contra una API Chat Completions (OpenRouter por omisión), agrupa los pendientes, mantiene un solo worker por bandeja y retoma el trabajo tras una caída; `butler tick` convierte recordatorios y tareas recurrentes en eventos con un reloj inyectable; la memoria vive en archivos que se cargan en cada ejecución; una política permite, bloquea o deja en espera de aprobación cada llamada a herramienta; y `butler dispatch` entrega la bandeja de salida con reintentos, claves de idempotencia y un límite de envíos.",
+  "whatYouLearn": [
+    "Por qué un agente siempre activo no está siempre encendido: ejecuciones breves disparadas por eventos, sesiones y un estado que sobrevive entre ejecuciones.",
+    "Diseñar una bandeja de eventos durable: acuse rápido, deduplicación por id de origen, estados de cada evento y lotes que producen una sola respuesta.",
+    "Garantizar un solo worker por bandeja y recuperarte de un `kill -9` a mitad de una ejecución sin perder ni duplicar trabajo.",
+    "Programar recordatorios y tareas recurrentes con un scheduler que solo encola eventos, sin ráfagas después de un apagón, y probarlo con un reloj inyectable.",
+    "Organizar la memoria en archivos: qué cargar en cada ejecución, qué leer bajo demanda, cómo no repetirle algo a la persona y cuándo retomar una sesión o empezar otra.",
+    "Permitir, bloquear o diferir llamadas a herramientas, y reanudar una sesión guardada a mitad de una llamada cuando la persona la aprueba.",
+    "Entregar resultados desde una bandeja de salida con reintentos, claves de idempotencia y ritmo de envío."
+  ],
+  "whyItMatters": "Los agentes que trabajan en segundo plano fallan de formas que un chat no muestra: eventos perdidos tras una caída, dos workers que responden lo mismo, un recordatorio que se dispara cien veces después de un apagón o una acción que nadie aprobó. Entender estas piezas te permite construir automatizaciones con modelos en las que se puede confiar, y reconocer los mismos patrones en colas, schedulers y sistemas orientados a eventos fuera del mundo de la IA.",
+  "prerequisites": [
+    "Haber terminado «Construye tu propio agente de código» o dominar lo mismo: la API Chat Completions, las tool_calls y el ciclo ReAct con un límite de pasos.",
+    "Python o TypeScript a nivel intermedio: archivos, JSON, excepciones y procesos.",
+    "Uso de la terminal: variables de entorno, procesos en segundo plano y señales como `kill -9`.",
+    "Linux o macOS con Python 3 o Node.js 22.18 o posterior y un shell POSIX. Una cuenta de OpenRouter es opcional: solo sirve para probar tu agente con un modelo real."
+  ]
+}

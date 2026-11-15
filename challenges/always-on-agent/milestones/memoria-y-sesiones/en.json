@@ -1,0 +1,4 @@
+{
+  "title": "Memory and Sessions",
+  "description": "Store in files only what the agent cannot look up again, load just the essentials on every run, remember what you already told the person, and decide when to resume a session or start a new one."
+}
