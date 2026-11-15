@@ -1,0 +1,70 @@
+{
+  "format_version": 1,
+  "timeout_ms": 30000,
+  "tests": [
+    {
+      "key": "declares-every-tool",
+      "name": "Declara las cinco herramientas y send_email con su JSON Schema",
+      "stdin": "mkdir -p \"$BUTLER_HOME\"\nprintf '{\"send_email\": \"allow\"}' > \"$BUTLER_HOME/policy.json\"\nprintf 'Hi' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nmodel-requests tools\nmodel-requests tools send_email\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: nothing to send\nrequest 1: memory_read, memory_write, send_email, send_message, set_followup\nrequest 1: {\"function\":{\"description\":\"Send an email on behalf of the person.\",\"name\":\"send_email\",\"parameters\":{\"properties\":{\"body\":{\"description\":\"Plain-text body\",\"type\":\"string\"},\"subject\":{\"description\":\"Subject line\",\"type\":\"string\"},\"to\":{\"description\":\"Recipient email address\",\"type\":\"string\"}},\"required\":[\"to\",\"subject\",\"body\"],\"type\":\"object\"}},\"type\":\"function\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "allowed-email-is-sent",
+      "name": "Con allow, send_email hace POST al servicio y devuelve el resultado",
+      "stdin": "mkdir -p \"$BUTLER_HOME\"\nprintf '{\"send_email\": \"allow\"}' > \"$BUTLER_HOME/policy.json\"\nprintf 'Ask Ana for the invoice' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_email\",\"arguments\":\"{\\\"to\\\":\\\"ana@example.com\\\",\\\"subject\\\":\\\"Invoice\\\",\\\"body\\\":\\\"Hi Ana, could you send the invoice?\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nservice-requests\nmodel-requests messages 2\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: nothing to send\nrequest 1: POST /emails\n  content-type: application/json\n  idempotency-key: (none)\n  body: {\"body\":\"Hi Ana, could you send the invoice?\",\"subject\":\"Invoice\",\"to\":\"ana@example.com\"}\nrequest 2: 4 messages\n  {\"role\":\"system\"}\n  {\"role\":\"user\",\"content\":\"[e1] chat m1 at 2026-11-14T09:00:00Z\\nAsk Ana for the invoice\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_email\",\"arguments\":\"{\\\"to\\\":\\\"ana@example.com\\\",\\\"subject\\\":\\\"Invoice\\\",\\\"body\\\":\\\"Hi Ana, could you send the invoice?\\\"}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"c1\",\"content\":\"Email sent to ana@example.com\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "blocked-call-returns-an-error",
+      "name": "Con block devuelve un error y el modelo puede tomar otra ruta",
+      "stdin": "mkdir -p \"$BUTLER_HOME\"\nprintf '{\"send_email\": \"block\"}' > \"$BUTLER_HOME/policy.json\"\nprintf 'Ask Ana for the invoice' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_email\",\"arguments\":\"{\\\"to\\\":\\\"ana@example.com\\\",\\\"subject\\\":\\\"Invoice\\\",\\\"body\\\":\\\"Hi Ana, could you send the invoice?\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c2\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"I am not allowed to email Ana. Can you?\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nservice-requests\nmodel-requests messages 2\nbutler outbox\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: sent m1\nno requests\nrequest 2: 4 messages\n  {\"role\":\"system\"}\n  {\"role\":\"user\",\"content\":\"[e1] chat m1 at 2026-11-14T09:00:00Z\\nAsk Ana for the invoice\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_email\",\"arguments\":\"{\\\"to\\\":\\\"ana@example.com\\\",\\\"subject\\\":\\\"Invoice\\\",\\\"body\\\":\\\"Hi Ana, could you send the invoice?\\\"}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"c1\",\"content\":\"error: send_email is blocked by policy\"}\nm1 pending \"I am not allowed to email Ana. Can you?\"\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "policy-covers-every-tool",
+      "name": "La política se aplica a cualquier herramienta",
+      "stdin": "mkdir -p \"$BUTLER_HOME\"\nprintf '{\"send_message\": \"block\", \"memory_write\": \"block\", \"send_email\": \"allow\"}' > \"$BUTLER_HOME/policy.json\"\nprintf 'Hi' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Hi!\\\"}\"}},{\"id\":\"c2\",\"type\":\"function\",\"function\":{\"name\":\"memory_write\",\"arguments\":\"{\\\"path\\\":\\\"a.md\\\",\\\"content\\\":\\\"x\\\"}\"}},{\"id\":\"c3\",\"type\":\"function\",\"function\":{\"name\":\"memory_read\",\"arguments\":\"{\\\"path\\\":\\\"a.md\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nmodel-requests messages 2\nbutler outbox\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: nothing to send\nrequest 2: 6 messages\n  {\"role\":\"system\"}\n  {\"role\":\"user\",\"content\":\"[e1] chat m1 at 2026-11-14T09:00:00Z\\nHi\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Hi!\\\"}\"}},{\"id\":\"c2\",\"type\":\"function\",\"function\":{\"name\":\"memory_write\",\"arguments\":\"{\\\"path\\\":\\\"a.md\\\",\\\"content\\\":\\\"x\\\"}\"}},{\"id\":\"c3\",\"type\":\"function\",\"function\":{\"name\":\"memory_read\",\"arguments\":\"{\\\"path\\\":\\\"a.md\\\"}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"c1\",\"content\":\"error: send_message is blocked by policy\"}\n  {\"role\":\"tool\",\"tool_call_id\":\"c2\",\"content\":\"error: memory_write is blocked by policy\"}\n  {\"role\":\"tool\",\"tool_call_id\":\"c3\",\"content\":\"error: no such memory file: a.md\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "email-service-errors",
+      "name": "Informa al modelo de un HTTP 503 o de un servicio inalcanzable",
+      "stdin": "mkdir -p \"$BUTLER_HOME\"\nprintf '{\"send_email\": \"allow\"}' > \"$BUTLER_HOME/policy.json\"\nprintf 'Email Ana twice' | butler ingest chat m1\nservice-reply 503 <<'JSON'\n{\"error\":\"busy\"}\nJSON\nservice-reply drop <<'JSON'\n\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_email\",\"arguments\":\"{\\\"to\\\":\\\"ana@example.com\\\",\\\"subject\\\":\\\"Invoice\\\",\\\"body\\\":\\\"Hi Ana, could you send the invoice?\\\"}\"}},{\"id\":\"c2\",\"type\":\"function\",\"function\":{\"name\":\"send_email\",\"arguments\":\"{\\\"to\\\":\\\"ana@example.com\\\",\\\"subject\\\":\\\"Again\\\",\\\"body\\\":\\\"Retry\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nmodel-requests messages 2\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: nothing to send\nrequest 2: 5 messages\n  {\"role\":\"system\"}\n  {\"role\":\"user\",\"content\":\"[e1] chat m1 at 2026-11-14T09:00:00Z\\nEmail Ana twice\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_email\",\"arguments\":\"{\\\"to\\\":\\\"ana@example.com\\\",\\\"subject\\\":\\\"Invoice\\\",\\\"body\\\":\\\"Hi Ana, could you send the invoice?\\\"}\"}},{\"id\":\"c2\",\"type\":\"function\",\"function\":{\"name\":\"send_email\",\"arguments\":\"{\\\"to\\\":\\\"ana@example.com\\\",\\\"subject\\\":\\\"Again\\\",\\\"body\\\":\\\"Retry\\\"}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"c1\",\"content\":\"error: email service returned HTTP 503\"}\n  {\"role\":\"tool\",\"tool_call_id\":\"c2\",\"content\":\"error: cannot reach the email service\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "validates-before-the-policy",
+      "name": "Valida los argumentos antes de aplicar la política",
+      "stdin": "mkdir -p \"$BUTLER_HOME\"\nprintf '{\"send_email\": \"block\"}' > \"$BUTLER_HOME/policy.json\"\nprintf 'Hi' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_email\",\"arguments\":\"{\\\"to\\\":\\\"ana@example.com\\\",\\\"subject\\\":\\\"x\\\"}\"}},{\"id\":\"c2\",\"type\":\"function\",\"function\":{\"name\":\"send_email\",\"arguments\":\"not json\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nmodel-requests messages 2\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: nothing to send\nrequest 2: 5 messages\n  {\"role\":\"system\"}\n  {\"role\":\"user\",\"content\":\"[e1] chat m1 at 2026-11-14T09:00:00Z\\nHi\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_email\",\"arguments\":\"{\\\"to\\\":\\\"ana@example.com\\\",\\\"subject\\\":\\\"x\\\"}\"}},{\"id\":\"c2\",\"type\":\"function\",\"function\":{\"name\":\"send_email\",\"arguments\":\"not json\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"c1\",\"content\":\"error: invalid arguments: body must be a string\"}\n  {\"role\":\"tool\",\"tool_call_id\":\"c2\",\"content\":\"error: invalid arguments: expected a JSON object\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "invalid-policy-stops-the-worker",
+      "name": "Un policy.json no válido detiene el worker con código 1 sin peticiones",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nmkdir -p \"$BUTLER_HOME\"\nprintf '[1, 2]' > \"$BUTLER_HOME/policy.json\"\nbutler work || echo \"exit=$?\"\nmkdir -p \"$BUTLER_HOME\"\nprintf '{\"send_fax\": \"allow\"}' > \"$BUTLER_HOME/policy.json\"\nbutler work || echo \"exit=$?\"\nmkdir -p \"$BUTLER_HOME\"\nprintf '{\"send_email\": \"maybe\"}' > \"$BUTLER_HOME/policy.json\"\nbutler work || echo \"exit=$?\"\nmkdir -p \"$BUTLER_HOME\"\nprintf '{oops' > \"$BUTLER_HOME/policy.json\"\nbutler work || echo \"exit=$?\"\nmodel-requests\nbutler inbox\n",
+      "expect": {
+        "stdout_equals": "queued e1\nexit=1\nexit=1\nexit=1\nexit=1\nno requests\ne1 pending chat m1\n",
+        "stderr_contains": "invalid policy.json",
+        "exit_code": 0
+      }
+    }
+  ]
+}

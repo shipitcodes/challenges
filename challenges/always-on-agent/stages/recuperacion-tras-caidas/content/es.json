@@ -1,0 +1,16 @@
+{
+  "title": "Recuperarse de una caída",
+  "summary": "Haz que la bandeja sea la fuente de verdad: tras un `kill -9` o un error del modelo, el siguiente worker reintenta el trabajo, cuenta los fallos y se rinde al llegar a `BUTLER_MAX_ATTEMPTS`.",
+  "testLabels": {
+    "recovers-after-kill": "Tras un kill -9 el siguiente worker recupera el evento y lo atiende",
+    "crashed-run-commits-nothing": "Una ejecución interrumpida no deja mensajes ni duplica al reintentar",
+    "gives-up-after-max-attempts": "Con BUTLER_MAX_ATTEMPTS=1 una caída marca el evento como fallido",
+    "model-error-returns-event": "Un HTTP 503 devuelve el evento a pendiente, cuenta el fallo y termina con 1",
+    "model-error-stops-the-worker": "Tras un error del modelo no atiende los demás lotes",
+    "fails-after-repeated-errors": "Tras BUTLER_MAX_ATTEMPTS errores el evento queda fallido",
+    "cannot-reach-the-model": "Una conexión cerrada sin respuesta cuenta como fallo",
+    "invalid-response-counts": "Una respuesta 200 sin choices cuenta como fallo",
+    "rejects-invalid-max-attempts": "Rechaza un BUTLER_MAX_ATTEMPTS no válido con código 2",
+    "step-limit-is-not-retried": "El límite de pasos falla el evento sin contarlo como caída"
+  }
+}

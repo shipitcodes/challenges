@@ -13,7 +13,7 @@
   ],
   "languages": ["python", "ts"],
   "estimatedHours": 20,
-  "status": "soon",
+  "status": "beta",
   "publishedAt": "2026-11-14",
   "defaultLocale": "es"
 }

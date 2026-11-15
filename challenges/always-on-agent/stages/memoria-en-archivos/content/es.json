@@ -1,0 +1,15 @@
+{
+  "title": "Memoria en archivos",
+  "summary": "Carga en cada ejecución las instrucciones de la persona y el índice de memoria, y deja que el modelo lea y escriba notas bajo demanda sin salir del directorio de memoria.",
+  "testLabels": {
+    "loads-instructions-and-index": "Carga instructions.md e index.md en el prompt de sistema",
+    "omits-missing-or-empty-files": "Omite las secciones de archivos ausentes o vacíos",
+    "declares-memory-tools": "Declara memory_read y memory_write con su JSON Schema",
+    "reads-memory-on-demand": "memory_read devuelve el archivo o un error si no existe",
+    "writes-memory": "memory_write crea o reemplaza archivos y sus carpetas",
+    "rejects-paths-outside-memory": "Rechaza rutas absolutas, vacías o que salen de la memoria",
+    "instructions-are-read-only": "El agente no puede reescribir instructions.md",
+    "next-run-sees-new-memory": "La siguiente ejecución carga el índice actualizado",
+    "memory-writes-are-immediate": "La memoria escrita se conserva aunque la ejecución falle"
+  }
+}

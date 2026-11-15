@@ -1,0 +1,17 @@
+{
+  "title": "La bandeja de eventos durable",
+  "summary": "Registra cada evento que llega con `butler ingest`: guárdalo en disco al instante, numéralo, descarta los duplicados por su id de origen y muéstralo con `butler inbox`.",
+  "testLabels": {
+    "queues-an-event": "Registra un evento y lo muestra pendiente en la bandeja",
+    "numbers-events-in-order": "Numera los eventos e1, e2, e3 en orden de llegada",
+    "drops-duplicates-by-source-id": "Descarta un evento repetido por origen e id, aunque cambie el cuerpo",
+    "keeps-events-between-processes": "Conserva los eventos entre procesos y con cuerpo vacío",
+    "honors-butler-home": "Guarda el estado en BUTLER_HOME y, si falta, en $HOME/.butler",
+    "empty-inbox-prints-nothing": "Una bandeja vacía no imprime nada",
+    "rejects-bad-usage": "Rechaza argumentos de más o de menos con código 2 sin registrar nada",
+    "rejects-invalid-identifiers": "Rechaza orígenes e ids vacíos, con caracteres no permitidos o que empiezan con guion",
+    "rejects-invalid-clock": "Rechaza un BUTLER_NOW que no es una hora UTC válida",
+    "rejects-non-utf8-body": "Rechaza un cuerpo que no es texto UTF-8",
+    "rejects-unknown-commands": "Rechaza órdenes desconocidas o ausentes con código 2"
+  }
+}

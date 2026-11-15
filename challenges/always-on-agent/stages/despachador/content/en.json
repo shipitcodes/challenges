@@ -1,0 +1,17 @@
+{
+  "title": "The Outbox Dispatcher",
+  "summary": "Deliver messages with `butler dispatch`: in order, with an idempotency key, retries with exponential backoff driven by the clock, and a limit on sends per hour.",
+  "testLabels": {
+    "delivers-pending-messages": "Delivers the pending messages in order with their idempotency key",
+    "retries-with-backoff": "On a 503, retries later according to the clock and keeps the order",
+    "doubles-the-wait": "Each retry waits twice as long: 30, 60, and 120 seconds",
+    "same-key-after-a-dropped-connection": "After a dropped connection, retries with the same key",
+    "permanent-errors-fail-the-row": "A 400 marks the message as failed and moves on to the next one",
+    "gives-up-after-max-attempts": "After BUTLER_MAX_ATTEMPTS failures, the message ends up failed",
+    "rate-limit-is-retryable": "A 429 is retried like a temporary error",
+    "paces-deliveries": "Delivers no more than BUTLER_MAX_MESSAGES_PER_HOUR messages per hour",
+    "delivers-approval-requests": "Also delivers approval requests",
+    "requires-the-service-url": "Without BUTLER_SERVICE_URL, exits with status 2 without delivering anything",
+    "nothing-to-deliver": "With no pending messages, prints nothing and makes no requests"
+  }
+}

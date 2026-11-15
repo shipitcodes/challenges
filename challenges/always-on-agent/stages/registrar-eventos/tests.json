@@ -1,0 +1,110 @@
+{
+  "format_version": 1,
+  "timeout_ms": 30000,
+  "tests": [
+    {
+      "key": "queues-an-event",
+      "name": "Registra un evento y lo muestra pendiente en la bandeja",
+      "stdin": "printf 'What do I have today?' | butler ingest chat m1\nbutler inbox\n",
+      "expect": {
+        "stdout_equals": "queued e1\ne1 pending chat m1\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "numbers-events-in-order",
+      "name": "Numera los eventos e1, e2, e3 en orden de llegada",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nprintf '{\"action\":\"opened\"}' | butler ingest github 4521\nprintf 'Are you there?' | butler ingest chat m2\nbutler inbox\n",
+      "expect": {
+        "stdout_equals": "queued e1\nqueued e2\nqueued e3\ne1 pending chat m1\ne2 pending github 4521\ne3 pending chat m2\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "drops-duplicates-by-source-id",
+      "name": "Descarta un evento repetido por origen e id, aunque cambie el cuerpo",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nprintf 'Hi again' | butler ingest chat m1\nprintf 'Same id, other source' | butler ingest github m1\nbutler inbox\n",
+      "expect": {
+        "stdout_equals": "queued e1\nduplicate e1\nqueued e2\ne1 pending chat m1\ne2 pending github m1\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "keeps-events-between-processes",
+      "name": "Conserva los eventos entre procesos y con cuerpo vacío",
+      "stdin": "butler ingest cron nightly < /dev/null\nprintf '' | butler ingest chat m1\nbutler inbox\nbutler inbox\n",
+      "expect": {
+        "stdout_equals": "queued e1\nqueued e2\ne1 pending cron nightly\ne2 pending chat m1\ne1 pending cron nightly\ne2 pending chat m1\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "honors-butler-home",
+      "name": "Guarda el estado en BUTLER_HOME y, si falta, en $HOME/.butler",
+      "stdin": "(unset BUTLER_HOME; printf 'a' | butler ingest chat m1)\nBUTLER_HOME=\"$PWD/other\" butler ingest chat m2 < /dev/null\necho \"default:\"\nbutler inbox\necho \"other:\"\nBUTLER_HOME=\"$PWD/other\" butler inbox\n",
+      "expect": {
+        "stdout_equals": "queued e1\nqueued e1\ndefault:\ne1 pending chat m1\nother:\ne1 pending chat m2\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "empty-inbox-prints-nothing",
+      "name": "Una bandeja vacía no imprime nada",
+      "stdin": "butler inbox\necho \"end\"\n",
+      "expect": {
+        "stdout_equals": "end\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "rejects-bad-usage",
+      "name": "Rechaza argumentos de más o de menos con código 2 sin registrar nada",
+      "stdin": "butler ingest chat < /dev/null || echo \"exit=$?\"\nbutler ingest chat m1 extra < /dev/null || echo \"exit=$?\"\nbutler inbox extra || echo \"exit=$?\"\nbutler inbox\n",
+      "expect": {
+        "stdout_equals": "exit=2\nexit=2\nexit=2\n",
+        "stderr_contains": "usage: butler ingest",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "rejects-invalid-identifiers",
+      "name": "Rechaza orígenes e ids vacíos o con caracteres no permitidos",
+      "stdin": "butler ingest 'chat room' m1 < /dev/null || echo \"exit=$?\"\nbutler ingest chat '' < /dev/null || echo \"exit=$?\"\nbutler ingest chat m/1 < /dev/null || echo \"exit=$?\"\nbutler ingest -x m1 < /dev/null || echo \"exit=$?\"\nprintf 'allowed characters' | butler ingest chat a-b.c_d:e@f\nbutler inbox\n",
+      "expect": {
+        "stdout_equals": "exit=2\nexit=2\nexit=2\nexit=2\nqueued e1\ne1 pending chat a-b.c_d:e@f\n",
+        "stderr_contains": "invalid identifier",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "rejects-invalid-clock",
+      "name": "Rechaza un BUTLER_NOW que no es una hora UTC válida",
+      "stdin": "BUTLER_NOW=2026-02-30T09:00:00Z butler ingest chat m1 < /dev/null || echo \"exit=$?\"\nBUTLER_NOW=\"2026-11-14 09:00:00\" butler ingest chat m1 < /dev/null || echo \"exit=$?\"\nBUTLER_NOW=2026-11-14T09:00:00+01:00 butler inbox || echo \"exit=$?\"\nbutler inbox\n",
+      "expect": {
+        "stdout_equals": "exit=2\nexit=2\nexit=2\n",
+        "stderr_contains": "BUTLER_NOW must be",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "rejects-non-utf8-body",
+      "name": "Rechaza un cuerpo que no es texto UTF-8",
+      "stdin": "printf 'caf\\351' | butler ingest chat m1 || echo \"exit=$?\"\nbutler inbox\n",
+      "expect": {
+        "stdout_equals": "exit=2\n",
+        "stderr_contains": "UTF-8",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "rejects-unknown-commands",
+      "name": "Rechaza órdenes desconocidas o ausentes con código 2",
+      "stdin": "butler || echo \"exit=$?\"\nbutler frobnicate || echo \"exit=$?\"\n",
+      "expect": {
+        "stdout_equals": "exit=2\nexit=2\n",
+        "stderr_contains": "usage: butler",
+        "exit_code": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "title": "Recovering from a Crash",
+  "summary": "Make the inbox the source of truth: after a `kill -9` or a model error, the next worker retries the work, counts the failures, and gives up on reaching `BUTLER_MAX_ATTEMPTS`.",
+  "testLabels": {
+    "recovers-after-kill": "After a kill -9, the next worker recovers the event and handles it",
+    "crashed-run-commits-nothing": "An interrupted run leaves no messages and does not duplicate them on retry",
+    "gives-up-after-max-attempts": "With BUTLER_MAX_ATTEMPTS=1, a crash marks the event as failed",
+    "model-error-returns-event": "An HTTP 503 returns the event to pending, counts the failure, and exits with 1",
+    "model-error-stops-the-worker": "After a model error, does not handle the remaining batches",
+    "fails-after-repeated-errors": "After BUTLER_MAX_ATTEMPTS errors, the event ends up failed",
+    "cannot-reach-the-model": "A connection closed without a response counts as a failure",
+    "invalid-response-counts": "A 200 response without choices counts as a failure",
+    "rejects-invalid-max-attempts": "Refuses an invalid BUTLER_MAX_ATTEMPTS with status 2",
+    "step-limit-is-not-retried": "The step limit fails the event without counting it as a crash"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "title": "Lo que ya le dijiste a la persona",
+  "summary": "Carga en el prompt de sistema los últimos mensajes enviados para que el agente no repita lo que la persona ya sabe.",
+  "testLabels": {
+    "lists-messages-already-sent": "Carga los mensajes ya enviados en el prompt de sistema",
+    "keeps-only-the-last-n": "Con BUTLER_RECENT_MESSAGES=2 muestra solo los dos más recientes",
+    "default-is-five": "Por omisión muestra los cinco mensajes más recientes",
+    "zero-disables-the-section": "Con BUTLER_RECENT_MESSAGES=0 no hay sección",
+    "comes-after-memory": "La sección va después de la memoria y escapa el texto como JSON",
+    "built-once-per-run": "El prompt se arma una vez por ejecución: no cambia entre sus peticiones",
+    "rejects-invalid-recent-count": "Rechaza un BUTLER_RECENT_MESSAGES no válido con código 2"
+  }
+}

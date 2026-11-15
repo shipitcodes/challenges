@@ -1,0 +1,18 @@
+{
+  "title": "Una ejecución por evento",
+  "summary": "Despierta al agente con `butler work`: atiende cada evento pendiente en una ejecución breve contra Chat Completions, deja que el modelo use `send_message` y guarda en la bandeja de salida solo lo que decidió una ejecución terminada.",
+  "testLabels": {
+    "sends-a-message": "Atiende un evento, envía un mensaje y lo marca como hecho",
+    "sends-the-event-to-the-model": "Envía POST a Chat Completions con el evento como mensaje user",
+    "uses-the-exact-system-prompt": "Envía el prompt de sistema exacto con la hora actual",
+    "uses-model-configuration": "Usa OPENROUTER_MODEL y envía OPENROUTER_API_KEY como Bearer",
+    "declares-send-message": "Declara send_message con su JSON Schema",
+    "final-reply-is-not-delivered": "La respuesta final no llega a la persona: nada que enviar",
+    "returns-tool-results": "Devuelve cada resultado con su tool_call_id y numera los mensajes",
+    "processes-every-pending-event": "Atiende en orden todos los eventos pendientes, uno por ejecución",
+    "answers-tool-errors": "Responde con error a herramientas desconocidas y argumentos inválidos",
+    "stops-at-the-step-limit": "Al llegar a BUTLER_MAX_STEPS marca el evento como fallido y no envía nada",
+    "rejects-invalid-step-limit": "Rechaza un BUTLER_MAX_STEPS no válido con código 2 y sin peticiones",
+    "idle-worker-does-nothing": "Sin eventos pendientes no hace peticiones ni imprime nada"
+  }
+}

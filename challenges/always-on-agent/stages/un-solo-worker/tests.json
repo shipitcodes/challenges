@@ -1,0 +1,52 @@
+{
+  "format_version": 1,
+  "timeout_ms": 30000,
+  "tests": [
+    {
+      "key": "second-worker-exits-busy",
+      "name": "Un segundo worker sale con código 0 sin atender nada",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nmodel-reply --hold <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Hello!\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work > w1.out 2> w1.err &\npid=$!\nmodel-wait 1\nbutler work\necho \"second exit=$?\"\nmodel-requests messages 2\nmodel-release\nwait $pid || echo \"worker exit=$?\"\ncat w1.out\nbutler outbox\n",
+      "expect": {
+        "stdout_equals": "queued e1\nsecond exit=0\nrequest 2: not received\nrun s1 e1: sent m1\nm1 pending \"Hello!\"\n",
+        "stderr_contains": "inbox busy",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "takes-events-that-arrive-mid-run",
+      "name": "Un evento que llega a mitad de una ejecución espera a la siguiente",
+      "stdin": "printf 'First' | butler ingest chat m1\nmodel-reply --hold <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Got the first one.\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work > w1.out 2> w1.err &\npid=$!\nmodel-wait 1\nprintf 'Second' | butler ingest chat m2\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nmodel-release\nwait $pid || echo \"worker exit=$?\"\ncat w1.out\nbutler inbox\nmodel-requests messages 1\nmodel-requests messages 3\n",
+      "expect": {
+        "stdout_equals": "queued e1\nqueued e2\nrun s1 e1: sent m1\nrun s2 e2: nothing to send\ne1 done chat m1\ne2 done chat m2\nrequest 1: 2 messages\n  {\"role\":\"system\"}\n  {\"role\":\"user\",\"content\":\"[e1] chat m1 at 2026-11-14T09:00:00Z\\nFirst\"}\nrequest 3: 2 messages\n  {\"role\":\"system\"}\n  {\"role\":\"user\",\"content\":\"[e2] chat m2 at 2026-11-14T09:00:00Z\\nSecond\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "ingest-while-busy",
+      "name": "Registrar eventos funciona mientras un worker atiende otros",
+      "stdin": "printf 'First' | butler ingest chat m1\nmodel-reply --hold <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work > w1.out 2> w1.err &\npid=$!\nmodel-wait 1\nprintf 'Deploy done' | butler ingest github 9\nprintf 'dup' | butler ingest chat m1\nbutler inbox\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nmodel-release\nwait $pid || echo \"worker exit=$?\"\ncat w1.out\n",
+      "expect": {
+        "stdout_equals": "queued e1\nqueued e2\nduplicate e1\ne1 running chat m1\ne2 pending github 9\nrun s1 e1: nothing to send\nrun s2 e2: nothing to send\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "releases-the-lock-at-exit",
+      "name": "Libera el candado al terminar, también tras un fallo",
+      "stdin": "printf 'a' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nprintf 'b' | butler ingest chat m2\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"x\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nBUTLER_MAX_STEPS=1 butler work || echo \"exit=$?\"\nprintf 'c' | butler ingest chat m3\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: nothing to send\nqueued e2\nrun s2 e2: failed: step limit reached (1)\nexit=1\nqueued e3\nrun s3 e3: nothing to send\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "busy-worker-keeps-events-pending",
+      "name": "Mientras otro worker trabaja, los eventos nuevos quedan pendientes",
+      "stdin": "printf 'a' | butler ingest chat m1\nmodel-reply --hold <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work > w1.out 2> w1.err &\npid=$!\nmodel-wait 1\nprintf 'b' | butler ingest github 1\nbutler work 2> busy.err\nbutler inbox\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nmodel-release\nwait $pid || echo \"worker exit=$?\"\ncat w1.out\nbutler inbox\n",
+      "expect": {
+        "stdout_equals": "queued e1\nqueued e2\ne1 running chat m1\ne2 pending github 1\nrun s1 e1: nothing to send\nrun s2 e2: nothing to send\ne1 done chat m1\ne2 done github 1\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

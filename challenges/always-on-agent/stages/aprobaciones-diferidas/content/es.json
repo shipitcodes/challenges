@@ -1,0 +1,16 @@
+{
+  "title": "Aprobaciones diferidas",
+  "summary": "Con `ask`, la ejecución termina con la sesión guardada a mitad de la llamada y una solicitud en la bandeja de salida; `butler approve` encola la decisión y la siguiente ejecución retoma la sesión.",
+  "testLabels": {
+    "defers-by-default": "Sin política, send_email deja la ejecución en espera de aprobación",
+    "approve-allows-and-resumes": "Al aprobar, retoma la sesión, ejecuta la llamada y continúa",
+    "deny-returns-an-error": "Al denegar, el modelo recibe un error y la sesión continúa",
+    "one-decision-per-approval": "La decisión se registra una vez: repetirla es un duplicado",
+    "rejects-unknown-approvals": "Rechaza aprobaciones desconocidas (código 1) y decisiones no válidas (código 2)",
+    "later-calls-wait-for-the-decision": "Las llamadas anteriores se ejecutan y las posteriores esperan la decisión",
+    "waiting-thread-holds-events": "Mientras espera, los eventos de su hilo quedan pendientes",
+    "ask-applies-to-any-tool": "ask funciona con cualquier herramienta",
+    "failed-approval-run-closes-the-session": "Si la ejecución de la aprobación falla, la sesión se cierra y el hilo empieza otra",
+    "reserves-internal-sources": "ingest rechaza los orígenes reservados timer, schedule y approval"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "title": "Sesiones: retomar o empezar de nuevo",
+  "summary": "Agrupa eventos por hilo con `--thread`, retoma la transcripción de la sesión del hilo y empieza otra cuando supera `BUTLER_MAX_SESSION_MESSAGES`.",
+  "testLabels": {
+    "records-the-thread": "--thread guarda el hilo del evento y lo muestra en la bandeja",
+    "resumes-the-thread-session": "Un evento del mismo hilo retoma la transcripción de su sesión",
+    "threads-batch-separately": "Cada hilo forma su propio lote, separado de los eventos sin hilo",
+    "events-without-thread-start-fresh": "Los eventos sin hilo siempre empiezan una sesión nueva",
+    "budget-starts-a-new-session": "Al llegar a BUTLER_MAX_SESSION_MESSAGES el hilo empieza otra sesión",
+    "failed-run-keeps-the-transcript": "Una ejecución fallida no cambia la transcripción guardada",
+    "rebuilds-the-system-prompt": "Al retomar una sesión el prompt de sistema se arma de nuevo",
+    "validates-the-thread": "Rechaza --thread sin valor o con un identificador no válido",
+    "rejects-invalid-session-budget": "Rechaza un BUTLER_MAX_SESSION_MESSAGES no válido con código 2"
+  }
+}

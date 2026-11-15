@@ -1,0 +1,14 @@
+{
+  "title": "Follow-ups: The Agent Sets Its Own Reminders",
+  "summary": "Declare `set_followup` and write `butler tick`, a scheduler that turns due follow-ups into inbox events without ever calling the model.",
+  "testLabels": {
+    "declares-set-followup": "Declares set_followup with its JSON Schema",
+    "sets-a-followup": "Stores the follow-up when the run finishes and lists it",
+    "tick-enqueues-due-followups": "tick enqueues the due follow-ups without calling the model",
+    "followup-runs-like-any-event": "The follow-up's event is handled in a new run",
+    "rejects-past-or-invalid-times": "Answers past, current, or malformed times with an error",
+    "due-followups-in-time-order": "Enqueues the due follow-ups by time and handles them in a single batch",
+    "followups-commit-with-the-run": "A follow-up from a failed run is not stored",
+    "tick-with-nothing-due": "tick with nothing due prints nothing"
+  }
+}

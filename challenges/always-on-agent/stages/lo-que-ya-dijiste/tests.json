@@ -1,0 +1,70 @@
+{
+  "format_version": 1,
+  "timeout_ms": 30000,
+  "tests": [
+    {
+      "key": "lists-messages-already-sent",
+      "name": "Carga los mensajes ya enviados en el prompt de sistema",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Dentist at 17:00.\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nprintf 'Anything else?' | butler ingest chat m2\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nBUTLER_NOW=2026-11-14T09:10:00Z butler work\nmodel-requests system 3\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: sent m1\nqueued e2\nrun s2 e2: nothing to send\nrequest 3: system prompt\n  You are butler, a personal agent that works in the background while the person is away. Nobody reads your final reply: call send_message only when something deserves the person's attention.\n  Current time: 2026-11-14T09:10:00Z\n\n  ## Already told the person\n  - 2026-11-14T09:00:00Z \"Dentist at 17:00.\"\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "keeps-only-the-last-n",
+      "name": "Con BUTLER_RECENT_MESSAGES=2 muestra solo los dos más recientes",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"one\\\"}\"}},{\"id\":\"c2\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"two\\\"}\"}},{\"id\":\"c3\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"three\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nprintf 'Again' | butler ingest chat m2\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nBUTLER_RECENT_MESSAGES=2 butler work\nmodel-requests system 3\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: sent m1 m2 m3\nqueued e2\nrun s2 e2: nothing to send\nrequest 3: system prompt\n  You are butler, a personal agent that works in the background while the person is away. Nobody reads your final reply: call send_message only when something deserves the person's attention.\n  Current time: 2026-11-14T09:00:00Z\n\n  ## Already told the person\n  - 2026-11-14T09:00:00Z \"two\"\n  - 2026-11-14T09:00:00Z \"three\"\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "default-is-five",
+      "name": "Por omisión muestra los cinco mensajes más recientes",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"message 1\\\"}\"}},{\"id\":\"c2\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"message 2\\\"}\"}},{\"id\":\"c3\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"message 3\\\"}\"}},{\"id\":\"c4\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"message 4\\\"}\"}},{\"id\":\"c5\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"message 5\\\"}\"}},{\"id\":\"c6\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"message 6\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nprintf 'Again' | butler ingest chat m2\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nmodel-requests system 3\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: sent m1 m2 m3 m4 m5 m6\nqueued e2\nrun s2 e2: nothing to send\nrequest 3: system prompt\n  You are butler, a personal agent that works in the background while the person is away. Nobody reads your final reply: call send_message only when something deserves the person's attention.\n  Current time: 2026-11-14T09:00:00Z\n\n  ## Already told the person\n  - 2026-11-14T09:00:00Z \"message 2\"\n  - 2026-11-14T09:00:00Z \"message 3\"\n  - 2026-11-14T09:00:00Z \"message 4\"\n  - 2026-11-14T09:00:00Z \"message 5\"\n  - 2026-11-14T09:00:00Z \"message 6\"\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "zero-disables-the-section",
+      "name": "Con BUTLER_RECENT_MESSAGES=0 no hay sección",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"one\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nprintf 'Again' | butler ingest chat m2\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nBUTLER_RECENT_MESSAGES=0 butler work\nmodel-requests system 3\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: sent m1\nqueued e2\nrun s2 e2: nothing to send\nrequest 3: system prompt\n  You are butler, a personal agent that works in the background while the person is away. Nobody reads your final reply: call send_message only when something deserves the person's attention.\n  Current time: 2026-11-14T09:00:00Z\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "comes-after-memory",
+      "name": "La sección va después de la memoria y escapa el texto como JSON",
+      "stdin": "mkdir -p \"$BUTLER_HOME/memory\"\nprintf '%b' '- notes/ana.md: Ana\\n' > \"$BUTLER_HOME/memory/index.md\"\nprintf 'Hi' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Ana said: \\\\\\\"done\\\\\\\"\\\\nInvoice paid.\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nprintf 'Again' | butler ingest chat m2\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nmodel-requests system 3\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: sent m1\nqueued e2\nrun s2 e2: nothing to send\nrequest 3: system prompt\n  You are butler, a personal agent that works in the background while the person is away. Nobody reads your final reply: call send_message only when something deserves the person's attention.\n  Current time: 2026-11-14T09:00:00Z\n\n  ## Memory index\n  - notes/ana.md: Ana\n\n  ## Already told the person\n  - 2026-11-14T09:00:00Z \"Ana said: \\\"done\\\"\\nInvoice paid.\"\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "built-once-per-run",
+      "name": "El prompt se arma una vez por ejecución: no cambia entre sus peticiones",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"First message.\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nmodel-requests system 2\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: sent m1\nrequest 2: system prompt\n  You are butler, a personal agent that works in the background while the person is away. Nobody reads your final reply: call send_message only when something deserves the person's attention.\n  Current time: 2026-11-14T09:00:00Z\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "rejects-invalid-recent-count",
+      "name": "Rechaza un BUTLER_RECENT_MESSAGES no válido con código 2",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nBUTLER_RECENT_MESSAGES=-1 butler work || echo \"exit=$?\"\nmodel-requests\n",
+      "expect": {
+        "stdout_equals": "queued e1\nexit=2\nno requests\n",
+        "stderr_contains": "BUTLER_RECENT_MESSAGES must be a non-negative integer",
+        "exit_code": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "exclusive-create": {
+    "python": "https://docs.python.org/3/library/os.html#os.open",
+    "ts": "https://nodejs.org/api/fs.html#file-system-flags"
+  },
+  "fs": {
+    "python": "https://docs.python.org/3/library/os.html#files-and-directories",
+    "ts": "https://nodejs.org/api/fs.html"
+  },
+  "json": {
+    "python": "https://docs.python.org/3/library/json.html",
+    "ts": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON"
+  },
+  "rename": {
+    "python": "https://docs.python.org/3/library/os.html#os.replace",
+    "ts": "https://nodejs.org/api/fs.html#fsrenamesyncoldpath-newpath"
+  },
+  "stdin": {
+    "python": "https://docs.python.org/3/library/sys.html#sys.stdin",
+    "ts": "https://nodejs.org/api/fs.html#fsreadfilesyncpath-options"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "exclusive-create": {
+    "python": "https://docs.python.org/3/library/os.html#os.open",
+    "ts": "https://nodejs.org/api/fs.html#file-system-flags"
+  },
+  "signal-zero": {
+    "python": "https://docs.python.org/3/library/os.html#os.kill",
+    "ts": "https://nodejs.org/api/process.html#processkillpid-signal"
+  },
+  "link": {
+    "python": "https://docs.python.org/3/library/os.html#os.link",
+    "ts": "https://nodejs.org/api/fs.html#fslinksyncexistingpath-newpath"
+  }
+}

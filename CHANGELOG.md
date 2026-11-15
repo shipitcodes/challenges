@@ -11,9 +11,11 @@ Individual editorial corrections remain visible in Git history.
 - Generated JSON Schemas and editor associations.
 - Automated tooling tests and native starter smoke checks.
 - Safe challenge creation and starter versioning commands.
-- always-on-agent, announced as `soon` with its landing content, four
-  milestones, and two readiness blockers. Its charter and 13-stage plan are in
-  [docs/ALWAYS_ON_AGENT_PLAN.md](docs/ALWAYS_ON_AGENT_PLAN.md).
+- always-on-agent opens as `beta`: 13 stages and 114 tests covering the event
+  inbox, timers, memory, permissions with deferred approval, and the outbox,
+  with Python and TypeScript starters (version 1) whose harness runs a fake
+  model and a fake delivery service. See
+  [the design and verification record](docs/ALWAYS_ON_AGENT.md).
 
 ### Changed
 

@@ -1,0 +1,17 @@
+{
+  "title": "The Durable Event Inbox",
+  "summary": "Record every incoming event with `butler ingest`: store it on disk right away, number it, drop duplicates by their source id, and show it with `butler inbox`.",
+  "testLabels": {
+    "queues-an-event": "Records an event and shows it as pending in the inbox",
+    "numbers-events-in-order": "Numbers events e1, e2, e3 in order of arrival",
+    "drops-duplicates-by-source-id": "Drops an event repeated by source and id, even if the body changes",
+    "keeps-events-between-processes": "Keeps events between processes, including one with an empty body",
+    "honors-butler-home": "Stores the state in BUTLER_HOME and, when it is unset, in $HOME/.butler",
+    "empty-inbox-prints-nothing": "An empty inbox prints nothing",
+    "rejects-bad-usage": "Refuses too many or too few arguments with status 2 without recording anything",
+    "rejects-invalid-identifiers": "Rejects empty sources and ids, disallowed characters, and a leading dash",
+    "rejects-invalid-clock": "Refuses a BUTLER_NOW that is not a valid UTC time",
+    "rejects-non-utf8-body": "Refuses a body that is not UTF-8 text",
+    "rejects-unknown-commands": "Refuses unknown or missing commands with status 2"
+  }
+}

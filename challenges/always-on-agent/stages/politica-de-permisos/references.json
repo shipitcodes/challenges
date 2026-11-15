@@ -1,0 +1,6 @@
+{
+  "http-client": {
+    "python": "https://docs.python.org/3/library/urllib.request.html",
+    "ts": "https://nodejs.org/api/globals.html#fetch"
+  }
+}
