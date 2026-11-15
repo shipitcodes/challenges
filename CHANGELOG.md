@@ -11,6 +11,9 @@ Individual editorial corrections remain visible in Git history.
 - Generated JSON Schemas and editor associations.
 - Automated tooling tests and native starter smoke checks.
 - Safe challenge creation and starter versioning commands.
+- always-on-agent, announced as `soon` with its landing content, four
+  milestones, and two readiness blockers. Its charter and 13-stage plan are in
+  [docs/ALWAYS_ON_AGENT_PLAN.md](docs/ALWAYS_ON_AGENT_PLAN.md).
 
 ### Changed
 

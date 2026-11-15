@@ -86,7 +86,11 @@ test("compiled revisions preserve versions without leaking source-only metadata"
 
 test("every localized JSON example parses as JSON or explicit line-delimited JSON", async () => {
   for (const project of await readdir("challenges")) {
-    for (const stage of await readdir(`challenges/${project}/stages`)) {
+    // A `soon` project may announce its curriculum before any stage exists.
+    const stages = await readdir(`challenges/${project}/stages`).catch(
+      (error) => (error.code === "ENOENT" ? [] : Promise.reject(error)),
+    );
+    for (const stage of stages) {
       const root = `challenges/${project}/stages/${stage}`;
       for (const file of (await readdir(root)).filter((name) =>
         /^guide\..+\.md$/.test(name),

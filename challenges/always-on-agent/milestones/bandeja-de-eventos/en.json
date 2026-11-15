@@ -1,0 +1,4 @@
+{
+  "title": "The Event Inbox",
+  "description": "Record durable events without duplicates and process them in short runs: batches of messages with a single reply, one worker per inbox, and recovery when the worker dies in the middle of a run."
+}

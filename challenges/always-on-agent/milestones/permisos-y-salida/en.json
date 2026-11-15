@@ -1,0 +1,4 @@
+{
+  "title": "Permissions and the Outbox",
+  "description": "Allow, block, or hold each tool call, resume the session when the approval arrives, and deliver messages with retries, idempotency, and pacing."
+}

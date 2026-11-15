@@ -1,0 +1,27 @@
+{
+  "title": "Build your own always-on agent",
+  "summary": "Build an always-on agent from scratch. Write the architecture around the agent loop: a durable event inbox, follow-ups and scheduled tasks, file-based memory, permissions with deferred approval, and an outbox.",
+  "overview": [
+    "Project in preparation: we are completing and verifying the implementation path and its tests. The capabilities described here are the project's goal; it cannot be started yet.",
+    "A coding agent works while you watch: you give it a task, it runs its loop, and it answers. An always-on agent works while you are away: it handles a webhook, checks the next day whether someone replied to an email, or prepares your morning summary. The name is misleading: it is asleep most of the time and spends no tokens. It wakes up for short runs, each one triggered by an event, and writes down what the next run needs to know.",
+    "The agent loop is the one you already know; what is new is everything around it. In this project you build `butler`, a CLI that keeps its state in a directory and whose commands are the pieces of that architecture: the handler that records events, the worker that processes them, the scheduler that turns time into events, memory, permissions, and the dispatcher that delivers results.",
+    "You do not need an API key: every test starts a local fake model that serves exact Chat Completions responses and records what your agent sent, pins the time with an injectable clock and, when needed, stops your worker with `kill -9` in the middle of a run to check that no work is lost or duplicated."
+  ],
+  "whatYouBuild": "`butler`, a CLI that keeps all of its state in `BUTLER_HOME`: `butler ingest` records events and drops duplicates by their source id; `butler work` processes them in short runs against a Chat Completions API (OpenRouter by default), batches pending events, keeps a single worker per inbox, and resumes work after a crash; `butler tick` turns follow-ups and recurring tasks into events with an injectable clock; memory lives in files loaded on every run; a policy allows, blocks, or holds each tool call for approval; and `butler dispatch` delivers the outbox with retries, idempotency keys, and a send limit.",
+  "whatYouLearn": [
+    "Why an always-on agent is not always running: short event-triggered runs, sessions, and state that survives between runs.",
+    "Designing a durable event inbox: fast acknowledgement, deduplication by source id, per-event status, and batches that produce a single reply.",
+    "Guaranteeing a single worker per inbox and recovering from a `kill -9` in the middle of a run without losing or duplicating work.",
+    "Scheduling follow-ups and recurring tasks with a scheduler that only enqueues events, never bursts after downtime, and is tested with an injectable clock.",
+    "Organizing memory as files: what to load on every run, what to read on demand, how to avoid repeating yourself to the person, and when to resume a session or start a new one.",
+    "Allowing, blocking, or deferring tool calls, and resuming a session saved in the middle of a call once the person approves it.",
+    "Delivering results from an outbox with retries, idempotency keys, and pacing."
+  ],
+  "whyItMatters": "Agents that work in the background fail in ways a chat never shows: events lost after a crash, two workers sending the same reply, a follow-up that fires a hundred times after downtime, or an action nobody approved. Understanding these pieces lets you build model-driven automations people can trust, and recognize the same patterns in queues, schedulers, and event-driven systems well beyond AI.",
+  "prerequisites": [
+    "Having finished “Build your own coding agent” or knowing the same material: the Chat Completions API, tool_calls, and the ReAct loop with a step limit.",
+    "Intermediate Python or TypeScript: files, JSON, exceptions, and processes.",
+    "Terminal use: environment variables, background processes, and signals such as `kill -9`.",
+    "Linux or macOS with Python 3 or Node.js 22.18 or later and a POSIX shell. An OpenRouter account is optional: it is only needed to try your agent with a real model."
+  ]
+}

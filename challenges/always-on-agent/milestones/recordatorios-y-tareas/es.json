@@ -1,0 +1,4 @@
+{
+  "title": "El tiempo: recordatorios y tareas programadas",
+  "description": "Deja que el agente se ponga recordatorios y define tareas recurrentes con un scheduler que solo encola eventos, avanza cada tarea a su siguiente ocurrencia y se prueba con un reloj inyectable."
+}

@@ -1,0 +1,4 @@
+{
+  "title": "Time: Follow-ups and Scheduled Tasks",
+  "description": "Let the agent set its own follow-ups and define recurring tasks with a scheduler that only enqueues events, advances each task to its next occurrence, and is tested with an injectable clock."
+}
