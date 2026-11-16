@@ -1,0 +1,12 @@
+{
+  "title": "Batches: Several Messages, One Reply",
+  "summary": "Gather the pending events from the same source into a single run so that several quick messages produce a single reply.",
+  "testLabels": {
+    "batches-pending-messages": "Gathers the pending messages from one source into a single run",
+    "renders-every-event": "Shows each event with its id, source, arrival time, and body",
+    "separates-sources": "Handles each source in its own run, starting with the oldest event",
+    "one-reply-per-batch": "A batch produces a single reply and two requests to the model",
+    "skips-finished-events": "Does not resend events already handled in later runs",
+    "failed-batch-fails-every-event": "If the batch reaches the step limit, all of its events fail"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "format_version": 1,
+  "timeout_ms": 30000,
+  "tests": [
+    {
+      "key": "batches-pending-messages",
+      "name": "Junta los mensajes pendientes de un origen en una sola ejecución",
+      "stdin": "printf 'What do I have today?' | butler ingest chat m1\nprintf 'And tomorrow?' | butler ingest chat m2\nprintf 'Never mind tomorrow.' | butler ingest chat m3\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Today: dentist at 17:00.\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nbutler inbox\nbutler outbox\nmodel-requests messages 1\n",
+      "expect": {
+        "stdout_equals": "queued e1\nqueued e2\nqueued e3\nrun s1 e1,e2,e3: sent m1\ne1 done chat m1\ne2 done chat m2\ne3 done chat m3\nm1 pending \"Today: dentist at 17:00.\"\nrequest 1: 2 messages\n  {\"role\":\"system\"}\n  {\"role\":\"user\",\"content\":\"[e1] chat m1 at 2026-11-14T09:00:00Z\\nWhat do I have today?\\n\\n[e2] chat m2 at 2026-11-14T09:00:00Z\\nAnd tomorrow?\\n\\n[e3] chat m3 at 2026-11-14T09:00:00Z\\nNever mind tomorrow.\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "renders-every-event",
+      "name": "Muestra cada evento con su id, origen, hora de llegada y cuerpo",
+      "stdin": "printf 'Line one\\nline two' | BUTLER_NOW=2026-11-14T08:59:30Z butler ingest chat m1\nprintf 'Second message' | BUTLER_NOW=2026-11-14T08:59:58Z butler ingest chat m2\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nmodel-requests messages 1\n",
+      "expect": {
+        "stdout_equals": "queued e1\nqueued e2\nrun s1 e1,e2: nothing to send\nrequest 1: 2 messages\n  {\"role\":\"system\"}\n  {\"role\":\"user\",\"content\":\"[e1] chat m1 at 2026-11-14T08:59:30Z\\nLine one\\nline two\\n\\n[e2] chat m2 at 2026-11-14T08:59:58Z\\nSecond message\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "separates-sources",
+      "name": "Atiende cada origen en su propia ejecución, empezando por el evento más antiguo",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nprintf 'Build failed' | butler ingest github 7\nprintf 'Hello?' | butler ingest chat m2\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nmodel-requests messages 1\nmodel-requests messages 2\n",
+      "expect": {
+        "stdout_equals": "queued e1\nqueued e2\nqueued e3\nrun s1 e1,e3: nothing to send\nrun s2 e2: nothing to send\nrequest 1: 2 messages\n  {\"role\":\"system\"}\n  {\"role\":\"user\",\"content\":\"[e1] chat m1 at 2026-11-14T09:00:00Z\\nHi\\n\\n[e3] chat m2 at 2026-11-14T09:00:00Z\\nHello?\"}\nrequest 2: 2 messages\n  {\"role\":\"system\"}\n  {\"role\":\"user\",\"content\":\"[e2] github 7 at 2026-11-14T09:00:00Z\\nBuild failed\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "one-reply-per-batch",
+      "name": "Un lote produce una sola respuesta y dos peticiones al modelo",
+      "stdin": "printf 'Is the build green?' | butler ingest chat m1\nprintf 'Please answer fast' | butler ingest chat m2\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Yes, it is green.\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nbutler outbox\nmodel-requests messages 3\n",
+      "expect": {
+        "stdout_equals": "queued e1\nqueued e2\nrun s1 e1,e2: sent m1\nm1 pending \"Yes, it is green.\"\nrequest 3: not received\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "skips-finished-events",
+      "name": "No vuelve a enviar eventos ya atendidos en ejecuciones siguientes",
+      "stdin": "printf 'First' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nprintf 'Second' | butler ingest chat m2\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nmodel-requests messages 2\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: nothing to send\nqueued e2\nrun s2 e2: nothing to send\nrequest 2: 2 messages\n  {\"role\":\"system\"}\n  {\"role\":\"user\",\"content\":\"[e2] chat m2 at 2026-11-14T09:00:00Z\\nSecond\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "failed-batch-fails-every-event",
+      "name": "Si el lote llega al límite de pasos, todos sus eventos fallan",
+      "stdin": "printf 'a' | butler ingest chat m1\nprintf 'b' | butler ingest chat m2\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"x\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nBUTLER_MAX_STEPS=1 butler work || echo \"exit=$?\"\nbutler inbox\n",
+      "expect": {
+        "stdout_equals": "queued e1\nqueued e2\nrun s1 e1,e2: failed: step limit reached (1)\nexit=1\ne1 failed chat m1\ne2 failed chat m2\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

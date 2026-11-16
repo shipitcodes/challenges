@@ -1,0 +1,115 @@
+{
+  "format_version": 1,
+  "timeout_ms": 30000,
+  "tests": [
+    {
+      "key": "sends-a-message",
+      "name": "Atiende un evento, envía un mensaje y lo marca como hecho",
+      "stdin": "printf 'What do I have today?' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_1\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Dentist at 17:00.\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nbutler inbox\nbutler outbox\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: sent m1\ne1 done chat m1\nm1 pending \"Dentist at 17:00.\"\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "sends-the-event-to-the-model",
+      "name": "Envía POST a Chat Completions con el evento como mensaje user",
+      "stdin": "printf 'What do I have today?' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nmodel-requests\nmodel-requests messages 1\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: nothing to send\nrequest 1: POST /api/v1/chat/completions\n  authorization: (none)\n  content-type: application/json\n  model: \"openai/gpt-4o-mini\"\nrequest 1: 2 messages\n  {\"role\":\"system\"}\n  {\"role\":\"user\",\"content\":\"[e1] chat m1 at 2026-11-14T09:00:00Z\\nWhat do I have today?\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "uses-the-exact-system-prompt",
+      "name": "Envía el prompt de sistema exacto con la hora actual",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nBUTLER_NOW=2026-11-14T21:45:07Z butler work\nmodel-requests system 1\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: nothing to send\nrequest 1: system prompt\n  You are butler, a personal agent that works in the background while the person is away. Nobody reads your final reply: call send_message only when something deserves the person's attention.\n  Current time: 2026-11-14T21:45:07Z\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "uses-model-configuration",
+      "name": "Usa OPENROUTER_MODEL y envía OPENROUTER_API_KEY como Bearer",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nOPENROUTER_MODEL=test/model OPENROUTER_API_KEY=sk-or-v1-test butler work\nmodel-requests\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: nothing to send\nrequest 1: POST /api/v1/chat/completions\n  authorization: Bearer sk-or-v1-test\n  content-type: application/json\n  model: \"test/model\"\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "declares-send-message",
+      "name": "Declara send_message con su JSON Schema",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nmodel-requests tools send_message\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: nothing to send\nrequest 1: {\"function\":{\"description\":\"Send a message to the person. The outbox delivers it later; your final reply is never shown.\",\"name\":\"send_message\",\"parameters\":{\"properties\":{\"text\":{\"description\":\"The message for the person\",\"type\":\"string\"}},\"required\":[\"text\"],\"type\":\"object\"}},\"type\":\"function\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "final-reply-is-not-delivered",
+      "name": "La respuesta final no llega a la persona: nada que enviar",
+      "stdin": "printf 'Thanks!' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"You're welcome.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nbutler outbox\nbutler inbox\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: nothing to send\ne1 done chat m1\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "returns-tool-results",
+      "name": "Devuelve cada resultado con su tool_call_id y numera los mensajes",
+      "stdin": "printf 'Remind me of both things' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Two reminders.\",\"tool_calls\":[{\"id\":\"call_a\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Buy milk.\\\"}\"}},{\"id\":\"call_b\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Call Ana.\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nbutler outbox\nmodel-requests messages 2\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: sent m1 m2\nm1 pending \"Buy milk.\"\nm2 pending \"Call Ana.\"\nrequest 2: 5 messages\n  {\"role\":\"system\"}\n  {\"role\":\"user\",\"content\":\"[e1] chat m1 at 2026-11-14T09:00:00Z\\nRemind me of both things\"}\n  {\"role\":\"assistant\",\"content\":\"Two reminders.\",\"tool_calls\":[{\"id\":\"call_a\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Buy milk.\\\"}\"}},{\"id\":\"call_b\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Call Ana.\\\"}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"call_a\",\"content\":\"Message m1 queued\"}\n  {\"role\":\"tool\",\"tool_call_id\":\"call_b\",\"content\":\"Message m2 queued\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "processes-every-pending-event",
+      "name": "Atiende en orden todos los eventos pendientes, uno por ejecución",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nprintf 'Build failed on main' | butler ingest github 7\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Hello!\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c2\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"The main build failed.\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nbutler work\nbutler inbox\nbutler outbox\n",
+      "expect": {
+        "stdout_equals": "queued e1\nqueued e2\nrun s1 e1: sent m1\nrun s2 e2: sent m2\ne1 done chat m1\ne2 done github 7\nm1 pending \"Hello!\"\nm2 pending \"The main build failed.\"\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "answers-tool-errors",
+      "name": "Responde con error a herramientas desconocidas y argumentos inválidos",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"delete_everything\",\"arguments\":\"{}\"}},{\"id\":\"c2\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":3}\"}},{\"id\":\"c3\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\": \\\"unterminated\"}},{\"id\":\"c4\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"[]\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nmodel-requests messages 2\nbutler outbox\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: nothing to send\nrequest 2: 7 messages\n  {\"role\":\"system\"}\n  {\"role\":\"user\",\"content\":\"[e1] chat m1 at 2026-11-14T09:00:00Z\\nHi\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"delete_everything\",\"arguments\":\"{}\"}},{\"id\":\"c2\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":3}\"}},{\"id\":\"c3\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\": \\\"unterminated\"}},{\"id\":\"c4\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"[]\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"c1\",\"content\":\"error: unknown tool: delete_everything\"}\n  {\"role\":\"tool\",\"tool_call_id\":\"c2\",\"content\":\"error: invalid arguments: text must be a string\"}\n  {\"role\":\"tool\",\"tool_call_id\":\"c3\",\"content\":\"error: invalid arguments: expected a JSON object\"}\n  {\"role\":\"tool\",\"tool_call_id\":\"c4\",\"content\":\"error: invalid arguments: expected a JSON object\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "stops-at-the-step-limit",
+      "name": "Al llegar a BUTLER_MAX_STEPS marca el evento como fallido y no envía nada",
+      "stdin": "printf 'Loop forever' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"one\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c2\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"two\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c3\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"three\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nBUTLER_MAX_STEPS=2 butler work || echo \"exit=$?\"\nbutler inbox\nbutler outbox\nmodel-requests messages 3\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: failed: step limit reached (2)\nexit=1\ne1 failed chat m1\nrequest 3: not received\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "rejects-invalid-step-limit",
+      "name": "Rechaza un BUTLER_MAX_STEPS no válido con código 2 y sin peticiones",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nBUTLER_MAX_STEPS=0 butler work || echo \"exit=$?\"\nBUTLER_MAX_STEPS=two butler work || echo \"exit=$?\"\nmodel-requests\nbutler inbox\n",
+      "expect": {
+        "stdout_equals": "queued e1\nexit=2\nexit=2\nno requests\ne1 pending chat m1\n",
+        "stderr_contains": "BUTLER_MAX_STEPS must be a positive integer",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "idle-worker-does-nothing",
+      "name": "Sin eventos pendientes no hace peticiones ni imprime nada",
+      "stdin": "butler work\necho \"exit=$?\"\nbutler outbox\nmodel-requests\n",
+      "expect": {
+        "stdout_equals": "exit=0\nno requests\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

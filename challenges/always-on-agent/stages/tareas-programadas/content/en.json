@@ -1,0 +1,15 @@
+{
+  "title": "Scheduled Tasks without Bursts",
+  "summary": "Add recurring tasks with `butler schedule add`: `tick` enqueues the most recent due occurrence, advances to the next one, and never fires a burst after downtime.",
+  "testLabels": {
+    "adds-a-schedule": "Creates a scheduled task and lists it with its next occurrence",
+    "tick-enqueues-the-occurrence": "tick enqueues the due occurrence and advances to the next one",
+    "no-burst-after-downtime": "After downtime, enqueues only the most recent occurrence",
+    "interval-units": "Understands minutes, hours, and days, and lists the tasks by name",
+    "future-start-waits": "A task with a future start is not enqueued early",
+    "schedule-events-run": "The occurrence is handled like any other event",
+    "followups-before-schedules": "tick enqueues the follow-ups first and then the scheduled tasks",
+    "validates-schedule-arguments": "Refuses invalid names, times, and intervals with status 2",
+    "rejects-duplicate-names": "Refuses a repeated name with status 1 without changing the task"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "title": "El despachador de la bandeja de salida",
+  "summary": "Entrega los mensajes con `butler dispatch`: en orden, con clave de idempotencia, reintentos con espera exponencial según el reloj y un límite de envíos por hora.",
+  "testLabels": {
+    "delivers-pending-messages": "Entrega los mensajes pendientes en orden con su clave de idempotencia",
+    "retries-with-backoff": "Ante un 503 reintenta más tarde según el reloj y conserva el orden",
+    "doubles-the-wait": "Cada reintento espera el doble: 30, 60 y 120 segundos",
+    "same-key-after-a-dropped-connection": "Tras una conexión cortada reintenta con la misma clave",
+    "permanent-errors-fail-the-row": "Un 400 marca el mensaje como fallido y sigue con el siguiente",
+    "gives-up-after-max-attempts": "Tras BUTLER_MAX_ATTEMPTS fallos el mensaje queda fallido",
+    "rate-limit-is-retryable": "Un 429 se reintenta como un error temporal",
+    "paces-deliveries": "No entrega más de BUTLER_MAX_MESSAGES_PER_HOUR mensajes por hora",
+    "delivers-approval-requests": "Entrega también las solicitudes de aprobación",
+    "requires-the-service-url": "Sin BUTLER_SERVICE_URL termina con código 2 sin entregar nada",
+    "nothing-to-deliver": "Sin mensajes pendientes no imprime nada ni hace peticiones"
+  }
+}

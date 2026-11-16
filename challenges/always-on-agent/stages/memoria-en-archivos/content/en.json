@@ -1,0 +1,15 @@
+{
+  "title": "File-Based Memory",
+  "summary": "Load the person's instructions and the memory index on every run, and let the model read and write notes on demand without leaving the memory directory.",
+  "testLabels": {
+    "loads-instructions-and-index": "Loads instructions.md and index.md into the system prompt",
+    "omits-missing-or-empty-files": "Omits the sections of missing or empty files",
+    "declares-memory-tools": "Declares memory_read and memory_write with their JSON Schema",
+    "reads-memory-on-demand": "memory_read returns the file, or an error if it does not exist",
+    "writes-memory": "memory_write creates or replaces files and their folders",
+    "rejects-paths-outside-memory": "Refuses absolute paths, empty paths, and paths that leave the memory",
+    "instructions-are-read-only": "The agent cannot rewrite instructions.md",
+    "next-run-sees-new-memory": "The next run loads the updated index",
+    "memory-writes-are-immediate": "Written memory is kept even if the run fails"
+  }
+}

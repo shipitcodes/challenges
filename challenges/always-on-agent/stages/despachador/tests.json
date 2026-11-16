@@ -1,0 +1,106 @@
+{
+  "format_version": 1,
+  "timeout_ms": 30000,
+  "tests": [
+    {
+      "key": "delivers-pending-messages",
+      "name": "Entrega los mensajes pendientes en orden con su clave de idempotencia",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Good morning!\\\"}\"}},{\"id\":\"c2\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Dentist at 17:00.\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nbutler dispatch\nbutler outbox\nservice-requests\nbutler dispatch\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: sent m1 m2\ndelivered m1\ndelivered m2\nm1 delivered \"Good morning!\"\nm2 delivered \"Dentist at 17:00.\"\nrequest 1: POST /messages\n  content-type: application/json\n  idempotency-key: m1\n  body: {\"id\":\"m1\",\"text\":\"Good morning!\"}\nrequest 2: POST /messages\n  content-type: application/json\n  idempotency-key: m2\n  body: {\"id\":\"m2\",\"text\":\"Dentist at 17:00.\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "retries-with-backoff",
+      "name": "Ante un 503 reintenta más tarde según el reloj y conserva el orden",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Good morning!\\\"}\"}},{\"id\":\"c2\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Dentist at 17:00.\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nservice-reply 503 <<'JSON'\n{}\nJSON\nbutler dispatch\nbutler outbox\nBUTLER_NOW=2026-11-14T09:00:29Z butler dispatch\nBUTLER_NOW=2026-11-14T09:00:30Z butler dispatch\nbutler outbox\nservice-requests\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: sent m1 m2\nretry m1 at 2026-11-14T09:00:30Z (HTTP 503)\nm1 pending failures=1 retry=2026-11-14T09:00:30Z \"Good morning!\"\nm2 pending \"Dentist at 17:00.\"\nwaiting m1 until 2026-11-14T09:00:30Z\ndelivered m1\ndelivered m2\nm1 delivered failures=1 \"Good morning!\"\nm2 delivered \"Dentist at 17:00.\"\nrequest 1: POST /messages\n  content-type: application/json\n  idempotency-key: m1\n  body: {\"id\":\"m1\",\"text\":\"Good morning!\"}\nrequest 2: POST /messages\n  content-type: application/json\n  idempotency-key: m1\n  body: {\"id\":\"m1\",\"text\":\"Good morning!\"}\nrequest 3: POST /messages\n  content-type: application/json\n  idempotency-key: m2\n  body: {\"id\":\"m2\",\"text\":\"Dentist at 17:00.\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "doubles-the-wait",
+      "name": "Cada reintento espera el doble: 30, 60 y 120 segundos",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Good morning!\\\"}\"}},{\"id\":\"c2\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Dentist at 17:00.\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nservice-reply 500 <<'JSON'\n{}\nJSON\nservice-reply 500 <<'JSON'\n{}\nJSON\nservice-reply 500 <<'JSON'\n{}\nJSON\nBUTLER_MAX_ATTEMPTS=5 butler dispatch\nBUTLER_NOW=2026-11-14T09:00:30Z BUTLER_MAX_ATTEMPTS=5 butler dispatch\nBUTLER_NOW=2026-11-14T09:01:30Z BUTLER_MAX_ATTEMPTS=5 butler dispatch\nBUTLER_NOW=2026-11-14T09:03:30Z BUTLER_MAX_ATTEMPTS=5 butler dispatch\nbutler outbox\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: sent m1 m2\nretry m1 at 2026-11-14T09:00:30Z (HTTP 500)\nretry m1 at 2026-11-14T09:01:30Z (HTTP 500)\nretry m1 at 2026-11-14T09:03:30Z (HTTP 500)\ndelivered m1\ndelivered m2\nm1 delivered failures=3 \"Good morning!\"\nm2 delivered \"Dentist at 17:00.\"\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "same-key-after-a-dropped-connection",
+      "name": "Tras una conexión cortada reintenta con la misma clave",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Good morning!\\\"}\"}},{\"id\":\"c2\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Dentist at 17:00.\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nservice-reply drop <<'JSON'\n\nJSON\nbutler dispatch\nBUTLER_NOW=2026-11-14T09:00:30Z butler dispatch\nservice-requests\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: sent m1 m2\nretry m1 at 2026-11-14T09:00:30Z (unreachable)\ndelivered m1\ndelivered m2\nrequest 1: POST /messages\n  content-type: application/json\n  idempotency-key: m1\n  body: {\"id\":\"m1\",\"text\":\"Good morning!\"}\nrequest 2: POST /messages\n  content-type: application/json\n  idempotency-key: m1\n  body: {\"id\":\"m1\",\"text\":\"Good morning!\"}\nrequest 3: POST /messages\n  content-type: application/json\n  idempotency-key: m2\n  body: {\"id\":\"m2\",\"text\":\"Dentist at 17:00.\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "permanent-errors-fail-the-row",
+      "name": "Un 400 marca el mensaje como fallido y sigue con el siguiente",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Good morning!\\\"}\"}},{\"id\":\"c2\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Dentist at 17:00.\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nservice-reply 400 <<'JSON'\n{\"error\":\"bad\"}\nJSON\nbutler dispatch\nbutler outbox\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: sent m1 m2\nfailed m1 (HTTP 400)\ndelivered m2\nm1 failed \"Good morning!\"\nm2 delivered \"Dentist at 17:00.\"\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "gives-up-after-max-attempts",
+      "name": "Tras BUTLER_MAX_ATTEMPTS fallos el mensaje queda fallido",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Good morning!\\\"}\"}},{\"id\":\"c2\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Dentist at 17:00.\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nservice-reply 503 <<'JSON'\n{}\nJSON\nservice-reply 503 <<'JSON'\n{}\nJSON\nBUTLER_MAX_ATTEMPTS=2 butler dispatch\nBUTLER_NOW=2026-11-14T09:00:30Z BUTLER_MAX_ATTEMPTS=2 butler dispatch\nbutler outbox\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: sent m1 m2\nretry m1 at 2026-11-14T09:00:30Z (HTTP 503)\nfailed m1 (HTTP 503)\ndelivered m2\nm1 failed failures=2 \"Good morning!\"\nm2 delivered \"Dentist at 17:00.\"\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "rate-limit-is-retryable",
+      "name": "Un 429 se reintenta como un error temporal",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Good morning!\\\"}\"}},{\"id\":\"c2\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Dentist at 17:00.\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nservice-reply 429 <<'JSON'\n{}\nJSON\nbutler dispatch\nbutler outbox\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: sent m1 m2\nretry m1 at 2026-11-14T09:00:30Z (HTTP 429)\nm1 pending failures=1 retry=2026-11-14T09:00:30Z \"Good morning!\"\nm2 pending \"Dentist at 17:00.\"\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "paces-deliveries",
+      "name": "No entrega más de BUTLER_MAX_MESSAGES_PER_HOUR mensajes por hora",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"one\\\"}\"}},{\"id\":\"c2\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"two\\\"}\"}},{\"id\":\"c3\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"three\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nBUTLER_MAX_MESSAGES_PER_HOUR=2 butler dispatch\nBUTLER_NOW=2026-11-14T09:59:59Z BUTLER_MAX_MESSAGES_PER_HOUR=2 butler dispatch\nBUTLER_NOW=2026-11-14T10:00:00Z BUTLER_MAX_MESSAGES_PER_HOUR=2 butler dispatch\nbutler outbox\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: sent m1 m2 m3\ndelivered m1\ndelivered m2\npaced: 2 messages delivered in the last hour\npaced: 2 messages delivered in the last hour\ndelivered m3\nm1 delivered \"one\"\nm2 delivered \"two\"\nm3 delivered \"three\"\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "delivers-approval-requests",
+      "name": "Entrega también las solicitudes de aprobación",
+      "stdin": "printf 'Ask Ana for the invoice' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_email\",\"arguments\":\"{\\\"to\\\":\\\"ana@example.com\\\",\\\"subject\\\":\\\"Invoice\\\",\\\"body\\\":\\\"Hi Ana, could you send the invoice?\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nbutler work\nbutler dispatch\nservice-requests\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: waiting for approval a1\ndelivered m1\nrequest 1: POST /messages\n  content-type: application/json\n  idempotency-key: m1\n  body: {\"id\":\"m1\",\"text\":\"approval a1: send_email {\\\"to\\\":\\\"ana@example.com\\\",\\\"subject\\\":\\\"Invoice\\\",\\\"body\\\":\\\"Hi Ana, could you send the invoice?\\\"}\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "requires-the-service-url",
+      "name": "Sin BUTLER_SERVICE_URL termina con código 2 sin entregar nada",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Good morning!\\\"}\"}},{\"id\":\"c2\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Dentist at 17:00.\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\n(unset BUTLER_SERVICE_URL; butler dispatch) || echo \"exit=$?\"\nBUTLER_MAX_MESSAGES_PER_HOUR=0 butler dispatch || echo \"exit=$?\"\nbutler outbox\nservice-requests\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: sent m1 m2\nexit=2\nexit=2\nm1 pending \"Good morning!\"\nm2 pending \"Dentist at 17:00.\"\nno requests\n",
+        "stderr_contains": "BUTLER_SERVICE_URL is not set",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "nothing-to-deliver",
+      "name": "Sin mensajes pendientes no imprime nada ni hace peticiones",
+      "stdin": "butler dispatch\necho \"exit=$?\"\nservice-requests\n",
+      "expect": {
+        "stdout_equals": "exit=0\nno requests\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

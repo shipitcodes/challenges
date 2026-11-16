@@ -1,0 +1,6 @@
+{
+  "mkdir": {
+    "python": "https://docs.python.org/3/library/os.html#os.makedirs",
+    "ts": "https://nodejs.org/api/fs.html#fsmkdirsyncpath-options"
+  }
+}

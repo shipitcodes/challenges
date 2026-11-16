@@ -1,0 +1,15 @@
+{
+  "title": "Tareas programadas sin ráfagas",
+  "summary": "Agrega tareas recurrentes con `butler schedule add`: `tick` encola la ocurrencia vencida más reciente, avanza a la siguiente y nunca dispara una ráfaga después de un apagón.",
+  "testLabels": {
+    "adds-a-schedule": "Crea una tarea programada y la lista con su próxima ocurrencia",
+    "tick-enqueues-the-occurrence": "tick encola la ocurrencia vencida y avanza a la siguiente",
+    "no-burst-after-downtime": "Tras un apagón encola solo la ocurrencia más reciente",
+    "interval-units": "Entiende minutos, horas y días y lista las tareas por nombre",
+    "future-start-waits": "Una tarea con inicio futuro no se encola antes de tiempo",
+    "schedule-events-run": "La ocurrencia se atiende como un evento más",
+    "followups-before-schedules": "tick encola primero los seguimientos y después las tareas programadas",
+    "validates-schedule-arguments": "Rechaza nombres, horas e intervalos no válidos con código 2",
+    "rejects-duplicate-names": "Rechaza un nombre repetido con código 1 sin cambiar la tarea"
+  }
+}

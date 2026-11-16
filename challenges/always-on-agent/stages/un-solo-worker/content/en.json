@@ -1,0 +1,11 @@
+{
+  "title": "One Worker per Inbox",
+  "summary": "Protect the inbox with a lock file: a second worker exits without doing anything, and events that arrive mid-run wait for the next run.",
+  "testLabels": {
+    "second-worker-exits-busy": "A second worker exits with status 0 without handling anything",
+    "takes-events-that-arrive-mid-run": "An event that arrives mid-run waits for the next run",
+    "ingest-while-busy": "Recording events works while a worker is handling others",
+    "releases-the-lock-at-exit": "Releases the lock on exit, including after a failure",
+    "busy-worker-keeps-events-pending": "While another worker is working, new events stay pending"
+  }
+}

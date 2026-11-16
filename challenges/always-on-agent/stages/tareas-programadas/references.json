@@ -1,0 +1,6 @@
+{
+  "utc-time": {
+    "python": "https://docs.python.org/3/library/calendar.html#calendar.timegm",
+    "ts": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/UTC"
+  }
+}

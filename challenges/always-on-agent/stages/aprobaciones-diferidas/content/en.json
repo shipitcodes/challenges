@@ -1,0 +1,16 @@
+{
+  "title": "Deferred Approvals",
+  "summary": "With `ask`, the run ends with the session saved in the middle of the call and a request in the outbox; `butler approve` enqueues the decision and the next run resumes the session.",
+  "testLabels": {
+    "defers-by-default": "Without a policy, send_email leaves the run waiting for approval",
+    "approve-allows-and-resumes": "On approval, resumes the session, runs the call, and continues",
+    "deny-returns-an-error": "On denial, the model gets an error and the session continues",
+    "one-decision-per-approval": "The decision is recorded once: repeating it is a duplicate",
+    "rejects-unknown-approvals": "Refuses unknown approvals (status 1) and invalid decisions (status 2)",
+    "later-calls-wait-for-the-decision": "Earlier calls run and later calls wait for the decision",
+    "waiting-thread-holds-events": "While it waits, the events of its thread stay pending",
+    "ask-applies-to-any-tool": "ask works with any tool",
+    "failed-approval-run-closes-the-session": "If the approval's run fails, the session closes and the thread starts another",
+    "reserves-internal-sources": "ingest refuses the reserved sources timer, schedule, and approval"
+  }
+}

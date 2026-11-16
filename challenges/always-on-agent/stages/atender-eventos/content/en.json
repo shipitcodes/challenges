@@ -1,0 +1,18 @@
+{
+  "title": "One Run per Event",
+  "summary": "Wake the agent up with `butler work`: handle each pending event in a short run against Chat Completions, let the model use `send_message`, and store in the outbox only what a finished run decided.",
+  "testLabels": {
+    "sends-a-message": "Handles an event, sends a message, and marks the event as done",
+    "sends-the-event-to-the-model": "Sends a POST to Chat Completions with the event as the user message",
+    "uses-the-exact-system-prompt": "Sends the exact system prompt with the current time",
+    "uses-model-configuration": "Uses OPENROUTER_MODEL and sends OPENROUTER_API_KEY as a Bearer token",
+    "declares-send-message": "Declares send_message with its JSON Schema",
+    "final-reply-is-not-delivered": "The final answer does not reach the person: nothing to send",
+    "returns-tool-results": "Returns each result with its tool_call_id and numbers the messages",
+    "processes-every-pending-event": "Handles every pending event in order, one per run",
+    "answers-tool-errors": "Answers unknown tools and invalid arguments with an error",
+    "stops-at-the-step-limit": "On reaching BUTLER_MAX_STEPS, marks the event as failed and sends nothing",
+    "rejects-invalid-step-limit": "Refuses an invalid BUTLER_MAX_STEPS with status 2 and no requests",
+    "idle-worker-does-nothing": "With no pending events, makes no requests and prints nothing"
+  }
+}

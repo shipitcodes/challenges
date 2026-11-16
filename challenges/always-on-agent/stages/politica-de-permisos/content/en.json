@@ -1,0 +1,13 @@
+{
+  "title": "A Permission Policy",
+  "summary": "Add `send_email` and use `policy.json` to decide whether each tool is allowed or blocked; a block returns an error so the model looks for a safer route.",
+  "testLabels": {
+    "declares-every-tool": "Declares all five tools, including send_email with its JSON Schema",
+    "allowed-email-is-sent": "With allow, send_email sends a POST to the service and returns the result",
+    "blocked-call-returns-an-error": "With block, it returns an error and the model can take another route",
+    "policy-covers-every-tool": "The policy applies to any tool",
+    "email-service-errors": "Tells the model about an HTTP 503 or an unreachable service",
+    "validates-before-the-policy": "Validates the arguments before applying the policy",
+    "invalid-policy-stops-the-worker": "An invalid policy.json stops the worker with status 1 and no requests"
+  }
+}

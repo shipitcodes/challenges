@@ -1,0 +1,78 @@
+{
+  "format_version": 1,
+  "timeout_ms": 30000,
+  "tests": [
+    {
+      "key": "declares-set-followup",
+      "name": "Declara set_followup con su JSON Schema",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nmodel-requests tools set_followup\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: nothing to send\nrequest 1: {\"function\":{\"description\":\"Wake up later to check on something. The scheduler turns the follow-up into an event at that time.\",\"name\":\"set_followup\",\"parameters\":{\"properties\":{\"at\":{\"description\":\"When to wake up, as an ISO 8601 UTC time like 2026-11-14T10:00:00Z\",\"type\":\"string\"},\"note\":{\"description\":\"What to check when the follow-up fires\",\"type\":\"string\"}},\"required\":[\"at\",\"note\"],\"type\":\"object\"}},\"type\":\"function\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "sets-a-followup",
+      "name": "Guarda el seguimiento al terminar la ejecución y lo lista",
+      "stdin": "printf 'Ana: I will send the invoice soon.' | butler ingest email e-81\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"set_followup\",\"arguments\":\"{\\\"at\\\":\\\"2026-11-14T10:00:00Z\\\",\\\"note\\\":\\\"Check whether Ana replied about the invoice\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nbutler timers\nmodel-requests messages 2\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: nothing to send\nf1 pending 2026-11-14T10:00:00Z \"Check whether Ana replied about the invoice\"\nrequest 2: 4 messages\n  {\"role\":\"system\"}\n  {\"role\":\"user\",\"content\":\"[e1] email e-81 at 2026-11-14T09:00:00Z\\nAna: I will send the invoice soon.\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"set_followup\",\"arguments\":\"{\\\"at\\\":\\\"2026-11-14T10:00:00Z\\\",\\\"note\\\":\\\"Check whether Ana replied about the invoice\\\"}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"c1\",\"content\":\"Follow-up f1 set for 2026-11-14T10:00:00Z\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "tick-enqueues-due-followups",
+      "name": "tick encola los seguimientos vencidos sin llamar al modelo",
+      "stdin": "printf 'Ana: soon.' | butler ingest email e-81\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"set_followup\",\"arguments\":\"{\\\"at\\\":\\\"2026-11-14T10:00:00Z\\\",\\\"note\\\":\\\"Check whether Ana replied about the invoice\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nBUTLER_NOW=2026-11-14T09:59:59Z butler tick\nBUTLER_NOW=2026-11-14T10:00:00Z butler tick\nBUTLER_NOW=2026-11-14T10:05:00Z butler tick\nbutler timers\nbutler inbox\nmodel-requests messages 3\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: nothing to send\nqueued e2 timer f1\nf1 done 2026-11-14T10:00:00Z \"Check whether Ana replied about the invoice\"\ne1 done email e-81\ne2 pending timer f1\nrequest 3: not received\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "followup-runs-like-any-event",
+      "name": "El evento del seguimiento se atiende en una ejecución nueva",
+      "stdin": "printf 'Ana: soon.' | butler ingest email e-81\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"set_followup\",\"arguments\":\"{\\\"at\\\":\\\"2026-11-14T10:00:00Z\\\",\\\"note\\\":\\\"Check whether Ana replied about the invoice\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nBUTLER_NOW=2026-11-14T10:00:00Z butler tick\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c2\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Ana has not replied yet.\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nBUTLER_NOW=2026-11-14T10:00:05Z butler work\nmodel-requests messages 3\nbutler outbox\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: nothing to send\nqueued e2 timer f1\nrun s2 e2: sent m1\nrequest 3: 2 messages\n  {\"role\":\"system\"}\n  {\"role\":\"user\",\"content\":\"[e2] timer f1 at 2026-11-14T10:00:00Z\\nCheck whether Ana replied about the invoice\"}\nm1 pending \"Ana has not replied yet.\"\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "rejects-past-or-invalid-times",
+      "name": "Responde con error a horas pasadas, actuales o mal escritas",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"set_followup\",\"arguments\":\"{\\\"at\\\":\\\"2026-11-14T09:00:00Z\\\",\\\"note\\\":\\\"now\\\"}\"}},{\"id\":\"c2\",\"type\":\"function\",\"function\":{\"name\":\"set_followup\",\"arguments\":\"{\\\"at\\\":\\\"2026-11-14T08:00:00Z\\\",\\\"note\\\":\\\"past\\\"}\"}},{\"id\":\"c3\",\"type\":\"function\",\"function\":{\"name\":\"set_followup\",\"arguments\":\"{\\\"at\\\":\\\"tomorrow\\\",\\\"note\\\":\\\"words\\\"}\"}},{\"id\":\"c4\",\"type\":\"function\",\"function\":{\"name\":\"set_followup\",\"arguments\":\"{\\\"at\\\":\\\"2026-11-14T10:00:00Z\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nmodel-requests messages 2\nbutler timers\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: nothing to send\nrequest 2: 7 messages\n  {\"role\":\"system\"}\n  {\"role\":\"user\",\"content\":\"[e1] chat m1 at 2026-11-14T09:00:00Z\\nHi\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"set_followup\",\"arguments\":\"{\\\"at\\\":\\\"2026-11-14T09:00:00Z\\\",\\\"note\\\":\\\"now\\\"}\"}},{\"id\":\"c2\",\"type\":\"function\",\"function\":{\"name\":\"set_followup\",\"arguments\":\"{\\\"at\\\":\\\"2026-11-14T08:00:00Z\\\",\\\"note\\\":\\\"past\\\"}\"}},{\"id\":\"c3\",\"type\":\"function\",\"function\":{\"name\":\"set_followup\",\"arguments\":\"{\\\"at\\\":\\\"tomorrow\\\",\\\"note\\\":\\\"words\\\"}\"}},{\"id\":\"c4\",\"type\":\"function\",\"function\":{\"name\":\"set_followup\",\"arguments\":\"{\\\"at\\\":\\\"2026-11-14T10:00:00Z\\\"}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"c1\",\"content\":\"error: at must be in the future\"}\n  {\"role\":\"tool\",\"tool_call_id\":\"c2\",\"content\":\"error: at must be in the future\"}\n  {\"role\":\"tool\",\"tool_call_id\":\"c3\",\"content\":\"error: invalid arguments: at must be an ISO 8601 UTC time\"}\n  {\"role\":\"tool\",\"tool_call_id\":\"c4\",\"content\":\"error: invalid arguments: note must be a string\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "due-followups-in-time-order",
+      "name": "Encola los vencidos por hora y los atiende en un solo lote",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"set_followup\",\"arguments\":\"{\\\"at\\\":\\\"2026-11-14T11:00:00Z\\\",\\\"note\\\":\\\"later\\\"}\"}},{\"id\":\"c2\",\"type\":\"function\",\"function\":{\"name\":\"set_followup\",\"arguments\":\"{\\\"at\\\":\\\"2026-11-14T10:30:00Z\\\",\\\"note\\\":\\\"sooner\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nbutler timers\nBUTLER_NOW=2026-11-14T12:00:00Z butler tick\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nBUTLER_NOW=2026-11-14T12:00:00Z butler work\nmodel-requests messages 3\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: nothing to send\nf1 pending 2026-11-14T11:00:00Z \"later\"\nf2 pending 2026-11-14T10:30:00Z \"sooner\"\nqueued e2 timer f2\nqueued e3 timer f1\nrun s2 e2,e3: nothing to send\nrequest 3: 2 messages\n  {\"role\":\"system\"}\n  {\"role\":\"user\",\"content\":\"[e2] timer f2 at 2026-11-14T12:00:00Z\\nsooner\\n\\n[e3] timer f1 at 2026-11-14T12:00:00Z\\nlater\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "followups-commit-with-the-run",
+      "name": "Un seguimiento de una ejecución fallida no se guarda",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"set_followup\",\"arguments\":\"{\\\"at\\\":\\\"2026-11-14T10:00:00Z\\\",\\\"note\\\":\\\"Check whether Ana replied about the invoice\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nBUTLER_MAX_STEPS=1 butler work || echo \"exit=$?\"\nbutler timers\necho \"end\"\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: failed: step limit reached (1)\nexit=1\nend\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "tick-with-nothing-due",
+      "name": "tick sin nada vencido no imprime nada",
+      "stdin": "butler tick\necho \"exit=$?\"\nbutler timers\n",
+      "expect": {
+        "stdout_equals": "exit=0\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

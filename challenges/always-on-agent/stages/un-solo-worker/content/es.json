@@ -1,0 +1,11 @@
+{
+  "title": "Un solo worker por bandeja",
+  "summary": "Protege la bandeja con un candado de archivo: un segundo worker sale sin hacer nada y los eventos que llegan a mitad de una ejecución esperan a la siguiente.",
+  "testLabels": {
+    "second-worker-exits-busy": "Un segundo worker sale con código 0 sin atender nada",
+    "takes-events-that-arrive-mid-run": "Un evento que llega a mitad de una ejecución espera a la siguiente",
+    "ingest-while-busy": "Registrar eventos funciona mientras un worker atiende otros",
+    "releases-the-lock-at-exit": "Libera el candado al terminar, también tras un fallo",
+    "busy-worker-keeps-events-pending": "Mientras otro worker trabaja, los eventos nuevos quedan pendientes"
+  }
+}

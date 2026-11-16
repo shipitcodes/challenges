@@ -1,0 +1,13 @@
+{
+  "title": "Política de permisos",
+  "summary": "Agrega `send_email` y decide con `policy.json` si cada herramienta se permite o se bloquea; un bloqueo devuelve un error para que el modelo busque una ruta más segura.",
+  "testLabels": {
+    "declares-every-tool": "Declara las cinco herramientas, con el JSON Schema de send_email",
+    "allowed-email-is-sent": "Con allow, send_email hace POST al servicio y devuelve el resultado",
+    "blocked-call-returns-an-error": "Con block devuelve un error y el modelo puede tomar otra ruta",
+    "policy-covers-every-tool": "La política se aplica a cualquier herramienta",
+    "email-service-errors": "Informa al modelo de un HTTP 503 o de un servicio inalcanzable",
+    "validates-before-the-policy": "Valida los argumentos antes de aplicar la política",
+    "invalid-policy-stops-the-worker": "Un policy.json no válido detiene el worker con código 1 sin peticiones"
+  }
+}

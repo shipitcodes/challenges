@@ -1,0 +1,13 @@
+{
+  "title": "What You Already Told the Person",
+  "summary": "Load the latest messages sent into the system prompt so the agent does not repeat what the person already knows.",
+  "testLabels": {
+    "lists-messages-already-sent": "Loads the messages already sent into the system prompt",
+    "keeps-only-the-last-n": "With BUTLER_RECENT_MESSAGES=2, shows only the two most recent",
+    "default-is-five": "By default, shows the five most recent messages",
+    "zero-disables-the-section": "With BUTLER_RECENT_MESSAGES=0, there is no section",
+    "comes-after-memory": "The section comes after the memory and escapes the text as JSON",
+    "built-once-per-run": "The prompt is built once per run: it does not change between the run's requests",
+    "rejects-invalid-recent-count": "Refuses an invalid BUTLER_RECENT_MESSAGES with status 2"
+  }
+}

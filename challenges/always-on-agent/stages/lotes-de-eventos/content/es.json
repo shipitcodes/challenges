@@ -1,0 +1,12 @@
+{
+  "title": "Lotes: varios mensajes, una respuesta",
+  "summary": "Junta los eventos pendientes de un mismo origen en una sola ejecución para que varios mensajes rápidos produzcan una sola respuesta.",
+  "testLabels": {
+    "batches-pending-messages": "Junta los mensajes pendientes de un origen en una sola ejecución",
+    "renders-every-event": "Muestra cada evento con su id, origen, hora de llegada y cuerpo",
+    "separates-sources": "Atiende cada origen en su propia ejecución, empezando por el evento más antiguo",
+    "one-reply-per-batch": "Un lote produce una sola respuesta y dos peticiones al modelo",
+    "skips-finished-events": "No vuelve a enviar eventos ya atendidos en ejecuciones siguientes",
+    "failed-batch-fails-every-event": "Si el lote llega al límite de pasos, todos sus eventos fallan"
+  }
+}

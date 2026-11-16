@@ -1,0 +1,102 @@
+{
+  "format_version": 1,
+  "timeout_ms": 30000,
+  "tests": [
+    {
+      "key": "recovers-after-kill",
+      "name": "Tras un kill -9 el siguiente worker recupera el evento y lo atiende",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nmodel-reply --hold <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"never delivered\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work > w1.out 2> w1.err &\npid=$!\nmodel-wait 1\nkill -9 $pid\nwait $pid || true\nbutler inbox\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Hello again!\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nbutler inbox\nbutler outbox\n",
+      "expect": {
+        "stdout_equals": "queued e1\ne1 running chat m1\nrecover e1: pending (failures=1)\nrun s2 e1: sent m1\ne1 done chat m1 failures=1\nm1 pending \"Hello again!\"\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "crashed-run-commits-nothing",
+      "name": "Una ejecución interrumpida no deja mensajes ni duplica al reintentar",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Hello!\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply --hold <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work > w1.out 2> w1.err &\npid=$!\nmodel-wait 2\nkill -9 $pid\nwait $pid || true\nbutler outbox\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Hello!\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nbutler outbox\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrecover e1: pending (failures=1)\nrun s2 e1: sent m1\nm1 pending \"Hello!\"\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "gives-up-after-max-attempts",
+      "name": "Con BUTLER_MAX_ATTEMPTS=1 una caída marca el evento como fallido",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nmodel-reply --hold <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work > w1.out 2> w1.err &\npid=$!\nmodel-wait 1\nkill -9 $pid\nwait $pid || true\nBUTLER_MAX_ATTEMPTS=1 butler work\nbutler inbox\nmodel-requests messages 2\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrecover e1: failed (failures=1)\ne1 failed chat m1 failures=1\nrequest 2: not received\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "model-error-returns-event",
+      "name": "Un HTTP 503 devuelve el evento a pendiente, cuenta el fallo y termina con 1",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nmodel-reply 503 <<'JSON'\n{\"error\":{\"code\":503,\"message\":\"Service unavailable\"}}\nJSON\nbutler work || echo \"exit=$?\"\nbutler inbox\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Back online.\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nbutler inbox\n",
+      "expect": {
+        "stdout_equals": "queued e1\nexit=1\ne1 pending chat m1 failures=1\nrun s2 e1: sent m1\ne1 done chat m1 failures=1\n",
+        "stderr_contains": "HTTP 503",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "model-error-stops-the-worker",
+      "name": "Tras un error del modelo no atiende los demás lotes",
+      "stdin": "printf 'a' | butler ingest chat m1\nprintf 'b' | butler ingest github 2\nmodel-reply 429 <<'JSON'\n{\"error\":{\"code\":429,\"message\":\"Rate limited\"}}\nJSON\nbutler work || echo \"exit=$?\"\nbutler inbox\nmodel-requests messages 2\n",
+      "expect": {
+        "stdout_equals": "queued e1\nqueued e2\nexit=1\ne1 pending chat m1 failures=1\ne2 pending github 2\nrequest 2: not received\n",
+        "stderr_contains": "HTTP 429",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "fails-after-repeated-errors",
+      "name": "Tras BUTLER_MAX_ATTEMPTS errores el evento queda fallido",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nmodel-reply 502 <<'JSON'\n{}\nJSON\nmodel-reply 502 <<'JSON'\n{}\nJSON\nBUTLER_MAX_ATTEMPTS=2 butler work || echo \"exit=$?\"\nBUTLER_MAX_ATTEMPTS=2 butler work || echo \"exit=$?\"\nBUTLER_MAX_ATTEMPTS=2 butler work\nbutler inbox\nmodel-requests messages 3\n",
+      "expect": {
+        "stdout_equals": "queued e1\nexit=1\nexit=1\ne1 failed chat m1 failures=2\nrequest 3: not received\n",
+        "stderr_contains": "HTTP 502",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "cannot-reach-the-model",
+      "name": "Una conexión cerrada sin respuesta cuenta como fallo",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nmodel-reply drop <<'JSON'\n\nJSON\nbutler work || echo \"exit=$?\"\nbutler inbox\n",
+      "expect": {
+        "stdout_equals": "queued e1\nexit=1\ne1 pending chat m1 failures=1\n",
+        "stderr_contains": "cannot reach the model API",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "invalid-response-counts",
+      "name": "Una respuesta 200 sin choices cuenta como fallo",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"object\":\"chat.completion\"}\nJSON\nbutler work || echo \"exit=$?\"\nbutler inbox\n",
+      "expect": {
+        "stdout_equals": "queued e1\nexit=1\ne1 pending chat m1 failures=1\n",
+        "stderr_contains": "invalid response",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "rejects-invalid-max-attempts",
+      "name": "Rechaza un BUTLER_MAX_ATTEMPTS no válido con código 2",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nBUTLER_MAX_ATTEMPTS=-1 butler work || echo \"exit=$?\"\nmodel-requests\n",
+      "expect": {
+        "stdout_equals": "queued e1\nexit=2\nno requests\n",
+        "stderr_contains": "BUTLER_MAX_ATTEMPTS must be a positive integer",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "step-limit-is-not-retried",
+      "name": "El límite de pasos falla el evento sin contarlo como caída",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"x\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nBUTLER_MAX_STEPS=1 butler work || echo \"exit=$?\"\nbutler work\nbutler inbox\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: failed: step limit reached (1)\nexit=1\ne1 failed chat m1\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

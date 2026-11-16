@@ -1,0 +1,89 @@
+{
+  "format_version": 1,
+  "timeout_ms": 30000,
+  "tests": [
+    {
+      "key": "adds-a-schedule",
+      "name": "Crea una tarea programada y la lista con su próxima ocurrencia",
+      "stdin": "printf 'Prepare the daily digest' | butler schedule add digest 2026-11-14T09:00:00Z 1d\nbutler timers\n",
+      "expect": {
+        "stdout_equals": "schedule digest next 2026-11-14T09:00:00Z\nschedule digest every 1d next 2026-11-14T09:00:00Z \"Prepare the daily digest\"\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "tick-enqueues-the-occurrence",
+      "name": "tick encola la ocurrencia vencida y avanza a la siguiente",
+      "stdin": "printf 'Prepare the daily digest' | butler schedule add digest 2026-11-14T09:00:00Z 1d\nBUTLER_NOW=2026-11-14T08:59:00Z butler tick\nbutler tick\nbutler tick\nbutler timers\nbutler inbox\n",
+      "expect": {
+        "stdout_equals": "schedule digest next 2026-11-14T09:00:00Z\nqueued e1 schedule digest@2026-11-14T09:00:00Z\nschedule digest every 1d next 2026-11-15T09:00:00Z \"Prepare the daily digest\"\ne1 pending schedule digest@2026-11-14T09:00:00Z\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "no-burst-after-downtime",
+      "name": "Tras un apagón encola solo la ocurrencia más reciente",
+      "stdin": "printf 'Check the build' | butler schedule add build 2026-11-14T09:00:00Z 1h\nBUTLER_NOW=2026-11-14T13:30:00Z butler tick\nbutler timers\nBUTLER_NOW=2026-11-14T13:59:59Z butler tick\nBUTLER_NOW=2026-11-14T14:00:00Z butler tick\nbutler inbox\n",
+      "expect": {
+        "stdout_equals": "schedule build next 2026-11-14T09:00:00Z\nqueued e1 schedule build@2026-11-14T13:00:00Z\nschedule build every 1h next 2026-11-14T14:00:00Z \"Check the build\"\nqueued e2 schedule build@2026-11-14T14:00:00Z\ne1 pending schedule build@2026-11-14T13:00:00Z\ne2 pending schedule build@2026-11-14T14:00:00Z\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "interval-units",
+      "name": "Entiende minutos, horas y días y lista las tareas por nombre",
+      "stdin": "printf 'stretch' | butler schedule add stretch 2026-11-14T09:00:00Z 90m\nprintf 'backup' | butler schedule add backup 2026-11-14T09:00:00Z 2h\nprintf 'weekly review' | butler schedule add weekly 2026-11-14T09:00:00Z 7d\nBUTLER_NOW=2026-11-14T12:15:00Z butler tick\nbutler timers\n",
+      "expect": {
+        "stdout_equals": "schedule stretch next 2026-11-14T09:00:00Z\nschedule backup next 2026-11-14T09:00:00Z\nschedule weekly next 2026-11-14T09:00:00Z\nqueued e1 schedule backup@2026-11-14T11:00:00Z\nqueued e2 schedule stretch@2026-11-14T12:00:00Z\nqueued e3 schedule weekly@2026-11-14T09:00:00Z\nschedule backup every 2h next 2026-11-14T13:00:00Z \"backup\"\nschedule stretch every 90m next 2026-11-14T13:30:00Z \"stretch\"\nschedule weekly every 7d next 2026-11-21T09:00:00Z \"weekly review\"\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "future-start-waits",
+      "name": "Una tarea con inicio futuro no se encola antes de tiempo",
+      "stdin": "printf 'Hello' | butler schedule add hello 2026-11-15T08:00:00Z 1d\nbutler tick\nBUTLER_NOW=2026-11-15T08:00:00Z butler tick\nbutler timers\n",
+      "expect": {
+        "stdout_equals": "schedule hello next 2026-11-15T08:00:00Z\nqueued e1 schedule hello@2026-11-15T08:00:00Z\nschedule hello every 1d next 2026-11-16T08:00:00Z \"Hello\"\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "schedule-events-run",
+      "name": "La ocurrencia se atiende como un evento más",
+      "stdin": "printf 'Prepare the daily digest' | butler schedule add digest 2026-11-14T09:00:00Z 1d\nbutler tick\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Digest: nothing urgent today.\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nmodel-requests messages 1\nbutler outbox\n",
+      "expect": {
+        "stdout_equals": "schedule digest next 2026-11-14T09:00:00Z\nqueued e1 schedule digest@2026-11-14T09:00:00Z\nrun s1 e1: sent m1\nrequest 1: 2 messages\n  {\"role\":\"system\"}\n  {\"role\":\"user\",\"content\":\"[e1] schedule digest@2026-11-14T09:00:00Z at 2026-11-14T09:00:00Z\\nPrepare the daily digest\"}\nm1 pending \"Digest: nothing urgent today.\"\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "followups-before-schedules",
+      "name": "tick encola primero los seguimientos y después las tareas programadas",
+      "stdin": "printf 'Prepare the daily digest' | butler schedule add digest 2026-11-14T09:00:00Z 1d\nprintf 'Hi' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"set_followup\",\"arguments\":\"{\\\"at\\\":\\\"2026-11-14T09:30:00Z\\\",\\\"note\\\":\\\"Ping Ana\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nBUTLER_NOW=2026-11-14T09:30:00Z butler tick\nbutler inbox\n",
+      "expect": {
+        "stdout_equals": "schedule digest next 2026-11-14T09:00:00Z\nqueued e1\nrun s1 e1: nothing to send\nqueued e2 timer f1\nqueued e3 schedule digest@2026-11-14T09:00:00Z\ne1 done chat m1\ne2 pending timer f1\ne3 pending schedule digest@2026-11-14T09:00:00Z\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "validates-schedule-arguments",
+      "name": "Rechaza nombres, horas e intervalos no válidos con código 2",
+      "stdin": "printf 'x' | butler schedule add 'daily digest' 2026-11-14T09:00:00Z 1d || echo \"exit=$?\"\nprintf 'x' | butler schedule add digest 2026-11-14 1d || echo \"exit=$?\"\nprintf 'x' | butler schedule add digest 2026-11-14T09:00:00Z 0h || echo \"exit=$?\"\nprintf 'x' | butler schedule add digest 2026-11-14T09:00:00Z 5w || echo \"exit=$?\"\nprintf 'x' | butler schedule add digest 2026-11-14T09:00:00Z || echo \"exit=$?\"\nbutler schedule list || echo \"exit=$?\"\nbutler timers\necho \"end\"\n",
+      "expect": {
+        "stdout_equals": "exit=2\nexit=2\nexit=2\nexit=2\nexit=2\nexit=2\nend\n",
+        "stderr_contains": "invalid interval",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "rejects-duplicate-names",
+      "name": "Rechaza un nombre repetido con código 1 sin cambiar la tarea",
+      "stdin": "printf 'Prepare the daily digest' | butler schedule add digest 2026-11-14T09:00:00Z 1d\nprintf 'Other text' | butler schedule add digest 2026-11-14T10:00:00Z 1h || echo \"exit=$?\"\nbutler timers\n",
+      "expect": {
+        "stdout_equals": "schedule digest next 2026-11-14T09:00:00Z\nexit=1\nschedule digest every 1d next 2026-11-14T09:00:00Z \"Prepare the daily digest\"\n",
+        "stderr_contains": "already exists",
+        "exit_code": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "format_version": 1,
+  "timeout_ms": 30000,
+  "tests": [
+    {
+      "key": "records-the-thread",
+      "name": "--thread guarda el hilo del evento y lo muestra en la bandeja",
+      "stdin": "printf 'Hi' | butler ingest chat m1 --thread invoice\nprintf 'Bye' | butler ingest chat m2\nbutler inbox\n",
+      "expect": {
+        "stdout_equals": "queued e1\nqueued e2\ne1 pending chat m1 thread=invoice\ne2 pending chat m2\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "resumes-the-thread-session",
+      "name": "Un evento del mismo hilo retoma la transcripción de su sesión",
+      "stdin": "printf 'Did Ana send the invoice?' | butler ingest chat m1 --thread invoice\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Not yet.\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nprintf 'Tell me when she does.' | butler ingest chat m2 --thread invoice\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nBUTLER_NOW=2026-11-14T09:30:00Z butler work\nmodel-requests messages 3\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: sent m1\nqueued e2\nrun s1 e2: nothing to send\nrequest 3: 6 messages\n  {\"role\":\"system\"}\n  {\"role\":\"user\",\"content\":\"[e1] chat m1 at 2026-11-14T09:00:00Z\\nDid Ana send the invoice?\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Not yet.\\\"}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"c1\",\"content\":\"Message m1 queued\"}\n  {\"role\":\"assistant\",\"content\":\"Done.\"}\n  {\"role\":\"user\",\"content\":\"[e2] chat m2 at 2026-11-14T09:00:00Z\\nTell me when she does.\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "threads-batch-separately",
+      "name": "Cada hilo forma su propio lote, separado de los eventos sin hilo",
+      "stdin": "printf 'a' | butler ingest chat m1 --thread alpha\nprintf 'b' | butler ingest chat m2 --thread beta\nprintf 'c' | butler ingest chat m3\nprintf 'd' | butler ingest chat m4 --thread alpha\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nmodel-requests messages 1\n",
+      "expect": {
+        "stdout_equals": "queued e1\nqueued e2\nqueued e3\nqueued e4\nrun s1 e1,e4: nothing to send\nrun s2 e2: nothing to send\nrun s3 e3: nothing to send\nrequest 1: 2 messages\n  {\"role\":\"system\"}\n  {\"role\":\"user\",\"content\":\"[e1] chat m1 at 2026-11-14T09:00:00Z\\na\\n\\n[e4] chat m4 at 2026-11-14T09:00:00Z\\nd\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "events-without-thread-start-fresh",
+      "name": "Los eventos sin hilo siempre empiezan una sesión nueva",
+      "stdin": "printf 'a' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nprintf 'b' | butler ingest chat m2\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nmodel-requests messages 2\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: nothing to send\nqueued e2\nrun s2 e2: nothing to send\nrequest 2: 2 messages\n  {\"role\":\"system\"}\n  {\"role\":\"user\",\"content\":\"[e2] chat m2 at 2026-11-14T09:00:00Z\\nb\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "budget-starts-a-new-session",
+      "name": "Al llegar a BUTLER_MAX_SESSION_MESSAGES el hilo empieza otra sesión",
+      "stdin": "printf 'a' | butler ingest chat m1 --thread t\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"x\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nBUTLER_MAX_SESSION_MESSAGES=4 butler work\nprintf 'b' | butler ingest chat m2 --thread t\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nBUTLER_MAX_SESSION_MESSAGES=4 butler work\nprintf 'c' | butler ingest chat m3 --thread t\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nBUTLER_MAX_SESSION_MESSAGES=4 butler work\nmodel-requests messages 3\nmodel-requests messages 4\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: sent m1\nqueued e2\nrun s2 e2: nothing to send\nqueued e3\nrun s2 e3: nothing to send\nrequest 3: 2 messages\n  {\"role\":\"system\"}\n  {\"role\":\"user\",\"content\":\"[e2] chat m2 at 2026-11-14T09:00:00Z\\nb\"}\nrequest 4: 4 messages\n  {\"role\":\"system\"}\n  {\"role\":\"user\",\"content\":\"[e2] chat m2 at 2026-11-14T09:00:00Z\\nb\"}\n  {\"role\":\"assistant\",\"content\":\"Done.\"}\n  {\"role\":\"user\",\"content\":\"[e3] chat m3 at 2026-11-14T09:00:00Z\\nc\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "failed-run-keeps-the-transcript",
+      "name": "Una ejecución fallida no cambia la transcripción guardada",
+      "stdin": "printf 'a' | butler ingest chat m1 --thread t\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nprintf 'b' | butler ingest chat m2 --thread t\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"x\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nBUTLER_MAX_STEPS=1 butler work || echo \"exit=$?\"\nprintf 'c' | butler ingest chat m3 --thread t\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nmodel-requests messages 3\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: nothing to send\nqueued e2\nrun s1 e2: failed: step limit reached (1)\nexit=1\nqueued e3\nrun s1 e3: nothing to send\nrequest 3: 4 messages\n  {\"role\":\"system\"}\n  {\"role\":\"user\",\"content\":\"[e1] chat m1 at 2026-11-14T09:00:00Z\\na\"}\n  {\"role\":\"assistant\",\"content\":\"Done.\"}\n  {\"role\":\"user\",\"content\":\"[e3] chat m3 at 2026-11-14T09:00:00Z\\nc\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "rebuilds-the-system-prompt",
+      "name": "Al retomar una sesión el prompt de sistema se arma de nuevo",
+      "stdin": "printf 'a' | butler ingest chat m1 --thread t\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nmkdir -p \"$BUTLER_HOME/memory\"\nprintf '%b' '- new note\\n' > \"$BUTLER_HOME/memory/index.md\"\nprintf 'b' | butler ingest chat m2 --thread t\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nBUTLER_NOW=2026-11-15T07:00:00Z butler work\nmodel-requests system 2\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: nothing to send\nqueued e2\nrun s1 e2: nothing to send\nrequest 2: system prompt\n  You are butler, a personal agent that works in the background while the person is away. Nobody reads your final reply: call send_message only when something deserves the person's attention.\n  Current time: 2026-11-15T07:00:00Z\n\n  ## Memory index\n  - new note\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "validates-the-thread",
+      "name": "Rechaza --thread sin valor o con un identificador no válido",
+      "stdin": "butler ingest chat m1 --thread < /dev/null || echo \"exit=$?\"\nbutler ingest chat m1 --thread 'a b' < /dev/null || echo \"exit=$?\"\nbutler ingest chat m1 --topic t < /dev/null || echo \"exit=$?\"\nbutler inbox\necho \"end\"\n",
+      "expect": {
+        "stdout_equals": "exit=2\nexit=2\nexit=2\nend\n",
+        "stderr_contains": "usage: butler ingest",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "rejects-invalid-session-budget",
+      "name": "Rechaza un BUTLER_MAX_SESSION_MESSAGES no válido con código 2",
+      "stdin": "printf 'Hi' | butler ingest chat m1\nBUTLER_MAX_SESSION_MESSAGES=0 butler work || echo \"exit=$?\"\nmodel-requests\n",
+      "expect": {
+        "stdout_equals": "queued e1\nexit=2\nno requests\n",
+        "stderr_contains": "BUTLER_MAX_SESSION_MESSAGES must be a positive integer",
+        "exit_code": 0
+      }
+    }
+  ]
+}

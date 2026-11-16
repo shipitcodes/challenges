@@ -1,0 +1,14 @@
+{
+  "title": "Seguimientos: el agente se pone recordatorios",
+  "summary": "Declara `set_followup` y escribe `butler tick`, un scheduler que convierte los seguimientos vencidos en eventos de la bandeja sin llamar nunca al modelo.",
+  "testLabels": {
+    "declares-set-followup": "Declara set_followup con su JSON Schema",
+    "sets-a-followup": "Guarda el seguimiento al terminar la ejecución y lo lista",
+    "tick-enqueues-due-followups": "tick encola los seguimientos vencidos sin llamar al modelo",
+    "followup-runs-like-any-event": "El evento del seguimiento se atiende en una ejecución nueva",
+    "rejects-past-or-invalid-times": "Responde con error a horas pasadas, actuales o mal escritas",
+    "due-followups-in-time-order": "Encola los vencidos por hora y los atiende en un solo lote",
+    "followups-commit-with-the-run": "Un seguimiento de una ejecución fallida no se guarda",
+    "tick-with-nothing-due": "tick sin nada vencido no imprime nada"
+  }
+}

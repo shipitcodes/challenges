@@ -1,0 +1,98 @@
+{
+  "format_version": 1,
+  "timeout_ms": 30000,
+  "tests": [
+    {
+      "key": "defers-by-default",
+      "name": "Sin política, send_email deja la ejecución en espera de aprobación",
+      "stdin": "printf 'Ask Ana for the invoice' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_email\",\"arguments\":\"{\\\"to\\\":\\\"ana@example.com\\\",\\\"subject\\\":\\\"Invoice\\\",\\\"body\\\":\\\"Hi Ana, could you send the invoice?\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nbutler work\nbutler outbox\nbutler inbox\nservice-requests\nmodel-requests messages 2\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: waiting for approval a1\nm1 pending \"approval a1: send_email {\\\"to\\\":\\\"ana@example.com\\\",\\\"subject\\\":\\\"Invoice\\\",\\\"body\\\":\\\"Hi Ana, could you send the invoice?\\\"}\"\ne1 done chat m1\nno requests\nrequest 2: not received\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "approve-allows-and-resumes",
+      "name": "Al aprobar, retoma la sesión, ejecuta la llamada y continúa",
+      "stdin": "printf 'Ask Ana for the invoice' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_email\",\"arguments\":\"{\\\"to\\\":\\\"ana@example.com\\\",\\\"subject\\\":\\\"Invoice\\\",\\\"body\\\":\\\"Hi Ana, could you send the invoice?\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nbutler work\nbutler approve a1 allow\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c2\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Email sent to Ana.\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nBUTLER_NOW=2026-11-14T09:20:00Z butler work\nservice-requests\nmodel-requests messages 2\nbutler inbox\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: waiting for approval a1\nqueued e2\nrun s1 e2: sent m2\nrequest 1: POST /emails\n  content-type: application/json\n  idempotency-key: (none)\n  body: {\"body\":\"Hi Ana, could you send the invoice?\",\"subject\":\"Invoice\",\"to\":\"ana@example.com\"}\nrequest 2: 4 messages\n  {\"role\":\"system\"}\n  {\"role\":\"user\",\"content\":\"[e1] chat m1 at 2026-11-14T09:00:00Z\\nAsk Ana for the invoice\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_email\",\"arguments\":\"{\\\"to\\\":\\\"ana@example.com\\\",\\\"subject\\\":\\\"Invoice\\\",\\\"body\\\":\\\"Hi Ana, could you send the invoice?\\\"}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"c1\",\"content\":\"Email sent to ana@example.com\"}\ne1 done chat m1\ne2 done approval a1\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "deny-returns-an-error",
+      "name": "Al denegar, el modelo recibe un error y la sesión continúa",
+      "stdin": "printf 'Ask Ana for the invoice' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_email\",\"arguments\":\"{\\\"to\\\":\\\"ana@example.com\\\",\\\"subject\\\":\\\"Invoice\\\",\\\"body\\\":\\\"Hi Ana, could you send the invoice?\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nbutler work\nbutler approve a1 deny\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nservice-requests\nmodel-requests messages 2\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: waiting for approval a1\nqueued e2\nrun s1 e2: nothing to send\nno requests\nrequest 2: 4 messages\n  {\"role\":\"system\"}\n  {\"role\":\"user\",\"content\":\"[e1] chat m1 at 2026-11-14T09:00:00Z\\nAsk Ana for the invoice\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_email\",\"arguments\":\"{\\\"to\\\":\\\"ana@example.com\\\",\\\"subject\\\":\\\"Invoice\\\",\\\"body\\\":\\\"Hi Ana, could you send the invoice?\\\"}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"c1\",\"content\":\"error: the person denied this call\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "one-decision-per-approval",
+      "name": "La decisión se registra una vez: repetirla es un duplicado",
+      "stdin": "printf 'Ask Ana for the invoice' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_email\",\"arguments\":\"{\\\"to\\\":\\\"ana@example.com\\\",\\\"subject\\\":\\\"Invoice\\\",\\\"body\\\":\\\"Hi Ana, could you send the invoice?\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nbutler work\nbutler approve a1 allow\nbutler approve a1 deny\nbutler inbox\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: waiting for approval a1\nqueued e2\nduplicate e2\ne1 done chat m1\ne2 pending approval a1\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "rejects-unknown-approvals",
+      "name": "Rechaza aprobaciones desconocidas (código 1) y decisiones no válidas (código 2)",
+      "stdin": "printf 'Ask Ana for the invoice' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_email\",\"arguments\":\"{\\\"to\\\":\\\"ana@example.com\\\",\\\"subject\\\":\\\"Invoice\\\",\\\"body\\\":\\\"Hi Ana, could you send the invoice?\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nbutler work\nbutler approve a9 allow || echo \"exit=$?\"\nbutler approve a1 maybe || echo \"exit=$?\"\nbutler approve a1 || echo \"exit=$?\"\nbutler inbox\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: waiting for approval a1\nexit=1\nexit=2\nexit=2\ne1 done chat m1\n",
+        "stderr_contains": "unknown approval: a9",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "later-calls-wait-for-the-decision",
+      "name": "Las llamadas anteriores se ejecutan y las posteriores esperan la decisión",
+      "stdin": "printf 'Handle the invoice' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c0\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Asking Ana now.\\\"}\"}},{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_email\",\"arguments\":\"{\\\"to\\\":\\\"ana@example.com\\\",\\\"subject\\\":\\\"Invoice\\\",\\\"body\\\":\\\"Hi Ana, could you send the invoice?\\\"}\"}},{\"id\":\"c2\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Done asking.\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nbutler work\nbutler outbox\nbutler approve a1 allow\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nbutler outbox\nmodel-requests messages 2\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: sent m1, waiting for approval a1\nm1 pending \"Asking Ana now.\"\nm2 pending \"approval a1: send_email {\\\"to\\\":\\\"ana@example.com\\\",\\\"subject\\\":\\\"Invoice\\\",\\\"body\\\":\\\"Hi Ana, could you send the invoice?\\\"}\"\nqueued e2\nrun s1 e2: sent m3\nm1 pending \"Asking Ana now.\"\nm2 pending \"approval a1: send_email {\\\"to\\\":\\\"ana@example.com\\\",\\\"subject\\\":\\\"Invoice\\\",\\\"body\\\":\\\"Hi Ana, could you send the invoice?\\\"}\"\nm3 pending \"Done asking.\"\nrequest 2: 6 messages\n  {\"role\":\"system\"}\n  {\"role\":\"user\",\"content\":\"[e1] chat m1 at 2026-11-14T09:00:00Z\\nHandle the invoice\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c0\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Asking Ana now.\\\"}\"}},{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_email\",\"arguments\":\"{\\\"to\\\":\\\"ana@example.com\\\",\\\"subject\\\":\\\"Invoice\\\",\\\"body\\\":\\\"Hi Ana, could you send the invoice?\\\"}\"}},{\"id\":\"c2\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Done asking.\\\"}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"c0\",\"content\":\"Message m1 queued\"}\n  {\"role\":\"tool\",\"tool_call_id\":\"c1\",\"content\":\"Email sent to ana@example.com\"}\n  {\"role\":\"tool\",\"tool_call_id\":\"c2\",\"content\":\"Message m3 queued\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "waiting-thread-holds-events",
+      "name": "Mientras espera, los eventos de su hilo quedan pendientes",
+      "stdin": "printf 'Ask Ana' | butler ingest chat m1 --thread invoice\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_email\",\"arguments\":\"{\\\"to\\\":\\\"ana@example.com\\\",\\\"subject\\\":\\\"Invoice\\\",\\\"body\\\":\\\"Hi Ana, could you send the invoice?\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nbutler work\nprintf 'Any news?' | butler ingest chat m2 --thread invoice\nprintf 'Unrelated' | butler ingest chat m3\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nbutler inbox\nbutler approve a1 allow\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nmodel-requests messages 4\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: waiting for approval a1\nqueued e2\nqueued e3\nrun s2 e3: nothing to send\ne1 done chat m1 thread=invoice\ne2 pending chat m2 thread=invoice\ne3 done chat m3\nqueued e4\nrun s1 e4: nothing to send\nrun s1 e2: nothing to send\nrequest 4: 6 messages\n  {\"role\":\"system\"}\n  {\"role\":\"user\",\"content\":\"[e1] chat m1 at 2026-11-14T09:00:00Z\\nAsk Ana\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_email\",\"arguments\":\"{\\\"to\\\":\\\"ana@example.com\\\",\\\"subject\\\":\\\"Invoice\\\",\\\"body\\\":\\\"Hi Ana, could you send the invoice?\\\"}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"c1\",\"content\":\"Email sent to ana@example.com\"}\n  {\"role\":\"assistant\",\"content\":\"Done.\"}\n  {\"role\":\"user\",\"content\":\"[e2] chat m2 at 2026-11-14T09:00:00Z\\nAny news?\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "ask-applies-to-any-tool",
+      "name": "ask funciona con cualquier herramienta",
+      "stdin": "mkdir -p \"$BUTLER_HOME\"\nprintf '{\"memory_write\": \"ask\"}' > \"$BUTLER_HOME/policy.json\"\nprintf 'Remember this' | butler ingest chat m1\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"memory_write\",\"arguments\":\"{\\\"path\\\":\\\"notes/x.md\\\",\\\"content\\\":\\\"x\\\\n\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nbutler work\nbutler approve a1 allow\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\ncat \"$BUTLER_HOME/memory/notes/x.md\"\nbutler outbox\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: waiting for approval a1\nqueued e2\nrun s1 e2: nothing to send\nx\nm1 pending \"approval a1: memory_write {\\\"path\\\":\\\"notes/x.md\\\",\\\"content\\\":\\\"x\\\\n\\\"}\"\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "failed-approval-run-closes-the-session",
+      "name": "Si la ejecución de la aprobación falla, la sesión se cierra y el hilo empieza otra",
+      "stdin": "printf 'Ask Ana' | butler ingest chat m1 --thread invoice\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"send_email\",\"arguments\":\"{\\\"to\\\":\\\"ana@example.com\\\",\\\"subject\\\":\\\"Invoice\\\",\\\"body\\\":\\\"Hi Ana, could you send the invoice?\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nbutler work\nbutler approve a1 allow\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"c2\",\"type\":\"function\",\"function\":{\"name\":\"send_message\",\"arguments\":\"{\\\"text\\\":\\\"Emailed Ana.\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nBUTLER_MAX_STEPS=1 butler work || echo \"exit=$?\"\nprintf 'Any news?' | butler ingest chat m2 --thread invoice\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nbutler work\nbutler inbox\nbutler outbox\nmodel-requests messages 3\n",
+      "expect": {
+        "stdout_equals": "queued e1\nrun s1 e1: waiting for approval a1\nqueued e2\nrun s1 e2: failed: step limit reached (1)\nexit=1\nqueued e3\nrun s2 e3: nothing to send\ne1 done chat m1 thread=invoice\ne2 failed approval a1\ne3 done chat m2 thread=invoice\nm1 pending \"approval a1: send_email {\\\"to\\\":\\\"ana@example.com\\\",\\\"subject\\\":\\\"Invoice\\\",\\\"body\\\":\\\"Hi Ana, could you send the invoice?\\\"}\"\nrequest 3: 2 messages\n  {\"role\":\"system\"}\n  {\"role\":\"user\",\"content\":\"[e3] chat m2 at 2026-11-14T09:00:00Z\\nAny news?\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "reserves-internal-sources",
+      "name": "ingest rechaza los orígenes reservados timer, schedule y approval",
+      "stdin": "butler ingest approval a1 < /dev/null || echo \"exit=$?\"\nbutler ingest timer f1 < /dev/null || echo \"exit=$?\"\nbutler ingest schedule x < /dev/null || echo \"exit=$?\"\nbutler inbox\necho \"end\"\n",
+      "expect": {
+        "stdout_equals": "exit=2\nexit=2\nexit=2\nend\n",
+        "stderr_contains": "source approval is reserved",
+        "exit_code": 0
+      }
+    }
+  ]
+}

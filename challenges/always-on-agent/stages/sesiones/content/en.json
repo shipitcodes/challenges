@@ -1,0 +1,15 @@
+{
+  "title": "Sessions: Resume or Start Over",
+  "summary": "Group events by thread with `--thread`, resume the transcript of the thread's session, and start another one when it exceeds `BUTLER_MAX_SESSION_MESSAGES`.",
+  "testLabels": {
+    "records-the-thread": "--thread stores the event's thread and shows it in the inbox",
+    "resumes-the-thread-session": "An event from the same thread resumes its session's transcript",
+    "threads-batch-separately": "Each thread forms its own batch, separate from events without a thread",
+    "events-without-thread-start-fresh": "Events without a thread always start a new session",
+    "budget-starts-a-new-session": "On reaching BUTLER_MAX_SESSION_MESSAGES, the thread starts another session",
+    "failed-run-keeps-the-transcript": "A failed run does not change the saved transcript",
+    "rebuilds-the-system-prompt": "When a session is resumed, the system prompt is built again",
+    "validates-the-thread": "Refuses --thread without a value or with an invalid identifier",
+    "rejects-invalid-session-budget": "Refuses an invalid BUTLER_MAX_SESSION_MESSAGES with status 2"
+  }
+}
