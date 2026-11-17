@@ -50,6 +50,15 @@ project with no `solutions/` directory is omitted, so an existing reference is
 kept. A project that has the directory publishes every declared language; a
 missing track folder clears that track.
 
+The catalog request body is the JSON document compressed with gzip and sent
+with `content-encoding: gzip`. Its HMAC signature covers the compressed bytes
+exactly as sent, so the route verifies the signature before decompressing.
+The production route runs as a Vercel function that rejects bodies over 4.5 MB
+(`413 FUNCTION_PAYLOAD_TOO_LARGE`). The client refuses a compressed catalog
+over 4 MiB, and `pnpm check` reports the compressed size so CI fails before a
+release could. Deploy gzip support in `POST /api/internal/content/releases`
+before publishing a revision that sends the compressed catalog.
+
 Deploy the Shipcode route `POST /api/internal/content/solutions` before the
 first `solutions/` tree is published. A repository with no reference solutions
 does not call that route. If a later solutions request fails, the catalog can
@@ -73,6 +82,9 @@ do not change artifact bytes under the same starter version.
 ## Recovery
 
 - Schema/digest rejection: correct the source through a new pull request.
+- Catalog over the request limit: nothing was published, because the catalog
+  is the first request. Reduce the catalog or change the publication contract
+  through a new pull request before rerunning.
 - Starter upload interruption: verify the recorded digest, then rerun the same
   revision; uploads are create-only and finalization must be idempotent.
 - Wrong content contract: create an explicit platform revision. Never rewrite a

@@ -1,4 +1,8 @@
 import { createHmac } from "node:crypto";
+import {
+  catalogRequestBody,
+  PUBLICATION_REPOSITORY as repository,
+} from "./catalog-request.mjs";
 import { compileCatalog } from "./compiler.mjs";
 import {
   compileReferenceSolutions,
@@ -22,12 +26,11 @@ const starterEndpoint = required("SHIPCODE_STARTER_SYNC_URL");
 const solutionsEndpoint = required("SHIPCODE_SOLUTIONS_SYNC_URL");
 const secret = required("SHIPCODE_CONTENT_SYNC_SECRET");
 const revision = required("GITHUB_SHA");
-// This is the stable identity accepted by the production publication contract.
-const repository = "shipitcodes/shipcode-challenges";
 const catalog = await compileCatalog();
 if (catalog.challenges.length === 0) {
   throw new Error("No se puede publicar un catálogo vacío.");
 }
+const body = catalogRequestBody(catalog, { repository, revision });
 const referencePlan = referencePublicationPlan(
   await compileReferenceSolutions(),
   { repository, revision },
@@ -50,15 +53,11 @@ async function request(url, options) {
   return fetch(url, { ...options, signal: AbortSignal.timeout(30_000) });
 }
 
-const body = JSON.stringify({
-  repository,
-  revision,
-  catalog,
-});
 const signature = createHmac("sha256", secret).update(body).digest("hex");
 const response = await request(endpoint, {
   method: "POST",
   headers: {
+    "content-encoding": "gzip",
     "content-type": "application/json",
     "x-shipcode-signature": `sha256=${signature}`,
   },
