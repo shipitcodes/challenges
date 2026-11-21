@@ -27,6 +27,10 @@ Individual editorial corrections remain visible in Git history.
   applies bounded network timeouts.
 - Publication synchronizes starter artifacts only for startable projects, while
   continuing to validate and package the complete local starter history.
+- Publication sends the catalog compressed with gzip and signs the compressed
+  bytes. The uncompressed catalog (5.9 MiB) no longer fit the production
+  route's 4.5 MB request limit. Publication and `pnpm check` fail when the
+  compressed catalog exceeds 4 MiB.
 - Stage contracts support explicit revisions, and readiness blockers keep
   incomplete projects out of executable catalog exports.
 - Seventeen projects held in preparation open as `beta` with new contract
