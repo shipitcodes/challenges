@@ -10,6 +10,7 @@ import {
   referencePublicationPlan,
 } from "./solutions.mjs";
 import {
+  isUnpublishedRetiredStarter,
   packageStarter,
   selectStarterPackagesForPublication,
 } from "./starter-package.mjs";
@@ -105,6 +106,7 @@ for (const payload of referencePlan) {
   }
 }
 
+// Resolves to null when finalize reports a retired version production never had.
 async function signedRequest(payload) {
   const requestBody = JSON.stringify(payload);
   const requestSignature = createHmac("sha256", secret)
@@ -119,9 +121,18 @@ async function signedRequest(payload) {
     body: requestBody,
   });
   if (!result.ok) {
-    throw new Error(
-      `Starter rechazado (${result.status}): ${await responseError(result)}`,
-    );
+    const text = await responseError(result);
+    if (
+      payload.action === "finalize" &&
+      isUnpublishedRetiredStarter(
+        payload.artifact.manifest,
+        result.status,
+        text,
+      )
+    ) {
+      return null;
+    }
+    throw new Error(`Starter rechazado (${result.status}): ${text}`);
   }
   return result.json();
 }
@@ -154,13 +165,16 @@ for (const packaged of packagedStarters) {
       );
     }
   }
-  await signedRequest({
+  const finalized = await signedRequest({
     action: "finalize",
     repository,
     revision,
     artifact,
   });
-  console.log(
-    `✓ ${packaged.manifest.slug}@${packaged.manifest.version} ${packaged.manifest.status}.`,
-  );
+  const label = `${packaged.manifest.slug}@${packaged.manifest.version}`;
+  if (finalized === null) {
+    console.log(`· ${label} nunca se publicó; no hay nada que retirar.`);
+    continue;
+  }
+  console.log(`✓ ${label} ${packaged.manifest.status}.`);
 }

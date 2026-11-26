@@ -5,6 +5,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { assertStageReferences, compileCatalog } from "../scripts/compiler.mjs";
 import {
+  isUnpublishedRetiredStarter,
   packageStarter,
   selectStarterPackagesForPublication,
 } from "../scripts/starter-package.mjs";
@@ -72,6 +73,27 @@ test("publication excludes starters for projects that cannot be started", () => 
     ),
     ["available", "beta"],
   );
+});
+
+test("publication skips only retired starters production never received", () => {
+  const retired = { status: "retired" };
+  const notFound = JSON.stringify({ error: "starter_not_found" });
+
+  assert.equal(isUnpublishedRetiredStarter(retired, 404, notFound), true);
+  assert.equal(
+    isUnpublishedRetiredStarter({ status: "active" }, 404, notFound),
+    false,
+  );
+  assert.equal(isUnpublishedRetiredStarter(retired, 500, notFound), false);
+  assert.equal(
+    isUnpublishedRetiredStarter(
+      retired,
+      404,
+      JSON.stringify({ error: "release_not_found" }),
+    ),
+    false,
+  );
+  assert.equal(isUnpublishedRetiredStarter(retired, 404, "Not Found"), false);
 });
 
 test("starter paths and manifest identities must agree", async (context) => {

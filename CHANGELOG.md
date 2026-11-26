@@ -31,6 +31,10 @@ Individual editorial corrections remain visible in Git history.
   bytes. The uncompressed catalog (5.9 MiB) no longer fit the production
   route's 4.5 MB request limit. Publication and `pnpm check` fail when the
   compressed catalog exceeds 4 MiB.
+- Publication continues past a retired starter version that production never
+  received: finalize answers `404 starter_not_found` for a version created and
+  retired while its project was `soon`, and there is nothing to retire. Eight
+  such versions stopped the 10dc960 release after its catalog was live.
 - Stage contracts support explicit revisions, and readiness blockers keep
   incomplete projects out of executable catalog exports.
 - Seventeen projects held in preparation open as `beta` with new contract
