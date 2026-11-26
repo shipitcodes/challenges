@@ -93,3 +93,16 @@ export function selectStarterPackagesForPublication(packages, catalog) {
     startableChallenges.has(manifest.challengeSlug),
   );
 }
+
+// A version retired before production ever received it (its project stayed
+// `soon` while it was current) has no record there: finalize answers 404
+// `starter_not_found`, and there is nothing to retire. Any other failure, and
+// any 404 for a version that is not retired, still stops the publication.
+export function isUnpublishedRetiredStarter(manifest, status, responseText) {
+  if (manifest.status !== "retired" || status !== 404) return false;
+  try {
+    return JSON.parse(responseText).error === "starter_not_found";
+  } catch {
+    return false;
+  }
+}

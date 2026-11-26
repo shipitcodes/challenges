@@ -87,5 +87,9 @@ do not change artifact bytes under the same starter version.
   through a new pull request before rerunning.
 - Starter upload interruption: verify the recorded digest, then rerun the same
   revision; uploads are create-only and finalization must be idempotent.
+- Retired starter never published: a version created and retired while its
+  project was `soon` has no production record. Its finalize answers
+  `404 starter_not_found`; publication logs it and continues. Any other starter
+  rejection still stops the run.
 - Wrong content contract: create an explicit platform revision. Never rewrite a
   published test or retired starter in place.
