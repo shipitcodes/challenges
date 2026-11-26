@@ -29,7 +29,7 @@ Listen on **stdin** line by line, handle `"ping"` requests, and emit matching JS
 1. **Line reader**: Process newline-separated lines from stdin.
 2. **Parse JSON**: Extract `jsonrpc`, `id`, and `method`.
 3. **Handle `"ping"`**: Construct response with matching `id` and empty `result: {}`.
-4. **Emit output**: Print JSON string with trailing newline to stdout.
+4. **Emit output**: Print JSON string with trailing newline to stdout and flush it before reading the next line.
 
 ### Acceptance Criteria
 
@@ -47,3 +47,5 @@ Snippets using `Math`, `.shift()`, or similar notation illustrate algorithm idea
 ## Output and errors
 
 Multiline examples are formatted for readability. Emit compact JSON without optional spaces, with properties in the order shown by the output examples, and a final newline. Keep logs off stdout. Tests compare exact text.
+
+Answer each line as soon as you read it and flush stdout. A real MCP client keeps stdin open and waits for every response, so a server that reads until EOF, or leaves its output in a buffer, never answers it. The tests send all their input at once; a real client does not.

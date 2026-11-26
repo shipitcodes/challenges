@@ -61,7 +61,7 @@ not-json
 
 ## Protocol boundaries
 
-A notification omits `id`; `id: null` is not a notification and is invalid in MCP. Respond with `id: null`, code `-32600`, and message `Invalid Request`. Unknown resources use `-32002` / `Resource not found`; unknown tools use `-32602` / `Unknown tool`. For `echo`, require a string `text` and no additional properties; invalid arguments return `result.content: [{"type":"text","text":"Invalid arguments for echo"}]` and `isError: true`. For `add`, require exactly `a` and `b`, both finite numbers. Do not coerce values to hide type errors. Protocol errors go to stdout and processing continues until EOF with exit 0.
+A notification omits `id`; `id: null` is not a notification and is invalid in MCP. Respond with `id: null`, code `-32600`, and message `Invalid Request`. Unknown resources use `-32002` / `Resource not found`; unknown tools use `-32602` / `Unknown tool`. For `echo`, require a string `text` and no additional properties; invalid arguments return `result.content: [{"type":"text","text":"Invalid arguments for echo"}]` and `isError: true`. For `add`, require exactly `a` and `b`, both finite numbers; otherwise return `Invalid arguments for add` the same way. Do not coerce values to hide type errors. Protocol errors go to stdout and processing continues until EOF with exit 0.
 
 [MCP 2025-06-18](https://modelcontextprotocol.io/specification/2025-06-18/basic).
 

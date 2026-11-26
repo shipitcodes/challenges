@@ -69,7 +69,7 @@ not-json
 
 ## Fronteras del protocolo
 
-Una notificación omite `id`; `id: null` no es una notificación y no es válido en MCP. Responde con `id: null`, código `-32600` y mensaje `Invalid Request`. Un recurso desconocido produce `-32002` / `Resource not found`; una herramienta desconocida produce `-32602` / `Unknown tool`. Para `echo`, `text` debe ser una cadena y no se aceptan propiedades adicionales: si falla, devuelve `result.content: [{"type":"text","text":"Invalid arguments for echo"}]` e `isError: true`. Para `add`, exige exactamente `a` y `b`, ambos números finitos. No conviertas cadenas a números ni números a cadenas para ocultar errores. Los errores de protocolo se responden por stdout y el proceso continúa hasta EOF con salida 0.
+Una notificación omite `id`; `id: null` no es una notificación y no es válido en MCP. Responde con `id: null`, código `-32600` y mensaje `Invalid Request`. Un recurso desconocido produce `-32002` / `Resource not found`; una herramienta desconocida produce `-32602` / `Unknown tool`. Para `echo`, `text` debe ser una cadena y no se aceptan propiedades adicionales: si falla, devuelve `result.content: [{"type":"text","text":"Invalid arguments for echo"}]` e `isError: true`. Para `add`, exige exactamente `a` y `b`, ambos números finitos; si no, devuelve `Invalid arguments for add` del mismo modo. No conviertas cadenas a números ni números a cadenas para ocultar errores. Los errores de protocolo se responden por stdout y el proceso continúa hasta EOF con salida 0.
 
 [MCP 2025-06-18](https://modelcontextprotocol.io/specification/2025-06-18/basic).
 

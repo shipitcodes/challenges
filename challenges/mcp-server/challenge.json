@@ -5,7 +5,7 @@
   "tags": ["mcp", "json-rpc", "agents", "protocols"],
   "languages": ["ts", "python", "go"],
   "estimatedHours": 12,
-  "status": "beta",
+  "status": "available",
   "publishedAt": "2026-09-08",
   "defaultLocale": "es"
 }
