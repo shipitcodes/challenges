@@ -31,7 +31,7 @@ Leer mensajes JSON línea por línea desde **stdin**, procesar peticiones con m�
    - Extrae `jsonrpc`, `id` y `method`.
 3. **Maneja el método `"ping"`**:
    - Construye el objeto de respuesta: `{ jsonrpc: "2.0", id: req.id, result: {} }`.
-4. **Serializa y emite la respuesta**: Escribe la cadena JSON en `stdout` seguida de un salto de línea (`\n`).
+4. **Serializa y emite la respuesta**: Escribe la cadena JSON en `stdout` seguida de un salto de línea (`\n`) y vacía el búfer (flush) antes de leer la siguiente línea.
 
 ### Criterios de aceptación
 
@@ -50,3 +50,5 @@ Los fragmentos con `Math`, `.shift()` o notación similar expresan ideas de algo
 ## Formato de salida y errores
 
 Los ejemplos multilínea se muestran así para facilitar la lectura. Emite JSON compacto, sin espacios opcionales, con las propiedades en el orden de los ejemplos de salida y un salto de línea final. No escribas logs en stdout. Las pruebas comparan texto exacto.
+
+Responde cada línea en cuanto la leas y vacía el búfer de stdout. Un cliente MCP real mantiene stdin abierto y espera cada respuesta, así que un servidor que lee hasta EOF, o deja su salida en un búfer, nunca le contesta. Las pruebas envían toda su entrada de una vez; un cliente real, no.

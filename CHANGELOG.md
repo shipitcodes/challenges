@@ -19,6 +19,13 @@ Individual editorial corrections remain visible in Git history.
 
 ### Changed
 
+- mcp-server moves from `beta` to `available`, the first Ready project. A
+  reference solution on each active starter (Go 1, Python 2, TypeScript 3)
+  passes all 18 tests from the rendered template. New starter versions
+  python 2 and ts 3 answer each line as it arrives: the previous versions only
+  replied at EOF (TypeScript read all of stdin first; Python left `print`
+  buffered), so a real MCP client that keeps stdin open never got a reply.
+  Both guides now say to flush each response and give the `add` error text.
 - Code/tooling is licensed under Apache-2.0 and educational content under
   CC BY-SA 4.0.
 - Validation enforces per-milestone stage counts, canonical starter paths,
