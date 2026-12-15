@@ -5,5 +5,5 @@
 - Use a discussion for questions and design ideas that are not yet actionable.
 - Follow [SECURITY.md](SECURITY.md) for security-sensitive reports.
 
-This repository contains content and publication tooling. Questions about the
-Shipcode application or CLI belong in the main Shipcode repository.
+This repository contains content and publication tooling. For questions about
+the Shipcode application or CLI, visit [shipit.codes](https://shipit.codes).

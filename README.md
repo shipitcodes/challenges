@@ -2,7 +2,7 @@
 
 [![Validate content](https://github.com/shipitcodes/challenges/actions/workflows/validate.yml/badge.svg)](https://github.com/shipitcodes/challenges/actions/workflows/validate.yml)
 
-Editorial source of truth for [Shipcode](https://github.com/shipitcodes/shipcode)
+Editorial source of truth for [Shipcode](https://shipit.codes)
 projects. This repository contains every published and upcoming project, its
 translations, milestones, stages, test contracts, and versioned starter
 sources.
