@@ -8,7 +8,7 @@ Dado un mensaje de entrada de $L$ bytes:
 
 1. **Byte de inicio**: Se agrega inmediatamente después del mensaje el byte `0x80` (un bit `1` seguido de siete ceros `10000000`).
 2. **Ceros de alineación**: Se agregan bytes `0x00` hasta que la longitud total del bloque sea exactamente **56 bytes módulo 64** (dejando exactamente 8 bytes libres al final del bloque de 64 bytes).
-3. **Longitud en bits (64 bits big-endian)**: Los últimos 8 bytes (16 caracteres hex) codifican la longitud original del mensaje en **bits** ($L 	imes 8$) como un entero de 64 bits en orden _big-endian_.
+3. **Longitud en bits (64 bits big-endian)**: Los últimos 8 bytes (16 caracteres hex) codifican la longitud original del mensaje en **bits** ($L \times 8$) como un entero de 64 bits en orden _big-endian_.
 4. El bloque resultante siempre tiene una longitud múltiplo de 64 bytes (128 caracteres hexadecimales).
 
 ### Tu objetivo en esta etapa
