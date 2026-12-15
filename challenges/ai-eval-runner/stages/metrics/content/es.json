@@ -1,0 +1,14 @@
+{
+  "title": "Mide la calidad del clasificador",
+  "summary": "Reporta exactitud, precisión, sensibilidad y F1 en puntos base enteros, incluso con denominadores en cero.",
+  "testLabels": {
+    "case-01": "Distingue precisión de sensibilidad",
+    "case-02": "Trunca solo las fracciones finales",
+    "case-03": "Mide una clasificación perfecta",
+    "case-04": "Maneja un lote sin predicciones positivas",
+    "case-05": "Maneja un lote sin positivos reales",
+    "case-06": "Maneja solo verdaderos negativos",
+    "case-07": "Maneja un lote sin aciertos",
+    "case-08": "Conserva la validación de entradas"
+  }
+}

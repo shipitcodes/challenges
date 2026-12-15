@@ -1,0 +1,91 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "case-01",
+      "name": "Reporta una mejora",
+      "stdin": "{\"op\":\"compare\",\"labels\":[1,1,0,0],\"baseline\":[80,35,55,25],\"candidate\":[80,50,55,20],\"threshold\":50}\n",
+      "expect": {
+        "stdout_equals": "{\"baseline_f1\":5000,\"candidate_f1\":8000,\"delta\":3000,\"winner\":\"candidate\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "Conserva el signo de un retroceso",
+      "stdin": "{\"op\":\"compare\",\"labels\":[1,1,0,0],\"baseline\":[80,50,55,20],\"candidate\":[80,35,55,25],\"threshold\":50}\n",
+      "expect": {
+        "stdout_equals": "{\"baseline_f1\":8000,\"candidate_f1\":5000,\"delta\":-3000,\"winner\":\"baseline\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "Usa el mismo umbral y reporta un empate",
+      "stdin": "{\"op\":\"compare\",\"labels\":[1,0],\"baseline\":[75,30],\"candidate\":[60,59],\"threshold\":60}\n",
+      "expect": {
+        "stdout_equals": "{\"baseline_f1\":10000,\"candidate_f1\":10000,\"delta\":0,\"winner\":\"tie\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "Compara F1 aunque cambie la exactitud",
+      "stdin": "{\"op\":\"compare\",\"labels\":[0,0],\"baseline\":[55,60],\"candidate\":[0,0],\"threshold\":50}\n",
+      "expect": {
+        "stdout_equals": "{\"baseline_f1\":0,\"candidate_f1\":0,\"delta\":0,\"winner\":\"tie\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "Resta los valores publicados de F1",
+      "stdin": "{\"op\":\"compare\",\"labels\":[1,1,0],\"baseline\":[81,49,5],\"candidate\":[90,70,60],\"threshold\":50}\n",
+      "expect": {
+        "stdout_equals": "{\"baseline_f1\":6666,\"candidate_f1\":8000,\"delta\":1334,\"winner\":\"candidate\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "Rechaza puntajes adicionales de la candidata",
+      "stdin": "{\"op\":\"compare\",\"labels\":[1],\"baseline\":[0],\"candidate\":[0,1],\"threshold\":50}\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "Comprueba el rango de la referencia",
+      "stdin": "{\"op\":\"compare\",\"labels\":[0],\"baseline\":[101],\"candidate\":[50],\"threshold\":50}\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "Rechaza la falta de referencia",
+      "stdin": "{\"op\":\"compare\",\"labels\":[1],\"candidate\":[50],\"threshold\":50}\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "Rechaza un umbral booleano",
+      "stdin": "{\"op\":\"compare\",\"labels\":[1],\"baseline\":[20],\"candidate\":[50],\"threshold\":true}\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}

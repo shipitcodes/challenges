@@ -1,0 +1,4 @@
+{
+  "title": "Mide un clasificador",
+  "description": "Convierte puntajes guardados en una matriz de confusión y cuatro métricas de calidad."
+}

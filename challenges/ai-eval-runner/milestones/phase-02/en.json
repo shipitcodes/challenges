@@ -1,0 +1,4 @@
+{
+  "title": "Decide whether to release",
+  "description": "Compare two versions on the same messages and report every failed release criterion."
+}

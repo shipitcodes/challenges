@@ -1,0 +1,19 @@
+{
+  "title": "Check a release policy",
+  "summary": "Decide whether the candidate meets minimum precision and recall while limiting the loss in F1. Report all failed rules in order.",
+  "testLabels": {
+    "case-01": "Allows a candidate at both minimums",
+    "case-02": "Allows a drop equal to the budget",
+    "case-03": "Blocks a one-point precision miss",
+    "case-04": "Checks recall independently",
+    "case-05": "Blocks a drop above the budget",
+    "case-06": "Lists every violation in order",
+    "case-07": "Accepts a tie at zero",
+    "case-08": "Uses the candidate even when the baseline is better",
+    "case-09": "Rejects a negative drop budget",
+    "case-10": "Rejects a minimum above 10000",
+    "case-11": "Requires all policy fields",
+    "case-12": "Rejects a decimal policy value",
+    "case-13": "Checks both score lists before deciding"
+  }
+}

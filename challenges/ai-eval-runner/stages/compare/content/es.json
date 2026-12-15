@@ -1,0 +1,15 @@
+{
+  "title": "Compara dos versiones",
+  "summary": "Evalúa ambos clasificadores con los mismos mensajes etiquetados y reporta la diferencia de F1 con signo y la versión ganadora.",
+  "testLabels": {
+    "case-01": "Reporta una mejora",
+    "case-02": "Conserva el signo de un retroceso",
+    "case-03": "Usa el mismo umbral y reporta un empate",
+    "case-04": "Compara F1 aunque cambie la exactitud",
+    "case-05": "Resta los valores publicados de F1",
+    "case-06": "Rechaza puntajes adicionales de la candidata",
+    "case-07": "Comprueba el rango de la referencia",
+    "case-08": "Rechaza la falta de referencia",
+    "case-09": "Rechaza un umbral booleano"
+  }
+}

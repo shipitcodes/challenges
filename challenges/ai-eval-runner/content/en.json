@@ -1,0 +1,20 @@
+{
+  "title": "Build your own AI model evaluator",
+  "summary": "Build an AI model evaluator in Python from scratch. Compare two spam filters on the same messages and explain whether the new version meets your release criteria.",
+  "overview": [
+    "Your team has a new spam filter. It catches more junk, but some legitimate mail disappears too. Which mistakes increased? Could a change in threshold help?",
+    "Work offline with saved scores and human labels. Turn one set of predictions into a report, then compare two versions and enforce a release policy. You can replay each decision with one JSON request. No training, network access, API key or third-party packages are required."
+  ],
+  "whatYouBuild": "A command-line evaluator with four JSON operations for confusion counts, performance metrics, paired F1 comparison and a release decision with reasons.",
+  "whatYouLearn": [
+    "Classify scores with an inclusive threshold and count both kinds of mistakes.",
+    "Measure accuracy, precision, recall and F1 with reproducible integer arithmetic.",
+    "Compare classifiers on aligned examples and recognize ties.",
+    "Block a release that misses a quality target or loses too much F1."
+  ],
+  "whyItMatters": "A filter that lets all mail through can look accurate when spam is rare. A report that separates false alarms from missed spam makes it easier to choose a policy and investigate regressions.",
+  "prerequisites": [
+    "Use Python 3.8+ functions, loops, lists and dictionaries.",
+    "Read JSON and run a command in a terminal. Basic fractions are enough. No machine learning background is required."
+  ]
+}

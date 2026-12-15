@@ -1,0 +1,128 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "case-01",
+      "name": "Acepta una candidata justo en ambos mínimos",
+      "stdin": "{\"op\":\"gate\",\"labels\":[1,1,0,0],\"baseline\":[80,35,55,25],\"candidate\":[80,50,55,20],\"threshold\":50,\"min_precision\":6666,\"min_recall\":10000,\"max_drop\":0}\n",
+      "expect": {
+        "stdout_equals": "{\"allow\":true,\"reasons\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "Acepta una caída igual al límite",
+      "stdin": "{\"op\":\"gate\",\"labels\":[1,1,0,0],\"baseline\":[80,50,55,20],\"candidate\":[80,35,55,25],\"threshold\":50,\"min_precision\":5000,\"min_recall\":5000,\"max_drop\":3000}\n",
+      "expect": {
+        "stdout_equals": "{\"allow\":true,\"reasons\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "Bloquea si falta un punto de precisión",
+      "stdin": "{\"op\":\"gate\",\"labels\":[1,1,0,0],\"baseline\":[80,35,55,25],\"candidate\":[80,50,55,20],\"threshold\":50,\"min_precision\":6667,\"min_recall\":0,\"max_drop\":0}\n",
+      "expect": {
+        "stdout_equals": "{\"allow\":false,\"reasons\":[\"precision\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "Comprueba la sensibilidad por separado",
+      "stdin": "{\"op\":\"gate\",\"labels\":[1,1,0,0],\"baseline\":[80,50,55,20],\"candidate\":[80,35,55,25],\"threshold\":50,\"min_precision\":0,\"min_recall\":5001,\"max_drop\":10000}\n",
+      "expect": {
+        "stdout_equals": "{\"allow\":false,\"reasons\":[\"recall\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "Bloquea una caída superior al límite",
+      "stdin": "{\"op\":\"gate\",\"labels\":[1,1,0,0],\"baseline\":[80,50,55,20],\"candidate\":[80,35,55,25],\"threshold\":50,\"min_precision\":0,\"min_recall\":0,\"max_drop\":2999}\n",
+      "expect": {
+        "stdout_equals": "{\"allow\":false,\"reasons\":[\"f1_drop\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "Enumera cada incumplimiento en orden",
+      "stdin": "{\"op\":\"gate\",\"labels\":[1,1,0,0],\"baseline\":[80,50,55,20],\"candidate\":[80,35,55,25],\"threshold\":50,\"min_precision\":5100,\"min_recall\":5200,\"max_drop\":500}\n",
+      "expect": {
+        "stdout_equals": "{\"allow\":false,\"reasons\":[\"precision\",\"recall\",\"f1_drop\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "Acepta un empate en cero",
+      "stdin": "{\"op\":\"gate\",\"labels\":[0,0],\"baseline\":[55,60],\"candidate\":[0,0],\"threshold\":50,\"min_precision\":0,\"min_recall\":0,\"max_drop\":0}\n",
+      "expect": {
+        "stdout_equals": "{\"allow\":true,\"reasons\":[]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "Evalúa la candidata aunque la referencia sea mejor",
+      "stdin": "{\"op\":\"gate\",\"labels\":[1,1,0,0],\"baseline\":[80,50,55,20],\"candidate\":[80,35,55,25],\"threshold\":50,\"min_precision\":9000,\"min_recall\":9000,\"max_drop\":3000}\n",
+      "expect": {
+        "stdout_equals": "{\"allow\":false,\"reasons\":[\"precision\",\"recall\"]}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "Rechaza un límite de caída negativo",
+      "stdin": "{\"op\":\"gate\",\"labels\":[1,1,0,0],\"baseline\":[80,35,55,25],\"candidate\":[80,50,55,20],\"threshold\":50,\"min_precision\":0,\"min_recall\":0,\"max_drop\":-1}\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "Rechaza un mínimo mayor a 10000",
+      "stdin": "{\"op\":\"gate\",\"labels\":[1,1,0,0],\"baseline\":[80,35,55,25],\"candidate\":[80,50,55,20],\"threshold\":50,\"min_precision\":10001,\"min_recall\":0,\"max_drop\":0}\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "Exige todas las reglas de la política",
+      "stdin": "{\"op\":\"gate\",\"labels\":[1,1,0,0],\"baseline\":[80,35,55,25],\"candidate\":[80,50,55,20],\"threshold\":50,\"min_precision\":0,\"min_recall\":0}\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "Rechaza un valor decimal de la política",
+      "stdin": "{\"op\":\"gate\",\"labels\":[1,1,0,0],\"baseline\":[80,35,55,25],\"candidate\":[80,50,55,20],\"threshold\":50,\"min_precision\":0,\"min_recall\":5000.5,\"max_drop\":0}\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "Valida ambas listas de puntajes antes de decidir",
+      "stdin": "{\"op\":\"gate\",\"labels\":[0],\"baseline\":[0],\"candidate\":[true],\"threshold\":50,\"min_precision\":0,\"min_recall\":0,\"max_drop\":0}\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}

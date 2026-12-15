@@ -1,0 +1,20 @@
+{
+  "title": "Construye tu propio evaluador de modelos de IA",
+  "summary": "Construye un evaluador de modelos de IA en Python desde cero. Compara dos filtros de spam con los mismos mensajes y explica si la nueva versión cumple los criterios de publicación.",
+  "overview": [
+    "Tu equipo tiene un filtro nuevo. Detecta más spam, pero también oculta algunos correos legítimos. ¿Qué errores aumentaron? ¿Ayudaría cambiar el umbral?",
+    "Trabaja sin conexión con puntajes guardados y etiquetas asignadas por personas. Genera un reporte de predicciones, compara dos versiones y aplica una política de publicación. Puedes reproducir cada decisión con una solicitud JSON. No necesitas entrenar modelos, usar claves de API ni instalar paquetes externos."
+  ],
+  "whatYouBuild": "Un evaluador de consola con cuatro operaciones JSON para contar aciertos y errores, calcular métricas, comparar F1 con los mismos ejemplos y decidir si se publica una versión con motivos explícitos.",
+  "whatYouLearn": [
+    "Clasificar puntajes con un umbral inclusivo y contar ambos tipos de error.",
+    "Medir exactitud, precisión, sensibilidad y F1 con aritmética entera reproducible.",
+    "Comparar clasificadores con ejemplos alineados y reconocer empates.",
+    "Bloquear una publicación si falta calidad o si F1 baja demasiado."
+  ],
+  "whyItMatters": "Un filtro que deja pasar todo puede parecer muy exacto cuando hay poco spam. Separar falsas alarmas de mensajes no detectados ayuda a elegir una política e investigar retrocesos.",
+  "prerequisites": [
+    "Usar funciones, ciclos, listas y diccionarios de Python 3.8 o posterior.",
+    "Leer JSON y ejecutar un comando en la terminal. Basta con entender fracciones básicas. No necesitas experiencia en aprendizaje automático."
+  ]
+}

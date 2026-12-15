@@ -1,0 +1,22 @@
+{
+  "title": "Cuenta aciertos y errores",
+  "summary": "Aplica un umbral a puntajes guardados y cuenta verdaderos positivos, falsos positivos, verdaderos negativos y falsos negativos.",
+  "testLabels": {
+    "case-01": "Cuenta los cuatro resultados",
+    "case-02": "Incluye el umbral",
+    "case-03": "Acepta un umbral de cero",
+    "case-04": "Maneja un umbral de 100",
+    "case-05": "Cuenta un mensaje omitido",
+    "case-06": "Rechaza un lote vacío",
+    "case-07": "Rechaza listas desalineadas",
+    "case-08": "Rechaza una etiqueta fuera de las dos clases",
+    "case-09": "Rechaza etiquetas booleanas",
+    "case-10": "Rechaza un puntaje mayor a 100",
+    "case-11": "Rechaza un umbral negativo",
+    "case-12": "Rechaza puntajes decimales",
+    "case-13": "Exige un umbral",
+    "case-14": "Rechaza JSON mal formado",
+    "case-15": "Rechaza operaciones desconocidas",
+    "case-16": "Exige un objeto JSON"
+  }
+}
