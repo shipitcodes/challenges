@@ -18,7 +18,8 @@ function normalizeDisplayMath(source) {
 /** Valida las fórmulas que Markdown renderizará; los ejemplos de código no cuentan. */
 export function assertGuideMath(guide, path) {
   const source = normalizeDisplayMath(guide);
-  const pending = [markdown.parse(source)];
+  const tree = markdown.parse(source);
+  const pending = [tree];
   while (pending.length > 0) {
     const node = pending.pop();
     if (node.children) pending.push(...node.children);
@@ -50,4 +51,5 @@ export function assertGuideMath(guide, path) {
       );
     }
   }
+  return tree;
 }

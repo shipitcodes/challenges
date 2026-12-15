@@ -62,6 +62,20 @@ function assertUnique(values, label) {
   }
 }
 
+async function assertTranslations(path, locales, pattern) {
+  const files = (await readdir(path)).flatMap((file) => {
+    const match = file.match(pattern);
+    return match ? [match[1]] : [];
+  });
+  const missing = locales.filter((locale) => !files.includes(locale));
+  const extra = files.filter((locale) => !locales.includes(locale));
+  if (missing.length || extra.length) {
+    throw new Error(
+      `${path}: se esperaban traducciones para ${locales.join(", ")} y se encontraron ${files.join(", ") || "ninguna"}.`,
+    );
+  }
+}
+
 async function compileMilestones(root, locales) {
   const milestones = await Promise.all(
     (await directories(root)).map(async (directory) => {
@@ -73,6 +87,11 @@ async function compileMilestones(root, locales) {
       if (metadata.stableKey !== directory) {
         throw new Error(`${path}: stableKey debe coincidir con la carpeta.`);
       }
+      await assertTranslations(
+        path,
+        locales,
+        /^(?!milestone\.json$)(.+)\.json$/,
+      );
       const content = Object.fromEntries(
         await Promise.all(
           locales.map(async (locale) => [
@@ -165,6 +184,8 @@ async function compileStages(root, locales, milestoneKeys, languages) {
         testSpec.tests.map((test) => test.key),
         `${path}: test key`,
       );
+      await assertTranslations(join(path, "content"), locales, /^(.+)\.json$/);
+      await assertTranslations(path, locales, /^guide\.(.+)\.md$/);
       const testKeys = new Set(testSpec.tests.map((test) => test.key));
       const content = Object.fromEntries(
         await Promise.all(
@@ -187,11 +208,25 @@ async function compileStages(root, locales, milestoneKeys, languages) {
             ).trim();
             if (!guide)
               throw new Error(`${path}: la guía ${locale} está vacía.`);
-            assertGuideMath(guide, join(path, `guide.${locale}.md`));
             return [locale, { ...localized, guide }];
           }),
         ),
       );
+      const sections = locales.map((locale) => {
+        const tree = assertGuideMath(
+          content[locale].guide,
+          join(path, `guide.${locale}.md`),
+        );
+        return tree.children.filter(
+          (node) => node.type === "heading" && node.depth === 2,
+        ).length;
+      });
+      if (new Set(sections).size > 1) {
+        const counts = locales.map((locale, i) => `${locale}: ${sections[i]}`);
+        throw new Error(
+          `${path}: las guías deben tener el mismo número de secciones (${counts.join(", ")}).`,
+        );
+      }
       const referencesPath = join(path, "references.json");
       const references = (await fileExists(referencesPath))
         ? await json(referencesPath, stageReferencesSchema)
@@ -276,6 +311,16 @@ async function compileChallenge(path, technologySlugs) {
       ]),
     ),
   );
+  const reference = baseContent[metadata.defaultLocale];
+  for (const [locale, translation] of Object.entries(baseContent)) {
+    for (const field of ["overview", "whatYouLearn", "prerequisites"]) {
+      if (translation[field].length !== reference[field].length) {
+        throw new Error(
+          `${path}/content/${locale}.json: ${field} tiene ${translation[field].length} elementos y se esperaban ${reference[field].length} como en ${metadata.defaultLocale}.json.`,
+        );
+      }
+    }
+  }
   const milestones = await compileMilestones(join(path, "milestones"), locales);
   if (milestones.length === 0)
     throw new Error(`${path}: falta al menos una fase.`);

@@ -43,6 +43,12 @@ slugs, stable keys, and test keys use lowercase words separated by hyphens.
 - `starters/<challenge>/<track>/<version>/starter.json` and `template/`:
   immutable starter version and source files.
 
+The files in the project’s `content/` directory define its locales. Each
+milestone, stage and guide must cover exactly those locales. Keep the same
+number of entries in each translated `overview`, `whatYouLearn` and
+`prerequisites` list, and the same number of level-two sections per guide.
+Run `pnpm check` to verify parity before submitting a pull request.
+
 ## Catalog tags
 
 Tags identify concepts independently of language. Use lowercase English slugs
