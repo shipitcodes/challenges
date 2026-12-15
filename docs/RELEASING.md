@@ -35,10 +35,10 @@ Projects that do not pass every check remain `beta`. They may be visible in the
 catalog with a Beta badge, but must not be used as the primary Ready call to
 action or included in Ready counts.
 
-The current canonical flagship is `neural-network`. Keep the website hero and
-Ready statistics aligned with its published catalog status. Changing the
-flagship is a product decision and must include the corresponding repository,
-publication, and website changes in one coordinated release.
+Keep the website hero and Ready statistics aligned with the published catalog
+status of any `available` flagship project. Choosing or changing the flagship is
+a product decision and must include the corresponding repository, publication,
+and website changes in one coordinated release.
 
 ## Publication protocol
 
