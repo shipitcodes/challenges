@@ -1,0 +1,11 @@
+{
+  "slug": "ai-eval-runner",
+  "category": "tooling",
+  "difficulty": "beginner",
+  "tags": ["ai", "machine-learning", "evaluation", "testing", "cli"],
+  "languages": ["python"],
+  "estimatedHours": 4,
+  "status": "beta",
+  "publishedAt": "2026-12-15",
+  "defaultLocale": "es"
+}

@@ -1,0 +1,14 @@
+{
+  "title": "Measure classifier quality",
+  "summary": "Report accuracy, precision, recall and F1 in integer basis points, including cases with zero denominators.",
+  "testLabels": {
+    "case-01": "Distinguishes precision from recall",
+    "case-02": "Truncates only the final fractions",
+    "case-03": "Scores perfect classification",
+    "case-04": "Handles no predicted positives",
+    "case-05": "Handles no actual positives",
+    "case-06": "Handles only true negatives",
+    "case-07": "Handles no correct predictions",
+    "case-08": "Preserves input validation"
+  }
+}

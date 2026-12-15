@@ -1,0 +1,19 @@
+{
+  "title": "Evalúa una política de publicación",
+  "summary": "Decide si la candidata cumple los mínimos de precisión y sensibilidad sin perder demasiado F1. Reporta en orden todas las reglas incumplidas.",
+  "testLabels": {
+    "case-01": "Acepta una candidata justo en ambos mínimos",
+    "case-02": "Acepta una caída igual al límite",
+    "case-03": "Bloquea si falta un punto de precisión",
+    "case-04": "Comprueba la sensibilidad por separado",
+    "case-05": "Bloquea una caída superior al límite",
+    "case-06": "Enumera cada incumplimiento en orden",
+    "case-07": "Acepta un empate en cero",
+    "case-08": "Evalúa la candidata aunque la referencia sea mejor",
+    "case-09": "Rechaza un límite de caída negativo",
+    "case-10": "Rechaza un mínimo mayor a 10000",
+    "case-11": "Exige todas las reglas de la política",
+    "case-12": "Rechaza un valor decimal de la política",
+    "case-13": "Valida ambas listas de puntajes antes de decidir"
+  }
+}

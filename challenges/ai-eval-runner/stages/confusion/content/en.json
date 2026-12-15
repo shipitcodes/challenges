@@ -1,0 +1,22 @@
+{
+  "title": "Count hits and mistakes",
+  "summary": "Apply a threshold to stored scores and count true positives, false positives, true negatives and false negatives.",
+  "testLabels": {
+    "case-01": "Counts all four outcomes",
+    "case-02": "Includes the threshold",
+    "case-03": "Accepts a zero threshold",
+    "case-04": "Handles a threshold of 100",
+    "case-05": "Counts one missed message",
+    "case-06": "Rejects an empty batch",
+    "case-07": "Rejects misaligned lists",
+    "case-08": "Rejects a label outside the two classes",
+    "case-09": "Rejects boolean labels",
+    "case-10": "Rejects a score above 100",
+    "case-11": "Rejects a negative threshold",
+    "case-12": "Rejects decimal scores",
+    "case-13": "Requires a threshold",
+    "case-14": "Rejects malformed JSON",
+    "case-15": "Rejects unknown operations",
+    "case-16": "Requires a JSON object"
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "title": "Measure one classifier",
+  "description": "Turn saved scores into a confusion matrix and four quality metrics."
+}

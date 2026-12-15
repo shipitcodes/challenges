@@ -1,0 +1,15 @@
+{
+  "title": "Compare two versions",
+  "summary": "Evaluate both classifiers on the same labeled messages and report the signed F1 difference and the winner.",
+  "testLabels": {
+    "case-01": "Reports an improvement",
+    "case-02": "Keeps the sign of a regression",
+    "case-03": "Uses one threshold and reports a tie",
+    "case-04": "Compares F1 even if accuracy differs",
+    "case-05": "Subtracts the published F1 values",
+    "case-06": "Rejects extra candidate scores",
+    "case-07": "Checks the baseline range",
+    "case-08": "Rejects a missing baseline",
+    "case-09": "Rejects a boolean threshold"
+  }
+}

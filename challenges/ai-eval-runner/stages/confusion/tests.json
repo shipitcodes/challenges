@@ -1,0 +1,161 @@
+{
+  "format_version": 1,
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "key": "case-01",
+      "name": "Cuenta los cuatro resultados",
+      "stdin": "{\"op\":\"confusion\",\"labels\":[1,0,0,1],\"scores\":[90,70,5,10],\"threshold\":50}\n",
+      "expect": {
+        "stdout_equals": "{\"tp\":1,\"fp\":1,\"tn\":1,\"fn\":1}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-02",
+      "name": "Incluye el umbral",
+      "stdin": "{\"op\":\"confusion\",\"labels\":[1,0,1],\"scores\":[35,34,34],\"threshold\":35}\n",
+      "expect": {
+        "stdout_equals": "{\"tp\":1,\"fp\":0,\"tn\":1,\"fn\":1}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-03",
+      "name": "Acepta un umbral de cero",
+      "stdin": "{\"op\":\"confusion\",\"labels\":[0,0,1],\"scores\":[0,1,0],\"threshold\":0}\n",
+      "expect": {
+        "stdout_equals": "{\"tp\":1,\"fp\":2,\"tn\":0,\"fn\":0}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-04",
+      "name": "Maneja un umbral de 100",
+      "stdin": "{\"op\":\"confusion\",\"labels\":[0,1,0,0],\"scores\":[100,99,1,25],\"threshold\":100}\n",
+      "expect": {
+        "stdout_equals": "{\"tp\":0,\"fp\":1,\"tn\":2,\"fn\":1}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-05",
+      "name": "Cuenta un mensaje omitido",
+      "stdin": "{\"op\":\"confusion\",\"labels\":[1],\"scores\":[0],\"threshold\":50}\n",
+      "expect": {
+        "stdout_equals": "{\"tp\":0,\"fp\":0,\"tn\":0,\"fn\":1}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "case-06",
+      "name": "Rechaza un lote vacío",
+      "stdin": "{\"op\":\"confusion\",\"labels\":[],\"scores\":[],\"threshold\":50}\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-07",
+      "name": "Rechaza listas desalineadas",
+      "stdin": "{\"op\":\"confusion\",\"labels\":[0,1],\"scores\":[80],\"threshold\":50}\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-08",
+      "name": "Rechaza una etiqueta fuera de las dos clases",
+      "stdin": "{\"op\":\"confusion\",\"labels\":[2],\"scores\":[50],\"threshold\":50}\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-09",
+      "name": "Rechaza etiquetas booleanas",
+      "stdin": "{\"op\":\"confusion\",\"labels\":[true],\"scores\":[25],\"threshold\":50}\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-10",
+      "name": "Rechaza un puntaje mayor a 100",
+      "stdin": "{\"op\":\"confusion\",\"labels\":[0],\"scores\":[101],\"threshold\":50}\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-11",
+      "name": "Rechaza un umbral negativo",
+      "stdin": "{\"op\":\"confusion\",\"labels\":[1],\"scores\":[75],\"threshold\":-1}\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-12",
+      "name": "Rechaza puntajes decimales",
+      "stdin": "{\"op\":\"confusion\",\"labels\":[1],\"scores\":[50.0],\"threshold\":50}\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-13",
+      "name": "Exige un umbral",
+      "stdin": "{\"op\":\"confusion\",\"labels\":[0],\"scores\":[1]}\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-14",
+      "name": "Rechaza JSON mal formado",
+      "stdin": "{\"op\":\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-15",
+      "name": "Rechaza operaciones desconocidas",
+      "stdin": "{\"op\":\"unknown\"}\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    },
+    {
+      "key": "case-16",
+      "name": "Exige un objeto JSON",
+      "stdin": "[]\n",
+      "expect": {
+        "stdout_equals": "",
+        "stderr_contains": "error",
+        "exit_code": 1
+      }
+    }
+  ]
+}
