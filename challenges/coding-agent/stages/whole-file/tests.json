@@ -1,0 +1,51 @@
+{
+  "format_version": 1,
+  "timeout_ms": 20000,
+  "tests": [
+    {
+      "key": "number-lines",
+      "name": "Numera las líneas aunque falte el último salto",
+      "stdin": "printf 'uno\\ndos' > list.txt\nmodel-reply <<'JSON'\n{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"read_1\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"list.txt\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"Checked.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Inspect my files\"\nmodel-requests messages 2\n",
+      "expect": {
+        "stdout_equals": "Checked.\nrequest 2: 4 messages\n  {\"role\":\"system\",\"content\":\"You are a coding agent. Use the tools to read and edit files in the workspace (the current directory). When you are done, reply with a short summary.\"}\n  {\"role\":\"user\",\"content\":\"Inspect my files\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"read_1\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"list.txt\\\"}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"read_1\",\"content\":\"1: uno\\n2: dos\\n\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "empty-result",
+      "name": "Identifica un archivo vacío",
+      "stdin": ": > empty.txt\nmodel-reply <<'JSON'\n{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"read_1\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"empty.txt\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"Checked.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Inspect my files\"\nmodel-requests messages 2\n",
+      "expect": {
+        "stdout_equals": "Checked.\nrequest 2: 4 messages\n  {\"role\":\"system\",\"content\":\"You are a coding agent. Use the tools to read and edit files in the workspace (the current directory). When you are done, reply with a short summary.\"}\n  {\"role\":\"user\",\"content\":\"Inspect my files\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"read_1\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"empty.txt\\\"}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"read_1\",\"content\":\"(empty file)\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "missing-result",
+      "name": "Informa que falta un archivo",
+      "stdin": "model-reply <<'JSON'\n{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"read_1\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"absent.txt\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"Checked.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Inspect my files\"\nmodel-requests messages 2\n",
+      "expect": {
+        "stdout_equals": "Checked.\nrequest 2: 4 messages\n  {\"role\":\"system\",\"content\":\"You are a coding agent. Use the tools to read and edit files in the workspace (the current directory). When you are done, reply with a short summary.\"}\n  {\"role\":\"user\",\"content\":\"Inspect my files\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"read_1\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"absent.txt\\\"}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"read_1\",\"content\":\"error: file not found: absent.txt\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "blocked-segment",
+      "name": "Rechaza un segmento .. aunque la ruta regrese al proyecto",
+      "stdin": "mkdir src\nmodel-reply <<'JSON'\n{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"read_1\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"src/../a.txt\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"Checked.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Inspect my files\"\nmodel-requests messages 2\n",
+      "expect": {
+        "stdout_equals": "Checked.\nrequest 2: 4 messages\n  {\"role\":\"system\",\"content\":\"You are a coding agent. Use the tools to read and edit files in the workspace (the current directory). When you are done, reply with a short summary.\"}\n  {\"role\":\"user\",\"content\":\"Inspect my files\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"read_1\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"src/../a.txt\\\"}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"read_1\",\"content\":\"error: path must stay inside the workspace: src/../a.txt\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "blocked-root",
+      "name": "Rechaza rutas absolutas",
+      "stdin": "model-reply <<'JSON'\n{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"read_1\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"/a.txt\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"Checked.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Inspect my files\"\nmodel-requests messages 2\n",
+      "expect": {
+        "stdout_equals": "Checked.\nrequest 2: 4 messages\n  {\"role\":\"system\",\"content\":\"You are a coding agent. Use the tools to read and edit files in the workspace (the current directory). When you are done, reply with a short summary.\"}\n  {\"role\":\"user\",\"content\":\"Inspect my files\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"read_1\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"/a.txt\\\"}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"read_1\",\"content\":\"error: path must stay inside the workspace: /a.txt\"}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

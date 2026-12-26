@@ -1,0 +1,7 @@
+{
+  "title": "Run a multi-turn agent loop",
+  "summary": "Repeat tool rounds with the full history until the model returns a final answer.",
+  "testLabels": {
+    "two-tool-rounds": "Keeps both tool rounds in the third request"
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "title": "Cómo habla un agente con un modelo",
-  "summary": "Entiende el protocolo antes de programar: la API Chat Completions, los roles de los mensajes, las llamadas a herramientas con tool_call_id, el ciclo ReAct, las API keys y cómo se prueba tu agente con un modelo falso local.",
+  "title": "¿Qué es un agente de código?",
+  "summary": "Solo lectura · 2 min. Descubre qué distingue a un agente de un chatbot y para qué sirve un gateway de IA como OpenRouter.",
   "testLabels": {}
 }

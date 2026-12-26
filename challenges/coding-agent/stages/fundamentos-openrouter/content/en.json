@@ -1,5 +1,5 @@
 {
-  "title": "How an Agent Talks to a Model",
-  "summary": "Understand the protocol before programming: the Chat Completions API, message roles, tool calls with tool_call_id, the ReAct loop, API keys, and how your agent is tested against a local fake model.",
+  "title": "What is a coding agent?",
+  "summary": "Reading only · 2 min. Discover what sets an agent apart from a chatbot and what an AI gateway like OpenRouter does.",
   "testLabels": {}
 }

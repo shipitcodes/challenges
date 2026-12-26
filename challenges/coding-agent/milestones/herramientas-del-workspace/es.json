@@ -1,4 +1,4 @@
 {
-  "title": "Herramientas del espacio de trabajo",
-  "description": "Atiende las llamadas a herramientas del modelo sobre archivos reales: lectura con números de línea, creación de archivos y parches quirúrgicos, siempre dentro del workspace."
+  "title": "Herramientas para trabajar con archivos",
+  "description": "Responde a una llamada y permite que el modelo pida leer, escribir o editar archivos."
 }

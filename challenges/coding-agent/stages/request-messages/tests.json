@@ -1,0 +1,24 @@
+{
+  "format_version": 1,
+  "timeout_ms": 20000,
+  "tests": [
+    {
+      "key": "message-order",
+      "name": "Envía las instrucciones antes de la tarea",
+      "stdin": "model-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"I can see the current directory.\"},\"finish_reason\":\"stop\"}]}\nJSON\nOPENROUTER_MODEL=test/model agent \"List the files you can see\" >/dev/null\nmodel-requests\nmodel-requests messages\n",
+      "expect": {
+        "stdout_equals": "request 1: POST /api/v1/chat/completions\n  authorization: (none)\n  content-type: application/json\n  model: \"test/model\"\nrequest 1: 2 messages\n  {\"role\":\"system\",\"content\":\"You are a coding agent. Use the tools to read and edit files in the workspace (the current directory). When you are done, reply with a short summary.\"}\n  {\"role\":\"user\",\"content\":\"List the files you can see\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "task-utf8",
+      "name": "Conserva la tarea en UTF-8",
+      "stdin": "model-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Imprime «¡Feliz año!» 🎉\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"¿Qué hace año.py? Responde en español\" >/dev/null\nmodel-requests messages\n",
+      "expect": {
+        "stdout_equals": "request 1: 2 messages\n  {\"role\":\"system\",\"content\":\"You are a coding agent. Use the tools to read and edit files in the workspace (the current directory). When you are done, reply with a short summary.\"}\n  {\"role\":\"user\",\"content\":\"¿Qué hace año.py? Responde en español\"}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

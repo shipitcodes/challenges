@@ -1,0 +1,33 @@
+{
+  "format_version": 1,
+  "timeout_ms": 20000,
+  "tests": [
+    {
+      "key": "default-connection",
+      "name": "Usa el modelo predeterminado sin credenciales",
+      "stdin": "model-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Say done\" >/dev/null\nmodel-requests\n",
+      "expect": {
+        "stdout_equals": "request 1: POST /api/v1/chat/completions\n  authorization: (none)\n  content-type: application/json\n  model: \"openai/gpt-4o-mini\"\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "bearer-header",
+      "name": "Envía la clave en la cabecera",
+      "stdin": "model-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"},\"finish_reason\":\"stop\"}]}\nJSON\nOPENROUTER_API_KEY=sk-or-v1-test-key agent \"Say done\" >/dev/null\nmodel-requests\n",
+      "expect": {
+        "stdout_equals": "request 1: POST /api/v1/chat/completions\n  authorization: Bearer sk-or-v1-test-key\n  content-type: application/json\n  model: \"openai/gpt-4o-mini\"\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "base-url",
+      "name": "Respeta la URL del servidor de pruebas",
+      "stdin": "model-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"first\"},\"finish_reason\":\"stop\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"second\"},\"finish_reason\":\"stop\"}]}\nJSON\nbase=${OPENROUTER_BASE_URL%/api/v1}\nOPENROUTER_BASE_URL=\"$base/compat/v1\" agent \"One\" >/dev/null\nOPENROUTER_BASE_URL=\"$OPENROUTER_BASE_URL/\" agent \"Two\" >/dev/null\nmodel-requests\n",
+      "expect": {
+        "stdout_equals": "request 1: POST /compat/v1/chat/completions\n  authorization: (none)\n  content-type: application/json\n  model: \"openai/gpt-4o-mini\"\nrequest 2: POST /api/v1/chat/completions\n  authorization: (none)\n  content-type: application/json\n  model: \"openai/gpt-4o-mini\"\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

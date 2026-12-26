@@ -1,4 +1,4 @@
 {
-  "title": "Tool Dispatch and the ReAct Loop",
-  "description": "Make dispatch robust to multiple calls and invalid arguments, and close the autonomous loop with several turns, the full history, and a step limit."
+  "title": "The agent loop",
+  "description": "Coordinate multiple calls per turn and limit how often the agent can query the model."
 }

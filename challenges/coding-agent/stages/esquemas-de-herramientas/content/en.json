@@ -1,6 +1,6 @@
 {
-  "title": "Declaring Tools with JSON Schema",
-  "summary": "Send the tools array with the exact read_file, write_file, and patch_file schemas in every request, so the model knows which actions it can ask your agent for.",
+  "title": "Declare tools with JSON Schema",
+  "summary": "Describe the three tools the model can request.",
   "testLabels": {
     "declares-three-tools": "Declares read_file, write_file, and patch_file in that order",
     "read-file-schema": "Sends the exact read_file schema",

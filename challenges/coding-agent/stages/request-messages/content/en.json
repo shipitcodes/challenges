@@ -1,0 +1,8 @@
+{
+  "title": "Send instructions and the task",
+  "summary": "Build the system and user messages for Chat Completions and inspect what the model received.",
+  "testLabels": {
+    "message-order": "Sends instructions before the task",
+    "task-utf8": "Preserves the UTF-8 task"
+  }
+}
