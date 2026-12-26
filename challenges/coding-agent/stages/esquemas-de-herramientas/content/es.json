@@ -1,6 +1,6 @@
 {
   "title": "Declarar herramientas con JSON Schema",
-  "summary": "Envía en cada petición el arreglo tools con los esquemas exactos de read_file, write_file y patch_file, para que el modelo sepa qué acciones puede pedirle a tu agente.",
+  "summary": "Describe las tres herramientas que podrá solicitar el modelo.",
   "testLabels": {
     "declares-three-tools": "Declara read_file, write_file y patch_file en ese orden",
     "read-file-schema": "Envía el esquema exacto de read_file",

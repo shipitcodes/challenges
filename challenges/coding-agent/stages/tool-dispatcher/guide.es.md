@@ -1,8 +1,6 @@
-## Un despachador que no se rompe
+## Ejecuta un turno con varias llamadas
 
-Tu agente ya tiene las tres herramientas y atiende una llamada por turno. Con modelos reales eso no basta: un modelo puede pedir **varias herramientas en el mismo turno**, inventar una herramienta que no existe o enviar argumentos mal formados. En esta etapa conviertes la ejecución en un **despachador**: recibe cada llamada, la valida, la ejecuta y siempre produce una respuesta para el modelo. Ninguna llamada inválida detiene al agente.
-
-## El contrato del despachador
+Imagina que el modelo pide escribir un archivo y leerlo en el mismo turno. Si ejecutas ambas acciones en paralelo, podrías leer la versión anterior.
 
 Cuando `tool_calls` trae varias llamadas:
 
@@ -11,6 +9,8 @@ Cuando `tool_calls` trae varias llamadas:
 - El mensaje del asistente se conserva completo: si trae texto en `content` junto a `tool_calls` (por ejemplo `I will read the first line.`), ese texto va en el historial.
 - Una llamada que falla no impide ejecutar las siguientes.
 - Solo después de responder todas las llamadas haces la siguiente petición.
+
+## Valida antes de ejecutar
 
 Para cada llamada, valida en este orden y responde con el **primer** problema que encuentres:
 
@@ -30,67 +30,6 @@ Para cada llamada, valida en este orden y responde con el **primer** problema qu
 
 Si todo es válido, ejecuta la herramienta con sus reglas de las etapas anteriores.
 
-## Ejemplo completo
-
-```sh
-model-reply <<'JSON'
-{"choices":[{"index":0,"message":{"role":"assistant","content":null,"tool_calls":[{"id":"call_a","type":"function","function":{"name":"write_file","arguments":"{\"path\":\"todo.txt\",\"content\":\"buy milk\\n\"}"}},{"id":"call_b","type":"function","function":{"name":"patch_file","arguments":"{\"path\":\"todo.txt\",\"old_str\":\"milk\",\"new_str\":\"oat milk\"}"}},{"id":"call_c","type":"function","function":{"name":"read_file","arguments":"{\"path\":\"todo.txt\"}"}}]},"finish_reason":"tool_calls"}]}
-JSON
-model-reply <<'JSON'
-{"choices":[{"index":0,"message":{"role":"assistant","content":"todo.txt is ready."},"finish_reason":"stop"}]}
-JSON
-agent "Create todo.txt"
-cat todo.txt
-model-requests messages 2
-```
-
-Las últimas líneas de la salida muestran tres respuestas, una por id y en orden:
-
-```text
-  {"role":"tool","tool_call_id":"call_a","content":"File written: todo.txt"}
-  {"role":"tool","tool_call_id":"call_b","content":"File patched: todo.txt"}
-  {"role":"tool","tool_call_id":"call_c","content":"1: buy oat milk\n"}
-```
-
-Y con argumentos de tipos incorrectos, cada llamada recibe su propio diagnóstico:
-
-| `arguments` de `read_file`                                 | Resultado                                                 |
-| ---------------------------------------------------------- | --------------------------------------------------------- |
-| `{"path": "notes.txt", "start_line": "2"}`                 | `error: invalid arguments: start_line must be an integer` |
-| `{"path": 7}`                                              | `error: invalid arguments: path must be a string`         |
-| `{"path": "notes.txt", "end_line": true}`                  | `error: invalid arguments: end_line must be an integer`   |
-| `{"path": "notes.txt", "start_line": 1.5}`                 | `error: invalid arguments: start_line must be an integer` |
-| `{"path": "notes.txt", "start_line": null, "end_line": 2}` | `1: first line\n2: second line\n`                         |
-
-## Pistas de implementación
-
-- Una tabla de herramientas (nombre → función y lista de parámetros) evita una cadena de `if` repetida y hace que el orden de validación salga solo.
-- Envuelve la decodificación de `arguments` en un `try`: `json.loads("")` y `JSON.parse("")` lanzan excepciones.
-- Python: `bool` es subclase de `int`, así que `isinstance(True, int)` es `True`. Descarta los booleanos antes de aceptar un número y usa `float(valor).is_integer()` para la parte decimal; convierte a `int` antes de numerar líneas.
-- TypeScript: `typeof valor === "number" && Number.isInteger(valor)` ya rechaza booleanos, cadenas y `1.5`.
-- Mantén el despachador como una función que recibe una llamada y **siempre** devuelve una cadena; así el ciclo no necesita casos especiales.
-
-## Cómo probarlo localmente
-
-Guarda el ejemplo en `/tmp/dispatch.sh` y ejecuta `sh harness/run.sh < /tmp/dispatch.sh`. Cambia el nombre de una herramienta por `run_shell` o el `arguments` por `"[]"` y comprueba que el agente sigue y termina con código 0. Después ejecuta `shipcode test`.
-
-## Si una prueba falla
-
-- Solo aparece la respuesta de la primera llamada: recorre todo el arreglo `tool_calls`.
-- Los ids aparecen intercambiados: responde en el mismo orden en que llegaron las llamadas.
-- `"content":null` en lugar del texto del asistente: copia `content` tal como llegó.
-- Un traceback de `JSONDecodeError` o `SyntaxError`: la decodificación de `arguments` no está protegida.
-- `end_line: true` lee una línea: estás aceptando booleanos como enteros.
-- `start_line: null` produce un error: `null` en un parámetro opcional significa omitido.
-- `out.txt not created` no aparece: escribiste un archivo aunque faltaba `content`.
-
-## Criterios de aceptación
-
-- Ejecuta varias llamadas de un turno en orden, con un mensaje `tool` por cada id.
-- Conserva en el historial el texto que acompaña a las `tool_calls`.
-- Responde `error: unknown tool: <name>` ante una herramienta desconocida y continúa.
-- Responde `error: invalid arguments: expected a JSON object` ante JSON truncado, un arreglo o una cadena vacía.
-- Informa el primer argumento obligatorio que falta.
-- Informa argumentos de tipo incorrecto: cadena por entero, número por cadena, booleano o decimal.
-- Trata `null` en un argumento opcional como omitido.
-- Un fallo no impide ejecutar las demás llamadas del turno.
+> [!TIP] Si faltan resultados después de un error
+>
+> Prueba con dos llamadas: leer un archivo inexistente y escribir otro. En `model-requests messages 2` debe haber un mensaje `assistant` seguido de dos mensajes `tool`, primero el error y luego la confirmación.

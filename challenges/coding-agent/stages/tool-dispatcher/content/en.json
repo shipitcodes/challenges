@@ -1,6 +1,6 @@
 {
-  "title": "A Robust Tool Dispatcher",
-  "summary": "Generalize tool execution: several calls per turn in order, each with its own answer, and recoverable errors for unknown tools and invalid arguments.",
+  "title": "Validate and run multiple calls",
+  "summary": "Validate each call and run tools in order, even when one fails.",
   "testLabels": {
     "runs-calls-in-order": "Runs several calls from one turn in order, one answer per id",
     "keeps-assistant-content": "Keeps the text that accompanies tool_calls in the history",

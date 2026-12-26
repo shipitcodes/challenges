@@ -2,11 +2,11 @@
   "title": "Build your own coding agent",
   "summary": "Build a coding agent from scratch. Write a CLI that talks to models through OpenRouter's Chat Completions API, declares tools with JSON Schema, reads and patches real files, and runs the ReAct loop until the task is done.",
   "overview": [
-    "Tools like Claude Code, Codex, Aider, and OpenCode are reshaping programming. From the outside they look like black boxes, but their core is a simple program: it sends the conversation to a model over HTTP, runs the tools the model asks for against your files, and sends the results back until it gets an answer.",
-    "In this project you build that program from scratch with the Python or TypeScript standard library: an agent \"task\" CLI that works in the current directory, speaks OpenRouter's Chat Completions protocol, declares the read_file, write_file, and patch_file tools, runs them safely against real files, and repeats the ReAct loop with a step limit.",
-    "You do not need an API key to make progress: every test starts a local fake model that serves exact protocol responses and records what your agent sent, so real HTTP requests, the message history, and the resulting files are checked without internet access. When you finish, exporting your OpenRouter key is all it takes to use your agent with a real model."
+    "Start with a two-minute introduction to agents and AI gateways. In the first exercise you’ll accept a task from the terminal.",
+    "Across 13 hands-on stages you’ll go from sending a request to coordinating multiple tools. By the end your agent will be able to read a file, fix it and check the result.",
+    "Tests use a local server that simulates the model and records your requests. You can finish the project without an OpenRouter account or API key."
   ],
-  "whatYouBuild": "An agent \"task\" CLI that works in the current directory: it sends real HTTP requests to an OpenAI-compatible API (OpenRouter by default, configurable with OPENROUTER_BASE_URL, OPENROUTER_API_KEY, and OPENROUTER_MODEL), declares read_file, write_file, and patch_file with JSON Schema, runs the model's calls against real files without leaving the workspace, returns each result with its tool_call_id, and repeats until the final answer or AGENT_MAX_STEPS.",
+  "whatYouBuild": "A Python or TypeScript command-line tool that accepts a task, queries a model and works on project files until it receives a final answer or reaches a step limit.",
   "whatYouLearn": [
     "The anatomy of the Chat Completions API: roles, tools, tool_calls, and tool_call_id.",
     "HTTP requests with the standard library and clear handling of HTTP and network errors.",

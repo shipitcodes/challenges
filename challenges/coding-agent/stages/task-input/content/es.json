@@ -1,0 +1,10 @@
+{
+  "title": "Recibir una tarea en la terminal",
+  "summary": "Valida que la terminal entregue una sola tarea no vacía antes de contactar al modelo.",
+  "testLabels": {
+    "missing-task": "Rechaza la falta de una tarea",
+    "empty-task": "Rechaza una tarea vacía",
+    "extra-arguments": "Rechaza varios argumentos",
+    "quoted-task": "Acepta una tarea con espacios"
+  }
+}

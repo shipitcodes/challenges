@@ -1,0 +1,8 @@
+{
+  "title": "Responder a una llamada a herramienta",
+  "summary": "Conserva la solicitud del modelo y devuelve un error recuperable con el identificador de la llamada.",
+  "testLabels": {
+    "unknown-call": "Informa el nombre de una herramienta desconocida",
+    "invalid-call": "Responde a una llamada con argumentos inválidos"
+  }
+}

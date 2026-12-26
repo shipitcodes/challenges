@@ -119,6 +119,18 @@ Keys are kebab-case. Track keys must be languages declared on the project.
 `default` covers any track without its own URL. Without `default`, every
 declared language needs a URL. The same file serves every locale.
 
+### Optional hints
+
+Use a top-level quote with a plain-text title after `[!TIP]`, a blank quoted
+line and the hint body. The web guide renders a disclosure and the CLI keeps
+the Markdown readable. Keep the objective and required behavior visible.
+
+```markdown
+> [!TIP] How to inspect a request
+>
+> Use `model-requests` inside the test harness.
+```
+
 ## Figures
 
 Guides can show an image, a chart, or a diagram. The background of the guide is

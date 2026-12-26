@@ -1,0 +1,24 @@
+{
+  "format_version": 1,
+  "timeout_ms": 20000,
+  "tests": [
+    {
+      "key": "unknown-call",
+      "name": "Informa el nombre de una herramienta desconocida",
+      "stdin": "model-reply <<'JSON'\n{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_7\",\"type\":\"function\",\"function\":{\"name\":\"list_files\",\"arguments\":\"{}\"}}]}}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"I need another approach.\"}}]}\nJSON\nagent \"Inspect the project\"\nmodel-requests messages 2\n",
+      "expect": {
+        "stdout_equals": "I need another approach.\nrequest 2: 4 messages\n  {\"role\":\"system\",\"content\":\"You are a coding agent. Use the tools to read and edit files in the workspace (the current directory). When you are done, reply with a short summary.\"}\n  {\"role\":\"user\",\"content\":\"Inspect the project\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_7\",\"type\":\"function\",\"function\":{\"name\":\"list_files\",\"arguments\":\"{}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"call_7\",\"content\":\"error: unknown tool: list_files\"}\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "key": "invalid-call",
+      "name": "Responde a una llamada con argumentos inválidos",
+      "stdin": "model-reply <<'JSON'\n{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_7\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"[]\"}}]}}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"I need another approach.\"}}]}\nJSON\nagent \"Inspect the project\"\nmodel-requests messages 2\n",
+      "expect": {
+        "stdout_equals": "I need another approach.\nrequest 2: 4 messages\n  {\"role\":\"system\",\"content\":\"You are a coding agent. Use the tools to read and edit files in the workspace (the current directory). When you are done, reply with a short summary.\"}\n  {\"role\":\"user\",\"content\":\"Inspect the project\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_7\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"[]\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"call_7\",\"content\":\"error: invalid arguments: expected a JSON object\"}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

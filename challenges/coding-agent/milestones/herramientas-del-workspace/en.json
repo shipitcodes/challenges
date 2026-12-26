@@ -1,4 +1,4 @@
 {
-  "title": "Workspace Tools",
-  "description": "Handle the model's tool calls on real files: line-numbered reading, file creation, and surgical patches, always inside the workspace."
+  "title": "Tools for working with files",
+  "description": "Answer a tool call and let the model request file reads, writes and edits."
 }

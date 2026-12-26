@@ -1,6 +1,6 @@
 {
-  "title": "El ciclo del agente y su límite de pasos",
-  "summary": "Cierra el ciclo ReAct: repite petición, herramientas y resultados durante varios turnos hasta la respuesta final, con un límite AGENT_MAX_STEPS que detiene al agente de forma segura.",
+  "title": "Limitar los pasos del agente",
+  "summary": "Configura un máximo de peticiones y detén el agente si el modelo sigue pidiendo herramientas.",
   "testLabels": {
     "fixes-bug-in-several-steps": "Encadena leer, parchear y verificar hasta la respuesta final",
     "builds-feature-end-to-end": "Combina varias herramientas en varios turnos para completar una tarea",

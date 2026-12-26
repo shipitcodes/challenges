@@ -1,6 +1,6 @@
 {
-  "title": "Edición quirúrgica: patch_file",
-  "summary": "Implementa patch_file: reemplaza una única coincidencia exacta de old_str de forma literal, conserva el resto del archivo byte a byte y explica al modelo por qué rechaza un parche ambiguo o inexistente.",
+  "title": "Editar una coincidencia con patch_file",
+  "summary": "Sustituye texto solo cuando haya una coincidencia exacta y conserva intacto el resto del archivo.",
   "testLabels": {
     "replaces-unique-match": "Reemplaza la única coincidencia y responde File patched",
     "replaces-multiline-block": "Reemplaza un bloque de varias líneas",

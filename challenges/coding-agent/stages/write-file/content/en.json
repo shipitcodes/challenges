@@ -1,6 +1,6 @@
 {
-  "title": "Creating and Replacing Files: write_file",
-  "summary": "Implement write_file: create files and missing directories in the real workspace, replace the whole content with the exact bytes, and refuse to write outside the workspace.",
+  "title": "Create and replace files with write_file",
+  "summary": "Create directories and write the exact content requested by the model.",
   "testLabels": {
     "creates-new-file": "Creates a file and answers File written",
     "overwrites-existing-file": "Replaces the previous content completely",
