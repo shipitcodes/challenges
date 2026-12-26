@@ -10,6 +10,8 @@ agent "The add function in calc.{{extension}} subtracts instead of adding. Fix i
 
 When you finish, your agent will have read `calc.{{extension}}`, applied a surgical patch, and printed a summary such as `Fixed add() in calc.{{extension}}`.
 
+> The examples use `agent` inside the Shipcode test harness. If you already have a command with that name, do not run it in your terminal. To run your own program from the project root, use `bun src/index.ts "<task>"` for TypeScript or `python3 main.py "<task>"` for Python.
+
 > **This is a reading stage.** It has no tests: you do not need to run `shipcode test` or `shipcode submit`. Read it to understand the protocol you are about to program and, when you are done, use **Mark as read and continue**. The next stage, _Your First Chat Completions Request_, is the first one with code.
 
 ## 1. A language model is an HTTP service
@@ -226,5 +228,5 @@ This checks your real agent: real HTTP requests, real files, and the exact messa
 ## How to continue
 
 1. Mark this stage with **Mark as read and continue**.
-2. Open the _Your First Chat Completions Request_ stage and set up your language's starter. Its README lists the requirements (Python 3 or Node.js 22.18+, and a POSIX shell).
+2. Open the _Your First Chat Completions Request_ stage and set up your language's starter. Its README lists the requirements (Python 3 or Bun 1.5+, and a POSIX shell).
 3. Run `shipcode test`: at first everything fails with `error: implementa el agente...`. That is expected; from there, each stage turns some tests green.

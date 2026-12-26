@@ -113,7 +113,7 @@ printf 'Remind me to call Ana tomorrow at 10' | butler ingest chat m1
 butler work && butler outbox
 ```
 
-En TypeScript el alias es `node /ruta/a/tu/proyecto/src/index.ts`. Para que trabaje solo, prográmalo con `cron`: `butler tick; butler work; butler dispatch` cada minuto. El candado evita que dos workers se encimen.
+En TypeScript el alias es `bun /ruta/a/tu/proyecto/src/index.ts`. Para que trabaje solo, prográmalo con `cron`: `butler tick; butler work; butler dispatch` cada minuto. El candado evita que dos workers se encimen.
 
 Ideas para seguir: compactar sesiones largas con un resumen hecho por el modelo, una revisión periódica que limpie la memoria (lo que el artículo llama _dreaming_), un proxy que añada las credenciales del correo para que el agente nunca las tenga, o evaluar cuántos mensajes son demasiados.
 

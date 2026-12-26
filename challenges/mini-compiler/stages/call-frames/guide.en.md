@@ -91,7 +91,7 @@ At most **256 frames** may be active, counting `<main>`. A `CALL` executed when 
 ### Test locally
 
 ```sh
-printf 'run\nfn fact(n: int) -> int {\n  if n <= 1 { return 1; }\n  return n * fact(n - 1);\n}\nprint fact(10);\n' | node src/index.ts
+printf 'run\nfn fact(n: int) -> int {\n  if n <= 1 { return 1; }\n  return n * fact(n - 1);\n}\nprint fact(10);\n' | bun src/index.ts
 ```
 
 It must print `3628800`.

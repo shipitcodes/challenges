@@ -109,7 +109,7 @@ are `0.408` and `0.5`, which give bytes `104` and `128`.
 
 ```sh
 printf 'image 28 20\ngradient\n' | ./.shipcode/app > pattern.ppm     # C++, Rust
-printf 'image 28 20\ngradient\n' | node src/index.ts > pattern.ppm   # TypeScript
+printf 'image 28 20\ngradient\n' | bun src/index.ts > pattern.ppm   # TypeScript
 ```
 
 Open `pattern.ppm`: black at the top left, red at the top right, green at the

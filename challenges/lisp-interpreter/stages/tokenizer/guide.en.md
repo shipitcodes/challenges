@@ -188,8 +188,8 @@ printf ';; mode: tokens\n42 -7 +3 007 -0\n' | python3 main.py
 printf ';; mode: tokens\n"bad \\q"\n' | python3 main.py; echo "exit=$?"
 ```
 
-Replace `python3 main.py` with your starter's run command (`node src/index.js`
-or `node src/index.ts`). The second command must print
+Replace `python3 main.py` with your starter's run command (`bun src/index.js`
+or `bun src/index.ts`). The second command must print
 `syntax error at 2:6: invalid escape` on stderr and `exit=2`.
 
 ## When a test fails

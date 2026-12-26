@@ -26,7 +26,7 @@ Leer mensajes JSON línea por línea desde **stdin**, procesar peticiones con m�
 
 ### Qué debes hacer paso a paso
 
-1. **Lee línea por línea**: Configura un lector de líneas sobre `stdin` (por ejemplo, con `readline` en Node.js o iterando sobre líneas en Python/Rust/Go).
+1. **Lee línea por línea**: Configura un lector de líneas sobre `stdin` (por ejemplo, con `node:readline` en Bun o iterando sobre líneas en Python/Rust/Go).
 2. **Parsea cada línea como JSON**:
    - Extrae `jsonrpc`, `id` y `method`.
 3. **Maneja el método `"ping"`**:

@@ -114,7 +114,7 @@ El primer píxel es `(0.5/3, 0.5/2, 0) = (0.1667, 0.25, 0)`. Sus raíces son
 
 ```sh
 printf 'image 28 20\ngradient\n' | ./.shipcode/app > patron.ppm     # C++, Rust
-printf 'image 28 20\ngradient\n' | node src/index.ts > patron.ppm   # TypeScript
+printf 'image 28 20\ngradient\n' | bun src/index.ts > patron.ppm   # TypeScript
 ```
 
 Abre `patron.ppm`: negro arriba a la izquierda, rojo arriba a la derecha,

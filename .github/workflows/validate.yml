@@ -39,6 +39,9 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+      - name: Install Bun for JavaScript and TypeScript starters
+        if: matrix.track == 'js' || matrix.track == 'ts'
+        run: npm install --global bun@1.5.0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         if: matrix.track == 'python'
         with:

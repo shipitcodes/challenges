@@ -18,7 +18,7 @@
   "prerequisites": [
     "High-school mathematics: vectors, square roots and quadratic equations.",
     "Comfort with C++, Rust or TypeScript: reading standard input, structs or classes, and functions.",
-    "A C++20 compiler (`c++`), Rust 1.88 or newer, or Node.js 22.18 or newer, on Linux or macOS.",
+    "A C++20 compiler (`c++`), Rust 1.88 or newer, or Bun 1.5 or newer, on Linux or macOS.",
     "An image viewer that opens PPM files, such as GIMP or macOS Preview. No graphics or OpenGL background needed."
   ]
 }

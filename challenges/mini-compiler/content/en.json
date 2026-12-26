@@ -18,7 +18,7 @@
   "prerequisites": [
     "Recommended: having done the Lisp interpreter or a non-trivial parser first.",
     "Comfort with tree structures, recursion and state machines.",
-    "Linux or macOS with your language's toolchain: rustc for Rust, a C++20 compiler (c++) for C++, or Node.js 22.18 or later for TypeScript. Only the standard library is used.",
+    "Linux or macOS with your language's toolchain: rustc for Rust, a C++20 compiler (c++) for C++, or Bun 1.5 or later for TypeScript. Only the standard library is used.",
     "Set aside time: around 30 hours across 16 stages."
   ]
 }

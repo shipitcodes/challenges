@@ -21,6 +21,6 @@
     "Haber terminado «Construye tu propio agente de código» o dominar lo mismo: la API Chat Completions, las tool_calls y el ciclo ReAct con un límite de pasos.",
     "Python o TypeScript a nivel intermedio: archivos, JSON, excepciones y procesos.",
     "Uso de la terminal: variables de entorno, procesos en segundo plano y señales como `kill -9`.",
-    "Linux o macOS con Python 3 o Node.js 22.18 o posterior y un shell POSIX. Una cuenta de OpenRouter es opcional: solo sirve para probar tu agente con un modelo real."
+    "Linux o macOS con Python 3 o Bun 1.5 o posterior y un shell POSIX. Una cuenta de OpenRouter es opcional: solo sirve para probar tu agente con un modelo real."
   ]
 }

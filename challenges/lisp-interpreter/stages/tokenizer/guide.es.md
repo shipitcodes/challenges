@@ -201,8 +201,8 @@ printf ';; mode: tokens\n42 -7 +3 007 -0\n' | python3 main.py
 printf ';; mode: tokens\n"bad \\q"\n' | python3 main.py; echo "exit=$?"
 ```
 
-Cambia `python3 main.py` por el comando de tu plantilla (`node src/index.js` o
-`node src/index.ts`). El segundo comando debe imprimir
+Cambia `python3 main.py` por el comando de tu plantilla (`bun src/index.js` o
+`bun src/index.ts`). El segundo comando debe imprimir
 `syntax error at 2:6: invalid escape` en stderr y `exit=2`.
 
 ## Cuando una prueba falla

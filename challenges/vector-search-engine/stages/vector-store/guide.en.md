@@ -21,7 +21,7 @@ Your language's starter already reads stdin, skips empty lines, and calls an `ex
 ```sh
 printf '%s\n' '{"op":"upsert","id":"a","vector":[1,2,3]}' '{"op":"get","id":"a"}' > session.jsonl
 python3 main.py < session.jsonl                               # Python
-node src/index.ts < session.jsonl                             # TypeScript
+bun src/index.ts < session.jsonl                             # TypeScript
 go build -o .shipcode/app . && ./.shipcode/app < session.jsonl  # Go
 ```
 

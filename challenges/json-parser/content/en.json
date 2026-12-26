@@ -19,6 +19,6 @@
     "Being able to write functions, use conditionals and walk a string character by character.",
     "Knowing lists or arrays and maps, objects or dictionaries in the language you choose.",
     "Recursion helps, but the course explains it before you need it. No compiler theory required.",
-    "Linux or macOS, a terminal and your language's runtime: Node.js 22.18 or later, Python 3.10 or later, Go 1.22 or later, or Java 21."
+    "Linux or macOS, a terminal and your language's runtime: Bun 1.5 or later, Python 3.10 or later, Go 1.22 or later, or Java 21."
   ]
 }

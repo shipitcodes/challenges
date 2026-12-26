@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "moduleDetection": "force",
+    "module": "Preserve",
+    "target": "ESNext",
+    "types": [
+      "bun"
+    ],
+    "noEmit": true,
+    "skipLibCheck": true,
+    "strict": false,
+    "allowImportingTsExtensions": true,
+    "allowJs": true,
+    "checkJs": true
+  },
+  "include": [
+    "src"
+  ]
+}

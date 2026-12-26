@@ -211,7 +211,7 @@ Your language's starter already reads stdin, splits off the mode line, and fails
 # Rust and C++: run the build from shipcode.yml first
 printf 'tokens\nlet x = 1;\n' | ./.shipcode/app
 # TypeScript
-printf 'tokens\nlet x = 1;\n' | node src/index.ts
+printf 'tokens\nlet x = 1;\n' | bun src/index.ts
 echo "exit code: $?"
 ```
 

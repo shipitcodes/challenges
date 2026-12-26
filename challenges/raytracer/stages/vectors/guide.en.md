@@ -38,7 +38,7 @@ first):
 
 ```sh
 printf 'add 1 2 3 4 5 6\nunit 1 2 2\n' | ./.shipcode/app      # C++, Rust
-printf 'add 1 2 3 4 5 6\nunit 1 2 2\n' | node src/index.ts    # TypeScript
+printf 'add 1 2 3 4 5 6\nunit 1 2 2\n' | bun src/index.ts    # TypeScript
 ```
 
 ## Numbers in, numbers out

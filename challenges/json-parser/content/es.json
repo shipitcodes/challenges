@@ -19,6 +19,6 @@
     "Poder crear funciones, usar condiciones y recorrer una cadena carácter por carácter.",
     "Conocer listas o arrays y mapas, objetos o diccionarios en el lenguaje que elijas.",
     "La recursión ayuda, pero el curso la explica antes de necesitarla. No hace falta teoría de compiladores.",
-    "Linux o macOS, una terminal y el runtime de tu lenguaje: Node.js 22.18 o posterior, Python 3.10 o posterior, Go 1.22 o posterior, o Java 21."
+    "Linux o macOS, una terminal y el runtime de tu lenguaje: Bun 1.5 o posterior, Python 3.10 o posterior, Go 1.22 o posterior, o Java 21."
   ]
 }

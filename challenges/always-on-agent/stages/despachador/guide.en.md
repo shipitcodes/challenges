@@ -113,7 +113,7 @@ printf 'Remind me to call Ana tomorrow at 10' | butler ingest chat m1
 butler work && butler outbox
 ```
 
-In TypeScript the alias is `node /path/to/your/project/src/index.ts`. To make it work on its own, schedule it with `cron`: `butler tick; butler work; butler dispatch` every minute. The lock keeps two workers from overlapping.
+In TypeScript the alias is `bun /path/to/your/project/src/index.ts`. To make it work on its own, schedule it with `cron`: `butler tick; butler work; butler dispatch` every minute. The lock keeps two workers from overlapping.
 
 Ideas to keep going: compacting long sessions with a summary written by the model, a periodic review that cleans up the memory (what the article calls _dreaming_), a proxy that adds the email credentials so the agent never holds them, or evaluating how many messages are too many.
 

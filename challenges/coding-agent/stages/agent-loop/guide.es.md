@@ -93,7 +93,7 @@ printf 'def add(a, b):\n    return a - b\n' > calc.py
 python3 /ruta/a/tu/proyecto/main.py "La función add de calc.py resta. Corrígela."
 ```
 
-En TypeScript usa `node /ruta/a/tu/proyecto/src/index.ts`. Elige con `OPENROUTER_MODEL` un modelo que admita herramientas (el [catálogo](https://openrouter.ai/models "Filtra los modelos por soporte de tools") lo indica). Si el modelo da vueltas, `AGENT_MAX_STEPS` lo detiene.
+En TypeScript usa `bun /ruta/a/tu/proyecto/src/index.ts`. Elige con `OPENROUTER_MODEL` un modelo que admita herramientas (el [catálogo](https://openrouter.ai/models "Filtra los modelos por soporte de tools") lo indica). Si el modelo da vueltas, `AGENT_MAX_STEPS` lo detiene.
 
 Ideas para seguir: una herramienta `list_files` para que el modelo descubra el proyecto, una herramienta para ejecutar pruebas con confirmación de la persona, reintentos con espera ante HTTP 429, o resolver rutas reales para que un enlace simbólico no saque al agente del workspace.
 

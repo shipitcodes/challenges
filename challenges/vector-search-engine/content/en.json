@@ -20,6 +20,6 @@
     "Comfort with maps, arrays, sorting, and priority queues in your language.",
     "Basic algebra: sums, squares, and square roots.",
     "Familiarity with graphs and complexity analysis; no prior machine learning or vector database experience is needed.",
-    "Linux or macOS with a terminal and your language's toolchain: Node.js 22.18 or later, Python 3.10 or later, or Go 1.22 or later."
+    "Linux or macOS with a terminal and your language's toolchain: Bun 1.5 or later, Python 3.10 or later, or Go 1.22 or later."
   ]
 }
