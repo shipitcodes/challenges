@@ -1,0 +1,9 @@
+{
+  "title": "Connect to the model",
+  "summary": "Configure the URL, model and optional key. Check the connection against the local test server.",
+  "testLabels": {
+    "default-connection": "Uses the default model without credentials",
+    "bearer-header": "Sends the key in the authorization header",
+    "base-url": "Respects the test server URL"
+  }
+}

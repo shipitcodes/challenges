@@ -1,4 +1,4 @@
 {
-  "title": "Despacho de herramientas y ciclo ReAct",
-  "description": "Haz robusto el despacho ante llamadas múltiples y argumentos inválidos, y cierra el ciclo autónomo con varios turnos, historial completo y un límite de pasos."
+  "title": "El ciclo del agente",
+  "description": "Coordina varias llamadas por turno y limita cuántas veces puede consultar el agente al modelo."
 }

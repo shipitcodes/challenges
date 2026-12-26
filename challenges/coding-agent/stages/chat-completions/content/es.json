@@ -1,6 +1,6 @@
 {
-  "title": "Primera petición a Chat Completions",
-  "summary": "Convierte la plantilla en la CLI agent \"tarea\": lee la configuración del entorno, envía la tarea con un POST real a /chat/completions, imprime la respuesta del modelo y falla con mensajes claros ante errores HTTP, de red o de uso.",
+  "title": "Interpretar la respuesta del modelo",
+  "summary": "Extrae la respuesta de texto y distingue los errores de HTTP, de conexión y de formato.",
   "testLabels": {
     "prints-final-answer": "Imprime en stdout el texto de la respuesta del modelo",
     "sends-chat-completions-request": "Envía POST a /chat/completions con model y los mensajes system y user",

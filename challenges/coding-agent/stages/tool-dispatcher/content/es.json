@@ -1,6 +1,6 @@
 {
-  "title": "Despachador de herramientas robusto",
-  "summary": "Generaliza la ejecución de herramientas: varias llamadas por turno en orden, cada una con su respuesta, y errores recuperables para herramientas desconocidas y argumentos inválidos.",
+  "title": "Validar y ejecutar varias llamadas",
+  "summary": "Valida cada llamada y ejecuta las herramientas en orden, incluso cuando alguna falla.",
   "testLabels": {
     "runs-calls-in-order": "Ejecuta varias llamadas de un turno en orden, con una respuesta por id",
     "keeps-assistant-content": "Conserva en el historial el texto que acompaña a las tool_calls",

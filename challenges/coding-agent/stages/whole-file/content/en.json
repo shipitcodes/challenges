@@ -1,0 +1,11 @@
+{
+  "title": "Read a file with read_file",
+  "summary": "Read a file in the working directory and return numbered lines to the model.",
+  "testLabels": {
+    "number-lines": "Numbers lines without a trailing newline",
+    "empty-result": "Recognizes an empty file",
+    "missing-result": "Reports a missing file",
+    "blocked-segment": "Rejects a parent segment even inside the project",
+    "blocked-root": "Rejects absolute paths"
+  }
+}

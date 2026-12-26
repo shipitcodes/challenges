@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "timeout_ms": 20000,
+  "tests": [
+    {
+      "key": "two-tool-rounds",
+      "name": "Conserva dos rondas completas en la tercera petición",
+      "stdin": "printf 'red' > a.txt\nprintf 'blue' > b.txt\nmodel-reply <<'JSON'\n{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"read_1\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"a.txt\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"read_2\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"b.txt\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}\nJSON\nmodel-reply <<'JSON'\n{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"Checked.\"},\"finish_reason\":\"stop\"}]}\nJSON\nagent \"Inspect my files\"\nmodel-requests messages 3\n",
+      "expect": {
+        "stdout_equals": "Checked.\nrequest 3: 6 messages\n  {\"role\":\"system\",\"content\":\"You are a coding agent. Use the tools to read and edit files in the workspace (the current directory). When you are done, reply with a short summary.\"}\n  {\"role\":\"user\",\"content\":\"Inspect my files\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"read_1\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"a.txt\\\"}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"read_1\",\"content\":\"1: red\\n\"}\n  {\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"read_2\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"b.txt\\\"}\"}}]}\n  {\"role\":\"tool\",\"tool_call_id\":\"read_2\",\"content\":\"1: blue\\n\"}\n",
+        "exit_code": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "title": "Conectar con el modelo",
+  "summary": "Configura la URL, el modelo y la clave opcional. Comprueba tu conexión con el servidor local de pruebas.",
+  "testLabels": {
+    "default-connection": "Usa el modelo predeterminado sin credenciales",
+    "bearer-header": "Envía la clave en la cabecera",
+    "base-url": "Respeta la URL del servidor de pruebas"
+  }
+}

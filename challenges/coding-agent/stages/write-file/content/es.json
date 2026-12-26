@@ -1,6 +1,6 @@
 {
-  "title": "Crear y reemplazar archivos: write_file",
-  "summary": "Implementa write_file: crea archivos y directorios intermedios en el workspace real, reemplaza el contenido completo con los bytes exactos y se niega a escribir fuera del workspace.",
+  "title": "Crear y reemplazar archivos con write_file",
+  "summary": "Crea directorios y escribe el contenido exacto que pidió el modelo.",
   "testLabels": {
     "creates-new-file": "Crea un archivo y responde File written",
     "overwrites-existing-file": "Reemplaza por completo el contenido anterior",

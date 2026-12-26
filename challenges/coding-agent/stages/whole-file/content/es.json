@@ -1,0 +1,11 @@
+{
+  "title": "Leer un archivo con read_file",
+  "summary": "Lee un archivo del directorio de trabajo y devuelve sus líneas numeradas al modelo.",
+  "testLabels": {
+    "number-lines": "Numera las líneas aunque falte el último salto",
+    "empty-result": "Identifica un archivo vacío",
+    "missing-result": "Informa que falta un archivo",
+    "blocked-segment": "Rechaza un segmento .. aunque la ruta regrese al proyecto",
+    "blocked-root": "Rechaza rutas absolutas"
+  }
+}

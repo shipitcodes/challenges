@@ -1,0 +1,10 @@
+{
+  "title": "Accept a task from the terminal",
+  "summary": "Check for exactly one nonempty task before contacting the model.",
+  "testLabels": {
+    "missing-task": "Rejects a missing task",
+    "empty-task": "Rejects an empty task",
+    "extra-arguments": "Rejects multiple arguments",
+    "quoted-task": "Accepts a quoted task with spaces"
+  }
+}

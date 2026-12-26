@@ -1,6 +1,6 @@
 {
-  "title": "Your First Chat Completions Request",
-  "summary": "Turn the starter into the agent \"task\" CLI: read configuration from the environment, send the task with a real POST to /chat/completions, print the model's answer, and fail with clear messages on HTTP, network, or usage errors.",
+  "title": "Interpret the model response",
+  "summary": "Extract the text answer and distinguish HTTP, connection and response format errors.",
   "testLabels": {
     "prints-final-answer": "Prints the model's text answer on stdout",
     "sends-chat-completions-request": "Sends a POST to /chat/completions with model and the system and user messages",

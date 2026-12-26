@@ -1,0 +1,8 @@
+{
+  "title": "Enviar las instrucciones y la tarea",
+  "summary": "Construye los mensajes system y user de Chat Completions y comprueba qué recibió el modelo.",
+  "testLabels": {
+    "message-order": "Envía las instrucciones antes de la tarea",
+    "task-utf8": "Conserva la tarea en UTF-8"
+  }
+}

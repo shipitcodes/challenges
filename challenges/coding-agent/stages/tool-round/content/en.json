@@ -1,0 +1,8 @@
+{
+  "title": "Answer a tool call",
+  "summary": "Keep the model’s request and return a recoverable error linked to its call ID.",
+  "testLabels": {
+    "unknown-call": "Reports the name of an unknown tool",
+    "invalid-call": "Responds to a call with invalid arguments"
+  }
+}

@@ -1,6 +1,6 @@
 {
-  "title": "Primera herramienta: read_file",
-  "summary": "Atiende la primera llamada a herramienta: ejecuta read_file sobre archivos reales del workspace, con números de línea, rangos y errores recuperables, y devuelve el resultado al modelo ligado a su tool_call_id.",
+  "title": "Leer un rango de líneas",
+  "summary": "Añade los argumentos opcionales de read_file y conserva la numeración original.",
   "testLabels": {
     "reads-whole-file": "Ejecuta read_file y devuelve el resultado ligado a su tool_call_id",
     "resends-model-and-tools": "La segunda petición repite el modelo y las herramientas",

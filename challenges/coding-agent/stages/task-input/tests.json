@@ -1,0 +1,45 @@
+{
+  "format_version": 1,
+  "timeout_ms": 20000,
+  "tests": [
+    {
+      "key": "missing-task",
+      "name": "Rechaza la falta de una tarea",
+      "stdin": "agent\n",
+      "expect": {
+        "stdout_equals": "",
+        "exit_code": 2,
+        "stderr_contains": "usage"
+      }
+    },
+    {
+      "key": "empty-task",
+      "name": "Rechaza una tarea vacía",
+      "stdin": "agent \"\"\n",
+      "expect": {
+        "stdout_equals": "",
+        "exit_code": 2,
+        "stderr_contains": "usage"
+      }
+    },
+    {
+      "key": "extra-arguments",
+      "name": "Rechaza varios argumentos",
+      "stdin": "agent fix file\n",
+      "expect": {
+        "stdout_equals": "",
+        "exit_code": 2,
+        "stderr_contains": "usage"
+      }
+    },
+    {
+      "key": "quoted-task",
+      "name": "Acepta una tarea con espacios",
+      "stdin": "model-reply <<'JSON'\n{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"Done.\"}}]}\nJSON\nagent \"Check my file\" >/dev/null\n",
+      "expect": {
+        "stdout_equals": "",
+        "exit_code": 0
+      }
+    }
+  ]
+}

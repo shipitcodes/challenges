@@ -1,6 +1,6 @@
 {
-  "title": "Surgical Editing: patch_file",
-  "summary": "Implement patch_file: replace a single exact match of old_str literally, keep the rest of the file byte for byte, and tell the model why an ambiguous or missing patch is refused.",
+  "title": "Edit one match with patch_file",
+  "summary": "Replace text only when there is a unique match and keep the rest of the file intact.",
   "testLabels": {
     "replaces-unique-match": "Replaces the single match and answers File patched",
     "replaces-multiline-block": "Replaces a multi-line block",

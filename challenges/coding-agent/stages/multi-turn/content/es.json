@@ -1,0 +1,7 @@
+{
+  "title": "Encadenar turnos del agente",
+  "summary": "Repite las rondas de herramientas con el historial completo hasta recibir una respuesta final.",
+  "testLabels": {
+    "two-tool-rounds": "Conserva dos rondas completas en la tercera petición"
+  }
+}

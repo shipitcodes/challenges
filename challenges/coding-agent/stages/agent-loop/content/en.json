@@ -1,6 +1,6 @@
 {
-  "title": "The Agent Loop and Its Step Limit",
-  "summary": "Close the ReAct loop: repeat request, tools, and results over several turns until the final answer, with an AGENT_MAX_STEPS limit that stops the agent safely.",
+  "title": "Limit agent steps",
+  "summary": "Configure a request budget and stop the agent if the model keeps asking for tools.",
   "testLabels": {
     "fixes-bug-in-several-steps": "Chains reading, patching, and verifying until the final answer",
     "builds-feature-end-to-end": "Combines several tools over several turns to complete a task",

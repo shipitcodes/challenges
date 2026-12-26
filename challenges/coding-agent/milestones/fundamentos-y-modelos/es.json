@@ -1,4 +1,4 @@
 {
-  "title": "Fundamentos: hablar con el modelo",
-  "description": "Entiende la API Chat Completions y construye la CLI agent: configuración con variables de entorno, la primera petición HTTP real con su respuesta y la declaración de herramientas con JSON Schema."
+  "title": "De la terminal al modelo",
+  "description": "Recibe una tarea, conecta con el modelo, interpreta su respuesta y declara las herramientas disponibles."
 }

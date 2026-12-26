@@ -1,6 +1,6 @@
 {
-  "title": "First Tool: read_file",
-  "summary": "Handle the first tool call: run read_file on real workspace files, with line numbers, ranges, and recoverable errors, and return the result to the model linked to its tool_call_id.",
+  "title": "Read a range of lines",
+  "summary": "Add optional read_file arguments and preserve the original line numbers.",
   "testLabels": {
     "reads-whole-file": "Runs read_file and returns the result linked to its tool_call_id",
     "resends-model-and-tools": "The second request repeats the model and the tools",
