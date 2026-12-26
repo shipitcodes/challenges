@@ -2,13 +2,13 @@
 
 Tools like Claude Code, Codex, Aider, or OpenCode read and edit files from the terminal. They look like magic, but their core is an ordinary program that does three things in a loop: it **asks a language model over HTTP**, **runs the tools the model requests** against your files, and **sends the results back** until the model gives a final answer.
 
-In this project you build exactly that: a CLI you use like this, inside any folder:
+In this project you’ll build a coding agent in {{language}}. You can use it from the terminal in any folder. For example:
 
 ```sh
-agent "The add function in calc.py subtracts instead of adding. Fix it."
+agent "The add function in calc.{{extension}} subtracts instead of adding. Fix it."
 ```
 
-When you finish, your agent will have read `calc.py`, applied a surgical patch, and printed a summary such as `Fixed add() in calc.py`.
+When you finish, your agent will have read `calc.{{extension}}`, applied a surgical patch, and printed a summary such as `Fixed add() in calc.{{extension}}`.
 
 > The examples use `agent` inside the Shipcode test harness. If you already have a command with that name, do not run it in your terminal. To run your own program from the project root, use `bun src/index.ts "<task>"` for TypeScript or `python3 main.py "<task>"` for Python.
 
@@ -29,7 +29,7 @@ It is sent to `POST {base}/chat/completions` with the headers `Content-Type: app
   "model": "openai/gpt-4o-mini",
   "messages": [
     { "role": "system", "content": "You are a coding agent..." },
-    { "role": "user", "content": "Fix the add function in calc.py" }
+    { "role": "user", "content": "Fix the add function in calc.{{extension}}" }
   ],
   "tools": [
     {
@@ -95,7 +95,7 @@ The model cannot open files. Instead, it **asks your program** to run one of the
       "type": "function",
       "function": {
         "name": "read_file",
-        "arguments": "{\"path\":\"calc.py\"}"
+        "arguments": "{\"path\":\"calc.{{extension}}\"}"
       }
     }
   ]
@@ -115,7 +115,7 @@ Your program runs the tool and calls the model again with the extended conversat
   "model": "openai/gpt-4o-mini",
   "messages": [
     { "role": "system", "content": "You are a coding agent..." },
-    { "role": "user", "content": "Fix the add function in calc.py" },
+    { "role": "user", "content": "Fix the add function in calc.{{extension}}" },
     {
       "role": "assistant",
       "content": null,
@@ -125,7 +125,7 @@ Your program runs the tool and calls the model again with the extended conversat
           "type": "function",
           "function": {
             "name": "read_file",
-            "arguments": "{\"path\":\"calc.py\"}"
+            "arguments": "{\"path\":\"calc.{{extension}}\"}"
           }
         }
       ]
@@ -133,7 +133,7 @@ Your program runs the tool and calls the model again with the extended conversat
     {
       "role": "tool",
       "tool_call_id": "call_1",
-      "content": "1: def add(a, b):\n2:     return a - b\n"
+      "content": "2:     return a - b\n"
     }
   ],
   "tools": []
@@ -151,10 +151,10 @@ sequenceDiagram
   participant A as agent
   participant M as Model
   participant F as Files
-  P->>A: agent "Fix calc.py"
+  P->>A: agent "Fix calc.{{extension}}"
   A->>M: POST chat/completions with system, user, and tools
-  M-->>A: tool_calls read_file calc.py with id call_1
-  A->>F: read calc.py
+  M-->>A: tool_calls read_file calc.{{extension}} with id call_1
+  A->>F: read calc.{{extension}}
   F-->>A: content
   A->>M: POST with assistant and tool call_1
   M-->>A: content Fixed add
