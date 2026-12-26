@@ -10,6 +10,8 @@ agent "La función add de calc.py resta en lugar de sumar. Corrígela."
 
 Al terminar, tu agente habrá leído `calc.py`, aplicado un parche quirúrgico y escrito en la terminal un resumen como `Fixed add() in calc.py`.
 
+> El comando `agent` de los ejemplos solo existe dentro de las pruebas de Shipcode. Si ya tienes un comando con ese nombre, no lo ejecutes en tu terminal. Para probar tu programa desde la raíz del proyecto, usa `bun src/index.ts "<tarea>"` en TypeScript o `python3 main.py "<tarea>"` en Python.
+
 > **Esta es una etapa de lectura.** No tiene pruebas: no necesitas ejecutar `shipcode test` ni `shipcode submit`. Léela para entender el protocolo que vas a programar y, al terminar, usa **Marcar como leída y continuar**. La siguiente etapa, _Primera petición a Chat Completions_, es la primera con código.
 
 ## 1. Un modelo de lenguaje es un servicio HTTP
@@ -226,5 +228,5 @@ Así se comprueba tu agente de verdad: peticiones HTTP reales, archivos reales y
 ## Cómo continuar
 
 1. Marca esta etapa con **Marcar como leída y continuar**.
-2. Abre la etapa _Primera petición a Chat Completions_ y prepara la plantilla de tu lenguaje. Su README indica los requisitos (Python 3 o Node.js 22.18+, y un shell POSIX).
+2. Abre la etapa _Primera petición a Chat Completions_ y prepara la plantilla de tu lenguaje. Su README indica los requisitos (Python 3 o Bun 1.5+, y un shell POSIX).
 3. Ejecuta `shipcode test`: al principio todo falla con `error: implementa el agente...`. Es lo esperado; a partir de ahí, cada etapa convierte algunas pruebas en verdes.

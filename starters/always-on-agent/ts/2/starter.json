@@ -1,0 +1,60 @@
+{
+  "slug": "always-on-agent-ts",
+  "challengeSlug": "always-on-agent",
+  "trackSlug": "ts",
+  "version": 2,
+  "status": "active",
+  "formatVersion": 1,
+  "minCliVersion": "0.1.0",
+  "platforms": [
+    {
+      "os": "linux",
+      "architectures": ["x64", "arm64"]
+    },
+    {
+      "os": "macos",
+      "architectures": ["x64", "arm64"]
+    }
+  ],
+  "requirements": [
+    {
+      "kind": "executable",
+      "name": "bun",
+      "versionRange": ">=1.5.0"
+    },
+    {
+      "kind": "executable",
+      "name": "sh"
+    },
+    {
+      "kind": "executable",
+      "name": "mktemp"
+    },
+    {
+      "kind": "executable",
+      "name": "dirname"
+    },
+    {
+      "kind": "executable",
+      "name": "mkdir"
+    },
+    {
+      "kind": "executable",
+      "name": "cat"
+    },
+    {
+      "kind": "executable",
+      "name": "chmod"
+    },
+    {
+      "kind": "executable",
+      "name": "rm"
+    },
+    {
+      "kind": "executable",
+      "name": "sleep"
+    }
+  ],
+  "variables": ["project_name", "challenge_slug"],
+  "renderPaths": ["README.md", "shipcode.yml", "package.json"]
+}

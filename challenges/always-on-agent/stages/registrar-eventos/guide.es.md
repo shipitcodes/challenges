@@ -33,7 +33,7 @@ En esta etapa escribes el lado que recibe: `butler ingest` guarda el evento y `b
 1. La plantilla está incompleta a propósito: imprime `error: implementa butler...` y termina con código 1, así que todas las pruebas fallan al principio.
 2. Cada prueba envía por stdin un escenario: un script de shell POSIX. `harness/run.sh` lo ejecuta en un directorio temporal vacío, con tu programa en el `PATH` como `butler`, y compara la salida estándar completa, el código de salida y, a veces, un fragmento de stderr.
 3. El arnés exporta `BUTLER_HOME`, el directorio donde `butler` guarda todo su estado, y `BUTLER_NOW=2026-11-14T09:00:00Z`, la hora que tu programa debe usar. Los escenarios cambian la hora poniendo `BUTLER_NOW=...` delante de una orden.
-4. Usa solo la biblioteca estándar de tu lenguaje: [JSON](ref:json "Python: módulo json · TypeScript: JSON.parse y JSON.stringify"), [archivos](ref:fs "Python: os y os.path · TypeScript: node:fs") y [stdin](ref:stdin "Python: sys.stdin.buffer · TypeScript: fs.readFileSync(0)"). No instales dependencias.
+4. Usa solo la biblioteca estándar de tu lenguaje: [JSON](ref:json "Python: módulo json · TypeScript: JSON.parse y JSON.stringify"), [archivos](ref:fs "Python: os y os.path · TypeScript: node:fs") y [stdin](ref:stdin "Python: sys.stdin.buffer · TypeScript: fs.readFileSync(0)"). No agregues dependencias de ejecución.
 
 ## El contrato de esta etapa
 
@@ -101,7 +101,7 @@ printf 'Hi' | python3 main.py ingest chat m1
 python3 main.py inbox
 ```
 
-En TypeScript usa `node src/index.ts` en lugar de `python3 main.py`. Después ejecuta `shipcode test`.
+En TypeScript usa `bun src/index.ts` en lugar de `python3 main.py`. Después ejecuta `shipcode test`.
 
 ## Si una prueba falla
 

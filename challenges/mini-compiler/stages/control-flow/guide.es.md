@@ -84,7 +84,7 @@ while i < 3 {
 ### Prueba local
 
 ```sh
-printf 'ast\nif ready { print 1; }\n' | node src/index.ts
+printf 'ast\nif ready { print 1; }\n' | bun src/index.ts
 ```
 
 Debe imprimir tres líneas: `(if ready`, `  (block` y `    (print 1)))`.

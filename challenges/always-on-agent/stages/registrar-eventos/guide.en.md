@@ -33,7 +33,7 @@ In this stage you write the receiving side: `butler ingest` stores the event and
 1. The starter is incomplete on purpose: it prints `error: implementa butler...` and exits with status 1, so every test fails at first.
 2. Each test sends a scenario on stdin: a POSIX shell script. `harness/run.sh` runs it in an empty temporary directory, with your program on the `PATH` as `butler`, and compares the complete standard output, the exit status and, sometimes, a fragment of stderr.
 3. The harness exports `BUTLER_HOME`, the directory where `butler` keeps all of its state, and `BUTLER_NOW=2026-11-14T09:00:00Z`, the time your program must use. Scenarios change the time by putting `BUTLER_NOW=...` in front of a command.
-4. Use only your language's standard library: [JSON](ref:json "Python: json module · TypeScript: JSON.parse and JSON.stringify"), [files](ref:fs "Python: os and os.path · TypeScript: node:fs"), and [stdin](ref:stdin "Python: sys.stdin.buffer · TypeScript: fs.readFileSync(0)"). Do not install dependencies.
+4. Use only your language's standard library: [JSON](ref:json "Python: json module · TypeScript: JSON.parse and JSON.stringify"), [files](ref:fs "Python: os and os.path · TypeScript: node:fs"), and [stdin](ref:stdin "Python: sys.stdin.buffer · TypeScript: fs.readFileSync(0)"). Do not add runtime dependencies.
 
 ## This stage's contract
 
@@ -101,7 +101,7 @@ printf 'Hi' | python3 main.py ingest chat m1
 python3 main.py inbox
 ```
 
-In TypeScript use `node src/index.ts` instead of `python3 main.py`. Then run `shipcode test`.
+In TypeScript use `bun src/index.ts` instead of `python3 main.py`. Then run `shipcode test`.
 
 ## When a test fails
 

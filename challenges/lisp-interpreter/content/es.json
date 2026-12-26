@@ -18,6 +18,6 @@
     "Haber escrito un parser antes (JSON o regex son la preparación natural).",
     "Comodidad con recursión y con funciones como valores en Python, JavaScript o TypeScript.",
     "No hace falta haber usado Lisp: su sintaxis se aprende en diez minutos.",
-    "Python 3, o Node.js 22 o posterior (22.18 para TypeScript), en Linux o macOS."
+    "Python 3, o Bun 1.5 o posterior, en Linux o macOS."
   ]
 }

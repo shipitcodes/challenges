@@ -100,7 +100,7 @@ print 3;
 
 ```sh
 printf 'ast\nprint 1 + 2 * 3;\n' | ./.shipcode/app      # Rust and C++
-printf 'ast\nprint 1 + 2 * 3;\n' | node src/index.ts    # TypeScript
+printf 'ast\nprint 1 + 2 * 3;\n' | bun src/index.ts    # TypeScript
 ```
 
 It must print `(print (+ 1 (* 2 3)))` and exit with 0.

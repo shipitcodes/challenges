@@ -93,7 +93,7 @@ printf 'def add(a, b):\n    return a - b\n' > calc.py
 python3 /path/to/your/project/main.py "The add function in calc.py subtracts. Fix it."
 ```
 
-In TypeScript use `node /path/to/your/project/src/index.ts`. Pick a tool-capable model with `OPENROUTER_MODEL` (the [catalog](https://openrouter.ai/models "Filter models by tools support") says which ones). If the model goes in circles, `AGENT_MAX_STEPS` stops it.
+In TypeScript use `bun /path/to/your/project/src/index.ts`. Pick a tool-capable model with `OPENROUTER_MODEL` (the [catalog](https://openrouter.ai/models "Filter models by tools support") says which ones). If the model goes in circles, `AGENT_MAX_STEPS` stops it.
 
 Ideas to keep going: a `list_files` tool so the model can discover the project, a tool that runs tests after the person confirms, retries with backoff on HTTP 429, or resolving real paths so a symbolic link cannot take the agent out of the workspace.
 

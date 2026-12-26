@@ -18,7 +18,7 @@
   "prerequisites": [
     "Matemáticas de bachillerato: vectores, raíces cuadradas y ecuaciones de segundo grado.",
     "Soltura con C++, Rust o TypeScript: leer la entrada estándar, structs o clases y funciones.",
-    "Un compilador de C++20 (`c++`), Rust 1.88 o más reciente, o Node.js 22.18 o más reciente, en Linux o macOS.",
+    "Un compilador de C++20 (`c++`), Rust 1.88 o más reciente, o Bun 1.5 o más reciente, en Linux o macOS.",
     "Un visor de imágenes que abra archivos PPM, como GIMP o la vista previa de macOS. No hace falta saber nada de gráficos ni de OpenGL."
   ]
 }

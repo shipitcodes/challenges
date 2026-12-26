@@ -57,10 +57,11 @@ async function syntaxCheck(track, root) {
       await execute("python3", ["-m", "py_compile", ...sources], { cwd: root });
     }
   }
-  if (track === "js") {
-    for (const source of allFiles.filter((path) => path.endsWith(".js"))) {
-      await execute("node", ["--check", source], { cwd: root });
-    }
+  if (track === "js" || track === "ts") {
+    await execute("bun", ["install", "--ignore-scripts"], { cwd: root });
+    await execute("bun", ["check"], { cwd: root });
+    await execute("bun", ["lint", "src"], { cwd: root });
+    await execute("bun", ["fmt", "--check", "src"], { cwd: root });
   }
 }
 

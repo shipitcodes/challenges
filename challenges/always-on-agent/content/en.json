@@ -21,6 +21,6 @@
     "Having finished “Build your own coding agent” or knowing the same material: the Chat Completions API, tool_calls, and the ReAct loop with a step limit.",
     "Intermediate Python or TypeScript: files, JSON, exceptions, and processes.",
     "Terminal use: environment variables, background processes, and signals such as `kill -9`.",
-    "Linux or macOS with Python 3 or Node.js 22.18 or later and a POSIX shell. An OpenRouter account is optional: it is only needed to try your agent with a real model."
+    "Linux or macOS with Python 3 or Bun 1.5 or later and a POSIX shell. An OpenRouter account is optional: it is only needed to try your agent with a real model."
   ]
 }

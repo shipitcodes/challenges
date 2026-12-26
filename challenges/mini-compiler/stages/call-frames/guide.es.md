@@ -91,7 +91,7 @@ Como máximo puede haber **256 marcos activos**, contando `<main>`. Un `CALL` ej
 ### Prueba local
 
 ```sh
-printf 'run\nfn fact(n: int) -> int {\n  if n <= 1 { return 1; }\n  return n * fact(n - 1);\n}\nprint fact(10);\n' | node src/index.ts
+printf 'run\nfn fact(n: int) -> int {\n  if n <= 1 { return 1; }\n  return n * fact(n - 1);\n}\nprint fact(10);\n' | bun src/index.ts
 ```
 
 Debe imprimir `3628800`.

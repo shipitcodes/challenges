@@ -21,6 +21,6 @@
     "Basic programming in Python or TypeScript: functions, lists, dictionaries or objects, and exceptions.",
     "Elementary use of the terminal and environment variables.",
     "Reading and writing JSON.",
-    "Linux or macOS with Python 3 or Node.js 22.18 or newer and a POSIX shell. An OpenRouter account is optional: it is only needed to try your agent with a real model."
+    "Linux or macOS with Python 3 or Bun 1.5 or newer and a POSIX shell. An OpenRouter account is optional: it is only needed to try your agent with a real model."
   ]
 }

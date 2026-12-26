@@ -20,6 +20,6 @@
     "Manejo cómodo de mapas, arreglos, ordenamiento y colas de prioridad en tu lenguaje.",
     "Álgebra básica: sumas, cuadrados y raíz cuadrada.",
     "Familiaridad con grafos y análisis de complejidad; no necesitas experiencia previa en aprendizaje automático ni en bases de datos vectoriales.",
-    "Linux o macOS con una terminal y el entorno de tu lenguaje: Node.js 22.18 o posterior, Python 3.10 o posterior, o Go 1.22 o posterior."
+    "Linux o macOS con una terminal y el entorno de tu lenguaje: Bun 1.5 o posterior, Python 3.10 o posterior, o Go 1.22 o posterior."
   ]
 }

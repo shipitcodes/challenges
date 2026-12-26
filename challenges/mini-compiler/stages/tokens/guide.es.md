@@ -211,7 +211,7 @@ El starter de tu lenguaje ya lee stdin, separa la línea de modo y falla a prop�
 # Rust y C++: primero el build de shipcode.yml
 printf 'tokens\nlet x = 1;\n' | ./.shipcode/app
 # TypeScript
-printf 'tokens\nlet x = 1;\n' | node src/index.ts
+printf 'tokens\nlet x = 1;\n' | bun src/index.ts
 echo "código de salida: $?"
 ```
 
