@@ -32,7 +32,7 @@ La plantilla de tu lenguaje ya hace el trabajo de entrada y salida:
 
 | Track      | Archivo principal | build (una vez)                                                                   | run                             |
 | ---------- | ----------------- | --------------------------------------------------------------------------------- | ------------------------------- |
-| TypeScript | `src/index.ts`    | (ninguno)                                                                         | `bun src/index.ts`             |
+| TypeScript | `src/index.ts`    | (ninguno)                                                                         | `bun src/index.ts`              |
 | Python     | `main.py`         | (ninguno)                                                                         | `python3 main.py`               |
 | Go         | `main.go`         | `go build -o .shipcode/json-parser .`                                             | `./.shipcode/json-parser`       |
 | Java       | `src/Main.java`   | `mkdir -p .shipcode/build && javac -encoding UTF-8 -d .shipcode/build src/*.java` | `java -cp .shipcode/build Main` |

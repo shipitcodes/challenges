@@ -32,7 +32,7 @@ Your language's template already handles input and output:
 
 | Track      | Main file       | build (once)                                                                      | run                             |
 | ---------- | --------------- | --------------------------------------------------------------------------------- | ------------------------------- |
-| TypeScript | `src/index.ts`  | (none)                                                                            | `bun src/index.ts`             |
+| TypeScript | `src/index.ts`  | (none)                                                                            | `bun src/index.ts`              |
 | Python     | `main.py`       | (none)                                                                            | `python3 main.py`               |
 | Go         | `main.go`       | `go build -o .shipcode/json-parser .`                                             | `./.shipcode/json-parser`       |
 | Java       | `src/Main.java` | `mkdir -p .shipcode/build && javac -encoding UTF-8 -d .shipcode/build src/*.java` | `java -cp .shipcode/build Main` |
