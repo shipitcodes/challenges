@@ -81,6 +81,12 @@ The compiler parses guide math and renders each formula with KaTeX before
 exporting or publishing. Invalid formulas and unclosed display blocks fail
 with the guide path and line number; fenced and inline code are excluded.
 
+Use `{{language}}` for the selected programming language and `{{extension}}`
+for its file extension without the dot. For example, `calc.{{extension}}`
+renders as `calc.ts` for TypeScript and `calc.py` for Python. Shipcode expands
+these tokens throughout stage guides, including code blocks. Keep literal
+filenames when examples depend on a specific syntax or test fixture.
+
 Stage guides support code, emphasis, lists, headings, ordinary links, and
 explained references. To give a technical term a concise tooltip followed by an
 official-documentation link, use the optional Markdown link title:
